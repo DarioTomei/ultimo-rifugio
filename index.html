@@ -348,7 +348,7 @@ body.touch #touch{display:block}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto · rotella: zoom<br>I: zaino · T: squadra · N: mappa · M: suoni<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto · rotella: zoom<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
 <div id="buyBox" class="overlay hidden" role="dialog" aria-label="Compra casa">
   <div class="card panel tcard bcard"><div id="buyBody"></div></div>
 </div>
@@ -361,6 +361,7 @@ body.touch #touch{display:block}
     <button class="big" id="resumeBtn">Continua</button>
     <div class="zoom"><button class="sq" id="zoomOut" aria-label="Rimpicciolisci">−</button><span>Zoom: <b id="zoomLbl">Più vicino</b></span><button class="sq" id="zoomIn" aria-label="Ingrandisci">+</button></div>
     <button class="big alt" id="soundBtn">Suoni: sì</button>
+    <button class="big alt" id="viewBtn">Visuale: 3D</button>
     <button class="big alt" id="quitBtn">Salva ed esci</button>
     <p class="small">La partita si salva da sola ogni 15 secondi in questo browser.</p>
   </div>
@@ -1124,7 +1125,7 @@ const GP = {
   };
 const CHK = 512;
 let GCH = new Map();
-function renderGround() { GCH = new Map(); ROADS = null; buildMini(); return { chunks: true }; }
+function renderGround() { GCH = new Map(); ICH = new Map(); ROADS = null; buildMini(); return { chunks: true }; }
 // ── strade di tre tipi: asfalto in città, ciottoli in periferia, sterrato in campagna ──
 let ROADS = null;
 function buildRoads() {
@@ -1189,8 +1190,8 @@ function buildMini() {
   }
   mg.putImageData(im, 0, 0);
 }
-function renderChunk(cx, cy) {
-  const x0 = cx * CHK, y0 = cy * CHK, w = Math.min(CHK, WPX - x0), h = Math.min(CHK, WPY - y0);
+function renderChunk(cx, cy, iso, size) {
+  const S = size || CHK, x0 = cx * S, y0 = cy * S, w = Math.min(S, WPX - x0), h = Math.min(S, WPY - y0);
   const c = C(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, P_ = GP;
   const greenAt = (tx, ty) => { const j = tileAt(tx, ty); return j === GRASS || j === FOREST || j === SAVA; };
   const land = (tx, ty) => tileAt(tx, ty) !== WATER, ELV = elev.length === MW * MH;
@@ -1247,8 +1248,8 @@ function renderChunk(cx, cy) {
         if (((lx < fw && greenAt(tx - 1, ty)) || (lx > 15 - fw && greenAt(tx + 1, ty)) || (ly < fw && greenAt(tx, ty - 1)) || (ly > 15 - fw && greenAt(tx, ty + 1))) && n > .3)
           col = P_.grass[Math.floor(hash(qx, py, 41) * 3)];
       }
-      if (k !== WATER && tileAt(tx, ty + 1) === WATER && ly >= 12) col = ly < 14 ? P_.cliff1 : P_.cliff2;
-      if (ELV && tiles[ty * MW + tx] !== WATER) col = elevPixel(col, k, qx, py, tx, ty, lx, ly);
+      if (!iso && k !== WATER && tileAt(tx, ty + 1) === WATER && ly >= 12) col = ly < 14 ? P_.cliff1 : P_.cliff2;
+      if (ELV && tiles[ty * MW + tx] !== WATER) col = (iso ? elevPixelIso : elevPixel)(col, k, qx, py, tx, ty, lx, ly);
       const i = ((py - y0) * w + qx - x0) * 4;
       D[i] = col[0]; D[i + 1] = col[1]; D[i + 2] = col[2]; D[i + 3] = 255;
     }
@@ -1259,7 +1260,8 @@ function renderChunk(cx, cy) {
   for (let ty = ty0; ty < ty1; ty++) for (let tx = tx0; tx < tx1; tx++) {
     const R = rngOf((seed ^ Math.imul(tx, 73856093) ^ Math.imul(ty, 19349663)) >>> 0);
     const k = tiles[ty * MW + tx], x = tx * TS + 2 + Math.floor(R() * 11), y = ty * TS + 2 + Math.floor(R() * 10), r = R();
-    if (ELV && elevAt(tx, ty + 1) < elev[ty * MW + tx] && y > ty * TS + TS - FACE - 4) continue;
+    if (!iso && ELV && elevAt(tx, ty + 1) < elev[ty * MW + tx] && y > ty * TS + TS - FACE - 4) continue;
+    if (iso && ELV && ramp[ty * MW + tx] && rampDir(tx, ty)) continue;
     if (ELV && elev[ty * MW + tx] >= 2 && k !== PATH && k !== WATER && r < .09) { px(g, x - 1, y + 2, 'rgba(0,0,0,.22)', 6, 1); px(g, x, y, '#6a6660', 4, 3); px(g, x, y, '#9a948a', 3, 1); px(g, x + 3, y + 1, '#4a4640', 1, 2); continue; }
     if (k === GRASS) {
       const fl = vnoise(tx / 5, ty / 5, seed + 13);
@@ -1307,12 +1309,758 @@ function drawGround() {
     groundChunk(cx, cy); return;
   }
 }
+// ════════════════════════════════════════════════════════════════════════════
+//  Visuale 3D isometrica: il terreno è fatto di rombi, ogni livello è un blocco
+//  rialzato con le pareti di roccia che si vedono, l'acqua sta più in basso.
+//  Il mondo (posizioni, urti) resta lo stesso: cambia solo come viene disegnato.
+// ════════════════════════════════════════════════════════════════════════════
+let ISO = true;
+try { ISO = localStorage.getItem('ur-view') !== 'classic'; } catch (e) { /* ignora */ }
+let ISOV = false, icx = 0, icy = 0; // ISOV: in questo fotogramma si disegna in 3D
+const ICK = 256, EH = 10, WDEP = 4, ITOP = 3 * EH + 6, IBOT = WDEP + 6, IKS = EH / TS;
+let ICH = new Map();
+const isoView = () => ISO && !(P && P.inside);
+// scale e sentieri in salita: scendono verso chi guarda (sud o est) e si vedono
+function rampDir(tx, ty) {
+  if (elev.length !== MW * MH) return 0;
+  const i = ty * MW + tx; if (!ramp[i]) return 0; const L = elev[i]; if (!L) return 0;
+  if (ty + 1 < MH && tiles[i + MW] !== WATER && elev[i + MW] === L - 1) return 1;
+  if (tx + 1 < MW && tiles[i + 1] !== WATER && elev[i + 1] === L - 1) return 2;
+  return 0;
+}
+// altezza del terreno (in pixel) in un punto della casella
+function tileH(tx, ty, lx, ly) {
+  if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return -WDEP;
+  const i = ty * MW + tx;
+  if (tiles[i] === WATER) return -WDEP;
+  if (elev.length !== MW * MH) return 0;
+  const z = elev[i] * EH, rd = rampDir(tx, ty);
+  return rd === 1 ? z - ly * IKS : rd === 2 ? z - lx * IKS : z;
+}
+function zAt(x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); return tileH(tx, ty, clamp(x - tx * TS, 0, TS), clamp(y - ty * TS, 0, TS)); }
+// da mondo a schermo
+const SX = (x, y) => ISOV ? x - y - icx : x - camX;
+const SY = (x, y, z) => ISOV ? (x + y) / 2 - (z ?? zAt(x, y)) - icy : y - camY;
+// una direzione del mondo vista sullo schermo (per armi, proiettili, facce)
+const isoAng = a => ISOV ? Math.atan2((Math.cos(a) + Math.sin(a)) / 2, Math.cos(a) - Math.sin(a)) : a;
+// colori delle pareti
+function isoFaceCol(top, k, L, u, d, zz, east, hgt) {
+  if (d < 2 && k !== WATER) { const f = d ? .7 : .86; return [top[0] * f, top[1] * f, top[2] * f]; } // bordo d'erba sporgente
+  let c;
+  if (zz < 0 || (L === 0 && (k === SAND || k === GRASS || k === SAVA || k === FOREST))) { // riva verso l'acqua
+    c = k === SAND || zz < -1 ? [196, 168, 112] : [150, 112, 70];
+    if (zz < -1) c = [150, 128, 88];
+  } else {
+    const grey = L >= 2 || k === SNOW, h = hash(u, zz >> 2, 57), band = ((zz + Math.floor(hash(u >> 2, 0, 58) * 3)) % 5 + 5) % 5;
+    c = grey ? [146, 140, 132] : [154, 116, 76];
+    if (band === 0) c = grey ? [116, 110, 104] : [122, 90, 58];
+    else if (h < .08) c = grey ? [104, 98, 92] : [108, 80, 50];
+    else if (h > .93) c = grey ? [176, 170, 162] : [178, 138, 94];
+    if (k === SNOW && d < 4 + (hash(u, 3, 59) * 3 | 0)) c = [226, 234, 242];
+  }
+  const f = (east ? .76 : 1) * (1 - (hgt > 1 ? d / hgt : 0) * .22);
+  return [c[0] * f, c[1] * f, c[2] * f];
+}
+function renderIsoChunk(cx, cy) {
+  const x0 = cx * ICK, y0 = cy * ICK, w = Math.min(ICK, WPX - x0), h = Math.min(ICK, WPY - y0);
+  const tex = renderChunk(cx, cy, true, ICK), TX = new Uint8ClampedArray(tex.getContext('2d').getImageData(0, 0, w, h).data.buffer);
+  const W = 2 * ICK + 2, H = ICK + ITOP + IBOT, OX = ICK, OY = ITOP;
+  const c = C(W, H), g = c.getContext('2d'), im = g.createImageData(W, H), O = new Uint32Array(im.data.buffer);
+  const nx = w / TS, ny = h / TS, tx0 = x0 / TS, ty0 = y0 / TS, ELV = elev.length === MW * MH;
+  const put = (sx, sy, col) => { if (sx >= 0 && sy >= 0 && sx < W && sy < H) O[sy * W + sx] = 0xff000000 | (clamp(col[2] | 0, 0, 255) << 16) | (clamp(col[1] | 0, 0, 255) << 8) | clamp(col[0] | 0, 0, 255); };
+  const texAt = (lx, ly) => { lx = clamp(lx, 0, w - 1); ly = clamp(ly, 0, h - 1); const j = (ly * w + lx) * 4; return [TX[j], TX[j + 1], TX[j + 2]]; };
+  for (let s = 0; s <= nx + ny - 2; s++) for (let a = Math.max(0, s - ny + 1); a <= Math.min(nx - 1, s); a++) {
+    const b = s - a, tx = tx0 + a, ty = ty0 + b, i = ty * MW + tx, k = tiles[i];
+    const lx0 = a * TS, ly0 = b * TS, water = k === WATER, L = ELV && !water ? elev[i] : 0;
+    const rd = water ? 0 : rampDir(tx, ty), zt = water ? -WDEP : L * EH;
+    // parete a sud (si vede in basso a sinistra)
+    for (let e = 0; e < 2; e++) {
+      const east = e === 1;
+      for (let q = 0; q < TS; q++) {
+        const top = east ? tileH(tx, ty, TS, q + .5) : tileH(tx, ty, q + .5, TS), bot = east ? tileH(tx + 1, ty, 0, q + .5) : tileH(tx, ty + 1, q + .5, 0);
+        if (top <= bot + .01) continue;
+        const wx = east ? lx0 + TS : lx0 + q, wy = east ? ly0 + q : ly0 + TS, sx = OX + wx - wy - (east ? 1 : 0), cyc = OY + (wx + wy + .5) / 2;
+        const tc = texAt(east ? lx0 + TS - 1 : lx0 + q, east ? ly0 + q : ly0 + TS - 1), hgt = top - bot;
+        for (let sy = Math.floor(cyc - top - .5); sy <= Math.ceil(cyc - bot); sy++) {
+          const zz = cyc - sy - .5; if (zz >= top || zz < bot) continue;
+          put(sx, sy, isoFaceCol(tc, k, L, (east ? ty * TS + q : tx * TS + q), Math.floor(top - zz), Math.floor(zz), east, hgt));
+        }
+      }
+    }
+    // la cima del rombo
+    const ax = OX + lx0 - ly0, ay = OY + (lx0 + ly0) / 2 - zt;
+    for (let sy = Math.floor(ay) - 1; sy <= Math.ceil(ay + TS + (rd ? EH : 0)) + 1; sy++) for (let sx = ax - TS; sx < ax + TS; sx++) {
+      const u = sx + .5 - OX, V = sy + .5 - OY;
+      let lx, ly;
+      if (rd === 1) { ly = (V - u / 2 + zt + IKS * ly0) / (1 + IKS); lx = u + ly; }
+      else if (rd === 2) { lx = (V + u / 2 + zt + IKS * lx0) / (1 + IKS); ly = lx - u; }
+      else { const v = V + zt; lx = v + u / 2; ly = v - u / 2; }
+      const fx = Math.floor(lx), fy = Math.floor(ly);
+      if (fx < lx0 || fy < ly0 || fx >= lx0 + TS || fy >= ly0 + TS) continue;
+      let col = texAt(fx, fy);
+      if (rd) {
+        const t = rd === 1 ? fy - ly0 : fx - lx0, side = rd === 1 ? fx - lx0 : fy - ly0;
+        if (k === PATH) { const f = rd === 1 ? .94 : .82; col = [col[0] * f, col[1] * f, col[2] * f]; }
+        else {
+          const st = t % 4, edge = side < 2 || side > 13, sh = rd === 1 ? 1 : .82;
+          const v = edge ? (side === 0 || side === 15 ? 84 : 112) : st === 3 ? 118 : st === 0 ? 196 : 174;
+          col = [v * sh, (v - 6) * sh, (v - 16) * sh];
+          if (!edge && st !== 3 && hash(fx + x0, fy + y0, 61) < .06) col = [col[0] * .85, col[1] * .85, col[2] * .85];
+        }
+      }
+      put(sx, sy, col);
+    }
+  }
+  g.putImageData(im, 0, 0);
+  return c;
+}
+function isoChunk(cx, cy) {
+  const key = cx + ',' + cy;
+  let c = ICH.get(key);
+  if (c) { ICH.delete(key); ICH.set(key, c); return c; }
+  c = renderIsoChunk(cx, cy); ICH.set(key, c);
+  if (ICH.size > 72) ICH.delete(ICH.keys().next().value);
+  return c;
+}
+// pezzi di terreno che si vedono, dal più lontano al più vicino
+let ISO_VIS = [];
+function drawIsoGround() {
+  ctx.fillStyle = '#2b72b2'; ctx.fillRect(0, 0, VW, VH);
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const u of [icx, icx + VW]) for (const v of [icy, icy + VH]) for (const z of [-WDEP - 8, 3 * EH + 8]) {
+    const x = v + z + u / 2, y = v + z - u / 2;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const W = 2 * ICK + 2, H = ICK + ITOP + IBOT, NX = Math.ceil(WPX / ICK), NY = Math.ceil(WPY / ICK);
+  const cx0 = Math.max(0, Math.floor(x0 / ICK)), cx1 = Math.min(NX - 1, Math.floor(x1 / ICK)), cy0 = Math.max(0, Math.floor(y0 / ICK)), cy1 = Math.min(NY - 1, Math.floor(y1 / ICK));
+  const list = [];
+  for (let cy = cy0; cy <= cy1; cy++) for (let cx = cx0; cx <= cx1; cx++) {
+    const sx = cx * ICK - cy * ICK - icx - ICK, sy = (cx * ICK + cy * ICK) / 2 - icy - ITOP;
+    if (sx > VW || sx + W < 0 || sy > VH || sy + H < 0) continue;
+    list.push([cx, cy, sx, sy]);
+  }
+  list.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+  ISO_VIS = list;
+  for (const [cx, cy, sx, sy] of list) ctx.drawImage(isoChunk(cx, cy), sx, sy);
+  // prepara in anticipo un pezzo vicino per volta
+  for (let cy = cy0 - 1; cy <= cy1 + 1; cy++) for (let cx = cx0 - 1; cx <= cx1 + 1; cx++) {
+    if (cx < 0 || cy < 0 || cx >= NX || cy >= NY || ICH.has(cx + ',' + cy)) continue;
+    isoChunk(cx, cy); return;
+  }
+}
+// i blocchi di terreno più alti davanti a qualcuno lo nascondono (in parte)
+function isoOccluders(x, y, ze) {
+  if (elev.length !== MW * MH) return null;
+  const etx = Math.floor(x / TS), ety = Math.floor(y / TS);
+  let out = null;
+  for (let a = 0; a <= 3; a++) for (let b = 0; b <= 3; b++) {
+    if (!a && !b) continue;
+    const tx = etx + a, ty = ety + b;
+    if (tx >= MW || ty >= MH) continue;
+    const i = ty * MW + tx; if (tiles[i] === WATER) continue;
+    const zt = elev[i] * EH;
+    if (zt <= ze + .5) continue;
+    const X0 = tx * TS, Y0 = ty * TS, X1 = X0 + TS, Y1 = Y0 + TS;
+    const P_ = (X, Y, Z) => [X - Y - icx, (X + Y) / 2 - Z - icy];
+    (out || (out = [])).push([P_(X0, Y0, zt), P_(X1, Y0, zt), P_(X1, Y0, ze), P_(X1, Y1, ze), P_(X0, Y1, ze), P_(X0, Y1, zt)]);
+  }
+  return out;
+}
+function isoClip(hexes) {
+  for (const hx of hexes) {
+    ctx.beginPath(); ctx.rect(-4000, -4000, 8000 + VW, 8000 + VH);
+    ctx.moveTo(hx[0][0], hx[0][1]); for (let i = 1; i < hx.length; i++) ctx.lineTo(hx[i][0], hx[i][1]); ctx.closePath();
+    ctx.clip('evenodd');
+  }
+}
+// grandezza dell'ombra sotto ognuno
+function shadowW(e) {
+  return e.t === 'rplayer' ? e.sw : e.t === 'player' && P.dead ? 0 : e.t === 'house' || e.t === 'castle' || e.t === 'torch' || e.t === 'trap' ? 0 : e.t === 'animal' ? ANIMALS[e.k].shw : e.stump ? 11 : e.k === 'bruto' || e.k === 're' ? 18 : e.k === 'esplosivo' ? 16 : e.t === 'player' && (P.swim || P.boat) ? 0 : e.t === 'player' && P.car ? 24 : SHW[e.t];
+}
+// chi si muove sale e scende piano sulle scale
+const ISO_MOVERS = { player: 1, zombie: 1, rplayer: 1, animal: 1, dog: 1, rabbit: 1, mon: 1, trainer: 1, pet: 1, car: 1 };
+let isoT = 0;
+function isoZ(o, x, y, dt) {
+  const t = zAt(x, y);
+  if (o._iz == null || Math.abs(o._iz - t) > 3 * EH + 8 || !dt) o._iz = t;
+  else o._iz += (t - o._iz) * Math.min(1, dt * 12);
+  return o._iz;
+}
+// edifici grandi: hanno una pianta (rettangolo) e vanno ordinati in modo speciale
+const ISO_BOX = { house: e => [e.hw, isoHD(e)], castle: () => [80, 70], shop: () => [38, 28], clinic: () => [32, 30], landmark: e => e.k === 'torii' || e.k === 'stairs' ? null : lmBox(e.k) };
+function isoSort(vis) {
+  const small = [], big = [];
+  for (const e of vis) {
+    const f = ISO_BOX[e.t], bx = f && f(e);
+    if (bx && bx[0]) { e._b = [e.x - bx[0], e.y - bx[1], e.x + bx[0], e.y]; big.push(e); }
+    else { e._b = null; e._k = e.x + e.y + (e.t === 'trap' ? -40 : e.t === 'stairs' ? -70 : e.t === 'pool' ? -2000 : e.t === 'drop' ? -2 : 0); small.push(e); }
+  }
+  small.sort((a, b) => a._k - b._k);
+  if (!big.length) return small;
+  const bk = b => b._b[0] + b._b[1] + b._b[2] + b._b[3];
+  big.sort((a, b) => bk(a) - bk(b));
+  let out = small;
+  for (const B of big) {
+    const [bx0, by0, bx1, by1] = B._b, sl = bx0 - by1 - 4, sr = bx1 - by0 + 4;
+    let idx = 0; const fr = [];
+    for (let i = 0; i < out.length; i++) {
+      const p = out[i];
+      let pl, pr, front;
+      if (p._b) { pl = p._b[0] - p._b[3]; pr = p._b[2] - p._b[1]; front = p._b[1] >= by1 - 1 || p._b[0] >= bx1 - 1; }
+      else { pl = p.x - p.y - 14; pr = p.x - p.y + 14; front = p.y >= by1 || p.x >= bx1; }
+      if (pr < sl || pl > sr) continue;
+      if (front) fr.push(i); else idx = i + 1;
+    }
+    const mv = new Set();
+    for (const i of fr) if (i < idx) mv.add(out[i]);
+    const n = [];
+    for (let i = 0; i < idx; i++) if (!mv.has(out[i])) n.push(out[i]);
+    n.push(B); for (const e of mv) n.push(e);
+    for (let i = idx; i < out.length; i++) n.push(out[i]);
+    out = n;
+  }
+  return out;
+}
+// il mondo all'aperto in 3D: acqua, ciuffi d'erba, poi tutti in ordine di profondità
+function isoWorld() {
+  const dt = clamp(time - isoT, 0, .1); isoT = time;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  for (const u of [icx, icx + VW]) for (const v of [icy, icy + VH]) for (const z of [-WDEP, 3 * EH]) {
+    const x = v + z + u / 2, y = v + z - u / 2;
+    x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y);
+  }
+  const tx0 = Math.max(0, Math.floor(x0 / TS)), ty0 = Math.max(0, Math.floor(y0 / TS)), tx1 = Math.min(MW - 1, Math.ceil(x1 / TS)), ty1 = Math.min(MH - 1, Math.ceil(y1 / TS));
+  // luccichii sull'acqua
+  ctx.fillStyle = 'rgba(255,255,255,.5)';
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    if (tiles[ty * MW + tx] !== WATER) continue;
+    const h = hash(tx, ty, 4);
+    if ((time * .9 + h * 6) % 3 >= .7) continue;
+    const wx = tx * TS + Math.floor(h * 11), wy = ty * TS + Math.floor(hash(tx, ty, 5) * 13) + 1, sx = Math.round(wx - wy - icx), sy = Math.round((wx + wy) / 2 + WDEP - icy);
+    if (sx < -4 || sy < -2 || sx > VW || sy > VH) continue;
+    ctx.fillRect(sx, sy, 4, 1);
+  }
+  // ciuffi d'erba e canne mossi dal vento
+  for (let ty = ty0; ty <= ty1; ty++) for (const d of decorRows[ty]) {
+    const sx = d.x - d.y - icx; if (sx < -8 || sx > VW + 8) continue;
+    const tx = d.x >> 4, L = elevAt(tx, ty);
+    if (elevAt(tx + 1, ty) > L || elevAt(tx, ty + 1) > L || elevAt(tx + 1, ty + 1) > L || (ramp[ty * MW + tx] && rampDir(tx, ty))) continue;
+    const sy = (d.x + d.y) / 2 - L * EH - icy; if (sy < -10 || sy > VH + 10) continue;
+    let f = Math.sin(time * 2.2 + d.x * .045 + d.y * .02);
+    if (Math.abs(d.x - P.x) < 6 && Math.abs(d.y - P.y) < 5 && P.moving) f = P.x > d.x ? -1 : 1;
+    const fr = DECOR[d.k][f > .5 ? 2 : f < -.5 ? 0 : 1];
+    ctx.drawImage(fr, Math.round(sx) - 4, Math.round(sy) - fr.height + 1);
+  }
+  // entità visibili
+  let vis = [];
+  for (const e of ents) {
+    if (e.hidden || e.x < 0) continue;
+    const sx = e.x - e.y - icx, sy = (e.x + e.y) / 2 - icy;
+    if (sx < -110 || sx > VW + 110 || sy < -30 || sy > VH + (e.t === 'landmark' || e.t === 'castle' ? 230 : 120)) continue;
+    vis.push(e);
+  }
+  vis.push({ t: 'player', x: P.x, y: P.y });
+  if (NET.role) netVis(vis);
+  if (PET.on && petMon() && PET.inside === (P.inside || 0)) vis.push({ t: 'pet', x: PET.x, y: PET.y });
+  vis = isoSort(vis);
+  drawPlanted();
+  for (const e of vis) {
+    const o = e.t === 'player' ? P : e.t === 'pet' ? PET : e.t === 'rplayer' ? e.r || e : e;
+    const z = ISO_MOVERS[e.t] ? isoZ(o, e.x, e.y, dt) : zAt(e.x, e.y);
+    if (o !== e) e._iz = z;
+    const sx = Math.round(e.x - e.y - icx), sy = Math.round((e.x + e.y) / 2 - z - icy);
+    camX = e.x - sx; camY = e.y - sy;
+    const occ = e._b ? null : isoOccluders(e.x, e.y, z);
+    if (occ) { ctx.save(); isoClip(occ); }
+    const w = shadowW(e);
+    if (w) { const s = shadow(w); ctx.drawImage(s, Math.round(sx - w / 2), Math.round(sy - s.height / 2)); }
+    drawEnt(e);
+    if (occ) ctx.restore();
+  }
+  // per i disegni che usano ancora la vecchia telecamera: centrata sul giocatore
+  const pz = P._iz ?? zAt(P.x, P.y);
+  camX = P.x - (P.x - P.y - icx); camY = P.y - ((P.x + P.y) / 2 - pz - icy);
+  return { tx0, ty0, tx1, ty1, vis };
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  Edifici in 3D: si vedono il muro davanti (a sud, con la porta), il fianco
+//  (a est), il tetto. Ogni casa viene "costruita" pixel per pixel una volta sola.
+// ════════════════════════════════════════════════════════════════════════════
+const pk = (r, g, b) => (0xff000000 | (clamp(b | 0, 0, 255) << 16) | (clamp(g | 0, 0, 255) << 8) | clamp(r | 0, 0, 255)) >>> 0;
+const PKC = {};
+const pkh = h => PKC[h] ?? (PKC[h] = pk(...rgb(h)));
+const shd = (c, f) => pk((c & 255) * f, ((c >>> 8) & 255) * f, ((c >>> 16) & 255) * f);
+const mixc = (a, b, t) => pk((a & 255) * (1 - t) + (b & 255) * t, ((a >>> 8) & 255) * (1 - t) + ((b >>> 8) & 255) * t, ((a >>> 16) & 255) * (1 - t) + ((b >>> 16) & 255) * t);
+function isoBld(bx0, by0, bx1, by1, zt) {
+  const L = Math.floor(bx0 - by1) - 3, R = Math.ceil(bx1 - by0) + 3, T = Math.floor((bx0 + by0) / 2 - zt) - 3, B = Math.ceil((bx1 + by1) / 2) + 3;
+  const W = R - L, H = B - T, im = new ImageData(W, H), D = new Uint32Array(im.data.buffer), Z = new Float32Array(W * H).fill(-1e9), ax = -L, ay = -T;
+  let zmax = 0;
+  const put = (sx, sy, c, d) => { if (!c || sx < 0 || sy < 0 || sx >= W || sy >= H) return; const i = sy * W + sx; if (d < Z[i] - .01) return; Z[i] = d; D[i] = c; const z = (d - 2 * (sy + .5 - ay)) / 3; if (z > zmax) zmax = z; };
+  const zf = (f, t) => typeof f === 'function' ? f(t) : f;
+  return {
+    W, H, ax, ay,
+    // muro rivolto a sud (y fisso): u lungo il muro, z altezza, dt distanza dalla cima
+    wallS(Y, x0, x1, z0, zt, col) {
+      for (let x = Math.floor(x0); x < x1; x++) {
+        const xc = x + .5, top = zf(zt, xc), bot = zf(z0, xc); if (top <= bot) continue;
+        const sx = ax + x - Y, cyc = ay + (xc + Y) / 2;
+        for (let sy = Math.floor(cyc - top - .5); sy <= Math.ceil(cyc - bot); sy++) {
+          const z = cyc - sy - .5; if (z < bot || z >= top) continue;
+          put(sx, sy, col(xc - x0, z, top - z), xc + Y + z);
+        }
+      }
+    },
+    // muro rivolto a est (x fisso)
+    wallE(X, y0, y1, z0, zt, col) {
+      for (let y = Math.floor(y0); y < y1; y++) {
+        const yc = y + .5, top = zf(zt, yc), bot = zf(z0, yc); if (top <= bot) continue;
+        const sx = ax + X - y - 1, cyc = ay + (X + yc) / 2;
+        for (let sy = Math.floor(cyc - top - .5); sy <= Math.ceil(cyc - bot); sy++) {
+          const z = cyc - sy - .5; if (z < bot || z >= top) continue;
+          put(sx, sy, col(yc - y0, z, top - z), X + yc + z);
+        }
+      }
+    },
+    // superficie piana o inclinata z = a + bx*x + by*y sopra la pianta
+    plane(x0, y0, x1, y1, a, bx, by, col, test) {
+      const den = 1 - bx - by; if (Math.abs(den) < 1e-4) return;
+      let l = 1e9, r = -1e9, t = 1e9, b = -1e9;
+      for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) { const z = a + bx * x + by * y, u = x - y, w = (x + y) / 2 - z; l = Math.min(l, u); r = Math.max(r, u); t = Math.min(t, w); b = Math.max(b, w); }
+      for (let sy = Math.floor(ay + t) - 1; sy <= Math.ceil(ay + b) + 1; sy++) for (let sx = Math.floor(ax + l) - 1; sx <= Math.ceil(ax + r) + 1; sx++) {
+        const u = sx + .5 - ax, V = sy + .5 - ay, y = (V - u / 2 + a + bx * u) / den, x = u + y;
+        if (x < x0 || x >= x1 || y < y0 || y >= y1 || (test && !test(x, y))) continue;
+        const z = a + bx * x + by * y; put(sx, sy, col(x, y, z), x + y + z);
+      }
+    },
+    px: put,
+    box(x0, y0, x1, y1, z0, z1, cS, cE, cT) { if (cS) this.wallS(y1, x0, x1, z0, z1, cS); if (cE) this.wallE(x1, y0, y1, z0, z1, cE); if (cT) this.plane(x0, y0, x1, y1, z1, 0, 0, cT); },
+    done(ol) { const c = C(W, H); c.getContext('2d').putImageData(im, 0, 0); if (ol) outline(c); c.ax = ax; c.ay = ay; c.zt = zmax; return c; },
+  };
+}
+// cache dei disegni 3D degli edifici (le città sono grandi: si tengono solo gli ultimi)
+const ISPR = new Map();
+function ispr(k, f) {
+  let c = ISPR.get(k);
+  if (c) { ISPR.delete(k); ISPR.set(k, c); return c; }
+  c = f(); ISPR.set(k, c);
+  if (ISPR.size > 260) ISPR.delete(ISPR.keys().next().value);
+  return c;
+}
+// ── materiali dei muri ──
+const ITX = {
+  plaster: (P3, beam) => (u, z, dt, H) => { // intonaco con travi di legno (case medievali)
+    if (z < 4) return hash(u >> 2, z >> 1, 5) > .5 ? P3[2] : P3[3];
+    const m = u % HOUSE_P;
+    if (m < 1.5 || dt < 2 || (z >= 4 && z < 6) || (H > 30 && Math.abs(z - H * .55) < 1)) return beam;
+    if ((u / HOUSE_P | 0) % 2 && Math.abs(m - (z - 6) * .9) < 1 && z < H * .55) return beam;
+    return hash(u >> 1, z >> 1, 7) > .92 ? P3[1] : P3[0];
+  },
+  stone: P3 => (u, z) => { // pietre squadrate
+    const row = Math.floor(z / 5), off = (row & 1) * 4, cell = Math.floor((u + off) / 7);
+    if (z % 5 < 1 || (u + off) % 7 < 1) return P3[3];
+    const h = hash(cell, row, 9); return h < .33 ? P3[0] : h < .66 ? P3[1] : P3[2];
+  },
+  logs: P3 => (u, z) => { const k = Math.floor(z) % 5; return k === 0 ? P3[3] : k === 4 ? P3[2] : hash(u >> 1, z, 13) > .93 ? P3[3] : k === 1 ? P3[1] : P3[0]; }, // tronchi
+  planks: (P3, trim) => (u, z, dt) => dt < 2 || u < 2 ? trim : u % 5 < 1 ? P3[1] : hash(u >> 2, z >> 3, 15) > .9 ? P3[2] : P3[0], // assi verticali (fienile)
+  smooth: P3 => (u, z, dt) => dt < 2 ? P3[2] : z < 3 ? P3[1] : hash(u >> 1, z >> 1, 17) > .94 ? P3[1] : P3[0], // muro liscio
+  brick: P3 => (u, z, dt) => { if (dt < 2) return P3[2]; const row = Math.floor(z / 4); if (z % 4 < 1 || (u + (row & 1) * 3) % 6 < 1) return P3[1]; return hash(Math.floor((u + (row & 1) * 3) / 6), row, 19) > .8 ? P3[2] : P3[0]; },
+};
+// ── tegole e coperture: t = distanza dalla grondaia, a = posizione lungo il tetto ──
+const RTX = {
+  tiles: P3 => (a, t) => { const row = Math.floor(t / 3); if (t % 3 < 1) return P3[0]; if ((a + (row & 1) * 2) % 4 < 1) return P3[1]; return hash(Math.floor(a / 4), row, 21) > .9 ? P3[3] : P3[2]; },
+  slate: P3 => (a, t) => { const row = Math.floor(t / 3); if (t % 3 < 1) return P3[0]; if ((a + (row & 1) * 3) % 6 < 1) return P3[0]; return hash(Math.floor(a / 6), row, 23) > .7 ? P3[1] : P3[2]; },
+  shingle: P3 => (a, t) => { const row = Math.floor(t / 3); if (t % 3 < 1) return P3[0]; return hash(Math.floor((a + (row & 1) * 2) / 3), row, 25) > .6 ? P3[1] : P3[2]; },
+  metal: P3 => (a) => a % 4 < 1 ? P3[0] : a % 4 < 2 ? P3[2] : P3[1],
+  snow: P3 => (a, t, edge) => edge || hash(a >> 1, t >> 1, 27) > .97 ? P3[0] : hash(a, t, 28) > .9 ? P3[1] : P3[2],
+};
+const pkA = a => a.map(pkh);
+function isoHD(e) { return e.t === 'house' ? (e.hs === 'palazzo' ? 40 : e.w <= 3 ? 30 : e.w === 4 ? 34 : 40) : 26; }
+// caratteristiche di ogni stile di casa
+function isoHouseSpec(st, v, e) {
+  const K = { H: 34, FH: 34, fl: 1, roof: 'gx', s: .62, o: 3, wz: 11, wh: 13, ww: 10, dh: 27, dw: 13, chim: 0, sh: null, warm: 0 };
+  const glass = pkA(['#1e2e40', '#3a6a98', '#9ac8f0']), wood = pkA(['#2a1a10', '#6a4222', '#8a5a30']);
+  K.glass = glass; K.frame = pkh('#3a2414'); K.dcol = wood;
+  switch (st) {
+    case 'pietra':
+      K.wall = ITX.stone(pkA(['#8d929a', '#a2a6ac', '#7a7f88', '#565a62'])); K.roofC = RTX.slate(pkA(['#262c38', '#3e4858', '#4e5a6c'])); K.chim = 1; K.H = 32; K.FH = 32; break;
+    case 'fattoria':
+      K.wall = ITX.planks(pkA(['#a83a2a', '#7a2418', '#c04a32']), pkh('#f4ecdc')); K.roof = 'gy'; K.s = .7; K.roofC = RTX.metal(pkA(['#4a4e56', '#6e737c', '#8a9098'])); K.H = 30; K.FH = 30; K.dw = 14; K.dh = 28; K.frame = pkh('#f4ecdc'); K.dcol = pkA(['#f4ecdc', '#8a2a1c', '#b83c28']); K.barn = 1; break;
+    case 'baita': case 'baitan': case 'alpina': case 'chalet': {
+      const snow = st === 'baitan' || st === 'chalet';
+      K.wall = ITX.logs(pkA(['#7c4e26', '#946232', '#b07a44', '#3e2614'])); K.roof = 'gy'; K.s = .95; K.o = 4; K.H = 30; K.FH = 30; K.warm = 1;
+      K.roofC = snow ? RTX.snow(pkA(['#6a3e26', '#d8e8f4', '#f4f8fc'])) : RTX.shingle(pkA(['#3a2416', '#5a3a24', '#4a2e1c']));
+      K.plinth = pkA(['#7a7a80', '#8e8e94', '#a2a2a8', '#4a4a50']); K.sh = st === 'chalet' ? pkh('#a8322a') : null; K.chim = st === 'alpina' ? 0 : 1;
+      if (st === 'alpina') { K.wall2 = ITX.plaster(pkA(['#f0ead8', '#d8d0bc', '#8a8e96', '#767b84']), pkh('#5a3820')); }
+      break;
+    }
+    case 'villa':
+      K.wall = ITX.smooth(pkA(['#f0e4c8', '#d8c8a4', '#fff8e8'])); K.roof = 'hip'; K.s = .55; K.roofC = RTX.tiles(pkA(['#842c1c', '#a83e26', '#c85a32', '#e27e4c'])); K.H = 34; K.FH = 34; K.sh = pkh('#3a7a4a'); break;
+    case 'villamoderna':
+      K.wall = ITX.smooth(pkA(['#f4f4f0', '#c8c8c4', '#ffffff'])); K.roof = 'flat'; K.H = 46; K.FH = 23; K.fl = 2; K.ww = 14; K.wh = 13; K.wz = 6; K.flatC = pkA(['#8a8e96', '#a8acb4']); K.glass = pkA(['#1a2632', '#2e4e6a', '#7ab0d8']); K.frame = pkh('#2a2a30'); K.dcol = pkA(['#1a1a20', '#7a5a3a', '#9a7a52']); break;
+    case 'adobe': {
+      const P3 = [['#dcb478', '#c89a5a', '#ecd0a0'], ['#ece4d4', '#d8d0c0', '#fffaf0'], ['#e0b8a8', '#cc9a88', '#f0d4c8'], ['#dcc490', '#c8ae78', '#ece0b8'], ['#ece4d4', '#d8d0c0', '#fffaf0']][v];
+      K.wall = ITX.smooth(pkA(P3)); K.roof = 'flat'; K.H = e.w >= 5 ? 34 : 30; K.FH = K.H; K.flatC = pkA([P3[1], P3[0]]); K.arch = 1; K.pegs = 1; K.frame = pkh('#5a3a1c'); K.dcol = pkA(['#3a2214', '#7a4a22', '#a8743a']); break;
+    }
+    case 'pagoda':
+      K.wall = (u, z, dt) => u % HOUSE_P < 3 ? (u % HOUSE_P < 1 ? pkh('#d84a36') : pkh('#a8281e')) : dt < 3 ? pkh('#3a2418') : z < 4 ? pkh('#8d929a') : pkh('#ece4d0');
+      K.roof = 'hip'; K.s = .62; K.o = 6; K.H = 28; K.FH = 28; K.roofC = RTX.tiles(pkA(v % 2 ? ['#1a2a36', '#24404e', '#2e5466', '#3e6a80'] : ['#4a1610', '#6a2418', '#8a3420', '#a84a2c'])); K.paper = 1; K.frame = pkh('#5a3a22'); K.dcol = pkA(['#2a1a10', '#6a4a2a', '#8a6a40']); break;
+    case 'tropical': {
+      const P3 = [['#e07a98', '#c85a7a', '#f8a8c0'], ['#e8c040', '#c8a028', '#f8e080'], ['#4ac0b8', '#2a9a90', '#8ae8e0'], ['#8ac85a', '#6aa83a', '#b8e88a'], ['#f08a4a', '#d86a2a', '#f8b888']][v];
+      K.wall = ITX.smooth(pkA(P3)); K.roof = 'hip'; K.s = .58; K.roofC = RTX.tiles(pkA(['#8a3a1e', '#a84a26', '#c85a32', '#e27e4c'])); K.H = 30; K.FH = 30; K.sh = pkh(['#2a5ac8', '#e8343a', '#f0c030', '#8a3ab8', '#2a9a6a'][(v + 2) % 5]); K.frame = pkh('#ffffff'); break;
+    }
+    case 'modern': {
+      const P3 = [['#8a8e96', '#6a6e76', '#a8acb4'], ['#9a4430', '#7a3022', '#b86048'], ['#d0d2d8', '#b0b2b8', '#eceef4'], ['#5e748a', '#4a5e72', '#7a90a8'], ['#b8a888', '#9a8a6a', '#d4c4a4']][v];
+      K.wall = v === 1 ? ITX.brick(pkA(P3)) : ITX.smooth(pkA(P3)); K.roof = 'flat'; K.H = 50; K.FH = 25; K.fl = 2; K.ww = 14; K.wh = 12; K.wz = 8; K.flatC = pkA(['#5a5e66', '#6e737c']); K.glass = pkA(['#1e2e40', '#3a6a98', '#9ac8f0']); K.frame = pkh('#1e2e40'); K.dcol = pkA(['#1a1a20', '#3a3a44', '#6a6e76']); K.awn = pkh(['#d8343a', '#2a8a6a', '#2a5ac8', '#e0a020', '#3a3a40'][v]); break;
+    }
+    case 'palazzo':
+      K.wall = ITX.smooth(pkA(['#ece0c4', '#cdbf9e', '#fff6e0'])); K.roof = 'hip'; K.s = 1.1; K.o = 1; K.H = 92; K.FH = 22; K.fl = 4; K.ww = 9; K.wh = 13; K.wz = 5; K.roofC = RTX.slate(pkA(['#2e3644', '#4a5466', '#5a6678'])); K.cornice = 1; K.chim = 1; K.frame = pkh('#4a4a52'); K.dcol = pkA(['#1a1a20', '#3a2a1a', '#5a4028']); K.base2 = pkA(['#b8ac94', '#9a8e78']); break;
+    default: { // medievale
+      K.wall = ITX.plaster(pkA(['#eadfc1', '#d6c6a0', '#8a8e96', '#6e737a']), pkh('#5a3820'));
+      K.roofC = RTX.tiles(pkA(e.c ? ['#173c5a', '#24557e', '#336f9e', '#4a8cbe'] : ['#5e1e14', '#842c1c', '#a83e26', '#c85a32'])); K.chim = 1; K.H = 34; K.FH = 34;
+    }
+  }
+  return K;
+}
+// porta e finestre (lu, lz: posizione dentro il riquadro, 0 = in basso a sinistra)
+function isoDoor(K, lu, lz, w, h) {
+  const [F, Wd, Lt] = K.dcol;
+  if (K.arch && lz > h - 4) { const c = Math.abs(lu - w / 2) / (w / 2), r = (lz - (h - 4)) / 4; if (c * c + r * r > 1) return 0; }
+  if (lu < 1 || lu >= w - 1 || lz >= h - 1) return F;
+  if (K.barn) return Math.abs((lu - 1) / (w - 2) - lz / (h - 1)) < .08 || Math.abs((lu - 1) / (w - 2) - (1 - lz / (h - 1))) < .08 ? K.frame : (lu | 0) % 3 === 0 ? Wd : Lt;
+  if (K.glassDoor) return lu < 3 ? K.glass[2] : Math.abs(lu - w / 2) < .6 ? F : K.glass[1];
+  if (Math.abs(lu - (w - 3)) < 1 && Math.abs(lz - h * .45) < 1) return pkh('#e0b030');
+  return (lu | 0) % 3 === 0 ? F : lz > h - 4 ? Lt : Wd;
+}
+function isoWin(K, lu, lz, w, h) {
+  if (K.arch && lz > h - 3) { const c = Math.abs(lu - w / 2) / (w / 2), r = (lz - (h - 3)) / 3; if (c * c + r * r > 1) return 0; }
+  if (lu < 1 || lu >= w - 1 || lz < 1 || lz >= h - 1) return K.frame;
+  if (K.paper) return Math.abs(lu % 3) < .6 || Math.abs(lz % 4) < .6 ? pkh('#8a6a4a') : pkh('#f8f0dc');
+  if (K.warm) return Math.abs(lu - w / 2) < .6 || Math.abs(lz - h / 2) < .6 ? K.frame : lu < 3 && lz > h - 4 ? pkh('#fff0a0') : pkh('#ffcf50');
+  if (Math.abs(lu - w / 2) < .6 || Math.abs(lz - h / 2) < .6) return K.frame;
+  if (lu < 3 && lz > h - 4) return K.glass[2];
+  return lz > h * .7 ? K.glass[2] : K.glass[1];
+}
+// tetto: altezza nel punto (x, y) e disegno delle falde
+function isoRoof(B, K, hw, D, R) {
+  const H = K.H, o = K.o, s = K.roof === 'gy' ? Math.min(K.s, 24 / (hw + o)) : K.roof === 'hip' ? Math.min(K.s, (K.H > 60 ? 30 : 20) / (Math.min(hw, D / 2) + o)) : K.s, x0 = -hw - o, x1 = hw + o, y0 = -D - o, y1 = o;
+  const rc = (side, f) => (x, y, z) => {
+    const t = side === 0 ? y1 - y : side === 1 ? y - y0 : side === 2 ? x1 - x : x - x0, a = side < 2 ? x - x0 : y - y0;
+    const edge = t < 1.2 || (K.roof === 'gy' ? Math.abs(x) < 1 : K.roof === 'gx' ? Math.abs(y + D / 2) < 1 : false);
+    let c = K.roofC(a, t, edge, side); if (t < 1.2) c = shd(c, .7);
+    return shd(c, f);
+  };
+  if (K.roof === 'gx') {
+    B.plane(x0, -D / 2, x1, y1, H + o * s, 0, -s, rc(0, 1));
+    B.plane(x0, y0, x1, -D / 2, H + (D + o) * s, 0, s, rc(1, .8));
+    B.wallE(hw, -D, 0, H, y => H + Math.min(o - y, y + D + o) * s - .01, (u, z) => shd(K.gable ? K.gable(u, z) : K.wall(u + 300, z, 9, H), .78));
+    return H + (D / 2 + o) * s;
+  }
+  if (K.roof === 'gy') {
+    B.plane(0, y0, x1, y1, H + (hw + o) * s, -s, 0, rc(2, .84));
+    B.plane(x0, y0, 0, y1, H + (hw + o) * s, s, 0, rc(3, .96));
+    return H + (hw + o) * s;
+  }
+  if (K.roof === 'hip') {
+    const zf = (x, y) => Math.min(y1 - y, y - y0, x1 - x, x - x0);
+    const test = side => (x, y) => { const d = [y1 - y, y - y0, x1 - x, x - x0], m = Math.min(...d); return d[side] <= m + 1e-6; };
+    B.plane(x0, y0, x1, y1, H + y1 * s, 0, -s, rc(0, 1), test(0));
+    B.plane(x0, y0, x1, y1, H - y0 * s, 0, s, rc(1, .8), test(1));
+    B.plane(x0, y0, x1, y1, H + x1 * s, -s, 0, rc(2, .84), test(2));
+    B.plane(x0, y0, x1, y1, H - x0 * s, s, 0, rc(3, .96), test(3));
+    return H + Math.min(D / 2 + o, hw + o) * s;
+  }
+  // tetto piatto con il muretto intorno
+  const [F0, F1] = K.flatC, q = 1, par = 3;
+  const fl = (x, y) => hash(Math.floor(x / 3), Math.floor(y / 3), 31) > .85 ? F1 : F0;
+  B.plane(-hw - q, -D - q, hw + q, q, H, 0, 0, fl);
+  const pc = K.wall, top = shd(K.wall(5, 1, 1, H), 1.08);
+  B.wallS(q, -hw - q, hw + q, H, H + par, (u, z) => pc(u, z, H + par - z));
+  B.wallE(hw + q, -D - q, q, H, H + par, (u, z) => shd(pc(u + 200, z, H + par - z), .78));
+  B.wallS(-D - q + 2, -hw - q + 2, hw + q - 2, H, H + par, (u, z) => shd(pc(u, z, 5), .7));
+  B.wallE(-hw - q + 2, -D - q + 2, q - 2, H, H + par, (u, z) => shd(pc(u, z, 5), .6));
+  B.plane(-hw - q, q - 2, hw + q, q, H + par, 0, 0, () => top);
+  B.plane(-hw - q, -D - q, hw + q, -D - q + 2, H + par, 0, 0, () => top);
+  B.plane(hw + q - 2, -D - q, hw + q, q, H + par, 0, 0, () => top);
+  B.plane(-hw - q, -D - q, -hw - q + 2, q, H + par, 0, 0, () => top);
+  if (K.pegs) for (let x = -hw + 4; x < hw - 2; x += 9) B.box(x, -1, x + 2, 3, H - 6, H - 4, () => pkh('#5a3a1c'), () => pkh('#3a2414'), () => pkh('#7a5a30'));
+  return H + par;
+}
+function mkIsoHouse(e) {
+  const st = !e.hs || e.hs === 'eu' ? 'eu' : e.hs, Wm = e.w * HOUSE_P, hw = e.hw, D = isoHD(e), v = Math.floor(hash(e.s, 1, 3) * 5), R = rngOf(e.s + 77);
+  const K = isoHouseSpec(st, v, e), H = K.H, dX = houseDoor(e)[0] - e.x, dp = Math.round((dX + Wm / 2 - 9) / HOUSE_P);
+  const B = isoBld(-hw - K.o - 2, -D - K.o - 2, hw + K.o + 2, K.o + 4, H + Math.max(hw, D) * K.s + 30);
+  const winAt = (x, z, south) => { // finestre e porta: restituisce il colore o null
+    if (south && Math.abs(x - dX) < K.dw / 2 && z < K.dh) return isoDoor(K, x - dX + K.dw / 2, z, K.dw, K.dh);
+    for (let f = 0; f < K.fl; f++) {
+      const wz = f * K.FH + K.wz; if (z < wz || z >= wz + K.wh) continue;
+      if (south) {
+        for (let p = 0; p < e.w; p++) {
+          if (!f && p === dp) continue;
+          const cx = -Wm / 2 + p * HOUSE_P + 9, d = x - cx;
+          if (Math.abs(d) < K.ww / 2) return isoWin(K, d + K.ww / 2, z - wz, K.ww, K.wh);
+          if (K.sh && Math.abs(d) < K.ww / 2 + 3) return (z - wz) % 3 < 1 ? shd(K.sh, .7) : K.sh;
+        }
+      } else {
+        const n = D >= 36 ? 2 : 1;
+        for (let i = 0; i < n; i++) { const cy = -D + D * (i + 1) / (n + 1), d = x - cy; if (Math.abs(d) < K.ww / 2) return isoWin(K, d + K.ww / 2, z - wz, K.ww, K.wh); if (K.sh && Math.abs(d) < K.ww / 2 + 3) return K.sh; }
+      }
+    }
+    if (K.cornice && z > 4 && Math.abs(z % K.FH) < 1.2) return pkh('#b8ac94');
+    if (K.awn && south && z >= K.FH - 6 && z < K.FH - 2) return ((x + 99) >> 1) % 2 ? pkh('#ffffff') : K.awn;
+    return null;
+  };
+  const plF = K.plinth && ITX.stone(K.plinth), wallAt = (u, z, dt) => (plF && z < 5 ? plF(u, z + 1) : K.wall2 && z > H * .5 ? K.wall2(u, z, dt, H) : K.base2 && z < K.FH ? (hash(u >> 2, z >> 2, 3) > .5 ? K.base2[0] : K.base2[1]) : K.wall(u, z, dt, H));
+  // muro davanti (con la porta) e, per i tetti a capanna, il triangolo sopra
+  const gs = Math.min(K.s, 24 / (hw + K.o)), gyTop = x => K.roof === 'gy' ? H + Math.min(hw + K.o - x, x + hw + K.o) * gs - .01 : H;
+  B.wallS(0, -hw, hw, 0, gyTop, (u, z, dt) => { const x = u - hw; if (z >= H) return shd(K.gable ? K.gable(u, z) : wallAt(u + 50, z, dt), z < H + 2 ? .8 : 1); return winAt(x, z, true) ?? wallAt(u, z, dt); });
+  B.wallE(hw, -D, 0, 0, H, (u, z, dt) => shd(winAt(u - D, z, false) ?? wallAt(u + 300, z, dt), .78));
+  const top = isoRoof(B, K, hw, D, R);
+  // comignolo
+  if (K.chim && K.roof !== 'flat') {
+    const cx = Math.round(-hw * .5 + R() * hw), cy = K.roof === 'gx' ? -D / 2 - 2 : -D * .6, sz = 6;
+    const STN = pkA(['#8d929a', '#6e737a', '#a9aeb4', '#4e5158']);
+    B.box(cx, cy, cx + sz, cy + sz, H, top + 6, (u, z) => (z | 0) % 4 === 0 ? STN[1] : STN[0], (u, z) => shd((z | 0) % 4 === 0 ? STN[1] : STN[0], .78), () => STN[3]);
+    B.box(cx - 1, cy - 1, cx + sz + 1, cy + sz + 1, top + 6, top + 8, () => STN[2], () => STN[1], () => STN[3]);
+  }
+  // gradino davanti alla porta
+  B.plane(dX - K.dw / 2 - 1, 0, dX + K.dw / 2 + 1, 3, 1.5, 0, 0, () => pkh('#a9aeb4'));
+  B.wallS(3, dX - K.dw / 2 - 1, dX + K.dw / 2 + 1, 0, 1.5, () => pkh('#767b84'));
+  let c = B.done(true);
+  if (e.ru) { const ax = c.ax, ay = c.ay, zt = c.zt; c = ruinify(c, e.s); c.ax = ax; c.ay = ay; c.zt = zt; }
+  return c;
+}
+// il giocatore è dietro un edificio (pianta b, altezza ht) e lo si vedrebbe attraverso?
+function isoBehindBox(b, ht) {
+  if (P.dead || P.y > b[3] + 1 || P.x > b[2] + 1 || !(P.y < b[3] - 20 || P.x < b[0] + 2)) return false;
+  const z0 = zAt(b[0], b[3]), pz = P._iz ?? z0, X = P.x - P.y, Y = (P.x + P.y) / 2 - pz - 14;
+  const Q = [[b[0], b[1], ht], [b[2], b[1], ht], [b[2], b[1], 0], [b[2], b[3], 0], [b[0], b[3], 0], [b[0], b[3], ht]].map(([x, y, z]) => [x - y, (x + y) / 2 - z - z0]);
+  for (let i = 0; i < 6; i++) { const [ax, ay] = Q[i], [bx, by] = Q[(i + 1) % 6]; if ((bx - ax) * (Y - ay) - (by - ay) * (X - ax) < 0) return false; }
+  return true;
+}
+function drawIsoHouse(e, sx, sy) {
+  const c = ispr('ih' + e.w + (e.hs || 'eu') + (e.c ? 1 : 0) + e.s + (e.ru ? 'r' : ''), () => mkIsoHouse(e));
+  const D = isoHD(e), a = isoBehindBox([e.x - e.hw, e.y - D, e.x + e.hw, e.y], c.zt) ? .45 : 1;
+  ctx.globalAlpha = a; ctx.drawImage(c, sx - c.ax, sy - c.ay); ctx.globalAlpha = 1;
+}
+// scritte dipinte sui muri
+function isoText(txt, font) {
+  const t = C(96, 10), g = t.getContext('2d'); g.font = font || 'bold 8px monospace'; g.textBaseline = 'top'; g.fillStyle = '#fff'; g.fillText(txt, 0, 0);
+  const w = Math.min(94, Math.ceil(g.measureText(txt).width)), d = g.getImageData(0, 0, 96, 10).data;
+  return { w, at: (u, v) => u >= 0 && v >= 0 && u < w && v < 9 && d[((v | 0) * 96 + (u | 0)) * 4 + 3] > 110 };
+}
+function mkIsoShop(k) {
+  const sup = k === 'super', hw = 38, D = 28, H = 40, A = sup ? pkA(['#2a8a4a', '#f4f0e0']) : pkA(['#3a3f48', '#c8343a']);
+  const WALL = sup ? pkA(['#ece6d4', '#c8c0b0', '#f8f4e8']) : pkA(['#7a6a54', '#5a4a3a', '#8a7a64']), T = isoText(sup ? 'SUPERMERCATO' : 'ARMERIA');
+  const B = isoBld(-hw - 3, -D - 3, hw + 3, 8, H + 30);
+  const wall = sup ? ITX.smooth(WALL) : ITX.brick(WALL);
+  B.wallS(0, -hw, hw, 0, H, (u, z, dt) => {
+    const x = u - hw;
+    if (z >= H - 12 && z < H - 2 && Math.abs(x) < hw - 3) { const tu = x + T.w / 2, tv = (H - 4) - z; return T.at(tu, H - 3 - z) ? pkh('#ffffff') : z > H - 4 ? shd(A[0], 1.2) : A[0]; }
+    if (z >= H - 19 && z < H - 13) return ((x + 99) >> 2) % 2 ? A[1] : A[0];
+    if (Math.abs(x) < 7 && z < 26) return isoDoor({ dcol: pkA(['#2a1a10', sup ? '#9ad6ff' : '#5a3a20', sup ? '#c8ecff' : '#7a5030']), glassDoor: sup, glass: pkA(['#1e2e40', '#6a90b0', '#a8d0ec']), frame: pkh('#2a1a10') }, x + 7, z, 14, 26);
+    for (const cx of [-hw + 17, hw - 17]) if (Math.abs(x - cx) < 10.5 && z >= 5 && z < 21) {
+      const lu = x - cx + 10.5, lz = z - 5;
+      if (lu < 1 || lu > 20 || lz < 1 || lz > 15) return pkh('#2a3440');
+      if (sup && (lz | 0) % 5 === 2) return pkh(['#e8343a', '#f0c030', '#4ab04a', '#f08a3a', '#c86ae8'][((lu / 3) | 0) % 5]);
+      if (!sup && (lz | 0) % 4 === 1 && lu > 2 && lu < 18) return pkh('#2e3238');
+      return lu < 4 && lz > 11 ? pkh('#a8d0ec') : pkh('#6a90b0');
+    }
+    return wall(u, z, dt);
+  });
+  B.wallE(hw, -D, 0, 0, H, (u, z, dt) => shd(wall(u + 200, z, dt), .78));
+  isoRoof(B, { H, roof: 'flat', flatC: pkA(['#5a5a62', '#7a7a82']), wall: (u, z, dt) => dt < 1.5 ? pkh('#7a7a82') : pkh('#3a3a40'), o: 0, s: 0 }, hw, D);
+  B.plane(-7, 0, 7, 3, 1.5, 0, 0, () => pkh('#a8a498'));
+  return B.done(true);
+}
+function mkIsoClinic() {
+  const hw = 32, D = 30, H = 48, WALL = pkA(['#f4f4f0', '#d8d8d4', '#ffffff']), wall = ITX.smooth(WALL), RED = pkh('#d8343a');
+  const B = isoBld(-hw - 3, -D - 3, hw + 3, 8, H + 30);
+  const K = { frame: pkh('#2a4a6a'), glass: pkA(['#1e2e40', '#4a8ac0', '#bfe6ff']) };
+  const cross = (lu, lz, s) => (Math.abs(lu) < s / 2 && Math.abs(lz) < s * 1.4) || (Math.abs(lz) < s / 2 && Math.abs(lu) < s * 1.4);
+  B.wallS(0, -hw, hw, 0, H, (u, z, dt) => {
+    const x = u - hw;
+    if (z >= 22 && z < 24) return RED;
+    if (Math.abs(x) < 8 && z < 30) return isoDoor({ dcol: pkA(['#2a4a6a', '#4a8ac0', '#bfe6ff']), glassDoor: 1, glass: pkA(['#1e2e40', '#4a8ac0', '#bfe6ff']), frame: pkh('#2a4a6a') }, x + 8, z, 16, 30);
+    if (Math.abs(x) < 8 && z >= 33 && z < 47) { const lu = x, lz = z - 40; return cross(lu, lz, 4) ? RED : pkh('#ffffff'); }
+    for (const cx of [-21, 21]) for (const wz of [8, 30]) if (Math.abs(x - cx) < 6 && z >= wz && z < wz + 12) return isoWin(K, x - cx + 6, z - wz, 12, 12);
+    return wall(u, z, dt);
+  });
+  B.wallE(hw, -D, 0, 0, H, (u, z, dt) => { if (z >= 22 && z < 24) return shd(RED, .8); for (const wz of [8, 30]) if (Math.abs(u - D / 2) < 6 && z >= wz && z < wz + 12) return shd(isoWin(K, u - D / 2 + 6, z - wz, 12, 12), .85); return shd(wall(u + 200, z, dt), .78); });
+  isoRoof(B, { H, roof: 'flat', flatC: pkA(['#c8c8c4', '#b0b0ac']), wall: (u, z, dt) => dt < 1.5 ? pkh('#ffffff') : pkh('#d8d8d4'), o: 0, s: 0 }, hw, D);
+  B.plane(-14, -D + 4, 14, -4, H + .5, 0, 0, (x, y) => cross(x, (y + D / 2) * 1, 5) ? RED : 0);
+  B.plane(-9, 0, 9, 3, 1.5, 0, 0, () => pkh('#a9aeb4'));
+  return B.done(true);
+}
+function mkIsoCastle(s) {
+  const hw = 78, D = 68, H = 44, T = 22, TH = 64, STN = pkA(['#8a8a84', '#9e9e96', '#74746e', '#54544e']), MOSS = pkA(['#4a6a3a', '#5a7a44']);
+  const B = isoBld(-hw - 12, -D - 12, hw + 12, 14, TH + 60);
+  const st = (u, z) => { const c = ITX.stone(STN)(u, z); return hash(u >> 2, z >> 2, s + 41) > .9 ? MOSS[(u + z) & 1] : c; };
+  const merl = (x0, y0, x1, y1, z, along) => { // merli
+    for (let a = along ? x0 : y0; a < (along ? x1 : y1) - 2; a += 6) along ? B.box(a, y1 - 3, a + 3, y1, z, z + 5, st, (u, zz) => shd(st(u, zz), .78), () => STN[1]) : B.box(x1 - 3, a, x1, a + 3, z, z + 5, st, (u, zz) => shd(st(u, zz), .78), () => STN[1]);
+  };
+  // corpo principale con il cortile in cima
+  B.wallS(0, -hw, hw, 0, H, (u, z) => { const x = u - hw; if (Math.abs(x) < 11 && z < 36) { if (z > 30 && Math.hypot(x / 11, (z - 30) / 6) > 1) return st(u, z); return Math.abs(x) > 9 || z > 34 ? STN[3] : ((x + 11) | 0) % 3 === 0 || (z | 0) % 4 === 0 ? pkh('#2a2622') : pkh('#14100e'); } if (Math.abs(z - 26) < 4 && (Math.abs(x - 40) < 2 || Math.abs(x + 40) < 2)) return pkh('#1a1612'); return st(u, z); });
+  B.wallE(hw, -D, 0, 0, H, (u, z) => shd(Math.abs(z - 26) < 4 && Math.abs(u - D / 2) < 2 ? pkh('#1a1612') : st(u + 400, z), .78));
+  B.plane(-hw, -D, hw, 0, H, 0, 0, (x, y) => hash(Math.floor(x / 5), Math.floor(y / 5), 43) > .8 ? STN[2] : (Math.floor(x / 5) + Math.floor(y / 5)) % 2 ? STN[0] : STN[1]);
+  merl(-hw, -D, hw, 0, H, true); merl(-hw, -D, hw, 0, H, false);
+  // mastio al centro
+  B.box(-26, -D + 12, 26, -24, H, H + 30, (u, z) => Math.abs(u - 26) < 3 && Math.abs(z - H - 18) < 5 ? pkh('#1a1612') : st(u + 80, z), (u, z) => shd(st(u + 500, z), .78), (x, y) => (Math.floor(x / 5) + Math.floor(y / 5)) % 2 ? STN[2] : STN[3]);
+  merl(-26, -D + 12, 26, -24, H + 30, true); merl(-26, -D + 12, 26, -24, H + 30, false);
+  // quattro torri agli angoli
+  for (const [cx, cy] of [[-hw, -D], [hw, -D], [-hw, 0], [hw, 0]]) {
+    const x0 = cx < 0 ? -hw - 2 : hw - T + 2, y0 = cy < 0 ? -D - 2 : -T;
+    B.box(x0, y0, x0 + T, y0 + T, 0, TH, (u, z) => Math.abs(u - T / 2) < 1.5 && Math.abs(z - TH + 16) < 4 ? pkh('#1a1612') : st(u + cx, z), (u, z) => shd(st(u + cy + 900, z), .78), () => STN[3]);
+    merl(x0, y0, x0 + T, y0 + T, TH, true); merl(x0, y0, x0 + T, y0 + T, TH, false);
+  }
+  return B.done(true);
+}
+// ── monumenti in 3D ──
+// tetto a padiglione / piramide (quattro falde) sopra il rettangolo, pendenza s
+function isoHip(B, x0, y0, x1, y1, z0, s, col) {
+  const test = side => (x, y) => { const d = [y1 - y, y - y0, x1 - x, x - x0], m = Math.min(d[0], d[1], d[2], d[3]); return d[side] <= m + 1e-6; };
+  const f = [1, .8, .8, .96];
+  B.plane(x0, y0, x1, y1, z0 + y1 * s, 0, -s, (x, y, z) => shd(col(x, y, z, y1 - y, 0), f[0]), test(0));
+  B.plane(x0, y0, x1, y1, z0 - y0 * s, 0, s, (x, y, z) => shd(col(x, y, z, y - y0, 1), f[1]), test(1));
+  B.plane(x0, y0, x1, y1, z0 + x1 * s, -s, 0, (x, y, z) => shd(col(x, y, z, x1 - x, 2), f[2]), test(2));
+  B.plane(x0, y0, x1, y1, z0 - x0 * s, s, 0, (x, y, z) => shd(col(x, y, z, x - x0, 3), f[3]), test(3));
+  return z0 + Math.min(x1 - x0, y1 - y0) / 2 * s;
+}
+// cupola: mezza sfera, oppure "a cipolla" (onion = 1) come nelle chiese russe
+function isoDome(B, cx, cy, cz, r, col, onion) {
+  const ht = onion ? r * 1.8 : r, rr = z => { const q = z / ht; return onion ? r * Math.pow(1 - q, 1.2) * (1 + 2.2 * q) : r * Math.sqrt(Math.max(0, 1 - q * q)); };
+  const Vc = (cx + cy) / 2 - cz, Uc = cx - cy;
+  for (let sy = Math.floor(B.ay + Vc - ht) - 2; sy <= Math.ceil(B.ay + Vc + r) + 2; sy++)
+    for (let sx = Math.floor(B.ax + Uc - r * 1.6) - 1; sx <= Math.ceil(B.ax + Uc + r * 1.6) + 1; sx++) {
+      const u = sx + .5 - B.ax, V = sy + .5 - B.ay, a = V + u / 2 - cx, b = V - u / 2 - cy;
+      // il raggio che va verso chi guarda: (a+t, b+t, t-cz); si cerca il punto più vicino
+      const R2 = r * 1.15, t1 = Math.min(R2 - a, R2 - b, cz + ht), t0 = Math.max(-R2 - a, -R2 - b, cz);
+      for (let t = t1; t >= t0; t -= .5) {
+        const x = a + t, y = b + t, z = t - cz, w = rr(z);
+        if (x * x + y * y > w * w) continue;
+        const n = Math.hypot(x, y, z * 1.2) || 1, lit = clamp(.62 + .5 * ((-x * .35 + y * .25 + z * .9) / n), .45, 1.15);
+        B.px(sx, sy, shd(col(x, y, z), lit), cx + cy + cz + x + y + z);
+        break;
+      }
+    }
+  return cz + ht;
+}
+// pianta dei monumenti in 3D: mezza larghezza, profondità (verso nord)
+const LMD = { fort: 62, pagoda: 40, palace: 56, tower: 30, greentower: 30, pyramid: 76, church: 44, chapel: 40 };
+const lmBox = k => { const L = LM_SIZE[k] || [0, 0]; return [L[0], LMD[k] || L[1]]; };
+function mkIsoLandmark(k, s, ru) {
+  const v = Math.floor(hash(s, 7, 3) * 3), [hw, D] = lmBox(k), tall = k === 'tower' || k === 'greentower';
+  const B = isoBld(-hw - 14, -D - 14, hw + 14, 14, tall ? 190 : 130);
+  const ST = pkA(['#9c8c7a', '#b4a490', '#827464', '#4a4038']), stone = ITX.stone(ST), gold = [() => pkh('#e0b030'), () => pkh('#b08a20'), () => pkh('#ffe27a')];
+  if (tall) { // grattacielo di vetro / torre con i giardini pensili
+    const Ht = 128 + v * 10, GL = pkA([['#1e3a5a', '#3a6a98', '#8ac0e8'], ['#1a4a4a', '#2a7a78', '#8ae0d8'], ['#3a3a4a', '#5a5a72', '#a8a8c8']][v]);
+    const face = (u, z, dt, south) => {
+      if (dt < 3) return pkh('#4a4e58');
+      if (k === 'greentower' && z > 16 && (z | 0) % 16 < 4) return (z | 0) % 16 < 1 ? pkh('#5a5e66') : hash(u >> 1, z >> 1, 3) > .45 ? pkh('#3f8a38') : pkh('#5ab04a');
+      if (z < 14) { if (south && Math.abs(u - hw) < 7 && z < 12) return Math.abs(u - hw) < .6 || z > 11 ? pkh('#1e2e40') : GL[2]; return z < 2 ? pkh('#5a5e66') : (u | 0) % 5 < 1 ? pkh('#8a8e98') : GL[1]; }
+      if ((u | 0) % 6 < 1 || (z | 0) % 7 < 1) return pkh('#8a8e98');
+      if (((u + z * .6) % 46) < 7) return GL[2];
+      return hash(u / 6 | 0, z / 7 | 0, s) > .86 ? GL[2] : GL[1];
+    };
+    B.wallS(0, -hw, hw, 0, Ht, (u, z, dt) => face(u, z, dt, 1));
+    B.wallE(hw, -D, 0, 0, Ht, (u, z, dt) => shd(face(u + 7, z, dt, 0), .78));
+    B.plane(-hw, -D, hw, 0, Ht, 0, 0, (x, y) => Math.abs(x) > hw - 2 || y < -D + 2 || y > -2 ? pkh('#6a6e76') : pkh('#4a4e58'));
+    B.box(-6, -D / 2 - 5, 6, -D / 2 + 5, Ht, Ht + 8, () => pkh('#8a8e98'), () => pkh('#6a6e76'), () => pkh('#5a5e66'));
+    B.box(-1, -D / 2 - 1, 1, -D / 2 + 1, Ht + 8, Ht + 24, () => pkh('#3a3a40'), () => pkh('#2a2a30'), () => pkh('#e8343a'));
+  } else if (k === 'pyramid') {
+    const s2 = 64 / Math.min(hw, D / 2), col = (x, y, z, t, side) => {
+      if (side === 0 && Math.abs(x) < 4 && t > 6 && t < 14) return pkh('#3a2a18'); // l'entrata
+      const row = Math.floor(z / 5), a = (side < 2 ? x : y) + (row & 1) * 5;
+      if (z % 5 < 1 || ((a + 400) % 10) < 1) return pkh('#b8945a');
+      return hash(Math.floor((a + 400) / 10), row, s) > .8 ? pkh('#dcbc80') : pkh('#f0d49a');
+    };
+    isoHip(B, -hw, -D, hw, 0, 0, s2, col);
+  } else if (k === 'church' || k === 'chapel') {
+    const ch = k === 'chapel', w2 = hw - 4, H = ch ? 24 : 30, wall = ch ? ITX.smooth(pkA(['#ece8e0', '#c8c4bc', '#ffffff'])) : ITX.logs(pkA(['#6a4222', '#8a5a30', '#9a6a3a', '#3a2414']));
+    const roofC = ch ? RTX.tiles(pkA(['#6a2a14', '#8a3a1e', '#c85a32', '#e27e4c'])) : RTX.snow(pkA(['#5a3a2a', '#d8e8f4', '#f4f8fc']));
+    const win = (u, z, c) => { const d = u - c; return Math.abs(d) < 3 && z > 10 && z < 22 ? (Math.abs(d) > 2 || z > 21 ? pkh('#8a6a40') : ch ? pkh('#3a6aa8') : pkh('#ffcf50')) : null; };
+    const sl = .7, gt = x => H + Math.min(w2 + 3 - x, x + w2 + 3) * sl - .01;
+    B.wallS(0, -w2, w2, 0, gt, (u, z, dt) => z >= H ? shd(wall(u + 40, z, dt), .9) : wall(u, z, dt));
+    B.wallE(w2, -D, 0, 0, H, (u, z, dt) => shd(win(u, z, D * .3) ?? win(u, z, D * .7) ?? wall(u + 300, z, dt), .78));
+    B.plane(0, -D - 3, w2 + 3, 3, H + (w2 + 3) * sl, -sl, 0, (x, y) => { const t = w2 + 3 - x; return shd(roofC(y + D, t, t < 1.2 || x < 1), .8); });
+    B.plane(-w2 - 3, -D - 3, 0, 3, H + (w2 + 3) * sl, sl, 0, (x, y) => { const t = x + w2 + 3; return shd(roofC(y + D, t, t < 1.2 || x > -1), .96); });
+    // campanile davanti, con la porta
+    const tw = ch ? 7 : 9, tz = ch ? 50 : 58, ty0 = -tw * 2 + 2, ty1 = 2, tc = (ty0 + ty1) / 2;
+    const tS = (u, z, dt) => { const d = u - tw; if (Math.abs(d) < 5 && z < 22) return isoDoor({ dcol: pkA(['#2a1a10', ch ? '#2a6ac0' : '#5a3418', ch ? '#6a9ae8' : '#7a4a28']), arch: 1, frame: pkh('#2a1a10') }, d + 5, z, 10, 22); if (Math.abs(d) < 2.5 && z > tz - 14 && z < tz - 4) return z > tz - 6 ? pkh('#e0b030') : pkh('#2a1a10'); return ch ? (dt < 2 ? pkh('#c8c4bc') : pkh('#f4f0e8')) : wall(u, z, dt); };
+    B.box(-tw, ty0, tw, ty1, 0, tz, tS, (u, z, dt) => shd(Math.abs(u - tw) < 2.5 && z > tz - 14 && z < tz - 4 ? pkh('#2a1a10') : ch ? (dt < 2 ? pkh('#c8c4bc') : pkh('#f4f0e8')) : wall(u + 50, z, dt), .78), () => pkh('#5a4a3a'));
+    const top = ch ? isoHip(B, -tw - 1, ty0 - 1, tw + 1, ty1 + 1, tz, 1.5, (x, y, z, t) => t < 1.2 ? pkh('#8a3a1e') : (Math.floor(t / 2.5) & 1) ? pkh('#c85a32') : pkh('#e27e4c'))
+      : isoDome(B, 0, tc, tz, tw + 1, (x, y, z) => z > 13 ? pkh('#e0b030') : pkh('#2a6ad8'), 1);
+    B.box(-.8, tc - .8, .8, tc + .8, top - 2, top + 9, ...gold);
+    B.box(-3, tc - .8, 3, tc + .8, top + 4, top + 5.5, ...gold);
+  } else if (k === 'pagoda') {
+    const RC = pkA(['#4a1610', '#6a2418', '#8a3420', '#a84a2c']), rc = RTX.tiles(RC), cy = -D / 2, N = 4, o = 6, sl = .5;
+    const hs = [], ds = [], Hs = [20, 15, 14, 13];
+    for (let i = 0; i < N; i++) { hs.push(hw - 4 - i * 4); ds.push(Math.max(7, D / 2 - 4 - i * 3)); }
+    let z = 0, top = 0;
+    for (let i = 0; i < N; i++) {
+      const h2 = hs[i], d2 = ds[i], H = Hs[i];
+      const wc = (u, zz, dt, e) => (u % 9) < 2 ? pkh('#a8281e') : dt < 2 ? pkh('#3a2418') : !i && !e && Math.abs(u - h2) < 5 && zz - z < 15 ? (Math.abs(u - h2) < .6 ? pkh('#2a1a10') : pkh('#8a2a1a')) : !e && i && Math.abs(u - h2) < 4 && zz - z > 3 && zz - z < 10 ? (Math.abs(u - h2) < .6 || (zz | 0) % 3 < 1 ? pkh('#8a6a4a') : pkh('#ffe8b0')) : (zz | 0) % 5 < 1 ? pkh('#8a6a4a') : pkh('#f8f0dc');
+      B.wallS(cy + d2, -h2, h2, z, z + H, (u, zz, dt) => wc(u, zz, dt, 0));
+      B.wallE(h2, cy - d2, cy + d2, z, z + H, (u, zz, dt) => shd(wc(u, zz, dt, 1), .78));
+      if (!i) B.box(-h2 - 2, cy - d2 - 2, h2 + 2, cy + d2 + 2, -2, 2, () => pkh('#8d929a'), () => pkh('#6e737a'), () => pkh('#a9aeb4'));
+      top = isoHip(B, -h2 - o, cy - d2 - o, h2 + o, cy + d2 + o, z + H, sl, (x, y, zz, t) => t < 1.5 ? RC[3] : rc(x - y, t));
+      if (i < N - 1) z = z + H + sl * Math.min(d2 + o - ds[i + 1], h2 + o - hs[i + 1]) - 1;
+    }
+    B.box(-1.2, cy - 1.2, 1.2, cy + 1.2, top - 3, top + 14, ...gold);
+    for (let r = 0; r < 3; r++) B.box(-2.5, cy - 2.5, 2.5, cy + 2.5, top + 2 + r * 4, top + 3 + r * 4, ...gold);
+  } else if (k === 'palace') {
+    const P3 = pkA(['#dcb478', '#c89a5a', '#ecd0a0']), wall = ITX.smooth(P3), H = 34, TE = pkA(['#1a6a5a', '#2a8a74', '#4ab09a', '#8ad8c8']);
+    const win = (u, z, c) => Math.abs(u - c) < 4 && z > 12 && z < 26 && !(z > 22 && Math.hypot((u - c) / 4, (z - 22) / 4) > 1) ? (Math.abs(u - c) > 3 ? pkh('#5a3a1c') : pkh('#2a3a4a')) : null;
+    B.wallS(0, -hw, hw, 0, H, (u, z, dt) => {
+      const d = u - hw;
+      if (Math.abs(d) < 11 && z < 26 && !(z > 17 && Math.hypot(d / 11, (z - 17) / 9) > 1)) return Math.abs(d) > 9.5 || z > 25 ? pkh('#5a3a1c') : (d + 11 | 0) % 4 ? pkh('#7a4a22') : pkh('#3a2214');
+      if (z > H - 7 && z < H - 3) return ((u >> 2) & 1) ? pkh('#2a6ac0') : pkh('#ffffff');
+      for (const c of [-38, -25, 25, 38]) { const w = win(d, z, c); if (w) return w; }
+      return wall(u, z, dt);
+    });
+    B.wallE(hw, -D, 0, 0, H, (u, z, dt) => shd(z > H - 7 && z < H - 3 ? (((u >> 2) & 1) ? pkh('#2a6ac0') : pkh('#ffffff')) : win(u, z, D * .3) ?? win(u, z, D * .7) ?? wall(u + 300, z, dt), .78));
+    isoRoof(B, { H, roof: 'flat', flatC: pkA(['#c89a5a', '#b8894a']), wall: (u, z, dt) => dt < 1.5 ? P3[2] : P3[1], o: 0, s: 0 }, hw, D);
+    B.box(-14, -D / 2 - 14, 14, -D / 2 + 14, H, H + 6, wall, (u, z, dt) => shd(wall(u, z, dt), .78), null);
+    const dt = isoDome(B, 0, -D / 2, H + 6, 15, (x, y, z) => (Math.floor(Math.atan2(y, x) * 4) & 1) ? TE[1] : TE[2], 1);
+    B.box(-.7, -D / 2 - .7, .7, -D / 2 + .7, dt - 2, dt + 9, ...gold);
+    for (const mx of [-hw + 6, hw - 6]) {
+      B.box(mx - 5, -D + 2, mx + 5, -D + 12, 0, 66, (u, z, dt) => Math.abs(z - 50) < 2 ? P3[2] : wall(u, z, dt), (u, z, dt) => shd(Math.abs(z - 50) < 2 ? P3[2] : wall(u, z, dt), .78), () => P3[1]);
+      const mt = isoDome(B, mx, -D + 7, 66, 6, () => TE[1], 1);
+      B.box(mx - .5, -D + 6.5, mx + .5, -D + 7.5, mt - 1, mt + 5, ...gold);
+    }
+  } else { // forte
+    const H = 40, T = 24, TH = 60, RF = ru ? pkA(['#3a3030', '#4a4040', '#5a5050']) : pkA(['#1e3a6a', '#2e5aa0', '#4a7ac8']);
+    B.wallS(0, -hw, hw, 0, H, (u, z) => {
+      const d = u - hw;
+      if (Math.abs(d) < 10 && z < 30) { if (z > 24 && Math.hypot(d / 10, (z - 24) / 6) > 1) return stone(u, z); if (Math.abs(d) > 9) return ST[3]; return z > 20 && (d + 10 | 0) % 3 < 1 ? pkh('#3a3a40') : pkh('#1e1812'); }
+      if (Math.abs(z - 26) < 4 && (Math.abs(d - 30) < 2 || Math.abs(d + 30) < 2)) return ru ? pkh('#1a1418') : pkh('#ffd860');
+      return stone(u, z);
+    });
+    B.wallE(hw, -D, 0, 0, H, (u, z) => shd(Math.abs(z - 26) < 4 && Math.abs(u - D / 2) < 2 ? (ru ? pkh('#1a1418') : pkh('#ffd860')) : stone(u + 400, z), .78));
+    B.plane(-hw, -D, hw, 0, H, 0, 0, (x, y) => (Math.floor(x / 6) + Math.floor(y / 6)) & 1 ? ST[0] : ST[1]);
+    const mer = (u, z) => stone(u, z), merE = (u, z) => shd(stone(u, z), .78);
+    for (let a = -hw; a < hw - 2; a += 6) B.box(a, -3, a + 3, 0, H, H + 5, mer, merE, () => ST[1]);
+    for (let a = -D; a < -2; a += 6) B.box(hw - 3, a, hw, a + 3, H, H + 5, mer, merE, () => ST[1]);
+    for (const [x0, y0] of [[-hw - 2, -D - 2], [hw - T + 2, -D - 2], [-hw - 2, -T], [hw - T + 2, -T]]) {
+      B.box(x0, y0, x0 + T, y0 + T, 0, TH, (u, z) => Math.abs(u - T / 2) < 2 && Math.abs(z - TH + 14) < 4 ? (ru ? pkh('#1a1418') : pkh('#ffd860')) : stone(u + x0 + 400, z), (u, z) => shd(stone(u + y0 + 900, z), .78), () => ST[3]);
+      if (!ru) {
+        const tt = isoHip(B, x0 - 2, y0 - 2, x0 + T + 2, y0 + T + 2, TH, 1.3, (x, y, z, t) => t < 1.2 ? RF[0] : (Math.floor(t / 3) & 1) ? RF[1] : RF[2]);
+        const fx = x0 + T / 2, fy = y0 + T / 2;
+        B.box(fx - .5, fy - .5, fx + .5, fy + .5, tt - 2, tt + 10, () => pkh('#3a3a40'), () => pkh('#2a2a30'), null);
+        B.wallS(fy + .5, fx + .5, fx + 8, tt + 5, tt + 10, () => pkh('#d8343a'));
+      } else for (let a = 0; a < T; a += 5) { B.box(x0 + a, y0 + T - 3, x0 + a + 3, y0 + T, TH, TH + 4, mer, merE, () => ST[1]); B.box(x0 + T - 3, y0 + a, x0 + T, y0 + a + 3, TH, TH + 4, mer, merE, () => ST[1]); }
+    }
+  }
+  let c = B.done(true);
+  if (ru) { const ax = c.ax, ay = c.ay, zt = c.zt; c = ruinify(c, s); c.ax = ax; c.ay = ay; c.zt = zt; }
+  return c;
+}
 function isFree(x, y, r) { return !blocked(x, y, r, null); }
 // ════════════════════════════════════════════════════════════════════════════
 //  Mondo a livelli: pianure (0), colline (1), altopiani (2), montagne (3)
 // ════════════════════════════════════════════════════════════════════════════
 let elev = new Uint8Array(1), ramp = new Uint8Array(1), ELEV_SITES = [];
 const FACE = 13; // altezza in pixel della parete di roccia
+let CLIFF_S = FACE; // in 3D il giocatore arriva fino al bordo del blocco
 const elevAt = (tx, ty) => (tx < 0 || ty < 0 || tx >= MW || ty >= MH || elev.length !== MW * MH) ? 0 : elev[ty * MW + tx];
 const LVL_NAMES = ['Pianura', 'Collina', 'Altopiano', 'Montagna'];
 // grandi catene montuose della Terra [lat min, lat max, lon min, lon max]
@@ -1398,7 +2146,7 @@ function cliffPt(x, y) {
   const i = ty * MW + tx, L = elev[i];
   if (!L || ramp[i]) return false;
   const lx = x - tx * TS, ly = y - ty * TS;
-  return (ly >= TS - FACE && elevAt(tx, ty + 1) < L) || (ly < 4 && elevAt(tx, ty - 1) < L) || (lx < 4 && elevAt(tx - 1, ty) < L) || (lx >= TS - 4 && elevAt(tx + 1, ty) < L);
+  return (ly >= TS - CLIFF_S && elevAt(tx, ty + 1) < L) || (ly < 4 && elevAt(tx, ty - 1) < L) || (lx < 4 && elevAt(tx - 1, ty) < L) || (lx >= TS - 4 && elevAt(tx + 1, ty) < L);
 }
 function faceAt(x, y) { const tx = Math.floor(x / TS), ty = Math.floor(y / TS); return y - ty * TS >= TS - FACE - 1 && elevAt(tx, ty + 1) < elevAt(tx, ty); }
 function cliffNear(x, y, r) { return cliffPt(x, y) || cliffPt(x - r, y) || cliffPt(x + r, y) || cliffPt(x, y - r * .6) || cliffPt(x, y + r * .5); }
@@ -1450,6 +2198,23 @@ function elevPixel(col, k, qx, py, tx, ty, lx, ly) {
   return [R0, G0, B0];
 }
 
+// colori del terreno in base all'altezza, per la visuale 3D (le pareti si disegnano a parte)
+function elevPixelIso(col, k, qx, py, tx, ty, lx, ly) {
+  let R0 = col[0], G0 = col[1], B0 = col[2];
+  const i = ty * MW + tx, L = elev[i];
+  if (L) {
+    const Lt = elevAt((qx + Math.floor(hash(qx, py, 91) * 9) - 4) >> 4, (py + Math.floor(hash(qx, py, 92) * 9) - 4) >> 4);
+    if (Lt >= 2 && k !== PATH && k !== SNOW) { const m = Lt === 2 ? .1 : .3; R0 += (128 - R0) * m; G0 += (122 - G0) * m; B0 += (112 - B0) * m; }
+    if (Lt === 3 && L === 3 && k !== SAND && k !== PATH && vnoise(qx / 11, py / 11, seed + 17) > .58) { const s = hash(qx, py, 18) < .08 ? 212 : 238; R0 = s; G0 = s + 6; B0 = s + 12; }
+    if (!ramp[i]) { // bordo chiaro dove il blocco finisce
+      if (elevAt(tx, ty + 1) < L && ly === 15 || elevAt(tx + 1, ty) < L && lx === 15) { R0 = Math.min(255, R0 * 1.12); G0 = Math.min(255, G0 * 1.12); B0 = Math.min(255, B0 * 1.1); }
+    }
+  }
+  // ombra ai piedi dei blocchi più alti (dietro)
+  if (elevAt(tx, ty - 1) > L && ly < 4) { const f = .74 + ly * .065; R0 *= f; G0 *= f; B0 *= f; }
+  if (elevAt(tx - 1, ty) > L && lx < 4) { const f = .8 + lx * .05; R0 *= f; G0 *= f; B0 *= f; }
+  return [R0, G0, B0];
+}
 // ════════════════════════════════════════════════════════════════════════════
 //  Case nuove: baita, fattoria, casa di pietra, villa
 // ════════════════════════════════════════════════════════════════════════════
@@ -1727,7 +2492,7 @@ function blocked(x, y, r, self, ignoreWater) {
     if (e.t === 'castle') { if (x + r > e.x - 78 && x - r < e.x + 78 && y + r * .5 > e.y - 70 && y - r * .5 < e.y) return true; continue; }
     if (e.t === 'landmark') {
       if (e.k === 'fort') { if (x + r > e.x - 58 && x - r < e.x + 58 && y - r * .5 < e.y && y + r * .5 > e.y - 62) { if (Math.abs(dx) < 11 - r && dy > -38) continue; return true; } continue; }
-      const L = LM_SIZE[e.k]; if (x + r > e.x - L[0] && x - r < e.x + L[0] && y + r * .5 > e.y - L[1] && y - r * .5 < e.y) return true; continue;
+      const L = lmBox(e.k); if (x + r > e.x - L[0] && x - r < e.x + L[0] && y + r * .5 > e.y - L[1] && y - r * .5 < e.y) return true; continue;
     }
     if (e.t === 'pool') { if (x + r > e.x - e.w / 2 - 3 && x - r < e.x + e.w / 2 + 3 && y + r * .5 > e.y - e.h - 4 && y - r * .5 < e.y) return true; continue; }
     if (e.t === 'house') { if (x + r > e.x - e.hw && x - r < e.x + e.hw && y + r * .5 > e.y - 26 && y - r * .5 < e.y) return true; continue; }
@@ -1896,7 +2661,12 @@ function die() {
 
 // ─── Interazioni ──────────────────────────────────────────────────────────────
 const INTERACT = new Set(['shop', 'wire', 'jobs', 'ore', 'mon', 'trainer', 'clinic', 'car', 'tree', 'pine', 'rock', 'iron', 'bush', 'crate', 'wall', 'zombie', 'rabbit', 'well', 'fire', 'log', 'mushroom', 'crop', 'barrel', 'stall', 'animal', 'egg', 'furn', 'dog']);
-function frontPoint(dist) { const f = DIRV[P.dir]; return [P.x + f[0] * dist, P.y - 3 + f[1] * dist]; }
+// dove guarda il personaggio nel mondo (in 3D lo schermo è ruotato)
+function facing() { return isoView() && P.fx != null ? [P.fx, P.fy] : DIRV[P.dir]; }
+const facingN = () => isoView() ? P.fy != null && P.fy < -.55 : P.dir === 3;
+const scrAng = a => Math.atan2((Math.cos(a) + Math.sin(a)) / 2, Math.cos(a) - Math.sin(a));
+function faceTo(dx, dy) { const l = Math.hypot(dx, dy) || 1; P.fx = dx / l; P.fy = dy / l; const a = Math.atan2(dy, dx); P.dir = dirOfAngle(isoView() ? scrAng(a) : a); }
+function frontPoint(dist) { const f = facing(); return [P.x + f[0] * dist, P.y - 3 + f[1] * dist]; }
 function findTarget() {
   const reach = (ITEMS[P.sel]?.reach || 0) + 12;
   const [tx, ty] = frontPoint(reach * .75);
@@ -2001,7 +2771,7 @@ function action() {
     case 'shop': P.swing = 0; openShop(e); break;
     case 'well': sfx('drink'); P.water = Math.min(100, P.water + 30); texts.push({ x: P.x, y: P.y - 22, txt: '+Acqua', life: 1, col: '#9ad6ff' }); emit(ex, ey, ['#bfe6ff', '#5ab3df'], 6, 25); break;
     case 'fire': toast('Scegli la carne cruda e premi Usa vicino al falò per cuocerla'); break;
-    case 'zombie': damageZombie(e, ITEMS[it]?.dmg || 1, DIRV[P.dir]); break;
+    case 'zombie': damageZombie(e, ITEMS[it]?.dmg || 1, facing()); break;
     case 'animal':
       if (e.k === 'pecora' && e.wool) { e.wool = 0; e.regrow = time + 150; give('fibra', 3); emit(ex, ey, ['#ffffff', '#e4e0d6'], 10, 40); toast('Hai tosato la pecora: +3 fibra'); }
       else damageAnimal(e, ITEMS[it]?.dmg || 1);
@@ -2071,7 +2841,7 @@ function shoot() {
   if (!has('munizioni', need)) { toast(need > 1 ? `Servono ${need} munizioni per sparare: comprale all'Armeria` : 'Niente munizioni: comprale all\'Armeria in città'); P.cd = .4; return; }
   take('munizioni', need); sfx(P.sel);
   const g = ITEMS[P.sel], base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
-  P.aim = base; P.dir = dirOfAngle(base);
+  P.aim = base; faceTo(Math.cos(base), Math.sin(base));
   if (NET.role) netShot(base);
   if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare' : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
   for (let i = 0; i < g.pellets; i++) {
@@ -2113,7 +2883,7 @@ function useItem() {
     take(k); sfx('heal'); P.hp = Math.min(100, P.hp + d.hp);
     texts.push({ x: P.x, y: P.y - 22, txt: `+${d.hp} Salute`, life: 1, col: '#ff9a9a' });
   } else if (d.k === 'place') {
-    const f = DIRV[P.dir];
+    const f = facing();
     const tx = Math.floor((P.x + f[0] * 16) / TS), ty = Math.floor((P.y - 2 + f[1] * 16) / TS);
     const x = tx * TS + 8, y = ty * TS + 12;
     if (tileAt(tx, ty) === WATER || !isFree(x, y, 6) || Math.hypot(x - P.x, y - P.y) < 9) { toast('Non c\'è spazio qui: girati verso un punto libero'); return; }
@@ -2188,6 +2958,13 @@ function update(dt) {
     const s = Math.min(1, len) * 64 * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
     mx /= len; my /= len;
     if (P.swing <= 0) P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
+    if (isoView()) { // visuale 3D: su sullo schermo = nord-ovest nel mondo
+      const wx = mx * .5 + my, wy = my - mx * .5, wl = Math.hypot(wx, wy) || 1;
+      mx = wx / wl; my = wy / wl;
+      // vicino a una porta e vai verso su: ti aiuta a entrare (in 3D le porte sono di sbieco)
+      if (my < -.5 && !P.inside && !P.car && !P.boat) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
+      if (P.swing <= 0) { P.fx = mx; P.fy = my; }
+    }
     if (!(aimHold.id !== null || time < mouseAimT)) P.aim = Math.atan2(my, mx); // si mira nella direzione in cui ti muovi (anche in diagonale)
     if (canGo(P.x + mx * s, P.y)) P.x += mx * s; // il giocatore può entrare in acqua e nuotare
     if (canGo(P.x, P.y + my * s)) P.y += my * s;
@@ -2197,11 +2974,11 @@ function update(dt) {
   updateCar(dt);
   updateMons(dt);
   exploreTick();
-  if (P.moving && P.dir === 3 && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); }
+  if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); }
   if (P.inside) { const rm = roomOf(P.inside - 1); if (!rm || P.y > rm.oy + rm.hh - 6) exitHouse(); }
   P.cd -= dt; P.swing -= dt;
   if (holdA && !bg) action();
-  if (ITEMS[P.sel]?.k === 'gun' && !P.car && (aimHold.id !== null || time < mouseAimT)) { if (P.aimPt) P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); if (P.swing <= 0 || aimHold.id !== null) P.dir = dirOfAngle(P.aim); }
+  if (ITEMS[P.sel]?.k === 'gun' && !P.car && (aimHold.id !== null || time < mouseAimT)) { if (P.aimPt) P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); if (P.swing <= 0 || aimHold.id !== null) faceTo(Math.cos(P.aim), Math.sin(P.aim)); }
   if (aimHold.id !== null && !bg && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat) action();
 
   // entità
@@ -3021,7 +3798,7 @@ function drawHeld(x, y) {
   ctx.save();
   ctx.translate(hand[0], hand[1] - (P.moving ? Math.floor(P.anim) % 2 : 0));
   if (d.k === 'gun') {
-    const a = P.aim ?? Math.atan2(DIRV[dir][1], DIRV[dir][0]);
+    const a = P.aim != null ? isoAng(P.aim) : Math.atan2(DIRV[dir][1], DIRV[dir][0]);
     ctx.rotate(a); if (Math.cos(a) < 0) ctx.scale(1, -1);
     ctx.drawImage(ic, -2, -5, 11, 11);
   } else {
@@ -3556,15 +4333,27 @@ function exitHouse() {
   P.inside = 0; sfx('door');
   if (!rm) return;
   const [dx, dy] = houseDoor(rm.h);
-  P.x = dx; P.y = dy + 7; P.dir = 0;
+  P.x = dx; P.y = dy + 7; P.dir = 0; P.fx = 0; P.fy = 1;
   // gli zombie rimasti dentro escono con te
   for (const z of ents) if (z.t === 'zombie' && z.inside === old && !z.dun) { z.inside = 0; z.x = dx + (rnd() - .5) * 10; z.y = dy + 14; }
 }
+// la porta di una casa davanti al giocatore (in 3D): distanza in orizzontale, o null
+function doorAhead() {
+  for (let gy = Math.floor((P.y - 24) / 64); gy <= Math.floor((P.y + 4) / 64); gy++) for (let gx = Math.floor((P.x - 90) / 64); gx <= Math.floor((P.x + 90) / 64); gx++) {
+    const cell = SG.get(sgKey(gx, gy)); if (!cell) continue;
+    for (const h of cell) {
+      if (h.t !== 'house' && h.t !== 'castle') continue;
+      const [dx, dy] = houseDoor(h), ddx = dx - P.x;
+      if (Math.abs(ddx) < 16 && P.y - dy < 22 && P.y - dy > -2) return ddx;
+    }
+  }
+  return null;
+}
 function nearDoor() {
-  if (P.inside || P.dir !== 3 || P.car) return null;
+  if (P.inside || !facingN() || P.car) return null;
   for (const h of doorList()) {
     const [dx, dy] = houseDoor(h);
-    if (Math.abs(P.x - dx) < (h.t === 'castle' ? 11 : 7) && P.y - dy < 7 && P.y - dy > -2) return h;
+    if (Math.abs(P.x - dx) < (h.t === 'castle' ? 11 : 7) + (ISO ? 2 : 0) && P.y - dy < 7 && P.y - dy > -2) return h;
   }
   return null;
 }
@@ -4356,7 +5145,7 @@ function fishAction() {
     return;
   }
   if (P.inside) { toast('Qui non c\'è acqua per pescare'); return; }
-  const f = DIRV[P.dir];
+  const f = facing();
   let spot = null;
   for (const dist of [26, 20, 34, 16]) { const x = P.x + f[0] * dist, y = P.y - 2 + f[1] * dist; if (isWater(x, y)) { spot = [x, y]; break; } }
   if (!spot) { toast('Mettiti davanti all\'acqua (lago o mare), girati verso di lei e lancia'); return; }
@@ -4378,9 +5167,9 @@ function updateFish(dt) {
 function drawFishing() {
   const F = P.fish;
   if (!F) return;
-  const dir = P.dir, hx = P.x + [4, -3, 3, -5][dir] - camX, hy = P.y - 9 - camY;
+  const dir = P.dir, hx = SX(P.x, P.y) + [4, -3, 3, -5][dir], hy = SY(P.x, P.y, P._iz) - 9;
   const tip = [[hx + 3, hy - 9], [hx - 9, hy - 9], [hx + 9, hy - 9], [hx - 2, hy - 12]][dir];
-  const bob = F.bite ? 2 : Math.round(Math.sin(time * 3) * .6), bx = Math.round(F.x - camX), by = Math.round(F.y - camY) + bob;
+  const bob = F.bite ? 2 : Math.round(Math.sin(time * 3) * .6), bx = Math.round(SX(F.x, F.y)), by = Math.round(SY(F.x, F.y)) + bob;
   ctx.strokeStyle = 'rgba(235,235,225,.75)'; ctx.lineWidth = 1; ctx.beginPath();
   ctx.moveTo(tip[0] + .5, tip[1] + .5); ctx.quadraticCurveTo((tip[0] + bx) / 2, Math.max(tip[1], by) + 6, bx + .5, by - 2);
   ctx.stroke();
@@ -4417,6 +5206,10 @@ function deepAt(x, y) {
   return tiles[ty * MW + tx] === WATER && waterDist[ty * MW + tx] >= 4;
 }
 function canGo(x, y) {
+  CLIFF_S = isoView() ? 4 : FACE;
+  try { return canGo0(x, y); } finally { CLIFF_S = FACE; }
+}
+function canGo0(x, y) {
   if (P.car) return !blocked(x, y, 7, null);
   if (blocked(x, y, 4, null, true)) return false;
   if (!P.inside && !hasBoat() && deepAt(x, y) && !deepAt(P.x, P.y)) {
@@ -4430,7 +5223,7 @@ function updateSwim(dt) {
   const wet = !P.inside && !P.car && isWater(P.x, P.y), wasB = P.boat;
   P.boat = wet && hasBoat();
   if (P.boat && !wasB) { sfx('splash'); if (!P.sailed) { P.sailed = 1; toast('Sei salito sulla barca! Vai veloce sull\'acqua. Torna a riva per scendere'); } }
-  if (P.boat && P.moving && (wakeT -= dt) <= 0) { wakeT = .12; const f = DIRV[P.dir]; emit(P.x - f[0] * 14, P.y - 4 - f[1] * 10, ['#ffffff', '#d6f0fa', '#bfe6ff'], 2, 20, 1); }
+  if (P.boat && P.moving && (wakeT -= dt) <= 0) { wakeT = .12; const f = facing(); emit(P.x - f[0] * 14, P.y - 4 - f[1] * 10, ['#ffffff', '#d6f0fa', '#bfe6ff'], 2, 20, 1); }
   const was = P.swim;
   P.swim = wet && !P.boat;
   if (P.swim && !was) { sfx('splash'); emit(P.x, P.y - 4, ['#d6f0fa', '#9ad6ff', '#5ab3df'], 12, 50, 3); if (!P.swam) { P.swam = 1; toast('Stai nuotando! Gli zombie non sanno nuotare. Premi Bevi per bere'); } }
@@ -5199,7 +5992,7 @@ function styleCities(R) {
     const L = (k, ox, oy0, extra) => { const [hw, dd] = LM_SIZE[k]; let x, y, ok = false;
       for (const sx of k === 'fort' ? [0, -4, 4, -8, 8] : [0]) { if (ok) break; x = vx + (ox + sx) * TS;
       for (const dy of [0, -2, -4, 2, -6]) { y = vy + (oy0 + dy) * TS; if (isWater(x, y) || isWater(x - hw, y) || isWater(x + hw, y) || isWater(x, y - 60)) continue; if (ents.some(e => (e.t === 'house' || e.t === 'landmark' || e.t === 'clinic' || e.t === 'castle') && Math.abs(e.x - x) < hw + (e.hw || 30) + 8 && e.y > y - dd - 40 && e.y < y + (e.t === 'house' && k !== 'torii' ? 72 : 40))) continue; ok = true; break; } }
-      if (!ok) return false; ents = ents.filter(e => !(Math.abs(e.x - x) < hw + 6 && e.y < y + 8 && e.y > y - dd - 10 && ['tree', 'pine', 'rock', 'ore', 'iron', 'bush', 'log', 'mushroom', 'crate', 'lamp', 'ruin', 'mon', 'trainer'].includes(e.t))); ents.push(Object.assign({ t: 'landmark', k, x, y, s: (R() * 1e6) | 0, ru: ru ? 1 : 0, city: ci }, extra)); rebuildSolids(); return true; };
+      if (!ok) return false; ents = ents.filter(e => !(Math.abs(e.x - x) < hw + 6 && e.y < y + 8 && e.y > y - Math.max(dd, lmBox(k)[1]) - 10 && ['tree', 'pine', 'rock', 'ore', 'iron', 'bush', 'log', 'mushroom', 'crate', 'lamp', 'ruin', 'mon', 'trainer'].includes(e.t))); ents.push(Object.assign({ t: 'landmark', k, x, y, s: (R() * 1e6) | 0, ru: ru ? 1 : 0, city: ci }, extra)); rebuildSolids(); return true; };
     const clear = (ox, oy, r) => { const x = vx + ox * TS, y = vy + oy * TS; ents = ents.filter(e => !(Math.abs(e.x - x) < r && e.y < y + 20 && e.y > y - 70 && ['tree', 'pine', 'rock', 'ore', 'iron', 'bush', 'log', 'mushroom', 'crate', 'lamp'].includes(e.t))); rebuildSolids(); };
     if (st === 'medievale') { clear(0, -10, 70); if (!L('fort', 0, -10)) { const y = vy - 12 * TS; ents = ents.filter(e => !(e.t === 'house' && Math.abs(e.x - vx) < 58 + (e.hw || 30) + 8 && e.y > y - 90 && e.y < y + 72)); rebuildSolids(); L('fort', 0, -12); } }
     else if (st === 'oriente') { clear(0, -10, 40); L('pagoda', 0, -10); L('torii', 0, -5.5); for (const [ox, oy] of [[-11, -9], [11, -9], [-4, 10], [12, 12]]) add({ t: 'tree', x: vx + ox * TS, y: vy + oy * TS, hp: 6, v: (ox > 0) | 0, b: 0, a: 0, sk: 1 }, 8); }
@@ -5460,9 +6253,9 @@ function drawSigns() {
   ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
   for (const h of ents) {
     if (h.t !== 'house' || !(h.sale || h.mine)) continue;
-    const sx = Math.round(h.x - camX), sy = Math.round(h.y - camY); if (sx < -80 || sx > VW + 80 || sy < -20 || sy > VH + 40) continue;
+    const sx = Math.round(SX(h.x, h.y)), sy = Math.round(SY(h.x, h.y)); if (sx < -80 || sx > VW + 80 || sy < -20 || sy > VH + 40) continue;
     const [dx] = houseDoor(h), side = dx > h.x ? -1 : 1, s = h.mine ? spr('signMine', () => mkSign('CASA TUA', '#2a8a4a')) : spr('signSale', () => mkSign('VENDESI', '#c8343a'));
-    const hw = (h.w * HOUSE_P + 14) / 2, front = true, x = front ? Math.round(dx - camX + side * 16 - s.width / 2) : Math.round(sx + side * (hw + 2) - (side < 0 ? s.width : 0)), y = front ? sy + 16 - s.height : sy + 10 - s.height;
+    const hw = (h.w * HOUSE_P + 14) / 2, front = true, x = front ? Math.round(ISOV ? SX(dx + side * 16, h.y + 4) - s.width / 2 : dx - camX + side * 16 - s.width / 2) : Math.round(sx + side * (hw + 2) - (side < 0 ? s.width : 0)), y = front ? (ISOV ? Math.round(SY(dx + side * 16, h.y + 4)) + 2 - s.height : sy + 16 - s.height) : sy + 10 - s.height;
     ctx.drawImage(s, x, y);
     if (!h.mine && Math.hypot(P.x - dx, P.y - h.y) < 70) { const t = `${h.sale} monete`; ctx.strokeText(t, x + s.width / 2, y - 3); ctx.fillStyle = has('monete', h.sale) ? '#9ae89a' : '#ffd166'; ctx.fillText(t, x + s.width / 2, y - 3); }
   }
@@ -5858,7 +6651,7 @@ function mkBricks() {
   return outline(c);
 }
 function drawPlanted() {
-  if (P.planted && !P.inside) for (const [x, y, v] of P.planted) { const sx = Math.round(x - camX), sy = Math.round(y - camY); if (sx < -20 || sy < -20 || sx > VW + 20 || sy > VH + 20) continue; const s = spr('plant' + v, () => mkPlant(v)); ctx.drawImage(s, sx - 6, sy - 14); }
+  if (P.planted && !P.inside) for (const [x, y, v] of P.planted) { const sx = Math.round(SX(x, y)), sy = Math.round(SY(x, y)); if (sx < -20 || sy < -20 || sx > VW + 20 || sy > VH + 20) continue; const s = spr('plant' + v, () => mkPlant(v)); ctx.drawImage(s, sx - 6, sy - 14); }
 }
 function drawWork() {
   if (!P.jobs) return;
@@ -5866,12 +6659,12 @@ function drawWork() {
     if (j.type !== 'lavoro' || !j.pts || j.done >= j.n || P.inside) continue;
     if (j.k === 'cantiere') {
       const [A, B] = j.pts, bk = spr('bricks', mkBricks), st = spr('site' + Math.round(j.done / j.n * 5), () => mkSite(j.done / j.n));
-      ctx.drawImage(bk, Math.round(A[0] - camX - 10), Math.round(A[1] - camY - 12));
-      ctx.drawImage(st, Math.round(B[0] - camX - 22), Math.round(B[1] - camY - 46));
-      if (j.st % 2) { const b2 = spr('bricks', mkBricks); ctx.drawImage(b2, 0, 0, 20, 14, Math.round(P.x - camX - 6), Math.round(P.y - camY - 36), 12, 8); }
+      ctx.drawImage(bk, Math.round(SX(A[0], A[1]) - 10), Math.round(SY(A[0], A[1]) - 12));
+      ctx.drawImage(st, Math.round(SX(B[0], B[1]) - 22), Math.round(SY(B[0], B[1]) - 46));
+      if (j.st % 2) { const b2 = spr('bricks', mkBricks); ctx.drawImage(b2, 0, 0, 20, 14, Math.round(SX(P.x, P.y) - 6), Math.round(SY(P.x, P.y, P._iz) - 36), 12, 8); }
     }
     const p = workTarget(j), col = j.k === 'cantiere' ? '#ffd23b' : j.k === 'giardino' ? '#5ad06a' : '#ff5a5a';
-    let sx = p[0] - camX, sy = p[1] - camY;
+    let sx = SX(p[0], p[1]), sy = SY(p[0], p[1]);
     const on = sx > 8 && sx < VW - 8 && sy > 20 && sy < VH - 8;
     if (on) {
       const bob = Math.round(Math.sin(time * 6) * 2), y = Math.round(sy - (j.k === 'cantiere' && j.st % 2 ? 52 : 26) + bob), x = Math.round(sx);
@@ -5894,7 +6687,7 @@ function petTick(dt) {
   const m = petMon();
   if (!m || P.car || P.boat || P.swim) { PET.on = false; petShots = petShots.filter(s => (s.life -= dt) > 0); return; }
   if (!PET.on || PET.inside !== (P.inside || 0) || Math.hypot(PET.x - P.x, PET.y - P.y) > 220) { PET.on = true; PET.inside = P.inside || 0; PET.x = P.x - 14; PET.y = P.y + 4; }
-  const f = DIRV[P.dir], gx = P.x - f[0] * 16 + (f[1] ? 14 : 0), gy = P.y - f[1] * 12 + 3, dx = gx - PET.x, dy = gy - PET.y, d = Math.hypot(dx, dy);
+  const f = facing(), gx = P.x - f[0] * 16 + (f[1] ? 14 : 0), gy = P.y - f[1] * 12 + 3, dx = gx - PET.x, dy = gy - PET.y, d = Math.hypot(dx, dy);
   if (d > 4) { const sp = Math.min(d * 4, 120) * dt; const nx = PET.x + dx / d * sp, ny = PET.y + dy / d * sp; if (!blocked(nx, ny, 3, null) || d > 60) { PET.x = nx; PET.y = ny; } PET.anim += dt * 6; if (Math.abs(dx) > 1) PET.face = dx < 0 ? -1 : 1; }
   // attacca gli zombie vicini
   PET.cd -= dt;
@@ -5923,7 +6716,7 @@ function drawPet(sx, sy) {
   ctx.drawImage(s, Math.round(sx) - 14, Math.round(sy) - 27 + hop);
 }
 function drawPetShots() {
-  for (const s of petShots) { const x = Math.round(s.x - camX), y = Math.round(s.y - camY); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
+  for (const s of petShots) { const x = Math.round(ISOV ? SX(s.x, s.y + 10) : s.x - camX), y = Math.round(ISOV ? SY(s.x, s.y + 10) - 10 : s.y - camY); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = s.col; ctx.beginPath(); ctx.arc(x, y, 2.2, 0, Math.PI * 2); ctx.fill(); }
 }
 
 // ── Il giorno ──
@@ -5969,6 +6762,10 @@ function sleepBed() {
 
 function drawLandmark(e, sx, sy) {
   if (e.k === 'stairs') return;
+  if (ISOV && e.k !== 'torii') {
+    const c = ispr('ilm' + e.k + e.s + (e.ru ? 'r' : ''), () => mkIsoLandmark(e.k, e.s, e.ru)), [hw, D] = lmBox(e.k);
+    ctx.globalAlpha = isoBehindBox([e.x - hw, e.y - D, e.x + hw, e.y], c.zt) ? .45 : 1; ctx.drawImage(c, sx - c.ax, sy - c.ay); ctx.globalAlpha = 1; return;
+  }
   const s = spr('lm' + e.k + e.s + (e.ru ? 'r' : ''), () => mkLandmark(e.k, e.s, e.ru));
   let a = 1; const [hw] = LM_SIZE[e.k];
   if (P.y < e.y - 20 && P.y > e.y - s.height + 10 && Math.abs(P.x - e.x) < Math.max(hw, 20) + 6) a = .5;
@@ -6147,6 +6944,12 @@ function drawRabbit(x, y, e) {
   g.drawImage(s, x - (s.width >> 1), yy - s.height + 2);
   g.globalAlpha = 1;
 }
+// in 3D: il giocatore è dietro questa cosa e ne viene coperto?
+function isoBehind(e, hw, h) {
+  if (P.dead || P.x + P.y >= e.x + e.y) return false;
+  const pz = P._iz ?? 0, ez = e._iz ?? zAt(e.x, e.y), dx = (P.x - P.y) - (e.x - e.y), dy = ((P.x + P.y) / 2 - pz) - ((e.x + e.y) / 2 - ez);
+  return Math.abs(dx) < hw && dy < 4 && dy > -h;
+}
 function drawEnt(e) {
   const sx = Math.round(e.x - camX), sy = Math.round(e.y - camY);
   if (e.t === 'car') { drawCarEnt(e); return; }
@@ -6155,6 +6958,12 @@ function drawEnt(e) {
   if (e.t === 'pool') { drawPool(e, sx, sy); return; }
   if (e.t === 'pet') { drawPet(sx, sy); return; }
   if (e.t === 'drop') { drawDrop(e, sx, sy); return; }
+  if (ISOV && (e.t === 'house' || e.t === 'shop' || e.t === 'clinic' || e.t === 'castle')) {
+    if (e.t === 'house') { drawIsoHouse(e, sx, sy); return; }
+    const c = e.t === 'shop' ? ispr('ishop' + e.k, () => mkIsoShop(e.k)) : e.t === 'clinic' ? ispr('iclinic', mkIsoClinic) : ispr('icastle' + e.s, () => mkIsoCastle(e.s));
+    const bx = ISO_BOX[e.t](e), a = isoBehindBox([e.x - bx[0], e.y - bx[1], e.x + bx[0], e.y], c.zt) ? .45 : 1;
+    ctx.globalAlpha = a; ctx.drawImage(c, sx - c.ax, sy - c.ay); ctx.globalAlpha = 1; return;
+  }
   if (e.t === 'clinic') { const c = spr('clinic2', mkClinic); ctx.drawImage(c, sx - 32, sy - 64); return; }
   if (e.t === 'rplayer') { drawRemote(e); return; }
   if (e.t === 'player') {
@@ -6195,9 +7004,12 @@ function drawEnt(e) {
   if (!s) return;
   const wig = e.hitT > 0 ? Math.round(Math.sin(e.hitT * 70)) : 0;
   let a = 1;
+  if (ISOV) { if ((e.t === 'tree' || e.t === 'pine') && !e.stump && isoBehind(e, 15, 48)) a = .5; }
+  else {
   if ((e.t === 'tree' || e.t === 'pine') && !e.stump && P.y < e.y - 1 && P.y > e.y - 52 && Math.abs(P.x - e.x) < 18) a = .5;
   if (e.t === 'castle' && P.y < e.y - 30 && P.y > e.y - 140 && Math.abs(P.x - e.x) < 82) a = .45;
   if (e.t === 'house' && P.y < e.y - 24 && P.y > e.y - s.height + 8 && Math.abs(P.x - e.x) < e.hw + 6) a = .45;
+  }
   ctx.globalAlpha = a;
   const x0 = sx - (s.width >> 1) + wig, y0 = sy - s.height + 2;
   if (s.cut) { // la chioma ondeggia piano col vento, il tronco resta fermo
@@ -6227,18 +7039,28 @@ const SHW = { drop: 0, pet: 11, shop: 74, wire: 0, jobs: 26, ore: 16, snowman: 1
 function render() {
   const sh = shakeT > 0 ? 2 : 0;
   const room = P.inside ? roomOf(P.inside - 1) : null;
+  ISOV = false;
   if (room) {
     camX = Math.round((room.w > VW ? clamp(P.x - VW / 2, room.ox - 10, room.ox + room.w + 10 - VW) : room.ox + room.w / 2 - VW / 2) + (rnd() - .5) * sh);
     camY = Math.round((room.hh > VH - 20 ? clamp(P.y - 10 - VH / 2, room.oy - 10, room.oy + room.hh + 20 - VH) : room.oy + room.hh / 2 - VH / 2) + (rnd() - .5) * sh);
     ctx.fillStyle = '#120c0a'; ctx.fillRect(0, 0, VW, VH);
     ctx.drawImage(roomCanvas(room), room.ox - camX, room.oy - camY);
+  } else if (ISO) {
+    ISOV = true;
+    const pz = P._iz ?? zAt(P.x, P.y);
+    icx = Math.round(P.x - P.y - VW / 2 + (rnd() - .5) * sh);
+    icy = Math.round((P.x + P.y) / 2 - pz - 12 - VH / 2 + (rnd() - .5) * sh);
+    drawIsoGround();
   } else {
     camX = Math.round(clamp(P.x - VW / 2, 0, WPX - VW) + (rnd() - .5) * sh);
     camY = Math.round(clamp(P.y - 10 - VH / 2, 0, WPY - VH) + (rnd() - .5) * sh);
     drawGround();
   }
+  let tx0, ty0, tx1, ty1, vis;
+  if (ISOV) ({ tx0, ty0, tx1, ty1, vis } = isoWorld());
+  else {
   // luccichii sull'acqua
-  const tx0 = Math.floor(camX / TS), ty0 = Math.floor(camY / TS), tx1 = Math.ceil((camX + VW) / TS), ty1 = Math.ceil((camY + VH) / TS);
+  tx0 = Math.floor(camX / TS); ty0 = Math.floor(camY / TS); tx1 = Math.ceil((camX + VW) / TS); ty1 = Math.ceil((camY + VH) / TS);
   ctx.fillStyle = 'rgba(255,255,255,.45)';
   for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
     if (tileAt(tx, ty) !== WATER || tx < 0 || ty < 0) continue;
@@ -6254,7 +7076,7 @@ function render() {
     ctx.drawImage(fr, sx - 4, d.y - camY - fr.height + 1);
   }
   // entità visibili ordinate per profondità (y)
-  const vis = [];
+  vis = [];
   for (const e of ents) {
     if (e.hidden) continue;
     const sx = e.x - camX, sy = e.y - camY;
@@ -6266,7 +7088,7 @@ function render() {
   if (NET.role) netVis(vis);
   if (PET.on && petMon() && PET.inside === (P.inside || 0)) vis.push({ t: 'pet', x: PET.x, y: PET.y });
   for (const e of vis) {
-    const w = e.t === 'rplayer' ? e.sw : e.t === 'player' && P.dead ? 0 : e.t === 'house' || e.t === 'castle' || e.t === 'torch' || e.t === 'trap' ? 0 : e.t === 'animal' ? ANIMALS[e.k].shw : e.stump ? 11 : e.k === 'bruto' || e.k === 're' ? 18 : e.k === 'esplosivo' ? 16 : e.t === 'player' && (P.swim || P.boat) ? 0 : e.t === 'player' && P.car ? 24 : SHW[e.t];
+    const w = shadowW(e);
     if (!w) continue;
     const s = shadow(w);
     ctx.drawImage(s, Math.round(e.x - camX - w / 2), Math.round(e.y - camY - s.height / 2));
@@ -6275,6 +7097,7 @@ function render() {
   vis.sort((a, b) => sk(a) - sk(b));
   drawPlanted();
   for (const e of vis) drawEnt(e);
+  }
   if (NET.role) netTags(vis);
   drawWorldFx();
   drawSigns(); drawWork(); drawPetShots();
@@ -6282,7 +7105,8 @@ function render() {
   if (darkness() < .3) for (let ty = Math.max(0, ty0); ty <= Math.min(MH - 1, ty1); ty++) for (let tx = Math.max(0, tx0); tx <= Math.min(MW - 1, tx1); tx++) {
     const h = hash(tx, ty, 71);
     if (h > .022 || tiles[ty * MW + tx] !== GRASS) continue;
-    const bx = Math.round(tx * TS + 8 + Math.sin(time * .8 + h * 400) * 14 - camX), by = Math.round(ty * TS + 2 + Math.cos(time * .6 + h * 300) * 9 - camY);
+    const wx = tx * TS + 8 + Math.sin(time * .8 + h * 400) * 14, wy = ty * TS + 2 + Math.cos(time * .6 + h * 300) * 9, bx = Math.round(SX(wx, wy)), by = Math.round(SY(wx, wy) - (ISOV ? 9 : 0));
+    if (bx < -4 || by < -4 || bx > VW + 4 || by > VH + 4) continue;
     const col = ['#f4f1e6', '#f2d24b', '#ec7a96', '#9ad0f0', '#ff9a3a'][Math.floor(h * 1e4) % 5];
     if (Math.floor(time * 9 + h * 100) % 2) { px(ctx, bx - 2, by, col, 2, 2); px(ctx, bx + 1, by, col, 2, 2); } else { px(ctx, bx - 1, by, col, 1, 2); px(ctx, bx + 1, by, col, 1, 2); }
     px(ctx, bx, by, '#3a2a20', 1, 2);
@@ -6292,14 +7116,14 @@ function render() {
   for (const b of bullets) drawBullet(b);
   drawCrosshair();
   for (const a of acid) {
-    const ax = Math.round(a.x - camX), ay = Math.round(a.y - camY);
+    const ax = Math.round(SX(a.x, a.y)), ay = Math.round(SY(a.x, a.y));
     px(ctx, ax - 1, ay, 'rgba(10,20,10,.3)', 3, 1);
     px(ctx, ax - 3 - Math.sign(a.vx), ay - 9 - Math.sign(a.vy), '#5a8a2a', 2, 2);
     px(ctx, ax - 2, ay - 11, '#2a4a10', 5, 4); px(ctx, ax - 1, ay - 11, '#9aff3a', 3, 3); px(ctx, ax - 1, ay - 11, '#e8ffc0');
   }
-  for (const p of parts) { const X = Math.round(p.x - camX), Y = Math.round(p.y - p.z - camY); if (p.pf) { const q = Math.min(1, p.life * 2); ctx.globalAlpha = q; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(X, Y, 1.5 + (1 - q) * 3.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } else if (p.st) { const r = p.life > .35 ? 2 : 1; px(ctx, X - r, Y, p.col, r * 2 + 1, 1); px(ctx, X, Y - r, p.col, 1, r * 2 + 1); } else px(ctx, X, Y, p.col, p.fl ? 1 : 2, p.fl ? 1 : 2); }
+  for (const p of parts) { const X = Math.round(ISOV ? SX(p.x, p.y + 8) : p.x - camX), Y = Math.round(ISOV ? SY(p.x, p.y + 8) - 8 - p.z : p.y - p.z - camY); if (p.pf) { const q = Math.min(1, p.life * 2); ctx.globalAlpha = q; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(X, Y, 1.5 + (1 - q) * 3.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } else if (p.st) { const r = p.life > .35 ? 2 : 1; px(ctx, X - r, Y, p.col, r * 2 + 1, 1); px(ctx, X, Y - r, p.col, 1, r * 2 + 1); } else px(ctx, X, Y, p.col, p.fl ? 1 : 2, p.fl ? 1 : 2); }
   ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
-  for (const t of texts) { ctx.globalAlpha = Math.min(1, t.life * 2); const x = Math.round(t.x - camX), y = Math.round(t.y - camY); ctx.strokeText(t.txt, x, y); ctx.fillStyle = t.col; ctx.fillText(t.txt, x, y); }
+  for (const t of texts) { ctx.globalAlpha = Math.min(1, t.life * 2); if (t.y0 == null) t.y0 = t.y; const x = Math.round(ISOV ? SX(t.x, t.y0 + 24) : t.x - camX), y = Math.round(ISOV ? SY(t.x, t.y0 + 24) - 24 - (t.y0 - t.y) : t.y - camY); ctx.strokeText(t.txt, x, y); ctx.fillStyle = t.col; ctx.fillText(t.txt, x, y); }
   ctx.globalAlpha = 1;
   const dk = room && room.dun ? .9 : darkness();
   // ombre delle nuvole che passano
@@ -6307,7 +7131,7 @@ function render() {
     ctx.globalAlpha = .1 * (1 - dk * 2);
     for (let i = 0; i < 9; i++) {
       const span = WPX + 400, cx = ((hash(i, 1, 9) * span + time * (5 + i % 3 * 2)) % span) - 200, cy = hash(i, 2, 9) * WPY;
-      const sx = Math.round(cx - camX), sy = Math.round(cy - camY);
+      const sx = Math.round(SX(cx, cy)), sy = Math.round(ISOV ? SY(cx, cy, 0) : cy - camY);
       if (sx > -130 && sx < VW + 10 && sy > -60 && sy < VH + 10) ctx.drawImage(CLOUD, sx, sy);
     }
     ctx.globalAlpha = 1;
@@ -6321,16 +7145,17 @@ function render() {
     const bm = bloodMoon() && !room;
     lg.fillStyle = bm ? `rgba(34,4,10,${dk * .95})` : `rgba(6,10,32,${dk * (P.inside && !(room && room.dun) ? .6 : 1)})`; lg.fillRect(0, 0, VW, VH);
     lg.globalCompositeOperation = 'destination-out';
-    const L = [[P.x, P.y - 8, room && room.dun ? 66 : 52]];
-    if (NET.role) for (const r of NET.peers.values()) if (r.slot != null && r.st && (r.st.p[5] || 0) === (P.inside || 0)) L.push([r.x, r.y - 8, 46]);
-    for (const e of ents) if (e.t === 'fire') L.push([e.x, e.y - 6, 96 + Math.sin(time * 9 + e.x) * 4]);
-    else if (e.t === 'lamp' && !e.off) L.push([e.x, e.y - 32, 70]);
-    else if (e.t === 'pool') L.push([e.x, e.y - 16, 64]);
-    else if (e.t === 'torch') L.push([e.x, e.y - 12, 92 + Math.sin(time * 8 + e.x) * 4]);
-    else if (e.t === 'furn' && e.k === 'camino') L.push([e.x, e.y - 8, 110]);
-    else if (e.t === 'zombie' && (e.k || 'base') === 'base' && e.zv === 3) L.push([e.x, e.y - 22, 30]);
-    for (const [x, y, r] of L) {
-      const lx = x - camX, ly = y - camY;
+    const L = [[P.x, P.y, room && room.dun ? 66 : 52, 8]];
+    if (NET.role) for (const r of NET.peers.values()) if (r.slot != null && r.st && (r.st.p[5] || 0) === (P.inside || 0)) L.push([r.x, r.y, 46, 8]);
+    for (const e of ents) if (e.t === 'fire') L.push([e.x, e.y, 96 + Math.sin(time * 9 + e.x) * 4, 6]);
+    else if (e.t === 'lamp' && !e.off) L.push([e.x, e.y, 70, 32]);
+    else if (e.t === 'pool') L.push([e.x, e.y, 64, 16]);
+    else if (e.t === 'torch') L.push([e.x, e.y, 92 + Math.sin(time * 8 + e.x) * 4, 12]);
+    else if (e.t === 'furn' && e.k === 'camino') L.push([e.x, e.y, 110, 8]);
+    else if (e.t === 'zombie' && (e.k || 'base') === 'base' && e.zv === 3) L.push([e.x, e.y, 30, 22]);
+    for (const [x, y, r, hh] of L) {
+      if (ISOV && x < 0) continue;
+      const lx = SX(x, y), ly = SY(x, y) - hh;
       if (lx < -r || ly < -r || lx > VW + r || ly > VH + r) continue;
       const gr = lg.createRadialGradient(lx, ly, 0, lx, ly, r);
       gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(.55, 'rgba(0,0,0,.75)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
@@ -6340,21 +7165,21 @@ function render() {
     if (bm) { ctx.fillStyle = `rgba(190,20,30,${.17 * Math.min(1, dk / .6)})`; ctx.fillRect(0, 0, VW, VH); }
     ctx.globalCompositeOperation = 'lighter';
     for (const e of ents) if (e.t === 'fire') {
-      const lx = e.x - camX, ly = e.y - 6 - camY, r = 70;
+      const lx = SX(e.x, e.y), ly = SY(e.x, e.y) - 6, r = 70;
       if (lx < -r || ly < -r || lx > VW + r || ly > VH + r) continue;
       const gr = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
       gr.addColorStop(0, `rgba(255,140,40,${.32 * dk})`); gr.addColorStop(1, 'rgba(255,140,40,0)');
       ctx.fillStyle = gr; ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
     }
     for (const e of ents) if (e.t === 'torch') {
-      const lx = e.x - camX, ly = e.y - 12 - camY, r = 64;
+      const lx = SX(e.x, e.y), ly = SY(e.x, e.y) - 12, r = 64;
       if (lx < -r || ly < -r || lx > VW + r || ly > VH + r) continue;
       const gr = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
       gr.addColorStop(0, 'rgba(255,130,40,.28)'); gr.addColorStop(1, 'rgba(255,130,40,0)');
       ctx.fillStyle = gr; ctx.fillRect(lx - r, ly - r, r * 2, r * 2);
     }
     for (const e of ents) if (e.t === 'lamp' && !e.off) {
-      const lx = e.x - camX, ly = e.y - 32 - camY, r = 44;
+      const lx = SX(e.x, e.y), ly = SY(e.x, e.y) - 32, r = 44;
       if (lx < -r || ly < -r || lx > VW + r || ly > VH + r) continue;
       const gr = ctx.createRadialGradient(lx, ly, 0, lx, ly, r);
       gr.addColorStop(0, `rgba(255,210,110,${.3 * dk})`); gr.addColorStop(1, 'rgba(255,210,110,0)');
@@ -6366,14 +7191,17 @@ function render() {
       if (h > .06 || (k !== GRASS && k !== FOREST)) continue;
       const a = Math.sin(time * 2 + h * 300);
       if (a < .2) continue;
-      const fx = Math.round(tx * TS + 8 + Math.sin(time * .7 + h * 200) * 8 - camX), fy = Math.round(ty * TS + 2 + Math.cos(time * .9 + h * 130) * 6 - camY);
+      const wx = tx * TS + 8 + Math.sin(time * .7 + h * 200) * 8, wy = ty * TS + 2 + Math.cos(time * .9 + h * 130) * 6, fx = Math.round(SX(wx, wy)), fy = Math.round(SY(wx, wy) - (ISOV ? 7 : 0));
+      if (fx < -3 || fy < -3 || fx > VW + 3 || fy > VH + 3) continue;
       ctx.fillStyle = `rgba(200,255,110,${a * dk * .35})`; ctx.fillRect(fx - 1, fy - 1, 3, 3);
       ctx.fillStyle = `rgba(230,255,160,${a * dk})`; ctx.fillRect(fx, fy, 1, 1);
     }
     ctx.globalCompositeOperation = 'source-over';
     // occhi degli zombie nel buio (vedi sotto)
     for (const e of ents) if (e.t === 'zombie') {
-      const sx = Math.round(e.x - camX), sy = Math.round(e.y - camY);
+      if (e.hidden) continue;
+      const sx = Math.round(SX(e.x, e.y)), sy = Math.round(ISOV ? SY(e.x, e.y, e._iz) : e.y - camY);
+      if (sx < -10 || sy < -40 || sx > VW + 10 || sy > VH + 10) continue;
       const kind = e.k || 'base', ey = sy + ({ sputatore: -17, esplosivo: -20, bruto: -21, re: -22 }[kind] || -18);
       const col = kind === 'corridore' ? '#ffd23b' : kind === 'sputatore' ? '#e8ff5a' : kind === 'scheletro' ? '#7ae0ff' : '#ff5050';
       if (e.dir === 0) { px(ctx, sx - 4, ey, col, 2, 1); px(ctx, sx + 2, ey, col, 2, 1); }
@@ -6393,7 +7221,7 @@ function drawDoorHints() {
     const [dx, dy] = houseDoor(h), d = Math.hypot(P.x - dx, P.y - dy);
     if (d > 70) continue;
     const a = d < 30 ? 1 : (70 - d) / 40, bob = Math.round(Math.sin(time * 5) * 2);
-    const sx = Math.round(dx - camX), sy = Math.round(dy - camY) - 42 + bob;
+    const sx = Math.round(SX(dx, dy)), sy = Math.round(SY(dx, dy)) - (ISOV ? 50 : 42) + bob;
     ctx.globalAlpha = a;
     for (let i = 0; i < 6; i++) px(ctx, sx - 5 + i, sy - 1 + i, '#1a110a', 11 - i * 2, 2); // contorno
     for (let i = 0; i < 5; i++) px(ctx, sx - 4 + i, sy + i, i ? '#ffd166' : '#fff1b8', 9 - i * 2, 1);
@@ -6593,6 +7421,7 @@ addEventListener('keydown', e => {
     else if (k === '+' || k === '=') setZoom(1);
     else if (k === '-') setZoom(-1);
     else if (k === 'm') { setAudio(!AU.on); toast('Suoni: ' + (AU.on ? 'sì' : 'no')); }
+    else if (k === 'v') { setView(!ISO); toast('Visuale: ' + (ISO ? '3D' : 'dall\'alto')); }
     else if (k === 'escape' && sayOpen()) toggleSay(false);
     else if (k === 'escape' || k === 'p') pauseGame();
     else if (/^[1-8]$/.test(k)) { const it = (P.slots || [])[+k - 1]; if (it) { P.sel = it; hudDirty = true; } }
@@ -7418,7 +8247,8 @@ function drawWorldFx() {
   // foglie e petali che cadono dagli alberi
   for (const e of ents) {
     if (e.t !== 'tree' || e.stump || e.hidden) continue;
-    const sx = e.x - camX, sy = e.y - camY; if (sx < -20 || sx > VW + 20 || sy < -10 || sy > VH + 40) continue;
+    if (ISOV && e.x < 0) continue;
+    const sx = SX(e.x, e.y), sy = SY(e.x, e.y); if (sx < -20 || sx > VW + 20 || sy < -10 || sy > VH + 40) continue;
     const h = hash(e.x, e.y, 33); if (h > .45) continue;
     for (let j = 0; j < (e.sk ? 2 : 1); j++) {
       const ph = (time * (.18 + h * .1) + h * 7 + j * .5) % 1, fx = Math.round(sx + (h - .5) * 16 + Math.sin(ph * 12 + h * 9) * 5 + ph * 8), fy = Math.round(sy - 30 + ph * 32);
@@ -7602,7 +8432,7 @@ const aimHold = { id: null };
 let mouseAimT = -1;
 const dirOfAngle = a => { const c = Math.cos(a), s2 = Math.sin(a); return Math.abs(c) > Math.abs(s2) ? (c < 0 ? 1 : 2) : (s2 < 0 ? 3 : 0); };
 function aimAngle() {
-  let a = P.aim ?? Math.atan2(DIRV[P.dir][1], DIRV[P.dir][0]);
+  let a = P.aim ?? Math.atan2(facing()[1], facing()[0]);
   if (aimHold.id !== null || time < mouseAimT) return a; // mira scelta col dito o col mouse: precisa
   // aiuto alla mira: se un nemico è quasi nella direzione giusta, il colpo va verso di lui
   let best = null, bd = .4;
@@ -7618,15 +8448,19 @@ function aimAngle() {
 }
 function drawCrosshair() {
   if (ITEMS[P.sel]?.k !== 'gun' || P.car || P.swim || P.boat || state !== 'play') return;
-  const a = P.aim ?? Math.atan2(DIRV[P.dir][1], DIRV[P.dir][0]);
+  const a = P.aim ?? Math.atan2(facing()[1], facing()[0]);
   const far = (aimHold.id !== null || time < mouseAimT) && P.aimPt ? Math.min(150, Math.hypot(P.aimPt[0] - P.x, P.aimPt[1] - (P.y - 9))) : 40;
-  const x = Math.round(P.x + Math.cos(a) * far - camX), y = Math.round(P.y - 9 + Math.sin(a) * far - camY);
+  const ax = P.x + Math.cos(a) * far, ay = P.y + Math.sin(a) * far, x = Math.round(SX(ax, ay)), y = Math.round(ISOV ? SY(ax, ay, P._iz) - 9 : ay - 9 - camY);
   ctx.globalAlpha = .85;
   for (const [c, o] of [['#1a110a', 1], ['#ffffff', 0]]) { px(ctx, x - 4 + o, y + o, c, 3, 1); px(ctx, x + 2 + o, y + o, c, 3, 1); px(ctx, x + o, y - 4 + o, c, 1, 3); px(ctx, x + o, y + 2 + o, c, 1, 3); }
   px(ctx, x, y, '#e8343a');
   ctx.globalAlpha = 1;
 }
-function screenToWorld(cx, cy) { const r = cv.getBoundingClientRect(); return [camX + (cx - r.left) / scale, camY + (cy - r.top) / scale]; }
+function screenToWorld(cx, cy) {
+  const r = cv.getBoundingClientRect();
+  if (ISOV && !P.inside) { const u = (cx - r.left) / scale + icx, v = (cy - r.top) / scale + icy + (P._iz ?? zAt(P.x, P.y)) + 9; return [v + u / 2, v - u / 2 - 9]; }
+  return [camX + (cx - r.left) / scale, camY + (cy - r.top) / scale];
+}
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || ITEMS[P.sel]?.k !== 'gun' || P.car) return;
   if (e.pointerType === 'touch' && e.clientX <= innerWidth * .6) return; // a sinistra c'è la levetta
@@ -7642,7 +8476,7 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if 
 // computer: clic per colpire, tasto destro per usare, rotella per lo zoom
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'mouse' || e.button !== 0 || state !== 'play' || P.car || ITEMS[P.sel]?.k === 'gun') return;
-  const [wx, wy] = screenToWorld(e.clientX, e.clientY); P.dir = dirOfAngle(Math.atan2(wy - (P.y - 6), wx - P.x));
+  const [wx, wy] = screenToWorld(e.clientX, e.clientY); faceTo(wx - P.x, wy - (P.y - 6));
   action(); holdA = true;
 });
 addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && e.button === 0 && !keys.has(' ') && !keys.has('j')) holdA = false; });
@@ -7685,6 +8519,14 @@ $('zoomOut').onclick = () => setZoom(-1);
 $('zmOut').onclick = () => setZoom(-1);
 $('zmIn').onclick = () => setZoom(1);
 $('soundBtn').onclick = () => { audioInit(); setAudio(!AU.on); if (AU.on) sfx('pickup'); };
+// visuale 3D (a rombi) oppure quella di prima, vista dall'alto
+function setView(iso) {
+  ISO = iso; P && (P._iz = null);
+  try { localStorage.setItem('ur-view', iso ? '3d' : 'classic'); } catch (e) { /* ignora */ }
+  $('viewBtn').textContent = 'Visuale: ' + (iso ? '3D' : 'dall\'alto');
+}
+$('viewBtn').onclick = () => { setView(!ISO); sfx('pickup'); };
+setView(ISO);
 setAudio(AU.on);
 $('zoomIn').onclick = () => setZoom(1);
 resize();
@@ -7835,7 +8677,7 @@ function blast(x, y, r, dmg) {
   for (const z of [...ents]) if (z.t === 'zombie' && !z.boom && (z.inside || 0) === (P.inside || 0)) { const d = Math.hypot(z.x - x, z.y - y); if (d < r) damageZombie(z, Math.max(1, Math.round(dmg * (1 - d / r * .6))), [Math.sign(z.x - x), Math.sign(z.y - y)]); }
 }
 function drawBullet(b) {
-  const l = Math.hypot(b.vx, b.vy) || 1, ux = b.vx / l, uy = b.vy / l, bx = b.x - camX, by = b.y - camY - 9;
+  const l = Math.hypot(b.vx, b.vy) || 1, sa = isoAng(Math.atan2(b.vy, b.vx)), ux = ISOV ? Math.cos(sa) : b.vx / l, uy = ISOV ? Math.sin(sa) : b.vy / l, bx = SX(b.x, b.y), by = SY(b.x, b.y) - 9;
   if (b.fx === 'rocket') {
     ctx.strokeStyle = '#2a4a1a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(bx - ux * 6, by - uy * 6); ctx.lineTo(bx + ux * 3, by + uy * 3); ctx.stroke();
     ctx.fillStyle = '#4aa84a'; ctx.beginPath(); ctx.arc(bx + ux * 3, by + uy * 3, 2, 0, Math.PI * 2); ctx.fill();
@@ -8552,14 +9394,14 @@ function drawRemote(e) {
 // nomi e salute sopra la testa di tutti
 function netTags(vis) {
   ctx.font = '600 7px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
-  const tag = (x, y, name, slot, hp, car) => {
-    const sx = Math.round(x - camX), sy = Math.round(y - camY) - (car ? 30 : 33);
+  const tag = (x, y, name, slot, hp, car, z) => {
+    const sx = Math.round(SX(x, y)), sy = Math.round(SY(x, y, z)) - (car ? 30 : 33);
     ctx.strokeText(name, sx, sy); ctx.fillStyle = SLOT_COL[slot % 6] || '#fff'; ctx.fillText(name, sx, sy);
     px(ctx, sx - 9, sy + 2, '#1a110a', 18, 3); px(ctx, sx - 8, sy + 3, hp > 50 ? '#5ad06a' : hp > 25 ? '#f0c040' : '#e8403a', Math.max(0, Math.round(16 * hp / 100)), 1);
   };
   for (const e of vis) {
-    if (e.t === 'rplayer') { const p = e.r.st.p; if (!p[9]) tag(e.x, e.y, cleanName(e.r.st.n), e.r.slot, p[6], p[7] === 1); }
-    else if (e.t === 'player' && !P.dead) tag(P.x, P.y, NET.name, NET.slot || 0, P.hp, !!P.car);
+    if (e.t === 'rplayer') { const p = e.r.st.p; if (!p[9]) tag(e.x, e.y, cleanName(e.r.st.n), e.r.slot, p[6], p[7] === 1, e.r._iz); }
+    else if (e.t === 'player' && !P.dead) tag(P.x, P.y, NET.name, NET.slot || 0, P.hp, !!P.car, P._iz);
   }
 }
 function netVis(vis) {
@@ -8567,7 +9409,8 @@ function netVis(vis) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p;
     if ((p[5] || 0) !== (P.inside || 0)) continue;
-    const sx = r.x - camX, sy = r.y - camY;
+    if (ISOV && r.x < 0) continue;
+    const sx = SX(r.x, r.y), sy = SY(r.x, r.y);
     if (sx < -60 || sx > VW + 60 || sy < -8 || sy > VH + 80) continue;
     vis.push({ t: 'rplayer', x: r.x, y: r.y, r, sw: p[9] || p[7] === 2 || p[7] === 3 ? 0 : p[7] === 1 ? 24 : SHW.player });
   }
@@ -8650,18 +9493,18 @@ function bubble(x, y, txt, col) { // fumetto sopra la testa
 }
 function netOverlay() {
   const mine = NET.say.t > 0 && !P.dead ? SAYS[NET.say.i] : null;
-  if (mine) bubble(P.x - camX, P.y - camY - (P.car ? 40 : 43), mine, SLOT_COL[(NET.slot || 0) % 6]);
+  if (mine) bubble(SX(P.x, P.y), SY(P.x, P.y, P._iz) - (P.car ? 40 : 43), mine, SLOT_COL[(NET.slot || 0) % 6]);
   const placed = [];
   for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p, col = SLOT_COL[r.slot % 6];
     if ((p[5] || 0) !== (P.inside || 0)) continue;
-    const sx = r.x - camX, sy = r.y - camY;
+    const sx = SX(r.x, r.y), sy = SY(r.x, r.y, r._iz);
     const onScreen = sx > -4 && sx < VW + 4 && sy > 0 && sy < VH + 30;
     if (onScreen) { if (r.msgT > 0 && r.msg && !p[9]) bubble(sx, sy - (p[7] === 1 ? 40 : 43), r.msg, col); continue; }
     if (P.inside) continue;
     // freccia intorno al personaggio che indica dov'è l'amico (lontano dai bordi coperti dai pannelli)
-    const cx = P.x - camX, cy = P.y - 14 - camY, dx = sx - cx, dy = sy - 14 - cy, a = Math.atan2(dy, dx), m = Math.round(Math.hypot(r.x - P.x, r.y - P.y) / TS);
+    const cx = SX(P.x, P.y), cy = SY(P.x, P.y, P._iz) - 14, dx = sx - cx, dy = sy - 14 - cy, a = Math.atan2(dy, dx), m = Math.round(Math.hypot(r.x - P.x, r.y - P.y) / TS);
     const rx = Math.max(34, Math.min(VW * .3, 150)), ry = Math.max(30, Math.min(VH * .28, 110));
     let ax = Math.round(cx + Math.cos(a) * rx), ay = Math.round(cy + Math.sin(a) * ry);
     for (const q of placed) if (Math.abs(q[0] - ax) < 44 && Math.abs(q[1] - ay) < 28) ay = q[1] + (ay >= q[1] ? 28 : -28);
@@ -8883,7 +9726,7 @@ setInterval(() => {
   NET.bg = 1; try { for (let i = 0; i < steps; i++) update(.05); } finally { NET.bg = 0; }
 }, 250);
 
-window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h) => { seed = sd; PROC = pr; genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; } };
+window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h) => { seed = sd; PROC = pr; genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

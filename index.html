@@ -38,6 +38,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .row{display:flex;gap:6px}
 .sq{width:40px;height:40px;background:#c8742e;border:3px solid var(--dark);box-shadow:inset 0 -3px 0 #8a4a1a,inset 0 2px 0 #f0a860;font-weight:700;font-size:15px;padding:0}
 #craftBtn{width:auto;padding:0 10px}
+#wanted{color:#ffd23b;font-size:16px;letter-spacing:1px;text-shadow:0 1px 0 #000;line-height:1}#wanted b{font-size:10px;color:#ff8a7a;letter-spacing:0;vertical-align:middle}#wanted i{font-style:normal;color:#5a4a3a}#wanted.blink{animation:wblink .7s steps(2) infinite}@keyframes wblink{50%{opacity:.35}}
 #toasts{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);display:grid;gap:6px;justify-items:center;pointer-events:none;width:min(420px,40vw)}
 .toast{background:#1a110add;border:2px solid var(--edge);padding:6px 12px;font-size:15px;text-align:center;animation:tin .25s ease-out}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}}
@@ -256,6 +257,7 @@ body.touch #touch{display:block}
   <div class="bar food" id="barFood" title="Fame"><img id="icFood" alt="Fame"><b><span id="foodB"></span><em id="foodT"></em></b></div>
   <div class="bar water" id="barWater" title="Sete"><img id="icWater" alt="Sete"><b><span id="waterB"></span><em id="waterT"></em></b></div>
   <div id="res"></div>
+  <div id="wanted" class="hidden"></div>
   <div id="goal"></div>
 </div>
 
@@ -1502,7 +1504,7 @@ function shadowW(e) {
   return e.t === 'rplayer' ? e.sw : e.t === 'player' && P.dead ? 0 : e.t === 'house' || e.t === 'castle' || e.t === 'torch' || e.t === 'trap' ? 0 : e.t === 'animal' ? ANIMALS[e.k].shw : e.stump ? 11 : e.k === 'bruto' || e.k === 're' ? 18 : e.k === 'esplosivo' ? 16 : e.t === 'player' && (P.swim || P.boat) ? 0 : e.t === 'player' && P.car ? 24 : SHW[e.t];
 }
 // chi si muove sale e scende piano sulle scale
-const ISO_MOVERS = { player: 1, zombie: 1, rplayer: 1, animal: 1, dog: 1, rabbit: 1, mon: 1, trainer: 1, pet: 1, car: 1 };
+const ISO_MOVERS = { cop: 1, player: 1, zombie: 1, rplayer: 1, animal: 1, dog: 1, rabbit: 1, mon: 1, trainer: 1, pet: 1, car: 1 };
 let isoT = 0;
 function isoZ(o, x, y, dt) {
   const t = zAt(x, y);
@@ -1512,7 +1514,7 @@ function isoZ(o, x, y, dt) {
 }
 // edifici grandi: hanno una pianta (rettangolo) e vanno ordinati in modo speciale
 const ISO_BOX = { house: e => [e.hw, isoHD(e)], castle: () => [80, 70], shop: () => [38, 28], clinic: () => [32, 30], landmark: e => e.k === 'torii' || e.k === 'stairs' ? null : lmBox(e.k),
-  vwall: e => e.o ? [2.5, e.len] : [e.len / 2, 4], gate: e => [e.w / 2 + 3, 4], garage: () => [14, 26], dealer: () => [60, 40] };
+  vwall: e => e.o ? [2.5, e.len] : [e.len / 2, 4], gate: e => [e.w / 2 + 3, 4], garage: () => [14, 26], dealer: () => [60, 40], atm: () => [4, 4], body: () => [30, 30] };
 function isoSort(vis) {
   const small = [], big = [];
   for (const e of vis) {
@@ -1586,6 +1588,7 @@ function isoWorld() {
   }
   vis.push({ t: 'player', x: P.x, y: P.y });
   for (const c of TRAFFIC) vis.push(c);
+  if (!P.inside) for (const u of POLICE) vis.push(u);
   if (NET.role) netVis(vis);
   if (PET.on && petMon() && PET.inside === (P.inside || 0)) vis.push({ t: 'pet', x: PET.x, y: PET.y });
   vis = isoSort(vis);
@@ -1974,6 +1977,7 @@ function isoDome(B, cx, cy, cz, r, col, onion) {
 const LMD = { fort: 62, pagoda: 40, palace: 56, tower: 30, greentower: 30, pyramid: 76, church: 44, chapel: 40 };
 const lmBox = k => { const L = LM_SIZE[k] || [0, 0]; return [L[0], LMD[k] || L[1]]; };
 function mkIsoLandmark(k, s, ru) {
+  if (k === 'banca') return mkIsoBank(); if (k === 'questura') return mkIsoQuestura();
   const v = Math.floor(hash(s, 7, 3) * 3), [hw, D] = lmBox(k), tall = k === 'tower' || k === 'greentower';
   const B = isoBld(-hw - 14, -D - 14, hw + 14, 14, tall ? 190 : 130);
   const ST = pkA(['#9c8c7a', '#b4a490', '#827464', '#4a4038']), stone = ITX.stone(ST), gold = [() => pkh('#e0b030'), () => pkh('#b08a20'), () => pkh('#ffe27a')];
@@ -2486,14 +2490,14 @@ const SR = { tlight: 3, jobs: 9, ore: 6, snowman: 5, clinic: 16, trainer: 5, car
 let SG = new Map();
 const sgKey = (cx, cy) => (cx + 4000) * 8192 + cy + 4000;
 function rebuildSolids() {
-  solids = []; SG = new Map(); WALLS = []; WIRES = []; GROUND = []; GATES = []; GARAGES = [];
+  solids = []; SG = new Map(); WALLS = []; WIRES = []; GROUND = []; GATES = []; GARAGES = []; BODIES = []; ATMS = [];
   for (const e of ents) {
     if (e.hidden) continue;
     if (e.t === 'drop') { GROUND.push(e); continue; }
     if (e.t === 'wire') { WIRES.push(e); continue; }
     if (e.t === 'wall' && !e.inside) WALLS.push(e);
     if (e.t === 'shop') { e.sr = 16; solids.push(e); continue; }
-    if (e.t === 'vwall' || e.t === 'gate' || e.t === 'garage' || e.t === 'dealer') { solids.push(e); if (e.t === 'gate') GATES.push(e); else if (e.t === 'garage') GARAGES.push(e); continue; }
+    if (e.t === 'vwall' || e.t === 'gate' || e.t === 'garage' || e.t === 'dealer' || e.t === 'body' || e.t === 'atm') { solids.push(e); if (e.t === 'gate') GATES.push(e); else if (e.t === 'garage') GARAGES.push(e); else if (e.t === 'body') BODIES.push(e); else if (e.t === 'atm') ATMS.push(e); continue; }
     if (e.t === 'house' || e.t === 'castle' || e.t === 'wall' || e.t === 'fence' || e.t === 'pool' || (e.t === 'landmark' && e.k !== 'torii')) { solids.push(e); continue; }
     if (e.t === 'jobs') { e.sr = 9; solids.push(e); continue; }
     if (e.t === 'stall') { e.sr = 12; solids.push(e); continue; }
@@ -2523,7 +2527,7 @@ function blocked(x, y, r, self, ignoreWater) {
     }
     if (e.t === 'pool') { if (x + r > e.x - e.w / 2 - 3 && x - r < e.x + e.w / 2 + 3 && y + r * .5 > e.y - e.h - 4 && y - r * .5 < e.y) return true; continue; }
     if (e.t === 'house') { if (x + r > e.x - e.hw && x - r < e.x + e.hw && y + r * .5 > e.y - 26 && y - r * .5 < e.y) return true; continue; }
-    if (e.t === 'vwall' || e.t === 'gate' || e.t === 'garage' || e.t === 'dealer') { if (cityBlocked(e, x, y, r, self)) return true; continue; }
+    if (e.t === 'vwall' || e.t === 'gate' || e.t === 'garage' || e.t === 'dealer' || e.t === 'body' || e.t === 'atm') { if (cityBlocked(e, x, y, r, self)) return true; continue; }
     if (e.t === 'wall') { if (Math.abs(dx) < 7 + r && dy < r * .6 && dy > -5 - r * .6) return true; continue; }
     if (e.t === 'fence') { if (e.o ? (Math.abs(dx) < 2 + r && dy < r * .6 && dy > -48 - r * .6) : (Math.abs(dx) < 8 + r && dy < r * .6 && dy > -4 - r * .6)) return true; continue; }
     if (e.t === 'furn') { const [hw, dd] = FURN_SOLID[e.k]; if (Math.abs(dx) < hw + r && dy < r * .5 && dy > -dd - r * .5) return true; continue; }
@@ -2573,6 +2577,8 @@ function load(d) {
   }
   if (!ents.some(e => e.t === 'dog')) spawnDog();
   if (!ents.some(e => e.t === 'furn')) genInteriors();
+  POLICE = []; ROB = null; WANT.shown = -1; WANT.catch = 0; WANT.seen = 0;
+  if (LAY >= 2 && isEarth() && !ents.some(e => e.t === 'landmark' && e.k === 'banca')) addBanks();
   resetRoomCaches();
   if (!d.mw) { for (const e of ents) if (e.t === 'castle') e.found = 1; P.seen = '1'.repeat(fogNX() * fogNY()); } // partite vecchie: tutto già scoperto
   if (!ents.some(e => e.t === 'castle')) genCastles(); else for (const c of castleList()) dunGrid(c.cid, c.s); // salvataggi vecchi: aggiunge i castelli
@@ -2700,7 +2706,7 @@ function findTarget() {
   const [tx, ty] = frontPoint(reach * .75);
   let best = null, bd = 1e9;
   for (const e of ents) {
-    if (!INTERACT.has(e.t) || e.hidden || e.stump || (e.t === 'furn' && !e.box && e.k !== 'ascensore' && !(e.k === 'letto' && inMyHouse()))) continue;
+    if (!INTERACT.has(e.t) || e.hidden || e.stump || (e.t === 'furn' && !e.box && !SPECIAL_FURN.has(e.k) && !(e.k === 'letto' && inMyHouse()))) continue;
     const dxx = e.x - tx; if (dxx > 40 || dxx < -40) continue;
     const ey = e.y - (e.t === 'zombie' ? 6 : e.t === 'well' ? 2 : 3);
     const d = Math.hypot(dxx, ey - ty) - (e.sr || 5) * .7;
@@ -2738,15 +2744,17 @@ function drink() {
 }
 function action() {
   if (P.cd > 0 || P.dead) return;
-  if (P.car) { const g = garageNear(); if (g) parkCar(g); else exitCar(); return; }
+  if (P.car) { const g = garageNear(); if (g) parkCar(g); else if (bodyNear()) paintCar(); else exitCar(); return; }
   if (P.boat && P.sel === 'canna') { fishAction(); return; }
   if (P.swim || P.boat) { if (P.water < 99) drink(); else { P.cd = .5; if (!P.swimMsg) { P.swimMsg = 1; toast(P.boat ? 'Sei in barca: torna a riva per usare gli oggetti' : 'Stai nuotando: torna a riva per usare gli oggetti'); } } return; }
   const df = NET.role ? deadFriendNear() : null;
   if (df) { netRevive(df); P.cd = .5; return; }
   const door = nearDoor();
   if (door) { enterHouse(door); P.cd = .3; return; }
+  if (atmNear()) { openBankAcc(); P.cd = .3; return; }
   const gar = garageNear(); if (gar && gar.car) { takeCar(gar); return; }
   const tc = trafficNear(); if (tc) { P.swing = 0; stealCar(tc); return; }
+  if (P.inside) { const sf = findTarget(); if (sf && sf.t === 'furn' && SPECIAL_FURN.has(sf.k)) { useSpecial(sf); return; } }
   if (P.sel === 'canna') { fishAction(); return; }
   if (ITEMS[P.sel]?.k === 'gun') { shoot(); return; }
   const it = ITEMS[P.sel]?.k === 'tool' ? P.sel : null;
@@ -2806,7 +2814,7 @@ function action() {
       if (e.k === 'pecora' && e.wool) { e.wool = 0; e.regrow = time + 150; give('fibra', 3); emit(ex, ey, ['#ffffff', '#e4e0d6'], 10, 40); toast('Hai tosato la pecora: +3 fibra'); }
       else damageAnimal(e, ITEMS[it]?.dmg || 1);
       break;
-    case 'furn': if (e.k === 'ascensore') openLift(e); else if (e.k === 'letto' && !e.box) sleepBed(); else searchFurn(e); break;
+    case 'furn': if (SPECIAL_FURN.has(e.k)) useSpecial(e); else if (e.k === 'letto' && !e.box) sleepBed(); else searchFurn(e); break;
     case 'jobs': openJobs(e); break;
     case 'dog': petDog(e); break;
     case 'car': P.swing = 0; enterCar(e); break;
@@ -3002,7 +3010,7 @@ function update(dt) {
   }
   updateSwim(dt);
   updateCar(dt);
-  updateGates(dt); updateTraffic(dt);
+  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt);
   updateMons(dt);
   exploreTick();
   if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); }
@@ -4192,8 +4200,8 @@ const ROOM_CANVAS = {};
 // palazzi a più piani: ogni piano è una stanza uguale, 1000 pixel più in alto; si sale con l'ascensore
 const FLOOR_DY = 1000;
 const floorOfY = y => y > IY - 500 ? 0 : Math.floor((IY + 500 - y) / FLOOR_DY);
-function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
-function floorKind(h, f) { const n = floorsOf(h); if (h.t === 'landmark') return !f ? 'lobby' : f === n - 1 ? 'attico' : 'ufficio'; return !f ? 'casa' : h.hs === 'palazzo' && f === n - 1 ? 'attico' : 'appartamento'; }
+function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'banca' ? 1 : h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
+function floorKind(h, f) { const n = floorsOf(h); if (h.t === 'landmark') return h.k === 'banca' ? 'banca' : !f ? 'lobby' : f === n - 1 ? 'attico' : 'ufficio'; return !f ? 'casa' : h.hs === 'palazzo' && f === n - 1 ? 'attico' : 'appartamento'; }
 function onFloor(rm, f) { if (!rm || rm.dun || !f) return rm; return Object.assign({}, rm, { oy: IY - f * FLOOR_DY, f, ck: rm.i + 'f' + f }); }
 const curRoom = () => P.inside ? onFloor(roomOf(P.inside - 1), floorOfY(P.y)) : null;
 const floorName = (f, n) => !f ? 'Piano terra' : f === n - 1 && n > 2 ? `Attico (${f}° piano)` : `${f}° piano`;
@@ -4270,7 +4278,8 @@ function mkFloorRoom(rm, c, g, kind, f, nF) {
   const { w, hh, h } = rm, s = h.s + f * 31;
   for (let y = 32; y < hh; y++) for (let x = 0; x < w; x++) {
     let col;
-    if (kind === 'lobby') { const q = ((x >> 4) + ((y - 32) >> 4)) & 1, v = hash(x >> 2, y >> 2, s); col = q ? (v > .8 ? '#d8d4cc' : '#e8e4dc') : (v > .8 ? '#5a5e66' : '#6a6e76'); if ((x & 15) === 0 || ((y - 32) & 15) === 0) col = '#a8a49c'; }
+    if (kind === 'banca') { const q = ((x >> 4) + ((y - 32) >> 4)) & 1; col = q ? (hash(x >> 2, y >> 2, s) > .85 ? '#e4d8bc' : '#f0e6d0') : (hash(x >> 2, y >> 2, s) > .85 ? '#c4b490' : '#d8c8a8'); if ((x & 15) === 0 || ((y - 32) & 15) === 0) col = '#c8a040'; }
+    else if (kind === 'lobby') { const q = ((x >> 4) + ((y - 32) >> 4)) & 1, v = hash(x >> 2, y >> 2, s); col = q ? (v > .8 ? '#d8d4cc' : '#e8e4dc') : (v > .8 ? '#5a5e66' : '#6a6e76'); if ((x & 15) === 0 || ((y - 32) & 15) === 0) col = '#a8a49c'; }
     else if (kind === 'ufficio') { const v = hash(x >> 3, (y - 32) >> 3, s); col = ((x >> 3) + ((y - 32) >> 3)) & 1 ? (v > .5 ? '#5a6878' : '#56647a') : (v > .5 ? '#64728a' : '#607088'); }
     else if (kind === 'attico') { const row = (y - 32) / 8 | 0, off = (row * 37) % 56, seam = (y - 32) % 8 === 7 || (x + off) % 56 === 0; col = seam ? '#1e1410' : ['#3a2418', '#42291c', '#4a2e20'][Math.floor(hash((x + off) / 56 | 0, row, s) * 3)]; }
     else { const a = (x + (y - 32)) >> 3, b = (x - (y - 32) + 400) >> 3, hb = ((x >> 3) + ((y - 32) >> 3)) & 1; col = (hb ? a : b) % 2 ? '#c89a62' : '#b8864e'; if (((hb ? x + y : x - y) & 7) === 0) col = '#8e6236'; }
@@ -4278,12 +4287,12 @@ function mkFloorRoom(rm, c, g, kind, f, nF) {
   }
   // tappeto
   if (kind !== 'ufficio') {
-    const rw = Math.min(110, w - 90), rx = (w - rw) >> 1, ry = 62, rh = 30, RC = kind === 'lobby' ? ['#7a1e1e', '#a83a3a', '#e8c060'] : kind === 'attico' ? ['#d8d4cc', '#f4f0e8', '#c8a040'] : [['#2a4a7a', '#3a6aa8', '#e8d8a0'], ['#3a6a3a', '#5a8a4a', '#f0e0b0'], ['#6a3a6a', '#8a5a8a', '#f0d8b0']][s % 3];
+    const rw = Math.min(110, w - 90), rx = (w - rw) >> 1, ry = 62, rh = 30, RC = kind === 'lobby' || kind === 'banca' ? ['#7a1e1e', '#a83a3a', '#e8c060'] : kind === 'attico' ? ['#d8d4cc', '#f4f0e8', '#c8a040'] : [['#2a4a7a', '#3a6aa8', '#e8d8a0'], ['#3a6a3a', '#5a8a4a', '#f0e0b0'], ['#6a3a6a', '#8a5a8a', '#f0d8b0']][s % 3];
     px(g, rx, ry, RC[0], rw, rh); px(g, rx + 3, ry + 3, RC[1], rw - 6, rh - 6); px(g, rx + 5, ry + 5, RC[2], rw - 10, 1); px(g, rx + 5, ry + rh - 6, RC[2], rw - 10, 1);
   }
   // parete in fondo: grandi vetrate con la città fuori (uffici, atrio, attico) o carta da parati (appartamenti)
-  const glass = kind !== 'appartamento';
-  const WP = kind === 'appartamento' ? [['#d8c8b0', '#e8dcc8'], ['#b8c8b0', '#ccdac4'], ['#c8b8d0', '#dccce4']][s % 3] : ['#d8dce2', '#eceef2'];
+  const glass = kind !== 'appartamento' && kind !== 'banca';
+  const WP = kind === 'banca' ? ['#5a3a22', '#6a4428'] : kind === 'appartamento' ? [['#d8c8b0', '#e8dcc8'], ['#b8c8b0', '#ccdac4'], ['#c8b8d0', '#dccce4']][s % 3] : ['#d8dce2', '#eceef2'];
   for (let y = 0; y < 32; y++) for (let x = 0; x < w; x++) px(g, x, y, y > 26 ? (y > 29 ? '#3a3a40' : '#8a8e98') : x % 10 < 5 ? WP[0] : WP[1]);
   px(g, 0, 0, '#3a3a40', w, 3);
   if (glass) {
@@ -4302,7 +4311,7 @@ function mkFloorRoom(rm, c, g, kind, f, nF) {
     px(g, wx - 4, 4, ['#3a6aa8', '#5a8a4a', '#8a5a8a'][s % 3], 4, 17); px(g, wx + 16, 4, ['#3a6aa8', '#5a8a4a', '#8a5a8a'][s % 3], 4, 17);
   }
   // numero del piano sulla parete, vicino all'ascensore
-  const T = isoText(!f ? 'ATRIO' : f === nF - 1 && nF > 2 ? 'ATTICO' : 'PIANO ' + f), tx = (w >> 1) + 22, tyy = 9;
+  const T = isoText(kind === 'banca' ? 'BANCA' : !f ? 'ATRIO' : f === nF - 1 && nF > 2 ? 'ATTICO' : 'PIANO ' + f), tx = (w >> 1) + 22, tyy = 9;
   px(g, tx - 2, tyy - 2, '#2a2e36', T.w + 4, 12);
   for (let v = 0; v < 9; v++) for (let u = 0; u < T.w; u++) if (T.at(u, v)) px(g, tx + u, tyy + v, '#ffe27a');
   // muri laterali e muro davanti (la porta c'è solo al piano terra)
@@ -4369,6 +4378,32 @@ function mkFurn(k, open, v) {
     px(g, 0, 10, '#6e4626', 30, 3); px(g, 0, 10, '#9a6a40', 30, 1);
     px(g, 7, 17, '#1a0e08', 16, 15); px(g, 8, 16, '#1a0e08', 14, 1); px(g, 9, 28, '#6e4526', 12, 2);
     px(g, 4, 5, '#c8a040', 3, 5); px(g, 22, 6, '#6aa040', 4, 4);
+  } else if (k === 'sportello') {
+    c = C(46, 28); g = c.getContext('2d');
+    px(g, 2, 0, '#8a8e98', 42, 1); px(g, 3, 1, 'rgba(170,215,240,.5)', 40, 11); px(g, 3, 1, '#d8eefa', 1, 11); px(g, 22, 1, '#8a8e98', 2, 11); px(g, 10, 4, '#e8f6ff', 4, 1); px(g, 30, 6, '#e8f6ff', 4, 1);
+    px(g, 15, 3, '#1e3a8a', 16, 5); px(g, 17, 4, '#ffe27a', 12, 1); px(g, 17, 6, '#ffe27a', 7, 1);
+    px(g, 0, 12, '#e8e4dc', 46, 3); px(g, 0, 12, '#ffffff', 46, 1);
+    sv(g, 1, 15, 44, 12, ['#3a2414', '#5a3a20', '#7a5030']); for (let x = 5; x < 44; x += 8) px(g, x, 17, '#4a2e1a', 1, 9);
+    px(g, 18, 18, '#e0b030', 10, 3);
+  } else if (k === 'caveau') {
+    c = C(44, 38); g = c.getContext('2d');
+    px(g, 0, 0, '#3a3e46', 44, 38); px(g, 1, 1, '#6a6e78', 42, 36); px(g, 0, 0, '#8a8e98', 44, 1);
+    for (let y = 4; y < 36; y += 8) for (const x of [3, 39]) px(g, x, y, '#4a4e58', 2, 2);
+    for (let y = 0; y < 38; y++) for (let x = 0; x < 44; x++) {
+      const d = Math.hypot(x - 22, y - 19);
+      if (open) {
+        if (d < 15) px(g, x, y, d > 14 ? '#2a2e36' : y > 27 ? '#2a2a30' : '#1a1a20');
+      } else if (d < 15.5) px(g, x, y, d > 14 ? '#2a2e36' : d > 12.5 ? '#c8ccd4' : d > 11.5 ? '#8a8e98' : (x + y) % 5 ? '#a8acb4' : '#9a9ea6');
+    }
+    if (open) { // dentro restano solo gli scaffali vuoti; la porta rotonda è aperta di lato
+      for (const y of [13, 21, 28]) px(g, 10, y, '#4a4e58', 24, 1);
+      px(g, 14, 26, '#c8961e', 4, 2); px(g, 26, 19, '#5a8a3a', 3, 2);
+      px(g, 37, 3, '#8a8e98', 6, 32); px(g, 38, 3, '#c8ccd4', 2, 32); px(g, 39, 15, '#e0b030', 3, 6);
+    } else {
+      for (let a = 0; a < 6; a++) { const t = a * Math.PI / 3; for (let r = 2; r < 7; r++) px(g, Math.round(22 + Math.cos(t) * r), Math.round(19 + Math.sin(t) * r), '#e0b030'); }
+      px(g, 20, 17, '#ffe27a', 4, 4); px(g, 21, 18, '#c8961e', 2, 2);
+      px(g, 3, 9, '#2a2e36', 5, 5); px(g, 3, 24, '#2a2e36', 5, 5);
+    }
   } else if (k === 'ascensore') {
     c = C(26, 36); g = c.getContext('2d');
     px(g, 0, 0, '#5a5e66', 26, 36); px(g, 1, 1, '#8a8e98', 24, 34); px(g, 3, 6, '#2a2e36', 20, 30);
@@ -4416,7 +4451,8 @@ function mkFurn(k, open, v) {
   }
   return outline(c);
 }
-const FURN_SOLID = { ascensore: [12, 6], divano: [15, 6], tv: [11, 5], cassaforte: [7, 6], scrivania: [13, 7], bancone: [21, 7], forziere: [9, 6], vaso: [4, 3], trono: [11, 10], armadio: [10, 7], scaffale: [10, 7], cassa: [7, 6], comodino: [5, 6], letto: [11, 28], tavolo: [12, 8], camino: [14, 8], pianta: [4, 4] };
+const SPECIAL_FURN = new Set(['ascensore', 'caveau', 'sportello']);
+const FURN_SOLID = { sportello: [22, 7], caveau: [21, 6], ascensore: [12, 6], divano: [15, 6], tv: [11, 5], cassaforte: [7, 6], scrivania: [13, 7], bancone: [21, 7], forziere: [9, 6], vaso: [4, 3], trono: [11, 10], armadio: [10, 7], scaffale: [10, 7], cassa: [7, 6], comodino: [5, 6], letto: [11, 28], tavolo: [12, 8], camino: [14, 8], pianta: [4, 4] };
 const BOXES = new Set(['armadio', 'scaffale', 'cassa', 'comodino', 'cassaforte', 'scrivania']);
 // cosa si trova in ogni casa (le armature migliori sono nascoste qui)
 const HOUSE_LOOT = [['militare', 'munizioni:10'], ['tuta', 'antidoto:2'], ['maglia', 'munizioni:6'], ['giubbotto', 'benda:2'], ['antidoto', 'benda', 'mela:2']];
@@ -4459,6 +4495,12 @@ function genInteriors(only) {
         box('comodino', ox + w - 54, oy + 66);
         add('divano', ox + 46, oy + 92);
         if (w >= 200) { add('tavolo', cx + 20, oy + 84); add('sedia', cx + 2, oy + 82); add('pianta', ox + 22, oy + 70); }
+      } else if (kind === 'banca') {
+        add('sportello', ox + 52, oy + 66); add('sportello', ox + 98, oy + 66);
+        add('caveau', ox + w - 58, oy + 46);
+        box('cassaforte', ox + w - 24, oy + 74, ['monete:40']);
+        add('pianta', ox + 24, oy + 46); add('pianta', ox + w - 104, oy + 46); add('pianta', ox + 24, oy + 92);
+        add('divano', ox + 62, oy + 96);
       } else if (kind === 'attico') {
         add('tv', ox + 60, oy + 44); add('divano', ox + 60, oy + 88);
         add('pianta', ox + 24, oy + 46); add('pianta', ox + w - 60, oy + 46);
@@ -4485,7 +4527,7 @@ function enterHouse(h) {
   emit(P.x, P.y - 6, ['#e8c060'], 4, 20);
   if (!P.visited) P.visited = {};
   if (h.t === 'castle') populateDungeon(h);
-  if (!P.visited[idx]) { P.visited[idx] = 1; toast(h.t === 'castle' ? 'Sei sceso nei sotterranei del castello: scheletri, trappole e il tesoro del Re!' : h.t === 'landmark' ? `Sei nel grattacielo: prendi l'ascensore per salire ai ${floorsOf(h) - 1} piani! In cima c'è l'attico con la cassaforte` : floorsOf(h) > 1 ? 'Sei entrato in casa: cerca nei mobili! Con l\'ascensore vai ai piani di sopra' : 'Sei entrato in casa: cerca nei mobili!'); }
+  if (!P.visited[idx]) { P.visited[idx] = 1; toast(h.t === 'castle' ? 'Sei sceso nei sotterranei del castello: scheletri, trappole e il tesoro del Re!' : h.t === 'landmark' && h.k === 'banca' ? 'Sei in banca! Allo sportello metti al sicuro le monete. Il caveau in fondo... si può rapinare 🤫' : h.t === 'landmark' ? `Sei nel grattacielo: prendi l'ascensore per salire ai ${floorsOf(h) - 1} piani! In cima c'è l'attico con la cassaforte` : floorsOf(h) > 1 ? 'Sei entrato in casa: cerca nei mobili! Con l\'ascensore vai ai piani di sopra' : 'Sei entrato in casa: cerca nei mobili!'); }
 }
 function exitHouse() {
   const rm = roomOf(P.inside - 1), old = P.inside;
@@ -5366,7 +5408,7 @@ function deepAt(x, y) {
 }
 function canGo(x, y) {
   CLIFF_S = isoView() ? 4 : FACE;
-  try { return canGo0(x, y) && !(TRAFFIC.length && trafficHit(x, y, P.car ? 9 : 4)); } finally { CLIFF_S = FACE; }
+  try { return canGo0(x, y) && !(TRAFFIC.length && trafficHit(x, y, P.car ? 9 : 4)) && !(POLICE.length && policeHit(x, y, P.car ? 9 : 4)); } finally { CLIFF_S = FACE; }
 }
 function canGo0(x, y) {
   if (P.car) return !blocked(x, y, 7, null);
@@ -5542,6 +5584,8 @@ function metroBlock(ci, i, j) {
   const st = cityStyle(ci), h = hash(ci * 7 + i + 3, j + 5, seed + 909);
   if (LAY >= 2) { // città grande: in centro grattacieli e palazzi, intorno le ville col cancello
     if (i === 1 && j === -1) return 'auto';
+    if (i === 1 && j === 0) return 'banca';
+    if (i === -1 && j === 0) return 'polizia';
     if (i === -1 && j === -1) return 'garage';
     const [nx, ny] = METRO_N[ci] || [2, 2];
     if (Math.abs(i) === nx || Math.abs(j) === ny) return h < .5 ? 'ville' : h < .6 ? 'parco' : 'case';
@@ -5565,7 +5609,7 @@ function paintMetro(t, ci) {
     if (ax >= 14 || ay >= 8) k = PATH;
     else if (LAY >= 2) { // marciapiede intorno a ogni isolato
       const b = metroBlock(ci, i, j), ring = ax === 0 || ax === 13 || ay === 0 || ay === 7;
-      if (ring || b === 'piazza' || b === 'mon' || b === 'mercato' || b === 'auto' || b === 'garage') k = PLAZA;
+      if (ring || b === 'piazza' || b === 'mon' || b === 'mercato' || b === 'auto' || b === 'garage' || b === 'banca' || b === 'polizia') k = PLAZA;
       else if (b === 'parco') k = ax === 7 || ay === 4 ? PLAZA : GR;
       else if (b === 'torre' || b === 'palazzi') k = ay >= 5 ? PLAZA : GR;
       else if (b === 'ville') k = ay >= 5 && ((ax >= 4 && ax <= 6) || ax >= 11) ? PLAZA : GR;
@@ -6035,6 +6079,7 @@ function mkHouseAny(e) {
 // ── grandi monumenti ──
 const LM_SIZE = { fort: [58, 50], pagoda: [26, 26], palace: [50, 40], tower: [22, 26], pyramid: [56, 36], church: [26, 28], chapel: [24, 24], torii: [0, 0] };
 function mkLandmark(k, s, ru) {
+  if (k === 'banca') return mkBankC(); if (k === 'questura') return mkQuesturaC();
   const R = rngOf(s + 31);
   const ST = ['#4a4038', '#665a4e', '#827464', '#9c8c7a', '#b4a490', '#ccbca8'], MO = '#2e2620';
   let c, g;
@@ -6927,6 +6972,8 @@ function openBuy(h) {
 }
 function closeBuy(bought) { $('buyBox').classList.add('hidden'); if (state === 'buy') state = 'play'; if (!bought) { P.y += 10; P.dir = 0; } BUY = null; hudDirty = true; }
 // ascensore: scegli il piano e ci vai subito
+const useSpecial = e => e.k === 'ascensore' ? openLift(e) : e.k === 'caveau' ? robVault(e) : openBankAcc();
+function specialLabel() { const e = findTarget(); return e && e.t === 'furn' && SPECIAL_FURN.has(e.k) ? (e.k === 'ascensore' ? 'Ascensore' : e.k === 'caveau' ? (e.open && e.rob === Math.floor(time / DAY) ? 'Vuoto' : 'Rapina') : 'Conto') : null; }
 function openLift(e) {
   if (state !== 'play' || !P.inside) return;
   const rm = roomOf(P.inside - 1); if (!rm) return;
@@ -7050,7 +7097,7 @@ function mkCar(c, dir, driver) {
 function carSprite(c, dir, driver, m) { const k = 'car' + c + '_' + dir + (driver ? 'd' : '') + (m || ''); return SPR[k] || (SPR[k] = m && CAR_MODELS[m] ? mkLuxCar(c, dir, driver, m) : mkCar(c, dir, driver)); }
 function burntCar(c, dir) { return SPR['burn' + c + dir] || (SPR['burn' + c + dir] = (() => { const b = carSprite(c, dir, false), o = C(b.width, b.height), g = o.getContext('2d'); g.drawImage(b, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(30,22,18,.72)'; g.fillRect(0, 0, o.width, o.height); g.fillStyle = '#5a2a10'; for (let i = 0; i < 8; i++) g.fillRect(Math.floor(hash(i, c, 3) * o.width), Math.floor(hash(c, i, 4) * o.height), 2, 1); return o; })()); }
 function drawCarEnt(e) {
-  const s = e.burn ? burntCar(e.c || 0, e.dir || 1) : carSprite(e.c || 0, e.dir || 1, false, e.m);
+  const s = e.burn ? burntCar(e.c || 0, e.dir || 1) : e.pol ? polCar(e.dir || 1, e.npc ? Math.floor(time * 6) % 2 : 2) : carSprite(e.c || 0, e.dir || 1, false, e.m);
   const x = Math.round(e.x - camX - s.width / 2), y = Math.round(e.y - camY - s.height + 3);
   ctx.drawImage(s, x, y);
   if (e.sale && Math.hypot(P.x - e.x, P.y - e.y) < 90) { // cartellino col prezzo al concessionario
@@ -7065,6 +7112,7 @@ function drawDriving(x, y) {
 }
 function enterCar(e) {
   if (e.burn) { toast('Questa macchina è bruciata: non parte più'); return; }
+  if (e.pol) { toast('È una macchina della polizia: è chiusa a chiave!'); P.cd = .5; return; }
   if (e.sale) { openBuyCar(e); return; }
   if (e.m && !P.drove2) { P.drove2 = 1; setTimeout(() => toast(`${carName(e.m)}: ${CAR_MODELS[e.m].d} Parcheggiala in un garage per tenerla al sicuro`), 600); }
   P.car = { c: e.c || 0, m: e.m }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
@@ -7182,6 +7230,20 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
     add({ t: 'dealer', x: bx + 112, y: by + 66 });
     const ms = ['super', 'sport', 'suv', 'super'];
     [bx + 30, bx + 82, bx + 142, bx + 194].forEach((x, k) => add({ t: 'car', x, y: by + 100, c: 6 + ((k + i + 4) % 4), m: ms[k], dir: k < 2 ? 2 : 1, sale: CAR_MODELS[ms[k]].price }));
+    return true;
+  }
+  if (b === 'banca') { // banca: dentro c'è il caveau da rapinare e lo sportello per il conto
+    add({ t: 'landmark', k: 'banca', x: bx + 112, y: by + 72, s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 });
+    add({ t: 'atm', x: bx + 34, y: by + 92 }); add({ t: 'atm', x: bx + 190, y: by + 92 });
+    lamp(bx + 60, by + 98); lamp(bx + 164, by + 98);
+    tree(bx + 18, by + 30); tree(bx + 206, by + 30);
+    return true;
+  }
+  if (b === 'polizia') { // questura con le volanti parcheggiate e la carrozzeria
+    add({ t: 'landmark', k: 'questura', x: bx + 62, y: by + 66, s: (R() * 1e6) | 0, ru: 0, metro: ci });
+    add({ t: 'car', x: bx + 34, y: by + 100, c: 4, dir: 2, pol: 1 }); add({ t: 'car', x: bx + 88, y: by + 100, c: 4, dir: 1, pol: 1 });
+    add({ t: 'body', x: bx + 180, y: by + 66, op: 0 });
+    lamp(bx + 130, by + 98); tree(bx + 132, by + 26);
     return true;
   }
   if (b === 'garage') { // autorimessa pubblica: parcheggia qui la tua macchina
@@ -7310,6 +7372,13 @@ function drawTLight(e, sx, sy) {
 // disegna i pezzi della città grande (in 3D e dall'alto)
 function drawCityEnt(e, sx, sy) {
   if (e.t === 'tlight') { drawTLight(e, sx, sy); return; }
+  if (e.t === 'atm') { if (ISOV) { const c = ispr('iatm', mkIsoAtm); ctx.drawImage(c, sx - c.ax, sy - c.ay); } else { const c = spr('catm', mkAtmC); ctx.drawImage(c, sx - 5, sy - 19); } return; }
+  if (e.t === 'body') {
+    const st = Math.round(clamp(e.op || 0, 0, 1) * 5);
+    if (ISOV) { const c = ispr('ibody' + st, () => mkIsoBody(st)), a = isoBehindBox([e.x - 30, e.y - 30, e.x + 30, e.y], c.zt) ? .45 : 1; ctx.globalAlpha = a; ctx.drawImage(c, sx - c.ax, sy - c.ay); ctx.globalAlpha = 1; }
+    else { const c = spr('cbody' + st, () => mkBodyC(st)); ctx.drawImage(c, sx - 30, sy - 39); }
+    return;
+  }
   if (e.t === 'vwall') {
     if (ISOV) { const c = ispr('ivw' + e.o + e.len + e.k, () => mkIsoWall(e.len, e.o, e.k)); ctx.drawImage(c, sx - c.ax, sy - c.ay); }
     else { const c = spr('cvw' + e.o + e.len + e.k, () => mkWallC(e.len, e.o, e.k)); ctx.drawImage(c, sx - (c.width >> 1), sy - c.height + 1); }
@@ -7334,7 +7403,7 @@ function drawCityEnt(e, sx, sy) {
     else { const c = spr('cdealer', mkDealerC); ctx.drawImage(c, sx - 62, sy - 55); }
   }
 }
-const CITY_ENT = new Set(['vwall', 'gate', 'garage', 'dealer', 'tlight']);
+const CITY_ENT = new Set(['vwall', 'gate', 'garage', 'dealer', 'tlight', 'atm', 'body']);
 // collisioni dei pezzi della città grande (true = non si passa)
 function cityBlocked(e, x, y, r, self) {
   const dx = x - e.x;
@@ -7342,6 +7411,8 @@ function cityBlocked(e, x, y, r, self) {
   if (e.t === 'gate') return (e.op || 0) < .6 && Math.abs(dx) < e.w / 2 + 3 + r && y + r * .5 > e.y - 4 && y - r * .5 < e.y;
   if (e.t === 'garage') return Math.abs(dx) < 14 + r && y + r * .5 > e.y - 26 && y - r * .5 < e.y;
   if (e.t === 'dealer') return Math.abs(dx) < 60 + r && y + r * .5 > e.y - 40 && y - r * .5 < e.y;
+  if (e.t === 'body') return Math.abs(dx) < 30 + r && y + r * .5 > e.y - 30 && y - r * .5 < e.y;
+  if (e.t === 'atm') return Math.abs(dx) < 4 + r && y + r * .5 > e.y - 4 && y - r * .5 < e.y;
   return false;
 }
 // i cancelli si aprono da soli quando arriva una persona o una macchina (gli zombie restano fuori)
@@ -7360,6 +7431,11 @@ function updateGates(dt) {
     if (Math.abs(g.x - P.x) > 500 || Math.abs(g.y - P.y) > 400) continue;
     const near = !P.dead && Math.abs(P.x - g.x) < 18 && P.y - g.y > -2 && P.y - g.y < 34 && garageOk(g, true);
     g.op = clamp((g.op || 0) + (near ? 1.6 : -1.2) * dt, 0, 1);
+  }
+  for (const b of BODIES) {
+    if (Math.abs(b.x - P.x) > 500 || Math.abs(b.y - P.y) > 400) continue;
+    const near = !!P.car && Math.abs(P.x - b.x) < 24 && P.y - b.y > -2 && P.y - b.y < 44;
+    b.op = clamp((b.op || 0) + (near ? 1.6 : -1.2) * dt, 0, 1);
   }
 }
 const villaOf = g => g.vh != null ? ents.find(h => h.t === 'house' && h.vl && h.s === g.vh) : null;
@@ -7537,6 +7613,371 @@ function stealCar(c) {
   sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true;
   emit(c.x, c.y - 8, ['#ffffff', '#dcdee4'], 8, 30);
   toast(c.m ? `Hai preso una ${carName(c.m)}! L'autista è scappato via` : 'Hai preso la macchina! L\'autista è scappato via');
+  if (rnd() < .5) setTimeout(() => { if (P.car && !P.dead) setWanted(1, 'Qualcuno ha chiamato la polizia! ★ Seminala o vai in carrozzeria'); }, 1500);
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  Città grande: banca da rapinare, conto in banca, polizia con le stelle da ricercato,
+//  questura e carrozzeria che ti fa cambiare colore alla macchina
+// ════════════════════════════════════════════════════════════════════════════
+LM_SIZE.banca = [56, 40]; LM_SIZE.questura = [46, 34]; LMD.banca = 40; LMD.questura = 34;
+SOUNDS.siren = () => { tone('square', 640, 980, .32, .04); tone('square', 980, 640, .32, .04, .34); };
+SOUNDS.alarm = () => { for (let i = 0; i < 6; i++) tone('square', 1320, 1320, .04, .05, i * .08); };
+SND_GAP.siren = .9; SND_GAP.alarm = .5;
+// ── disegni in 3D ──
+function mkIsoBank() {
+  const hw = 56, D = 40, H = 30, sl = .3, B = isoBld(-hw - 6, -D - 6, hw + 6, 8, H + hw * sl + 10), T = isoText('BANCA');
+  const ST = pkA(['#e8dcc4', '#d4c6a8', '#f4ecd8', '#b8a888', '#9a8a6e']);
+  const colAt = x => { const c = Math.round((x - 8) / 16) * 16 + 8; return Math.abs(c) <= 40 ? x - c : 99; };
+  const front = (u, z) => {
+    const x = u - hw;
+    if (z >= H) { // frontone a triangolo con il medaglione d'oro
+      const t = z - H;
+      if (hw - Math.abs(x) - t / sl < 2.5) return ST[3];
+      if (Math.hypot(x, (t - 6) * 1.3) < 4) return Math.hypot(x, (t - 6) * 1.3) < 2.4 ? pkh('#ffe27a') : pkh('#c8961e');
+      return ST[1];
+    }
+    if (z >= H - 8) { if (z > H - 1.2 || z < H - 7.2) return ST[3]; return T.at(x + T.w / 2, H - 1.8 - z) ? pkh('#e0b030') : pkh('#4a3a28'); }
+    if (z < 2) return (Math.abs(x) | 0) % 6 < 1 ? ST[3] : ST[1];
+    const d = colAt(x);
+    if (Math.abs(d) < 3.2) { if (z > H - 10) return ST[2]; if (z < 4) return ST[2]; return d < -1.4 ? ST[2] : d > 1.4 ? ST[3] : ST[0]; }
+    if (Math.abs(x) < 6 && z < 19) return Math.abs(x) < .6 || z > 18 ? pkh('#3a2614') : ((z | 0) % 6 === 3 && Math.abs(x) > 2 ? pkh('#e0b030') : pkh('#6a4a22'));
+    if (z > 8 && z < 18 && Math.abs(x) > 8) { const q = ((x + 400) % 16); if (q > 4 && q < 12) return z > 16.8 ? ST[3] : pkh('#2a3a4a'); }
+    return shd(ST[1], .82);
+  };
+  B.wallS(0, -hw, hw, 0, x => H + (hw - Math.abs(x)) * sl - .01, front);
+  B.wallE(hw, -D, 0, 0, H, (u, z) => {
+    if (z >= H - 8) return shd(z > H - 1.2 || z < H - 7.2 ? ST[3] : ST[1], .78);
+    const q = (u + 400) % 13;
+    return shd(z > 9 && z < 19 && q > 3 && q < 10 ? (z > 18 ? ST[3] : pkh('#2a3a4a')) : (u | 0) % 13 === 0 ? ST[3] : ST[0], .78);
+  });
+  const roof = (x, y) => { const t = hw - Math.abs(x); return t < 1.5 ? pkh('#4a5a62') : (Math.floor(t / 3) & 1) ? pkh('#6a7a82') : pkh('#7a8a92'); };
+  B.plane(0, -D - 2, hw + 2, 0, H + hw * sl, -sl, 0, (x, y) => shd(roof(x, y), .82));
+  B.plane(-hw - 2, -D - 2, 0, 0, H + hw * sl, sl, 0, roof);
+  B.box(-hw - 4, 0, hw + 4, 7, 0, 2, () => ST[3], () => shd(ST[3], .8), (x, y) => y > 3.5 ? ST[1] : ST[0]);
+  return B.done(true);
+}
+function mkIsoQuestura() {
+  const hw = 46, D = 34, H = 30, B = isoBld(-hw - 3, -D - 3, hw + 3, 8, H + 22), T = isoText('POLIZIA');
+  const W = pkA(['#f4f4f0', '#dcdcd8', '#c4c4c0']), BL = pkA(['#1e3a8a', '#2e5ac8', '#5a8ae8']);
+  const wall = (u, z, dt, south) => {
+    const x = u - hw;
+    if (dt < 1.2) return W[2];
+    if (south && Math.abs(x) < 7 && z < 12) return Math.abs(x) < .6 || z > 11 ? pkh('#1e2e40') : pkh('#6a9ac8');
+    if (z > 12 && z < 15) return z > 14 ? BL[2] : BL[1];
+    if (south && Math.abs(x) < 18 && z >= 17 && z < 26) return T.at(x + T.w / 2, 24.8 - z) ? pkh('#ffffff') : BL[0];
+    const q = ((u | 0) + 400) % 12;
+    if (q > 3 && q < 10 && ((z > 3 && z < 10) || (z > 18 && z < 26))) return q === 6 ? pkh('#5a6a7a') : pkh('#3a5a7a');
+    return W[0];
+  };
+  B.wallS(0, -hw, hw, 0, H, (u, z, dt) => wall(u, z, dt, 1));
+  B.wallE(hw, -D, 0, 0, H, (u, z, dt) => shd(wall(u + 7, z, dt, 0), .8));
+  isoRoof(B, { H, roof: 'flat', flatC: pkA(['#8a8e96', '#9a9ea6']), wall: (u, z, dt) => dt < 1.5 ? W[2] : W[1], o: 0, s: 0 }, hw, D);
+  B.box(-5, -D / 2 - 3, 5, -D / 2 + 3, H, H + 3, () => BL[1], () => BL[0], () => pkh('#3a7aff'));
+  B.box(hw - 10, -D + 6, hw - 9, -D + 7, H, H + 18, () => pkh('#3a3a40'), () => pkh('#2a2a30'), () => pkh('#e8343a'));
+  B.plane(-9, 0, 9, 8, .5, 0, 0, () => pkh('#a9aeb4'));
+  return B.done(true);
+}
+function mkIsoBody(st) { // carrozzeria: grande saracinesca e insegna coi colori
+  const hw = 30, D = 30, H = 28, op = st / 5, B = isoBld(-hw - 3, -D - 3, hw + 3, 8, H + 10);
+  const W3 = pkA(['#5a6a7a', '#4a5868', '#7a8a9a']), wall = ITX.smooth(W3), T = isoText('CARROZZERIA');
+  const PC = ['#e8343a', '#f0c030', '#2e8ae8', '#5ad06a'].map(pkh);
+  B.wallS(0, -hw, hw, 0, H, (u, z, dt) => {
+    const d = u - hw;
+    if (Math.abs(d) < 15 && z < 15) {
+      if (Math.abs(d) > 14) return pkh('#3a3e46');
+      if (z >= 15 * op) return (z | 0) % 2 ? pkh('#b8bcc4') : pkh('#9a9ea6');
+      return (Math.abs(d) | 0) % 7 === 3 && z < 9 ? PC[(Math.abs(d) / 7 | 0) % 4] : pkh('#1a1c22');
+    }
+    if (z >= 16 && z < 17 && Math.abs(d) < 28) return PC[(((d + 42) / 14) | 0) % 4];
+    if (z >= 17 && z < 27 && Math.abs(d) < 28) return Math.abs(d) > 27 || z > 26.4 ? pkh('#3a3e46') : T.at(d + T.w / 2, 25.6 - z) ? pkh('#ffffff') : pkh('#1a2a4a');
+    return wall(u, z, dt);
+  });
+  B.wallE(hw, -D, 0, 0, H, (u, z, dt) => shd(wall(u + 300, z, dt), .78));
+  isoRoof(B, { H, roof: 'flat', flatC: pkA(['#5a5e66', '#6e737c']), wall: (u, z, dt) => dt < 1.5 ? W3[2] : W3[1], o: 0, s: 0 }, hw, D);
+  B.plane(-15, 0, 15, 8, .5, 0, 0, (x, y) => ((x + y) | 0) % 9 === 0 ? PC[2] : pkh('#a9aeb4'));
+  return B.done(true);
+}
+function mkIsoAtm() {
+  const B = isoBld(-6, -6, 6, 3, 26);
+  B.box(-4, -4, 4, 0, 0, 19, (u, z) => z > 16 ? pkh('#1e6a3a') : z > 9 && z < 14 && u > 1.5 && u < 6.5 ? (z > 13 ? pkh('#9ad8ff') : pkh('#3a7ab8')) : z > 5 && z < 8 && u > 2 && u < 6 ? ((u | 0) % 2 ? pkh('#d8dce2') : pkh('#5a5e66')) : pkh('#8a8e98'), () => pkh('#6a6e76'), () => pkh('#2a8a4a'));
+  return B.done(true);
+}
+// ── disegni dall'alto ──
+function mkBankC() {
+  const W = 116, c = C(W, 82), g = c.getContext('2d'), ST = ['#e8dcc4', '#d4c6a8', '#f4ecd8', '#b8a888', '#8a7a60'];
+  px(g, 3, 0, '#6a7a82', W - 6, 24); for (let y = 1; y < 24; y += 3) px(g, 3, y, '#7a8a92', W - 6, 1);
+  for (let y = 0; y < 14; y++) { const h = Math.round((y + 1) * 56 / 14); px(g, 58 - h, 8 + y, ST[1], h * 2, 1); px(g, 58 - h, 8 + y, ST[3], 2, 1); px(g, 58 + h - 2, 8 + y, ST[3], 2, 1); }
+  px(g, 55, 14, '#c8961e', 6, 5); px(g, 56, 15, '#ffe27a', 4, 3);
+  px(g, 2, 22, ST[3], W - 4, 10); px(g, 3, 23, '#4a3a28', W - 6, 8);
+  g.font = 'bold 8px monospace'; g.fillStyle = '#e0b030'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('BANCA', 58, 23);
+  px(g, 4, 32, '#a8987a', W - 8, 40);
+  for (const x of [26, 42, 74, 90]) { px(g, x - 4, 40, '#2a3a4a', 8, 16); px(g, x - 4, 40, '#4a5a6a', 8, 1); }
+  for (const x of [10, 106]) { px(g, x - 3, 40, '#2a3a4a', 6, 16); }
+  for (const x of [18, 34, 50, 66, 82, 98]) { px(g, x - 3, 32, ST[0], 6, 40); px(g, x - 3, 32, ST[2], 1, 40); px(g, x + 2, 32, ST[3], 1, 40); px(g, x - 4, 32, ST[2], 8, 2); px(g, x - 4, 70, ST[2], 8, 2); }
+  px(g, 53, 50, '#6a4a22', 10, 22); px(g, 58, 50, '#3a2614', 1, 22); for (let y = 53; y < 72; y += 6) { px(g, 54, y, '#e0b030', 3, 1); px(g, 60, y, '#e0b030', 3, 1); }
+  for (let y = 72; y < 82; y++) px(g, 1, y, (y & 1) ? ST[1] : ST[3], W - 2, 1);
+  return outline(c);
+}
+function mkQuesturaC() {
+  const W = 96, c = C(W, 66), g = c.getContext('2d');
+  px(g, 0, 0, '#8a8e96', W, 18); px(g, 0, 17, '#c4c4c0', W, 2); px(g, 44, 4, '#2e5ac8', 8, 5); px(g, 45, 5, '#5a8ae8', 6, 2);
+  px(g, 0, 19, '#f4f4f0', W, 47);
+  px(g, 0, 42, '#2e5ac8', W, 3); px(g, 0, 42, '#5a8ae8', W, 1);
+  px(g, 30, 22, '#1e3a8a', 36, 12); g.font = 'bold 8px monospace'; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('POLIZIA', 48, 24);
+  for (const x of [6, 18, 72, 84]) { px(g, x, 24, '#3a5a7a', 7, 9); px(g, x, 48, '#3a5a7a', 7, 9); px(g, x + 3, 24, '#5a6a7a', 1, 9); }
+  px(g, 40, 47, '#1e2e40', 16, 19); px(g, 41, 48, '#6a9ac8', 14, 18); px(g, 48, 48, '#1e2e40', 1, 18);
+  return outline(c);
+}
+function mkBodyC(st) {
+  const c = C(60, 40), g = c.getContext('2d'), op = st / 5, PC = ['#e8343a', '#f0c030', '#2e8ae8', '#5ad06a'];
+  px(g, 0, 0, '#5a5e66', 60, 10); px(g, 0, 10, '#5a6a7a', 60, 30);
+  px(g, 3, 11, '#1a2a4a', 54, 7); for (let k = 0; k < 4; k++) px(g, 3 + k * 13.5, 18, PC[k], 14, 1);
+  g.font = 'bold 6px monospace'; g.fillStyle = '#ffffff'; g.textAlign = 'center'; g.textBaseline = 'top'; g.fillText('CARROZZERIA', 30, 12);
+  px(g, 12, 20, '#1a1c22', 36, 20);
+  const sh = Math.round(20 * (1 - op)); for (let y = 0; y < sh; y++) px(g, 12, 20 + y, y % 2 ? '#9a9ea6' : '#b8bcc4', 36, 1);
+  return outline(c);
+}
+function mkAtmC() {
+  const c = C(10, 20), g = c.getContext('2d');
+  px(g, 1, 0, '#2a8a4a', 8, 3); px(g, 1, 3, '#8a8e98', 8, 17); px(g, 2, 5, '#3a7ab8', 6, 4); px(g, 2, 5, '#9ad8ff', 6, 1);
+  for (let y = 11; y < 15; y += 2) for (let x = 2; x < 8; x += 2) px(g, x, y, '#d8dce2');
+  px(g, 3, 16, '#1a1c22', 4, 1);
+  return outline(c);
+}
+// macchina della polizia: bianca e blu con il lampeggiante (fl 0/1 lampeggia, 2 spento)
+function polCar(dir, fl) {
+  const k = 'pol' + dir + fl; if (SPR[k]) return SPR[k];
+  const b = mkLuxCar(4, dir, true, 'sport'), c = C(b.width, b.height + 3), g = c.getContext('2d');
+  g.drawImage(b, 0, 3);
+  const id = g.getImageData(0, 0, c.width, c.height), d = id.data, K0 = rgb(CAR_COLS[4][0]);
+  for (let i = 0; i < d.length; i += 4) if (d[i] === K0[0] && d[i + 1] === K0[1] && d[i + 2] === K0[2]) { d[i] = 30; d[i + 1] = 70; d[i + 2] = 170; }
+  g.putImageData(id, 0, 0);
+  const cx = c.width >> 1; let top = 3;
+  for (let y = 0; y < c.height; y++) if (d[(y * c.width + cx) * 4 + 3] > 0) { top = y; break; }
+  px(g, cx - 4, top - 2, '#1a1a20', 8, 3); px(g, cx - 3, top - 2, fl === 0 ? '#ff3a3a' : '#7a1a1a', 3, 2); px(g, cx, top - 2, fl === 1 ? '#5a9aff' : '#1a2a6a', 3, 2);
+  return SPR[k] = c;
+}
+// poliziotto: divisa blu, cappello col distintivo
+CHARDEF.poliziotto = k => {
+  const { g, dir, yb } = k, U = ['#1a2a4a', '#2a3e6a', '#3e5a92'], PA = ['#14203a', '#1e2e50', '#2e4270'], BO = ['#141418', '#24242a', '#3a3a42'];
+  pArmsFar(k, U, SKIN);
+  pLegs(k, PA, BO);
+  pTorso(k, U, '#141418', '#e8c060');
+  if (dir === 0) { px(g, CX + 1, yb - 12, '#e0b030', 2, 2); px(g, CX - 1, yb - 13, '#d8dce2', 2, 1); }
+  pArmsNear(k, U, SKIN, null, true);
+  pHead(k, SKIN); pFace(k, SKIN, { brow: '#3e2714' }); pEar(k, SKIN); pHair(k, ['#2a1a10', '#3e2714', '#5a3a22'], false);
+  const hy = k.hy, CAP = ['#14203a', '#1e3060', '#2e4a8a'];
+  px(g, CX - 6, hy - 2, CAP[1], 12, 4); px(g, CX - 6, hy - 2, CAP[2], 12, 1); px(g, CX - 6, hy + 1, '#101018', 12, 1);
+  if (dir === 0) { px(g, CX - 5, hy + 2, '#101018', 10, 1); px(g, CX - 1, hy - 1, '#e0b030', 2, 2); }
+  else if (dir === 2) { px(g, CX + 2, hy + 2, '#101018', 5, 1); px(g, CX + 3, hy - 1, '#e0b030', 1, 2); }
+};
+// ── i pezzi nuovi della città: bancomat e carrozzeria ──
+let BODIES = [], ATMS = [];
+const atmNear = () => { if (P.inside || P.car) return null; for (const a of ATMS) if (Math.abs(P.x - a.x) < 12 && P.y - a.y > -2 && P.y - a.y < 16) return a; return null; };
+const bodyNear = () => { if (!P.car || P.inside) return null; for (const b of BODIES) if (Math.abs(P.x - b.x) < 20 && P.y - b.y > -2 && P.y - b.y < 34) return b; return null; };
+function paintCar() {
+  const cost = P.wanted ? 150 : 60;
+  if (!P.creative && !has('monete', cost)) { toast(`La carrozzeria costa ${cost} monete: fai qualche lavoro!`); P.cd = .5; return; }
+  if (!P.creative) take('monete', cost);
+  let c = P.car.c; while (c === P.car.c) c = Math.floor(rnd() * CAR_COLS.length);
+  P.car.c = c; P.cd = 1;
+  const w = P.wanted; clearWanted();
+  sfx('craft'); emit(P.x, P.y - 10, [...CAR_COLS[c], '#ffffff'], 30, 60); hudDirty = true;
+  toast(w ? 'Macchina riverniciata! 🎨 La polizia non ti riconosce più' : 'Macchina riverniciata di un colore nuovo! 🎨');
+}
+// ── conto in banca (allo sportello o al bancomat) ──
+function openBankAcc() {
+  if (state !== 'play') return;
+  BUY = {}; state = 'buy'; holdA = false; keys.clear(); sfx('clink');
+  const draw = () => {
+    const m = inv.monete || 0, b = P.bank || 0;
+    $('buyBody').innerHTML = `<div class="liftw"><h2>🏦 Conto in banca</h2><p class="bplace">I soldi in banca sono al sicuro: se la polizia ti arresta perdi solo quelli che hai in tasca</p>
+      <p class="bprice"><img src="${iconUrl('monete')}" alt=""> In banca: <b>${b}</b> · in tasca: <b>${P.creative ? '∞' : m}</b></p>
+      <div class="lift"><button class="mk" data-b="dep" ${m ? '' : 'disabled'}>Metti tutto in banca</button><button class="mk" data-b="dep100" ${m >= 100 ? '' : 'disabled'}>Metti 100</button><button class="mk" data-b="wd100" ${b >= 100 ? '' : 'disabled'}>Prendi 100</button><button class="mk" data-b="wd" ${b ? '' : 'disabled'}>Prendi tutto</button></div>
+      <div class="bbtns"><button class="mk alt" id="buyNo">Chiudi</button></div></div>`;
+    for (const btn of $('buyBody').querySelectorAll('[data-b]')) btn.onclick = () => {
+      const a = btn.dataset.b, m2 = inv.monete || 0, b2 = P.bank || 0;
+      const n = a === 'dep' ? m2 : a === 'dep100' ? Math.min(100, m2) : a === 'wd100' ? -Math.min(100, b2) : -b2;
+      if (n > 0) { take('monete', n); P.bank = b2 + n; } else if (n < 0) { give('monete', -n, true); P.bank = b2 + n; }
+      sfx('clink'); hudDirty = true; draw();
+    };
+    $('buyNo').onclick = () => closeBuy(true);
+  };
+  draw(); $('buyBox').classList.remove('hidden');
+}
+// ── rapina in banca: stai vicino al caveau finché non si apre ──
+let ROB = null;
+function robVault(e) {
+  const day = Math.floor(time / DAY);
+  if (e.open && e.rob !== day) e.open = 0; // ogni giorno arrivano soldi nuovi
+  if (e.open) { toast('Il caveau è vuoto: torna domani, arrivano soldi nuovi'); P.cd = .5; return; }
+  if (ROB) return;
+  ROB = { e, t: 0, bell: 0 }; P.cd = .3;
+  sfx('alarm');
+  setWanted(2, 'ALLARME! 🚨 Resta vicino al caveau finché non si apre!');
+}
+function updateRob(dt) {
+  if (!ROB) return;
+  const e = ROB.e;
+  if (!P.inside || P.dead || Math.hypot(P.x - e.x, P.y - e.y) > 38) { ROB = null; toast('Rapina interrotta: il caveau si è richiuso'); return; }
+  ROB.t += dt; ROB.bell -= dt;
+  if (ROB.bell <= 0) { ROB.bell = .9; sfx('alarm'); }
+  if (ROB.t >= 4) {
+    const n = 220 + Math.floor(rnd() * 230);
+    e.open = 1; e.rob = Math.floor(time / DAY); ROB = null;
+    give('monete', n); P.robs = (P.robs || 0) + 1;
+    sfx('fanfare'); emit(e.x, e.y - 14, ['#ffe27a', '#e0b030', '#5ad06a'], 30, 70); shakeT = .2;
+    toast(`Colpo riuscito! 💰 +${n} monete`);
+    const w = Math.min(5, Math.max(3, (P.wanted || 0) + 1));
+    P.wanted = Math.max(P.wanted || 0, 2); setWanted(w, `Ora scappa: la polizia ti cerca! ${'★'.repeat(w)} Nasconditi o vai in carrozzeria`);
+  }
+}
+// ── stelle da ricercato e polizia ──
+let POLICE = [];
+const WANT = { seen: 0, catch: 0, spawnT: 0, siren: 0, shown: -1 };
+function setWanted(n, msg) {
+  if (!isEarth() || LAY < 2) return;
+  n = Math.min(5, n);
+  if (n > (P.wanted || 0)) { WANT.spawnT = P.wanted ? Math.min(WANT.spawnT, .6) : 2.5; P.wanted = n; WANT.seen = 0; sfx('siren'); toast(msg || 'Sei ricercato dalla polizia! ' + '★'.repeat(n)); }
+  else if (msg) toast(msg);
+  wantedHUD();
+}
+function clearWanted(msg) {
+  if (!P.wanted) return;
+  P.wanted = 0; WANT.catch = 0; WANT.seen = 0;
+  for (const u of POLICE) u.leave = u.leave || .01;
+  if (msg) toast(msg);
+  wantedHUD();
+}
+function wantedHUD() {
+  const w = P.wanted || 0, blink = w && WANT.seen > 1.5 ? 1 : 0, key = w * 10 + blink;
+  if (WANT.shown === key) return; WANT.shown = key;
+  const el = $('wanted'); if (!el) return;
+  el.classList.toggle('hidden', !w); el.classList.toggle('blink', !!blink);
+  el.innerHTML = w ? '<b>RICERCATO</b> ' + '★'.repeat(w) + '<i>' + '★'.repeat(5 - w) + '</i>' : '';
+}
+function spawnPolice(car) {
+  for (let t = 0; t < 40; t++) {
+    const a = rnd() * Math.PI * 2, d = car ? 230 + rnd() * 90 : 150 + rnd() * 60, x = Math.round(P.x + Math.cos(a) * d), y = Math.round(P.y + Math.sin(a) * d);
+    if (x < 20 || y < 20 || x > WPX - 20 || y > WPY - 20) continue;
+    if (car && tileAt(Math.floor(x / TS), Math.floor(y / TS)) !== PATH) continue;
+    if (isWater(x, y) || blocked(x, y, car ? 8 : 4, null)) continue;
+    const u = car ? { t: 'car', npc: 1, pol: 1, c: 4, x, y, dir: 1, fx: 1, fy: 0 } : { t: 'cop', x, y, dir: 0, anim: 0, moving: false };
+    POLICE.push(u); return u;
+  }
+  return null;
+}
+function polMove(u, tx, ty, sp, dt, away) {
+  let a = Math.atan2(ty - u.y, tx - u.x); if (away) a += Math.PI;
+  const r = u.t === 'car' ? 7 : 4, step = sp * dt, offs = u.side ? [0, .45, -.45, .9, -.9, 1.5, -1.5, 2.2, -2.2] : [0, -.45, .45, -.9, .9, -1.5, 1.5, -2.2, 2.2];
+  for (const o of offs) {
+    const b = a + o, nx = u.x + Math.cos(b) * step, ny = u.y + Math.sin(b) * step;
+    if (isWater(nx, ny) || blocked(nx, ny, r, null)) continue;
+    let hit = false;
+    for (const w of POLICE) { if (w === u) continue; const dn = Math.hypot(w.x - nx, w.y - ny); if (dn < (w.t === 'car' || u.t === 'car' ? 15 : 7) && dn < Math.hypot(w.x - u.x, w.y - u.y)) { hit = true; break; } }
+    if (hit) continue;
+    if (o) u.side = o > 0 ? 1 : 0;
+    u.x = nx; u.y = ny; u.moving = true; u.fx = Math.cos(b); u.fy = Math.sin(b);
+    u.dir = dirOfAngle(isoView() ? scrAng(b) : b);
+    return true;
+  }
+  u.moving = false; return false;
+}
+// le macchine della polizia ti chiudono la strada (ma puoi sempre allontanarti)
+function policeHit(x, y, r) {
+  for (const u of POLICE) { if (u.t !== 'car' || u.leave) continue; const d = Math.hypot(x - u.x, y - u.y); if (d < 10 + r && d < Math.hypot(P.x - u.x, P.y - u.y)) return true; }
+  return false;
+}
+function updatePolice(dt) {
+  const want = P.wanted || 0;
+  if (!want && !POLICE.length) { wantedHUD(); return; }
+  if (P.dead || !isEarth()) { POLICE = []; P.wanted = 0; ROB = null; WANT.catch = 0; wantedHUD(); return; }
+  if (!P.inside && want) {
+    const nc = [0, 1, 1, 2, 3, 4][want], nf = [0, 0, 2, 2, 3, 4][want];
+    let cars = 0, cops = 0; for (const u of POLICE) if (!u.leave) { if (u.t === 'car') cars++; else cops++; }
+    WANT.spawnT -= dt;
+    if (WANT.spawnT <= 0 && (cars < nc || cops < nf)) { WANT.spawnT = 1.6; spawnPolice(cars < nc); }
+  }
+  let seen = false, near = false, siren = false;
+  const pc = !!P.car;
+  for (const u of POLICE) {
+    const d = Math.hypot(P.x - u.x, P.y - u.y);
+    if (u.leave || !want) { u.leave = (u.leave || 0) + dt; if (!P.inside) polMove(u, P.x, P.y, u.t === 'car' ? 150 : 50, dt, true); continue; }
+    if (P.inside) { u.moving = false; continue; }
+    if (d < 210) seen = true;
+    if (u.t === 'car') {
+      if (d < 320) siren = true;
+      const k = tileAt(Math.floor(u.x / TS), Math.floor(u.y / TS)), road = k === PATH || k === PLAZA;
+      if (d > (pc ? 16 : 34)) polMove(u, P.x, P.y, (road ? 205 : 125) * (d < 70 ? .65 : 1) * (WSC() > 1 ? 1.12 : 1), dt); else u.moving = false;
+      if (pc && d < 18 && !P.moving) near = true;
+      // se sei a piedi scende un poliziotto dalla macchina e ti corre dietro
+      if (!pc && d < 60 && !u.dropped && !blocked(u.x + 8, u.y + 6, 4, null)) { u.dropped = 1; POLICE.push({ t: 'cop', x: u.x + 8, y: u.y + 6, dir: 0, anim: 0, moving: false }); }
+    } else {
+      u.anim += dt * 8;
+      if (d > 7) polMove(u, P.x, P.y, 54, dt); else u.moving = false;
+      if (d < (pc ? 13 : 10) && (!pc || !P.moving)) near = true;
+    }
+  }
+  POLICE = POLICE.filter(u => { const d = Math.hypot(P.x - u.x, P.y - u.y); return !(u.leave > 8 || (u.leave && d > 420) || d > 650); });
+  if (want) {
+    if (seen) WANT.seen = 0; else WANT.seen += dt;
+    if (WANT.seen > 8 + want * 2) clearWanted(P.inside ? 'La polizia non ti ha trovato: non sei più ricercato' : 'Hai seminato la polizia! Non sei più ricercato');
+    WANT.catch = clamp(WANT.catch + (near ? dt : -dt * .6), 0, 2);
+    if (WANT.catch >= 1.6) arrest();
+  }
+  WANT.siren -= dt; if (siren && WANT.siren <= 0) { WANT.siren = 1.3; sfx('siren'); }
+  wantedHUD();
+}
+function arrest() {
+  const lost = P.creative ? 0 : Math.floor((inv.monete || 0) * .4);
+  if (lost) take('monete', lost);
+  let q = null, bd = 1e9;
+  for (const e of ents) if (e.t === 'landmark' && e.k === 'questura') { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; q = e; } }
+  let parked = false;
+  if (P.car) {
+    if (q) for (const [ox, oy] of [[70, 30], [70, 50], [100, 40], [40, 40], [-70, 30]]) if (!blocked(q.x + ox, q.y + oy, 8, null)) { ents.push({ t: 'car', x: q.x + ox, y: q.y + oy, c: P.car.c, m: P.car.m, dir: 1 }); parked = true; break; }
+    P.car = null;
+  }
+  P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = [];
+  if (q) { P.x = q.x; P.y = q.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; }
+  rebuildSolids(); hudDirty = true; sfx('locked'); shakeT = .3; P.cd = 1;
+  toast(`Arrestato! 🚓 Hai pagato una multa di ${lost} monete${q ? ': ti hanno lasciato davanti alla questura' : ''}`);
+  if (parked) setTimeout(() => toast('La tua macchina è nel parcheggio della questura'), 2500);
+  wantedHUD();
+}
+// barre sopra la testa: caveau che si apre, poliziotti che ti stanno prendendo
+function drawGTA() {
+  if (state !== 'play') return;
+  const bar = (v, col, txt) => {
+    const sx = Math.round(SX(P.x, P.y)), sy = Math.round(SY(P.x, P.y)) - (P.car ? 40 : 46);
+    px(ctx, sx - 17, sy, '#1a110a', 34, 6); px(ctx, sx - 16, sy + 1, col, Math.round(32 * clamp(v, 0, 1)), 4);
+    ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
+    ctx.strokeText(txt, sx, sy - 3); ctx.fillStyle = '#ffffff'; ctx.fillText(txt, sx, sy - 3);
+  };
+  if (ROB) bar(ROB.t / 4, '#ffd23b', 'Apro il caveau...');
+  else if (WANT.catch > .08 && !P.inside) bar(WANT.catch / 1.6, '#ff4a3a', 'Ti stanno arrestando! Scappa!');
+}
+// banche e questure nei salvataggi della città grande fatti prima di questo aggiornamento
+function addBanks() {
+  const R = rngOf(seed + 4242);
+  CITY_T.forEach(([cx, cy], ci) => {
+    if (!isMetro(ci)) return;
+    const st = cityStyle(ci), palm = st === 'tropicale' || st === 'deserto';
+    const add = e => { ents.push(e); return e; };
+    const tree = (x, y) => add(palm ? { t: 'tree', x, y, hp: 6, v: Math.floor(R() * 2), b: 0, a: 0, palm: 1 } : st === 'neve' ? { t: 'pine', x, y, hp: 6, v: Math.floor(R() * 2) } : { t: 'tree', x, y, hp: 6, v: Math.floor(R() * 2), b: 0, a: 0 });
+    const lamp = (x, y) => add({ t: 'lamp', x: Math.round(x), y: Math.round(y), metro: ci });
+    for (const [i, j] of [[1, 0], [-1, 0]]) {
+      const b = metroBlock(ci, i, j); if (b !== 'banca' && b !== 'polizia') continue;
+      const bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, BW = 14 * TS, BH = 8 * TS;
+      let wet = false; for (let ty = 0; ty < 8 && !wet; ty++) for (let tx = 0; tx < 14; tx++) if (tileAt(bx / TS + tx, by / TS + ty) === WATER) { wet = true; break; }
+      if (wet) continue;
+      const inB = e => e.x > bx - 2 && e.x < bx + BW + 2 && e.y > by - 2 && e.y < by + BH - 6;
+      if (ents.some(e => inB(e) && (e.mine || (e.t === 'garage' && e.car) || (e.t === 'car' && e.m)))) continue; // lì hai già la tua casa o la tua macchina: non si tocca
+      ents = ents.filter(e => !(e.x > bx - 2 && e.x < bx + BW + 2 && e.y > by - 2 && e.y < by + BH - 6 && !e.mine && !['player', 'zombie', 'mon', 'dog', 'trainer'].includes(e.t)));
+      fillBlock2(b, ci, i, j, bx, by, R, { add, tree, lamp, style: () => 'villa', st });
+    }
+  });
+  rebuildSolids();
 }
 // ── Mappa del mondo (tocca la mappina) ──
 function openWorldMap() {
@@ -7597,6 +8038,7 @@ function isoBehind(e, hw, h) {
 function drawEnt(e) {
   const sx = Math.round(e.x - camX), sy = Math.round(e.y - camY);
   if (e.t === 'car') { drawCarEnt(e); return; }
+  if (e.t === 'cop') { ctx.drawImage(charSprite('poliziotto', e.dir & 3, e.moving ? Math.floor(e.anim) % 4 : 0), sx - CX, sy - CY); return; }
   if (CITY_ENT.has(e.t)) { drawCityEnt(e, sx, sy); return; }
   if (e.t === 'mon') { drawMonEnt(e); return; }
   if (e.t === 'trainer') { drawTrainer(e); return; }
@@ -7680,7 +8122,7 @@ function drawEnt(e) {
     }
   }
 }
-const SHW = { drop: 0, pet: 11, shop: 74, wire: 0, jobs: 26, ore: 16, snowman: 12, mon: 11, trainer: 11, car: 24, dog: 13, ruin: 14, furn: 0, log: 20, lamp: 7, barrel: 11, hay: 14, stall: 30, mushroom: 8, tree: 26, pine: 21, rock: 16, iron: 16, bush: 14, crate: 13, well: 24, fire: 13, wall: 15, zombie: 11, rabbit: 9, player: 11 };
+const SHW = { cop: 11, drop: 0, pet: 11, shop: 74, wire: 0, jobs: 26, ore: 16, snowman: 12, mon: 11, trainer: 11, car: 24, dog: 13, ruin: 14, furn: 0, log: 20, lamp: 7, barrel: 11, hay: 14, stall: 30, mushroom: 8, tree: 26, pine: 21, rock: 16, iron: 16, bush: 14, crate: 13, well: 24, fire: 13, wall: 15, zombie: 11, rabbit: 9, player: 11 };
 function render() {
   const sh = shakeT > 0 ? 2 : 0;
   const room = curRoom();
@@ -7731,6 +8173,7 @@ function render() {
   const me = { t: 'player', x: P.x, y: P.y };
   vis.push(me);
   for (const c of TRAFFIC) vis.push(c);
+  if (!P.inside) for (const u of POLICE) vis.push(u);
   if (NET.role) netVis(vis);
   if (PET.on && petMon() && PET.inside === (P.inside || 0)) vis.push({ t: 'pet', x: PET.x, y: PET.y });
   for (const e of vis) {
@@ -7797,6 +8240,8 @@ function render() {
     else if (e.t === 'lamp' && !e.off) L.push([e.x, e.y, 70, 32]);
     else if (e.t === 'pool') L.push([e.x, e.y, 64, 16]);
     else if (e.t === 'dealer') L.push([e.x, e.y, 120, 20]);
+    else if (e.t === 'body') L.push([e.x, e.y, 50, 16]);
+    else if (e.t === 'landmark' && (e.k === 'banca' || e.k === 'questura')) L.push([e.x, e.y, e.k === 'banca' ? 110 : 90, 20]);
     else if (e.t === 'garage' && e.k === 0) L.push([e.x, e.y + 2, 34, 18]);
     else if (e.t === 'torch') L.push([e.x, e.y, 92 + Math.sin(time * 8 + e.x) * 4, 12]);
     else if (e.t === 'furn' && e.k === 'camino') L.push([e.x, e.y, 110, 8]);
@@ -7857,7 +8302,7 @@ function render() {
     }
   }
   drawRain(room);
-  drawDoorHints();
+  drawDoorHints(); drawGTA();
   drawInfection();
   drawVignette();
   if (NET.role) netOverlay();
@@ -7984,12 +8429,12 @@ function renderCraft() {
 }
 function openCraft(tab) { openBag(); return; if (state !== 'play') return; UI.tab = 'inv'; state = 'craft'; holdA = false; keys.clear(); renderCraft(); $('craft').classList.remove('hidden'); }
 function updateLabels() {
-  const a = NET.role && !P.dead && deadFriendNear() ? 'Rianima' : P.car ? (garageNear() ? 'Parcheggia' : 'Scendi') : P.boat && P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : P.swim || P.boat ? 'Bevi' : nearDoor() ? (nearDoor().sale && !nearDoor().mine ? 'Compra' : 'Entra') : garageNear()?.car ? 'Prendi auto' : trafficNear() ? 'Ruba auto' : P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : ITEMS[P.sel]?.k === 'gun' ? 'Spara' : (() => {
+  const a = NET.role && !P.dead && deadFriendNear() ? 'Rianima' : P.car ? (garageNear() ? 'Parcheggia' : bodyNear() ? 'Carrozzeria' : 'Scendi') : P.boat && P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : P.swim || P.boat ? 'Bevi' : nearDoor() ? (nearDoor().sale && !nearDoor().mine ? 'Compra' : 'Entra') : atmNear() ? 'Bancomat' : garageNear()?.car ? 'Prendi auto' : trafficNear() ? 'Ruba auto' : P.inside && specialLabel() ? specialLabel() : P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : ITEMS[P.sel]?.k === 'gun' ? 'Spara' : (() => {
     const e = findTarget();
     if (e && e.t === 'animal') return e.k === 'pecora' && e.wool ? 'Tosa' : 'Caccia';
     if (e && e.t === 'egg') return 'Raccogli';
     if (e && e.t === 'dog') return 'Dai cibo';
-    if (e && e.t === 'car') return e.sale ? 'Compra' : 'Guida';
+    if (e && e.t === 'car') return e.sale ? 'Compra' : e.pol ? 'Polizia' : 'Guida';
     if (e && (e.t === 'mon' || e.t === 'trainer')) return 'Sfida';
     if (e && e.t === 'clinic') return 'Cura';
     if (e && e.t === 'jobs') return 'Lavori';
@@ -10375,7 +10820,7 @@ setInterval(() => {
   NET.bg = 1; try { for (let i = 0; i < steps; i++) update(.05); } finally { NET.bg = 0; }
 }, 250);
 
-window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels() };
+window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d) };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

@@ -181,11 +181,18 @@ body.touch #touch{display:block}
 .pc{background:var(--wood2);border:3px solid #7a4e28;padding:4px 4px 3px;display:grid;justify-items:center;gap:0;font-size:14px;min-height:44px}
 .pc canvas{width:60px;height:76px;image-rendering:pixelated}
 .pc.on{border-color:var(--gold);background:#5a3a22;box-shadow:0 0 0 1px var(--gold)}
-#zoomRow{align-items:center;justify-content:space-between}#zoomRow .zl{font-size:11px;opacity:.85}
+#zoomRow{align-items:center;justify-content:space-between}#zoomRow,#pause .zoom{display:none!important}#zoomRow .zl{font-size:11px;opacity:.85}
 #wmap .card{max-width:none;padding:8px 10px;position:relative}#wmap h2{margin:0 0 6px;font-size:20px}#wmap .close{position:absolute;right:8px;top:8px}
 .wmapWrap{position:relative;display:inline-block}#wmapCv{image-rendering:pixelated;display:block;border:2px solid #0006}
 #wmapLab{position:absolute;left:0;top:0;pointer-events:none}#wmapLab span{position:absolute;transform:translate(-50%,-140%);font-size:10px;color:#fff;text-shadow:0 1px 0 #000,0 -1px 0 #000,1px 0 0 #000,-1px 0 0 #000;white-space:nowrap}
 #wmapInfo{margin:6px 0 0}
+#wmapBody{display:flex;flex-direction:column;gap:8px;align-items:center}#wmapBody.side{flex-direction:row;align-items:flex-start}.wmapWrap{position:relative}
+.wpin{position:absolute;transform:translate(-50%,-50%);width:20px;height:20px;border-radius:50%;background:#1a110ae0;border:2px solid #ffe27a;display:flex;align-items:center;justify-content:center;font-size:11px;font-style:normal;line-height:1;pointer-events:auto;cursor:pointer;box-shadow:0 1px 2px #000a}.wpin.mine{border-color:#5ad06a;background:#1e4a24e0}
+.wme{position:absolute;width:12px;height:12px;border-radius:50%;background:#e8343a;border:2px solid #fff;transform:translate(-50%,-50%);animation:wme .8s infinite alternate;box-shadow:0 0 0 3px #e8343a66;z-index:2}@keyframes wme{to{box-shadow:0 0 0 8px #e8343a22}}
+#wmapLab span.wq{font-size:12px;transform:translate(-50%,-50%);color:#ffe27a;opacity:.95}
+#wmapLeg{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-width:100%}#wmapBody.side #wmapLeg{flex-direction:column;flex-wrap:nowrap;width:190px;overflow:auto;justify-content:flex-start}
+.wleg{display:flex;align-items:center;gap:5px;background:#0003;border:1px solid #0006;border-radius:8px;padding:2px 7px;color:inherit;font:inherit;font-size:11px;cursor:pointer;text-align:left;flex-shrink:0}.wleg i{font-style:normal;font-size:13px}.wleg small{opacity:.7;margin-left:auto;padding-left:4px}.wleg.off{opacity:.4;text-decoration:line-through}.wlt{font-size:10px;opacity:.7;font-weight:normal;padding:0 2px}
+@media (max-height:500px){.wpin{width:16px;height:16px;font-size:9px;border-width:1.5px}#wmapLab span.wq{font-size:10px}.wleg{font-size:10px;padding:1px 6px}}
 #monRow button{width:100%}
 .bcard{width:min(640px,96vw);padding:8px;gap:6px}.bscene{position:relative}#bcv{width:100%;image-rendering:pixelated;display:block;border:2px solid #0006}
 .binfo{position:absolute;background:#f4ecd8;color:#2a1a0a;border:2px solid #2a1a0a;padding:2px 6px;font-size:11px;text-align:left;min-width:42%}#bfoe{left:4px;top:4px}#bme{right:4px;bottom:4px}
@@ -208,7 +215,8 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
 .mcard .sw{display:block;width:64px;height:40px;border-radius:4px;border:2px solid #0008;background:repeating-linear-gradient(90deg,var(--a) 0 6px,var(--b) 6px 12px)}
 .mcard .sw.fl{background:conic-gradient(var(--a) 25%,var(--b) 0 50%,var(--a) 0 75%,var(--b) 0) 0 0/16px 16px}
 .arrw .phNote{text-align:left}
-.liftw{grid-column:1/-1;text-align:center}.liftw .bbtns{justify-content:center!important}.lift{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px auto;max-width:380px}.lift .mk{padding:7px 8px;font-size:13px}.lift .mk:disabled{opacity:.55}.bbtns .mk{padding:6px 12px}
+.liftw{grid-column:1/-1;text-align:center}
+.bankw h3{margin:10px 0 4px;font-size:14px}.bills{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;margin:4px 0 6px}.bill{display:flex;flex-direction:column;align-items:center;gap:3px;background:#0003;border:2px solid #0006;border-radius:9px;padding:5px 3px;color:inherit;font:inherit;font-size:11px;cursor:pointer}.bill img{width:90px;image-rendering:pixelated}.bill:not(:disabled):hover{border-color:#ffe27a}.bill:disabled{opacity:.4;cursor:default}.liftw .bbtns{justify-content:center!important}.lift{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px auto;max-width:380px}.lift .mk{padding:7px 8px;font-size:13px}.lift .mk:disabled{opacity:.55}.bbtns .mk{padding:6px 12px}
 .tcard{width:min(560px,96vw);position:relative;max-height:90vh;overflow:auto}.tcard .close{position:absolute;right:8px;top:8px}.tm{display:grid;grid-template-columns:52px 1fr auto auto;gap:6px;align-items:center;text-align:left;background:#0002;padding:4px;margin-bottom:4px}.tm img{width:48px;height:48px;image-rendering:pixelated}.tm small{font-size:10px;display:block}.tm .sq{width:auto;padding:0 6px;font-size:11px}.lead{font-size:10px;opacity:.8}
 .zoom{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#0003;padding:8px;border:2px solid #0004}
 /* ── Telefono in orizzontale: tutto più compatto, il mondo resta libero ── */
@@ -217,7 +225,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   .bar{grid-template-columns:12px minmax(0,1fr);gap:4px}.bar img{width:12px;height:12px}.bar b{height:7px}
   #res{font-size:12px;gap:0 6px;margin-top:1px}#res img{width:12px;height:12px}
   #goal{font-size:11px;padding-top:3px;line-height:1.2}
-  #topr{padding:5px;gap:3px;grid-template-columns:auto auto;grid-template-areas:"day mini" "clock mini" "btn btn" "mon mon" "zoom zoom" "net net" "crea crea";align-items:center;column-gap:6px}
+  #topr{padding:5px;gap:3px;grid-template-columns:auto auto;grid-template-areas:"day mini" "clock mini" "btn btn" "mon mon" "net net" "crea crea";align-items:center;column-gap:6px}
   #day{grid-area:day;font-size:14px}#clock{grid-area:clock;font-size:11px}
   #mini{grid-area:mini;width:46px;height:46px}
   #topr>.row:not(#creaBar):not(#zoomRow):not(#monRow){grid-area:btn}#monRow{grid-area:mon}#creaBar{grid-area:crea}#zoomRow{grid-area:zoom}
@@ -372,7 +380,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div class="card panel wmapCard">
     <button class="sq close" id="wmapClose" aria-label="Chiudi">X</button>
     <h2>Mappa del mondo</h2>
-    <div class="wmapWrap"><canvas id="wmapCv"></canvas><div id="wmapLab"></div></div>
+    <div id="wmapBody"><div class="wmapWrap"><canvas id="wmapCv"></canvas><div id="wmapLab"></div></div><div id="wmapLeg"></div></div>
     <p class="small" id="wmapInfo"></p>
   </div>
 </div>
@@ -398,7 +406,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto · rotella: zoom<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
 <div id="buyBox" class="overlay hidden" role="dialog" aria-label="Compra casa">
   <div class="card panel tcard bcard"><div id="buyBody"></div></div>
 </div>
@@ -959,6 +967,7 @@ function sprOf(e) {
     case 'crop': return spr('crop' + e.st, () => mkCrop(e.st));
     case 'lamp': return spr('lamp', mkLamp);
     case 'barrel': return spr('barrel', mkBarrel);
+    case 'umbrella': return spr('umb' + e.c, () => mkUmbrella(e.c));
     case 'hay': return spr('hay', mkHay);
     case 'fence': return spr('fence' + e.o, () => mkFence(e.o));
     case 'stall': return spr('stall' + e.st, () => mkStall(e.st));
@@ -1086,6 +1095,7 @@ function makeIslets() {
   return out;
 }
 function genTiles() {
+  if (LAY === 3) { ISLETS = []; return genCityTiles(); }
   if (isEarth()) { ISLETS = []; return genEarthTiles(); }
   const t = new Uint8Array(MW * MH), ISL = MW >= 200, RM = ISL ? 58 : MW / 2;
   ISLETS = ISL ? makeIslets() : [];
@@ -1204,7 +1214,14 @@ function buildRoads() {
       const i = ty * MW + tx; if (tiles[i] !== PATH) continue;
       const ax = ((dx + 7) % MB_W + MB_W) % MB_W, ay = ((dy + 4) % MB_H + MB_H) % MB_H, hx = ax >= 14, hy = ay >= 8;
       kind[i] = 2;
-      if (hx && hy) { dirn[i] = 0; av[i] = 3; continue; }
+      if (hx && hy) {
+        dirn[i] = 0; av[i] = 3;
+        if (LAY === 3) {
+          const u = tileAt(tx, ty - (ay - 8) - 1) === PATH, d = tileAt(tx, ty + (MB_H - 1 - ay) + 1) === PATH, l = tileAt(tx - (ax - 14) - 1, ty) === PATH, r = tileAt(tx + (MB_W - 1 - ax) + 1, ty) === PATH;
+          if (!u && !d) { dirn[i] = 1; cen[i] = (ty - (ay - 8)) * TS + 32; av[i] = 1; } else if (!l && !r) { dirn[i] = 2; cen[i] = (tx - (ax - 14)) * TS + 32; av[i] = 1; }
+        }
+        continue;
+      }
       if (hy) { dirn[i] = 1; cen[i] = (ty - (ay - 8)) * TS + 32; av[i] = ax === 0 || ax === 13 ? 2 : 1; }
       else { dirn[i] = 2; cen[i] = (tx - (ax - 14)) * TS + 32; av[i] = ay === 0 || ay === 7 ? 2 : 1; }
     }
@@ -1789,7 +1806,7 @@ function isoHouseSpec(st, v, e) {
       K.wall = v === 1 ? ITX.brick(pkA(P3)) : ITX.smooth(pkA(P3)); K.roof = 'flat'; K.H = 50; K.FH = 25; K.fl = 2; K.ww = 14; K.wh = 12; K.wz = 8; K.flatC = pkA(['#5a5e66', '#6e737c']); K.glass = pkA(['#1e2e40', '#3a6a98', '#9ac8f0']); K.frame = pkh('#1e2e40'); K.dcol = pkA(['#1a1a20', '#3a3a44', '#6a6e76']); K.awn = pkh(['#d8343a', '#2a8a6a', '#2a5ac8', '#e0a020', '#3a3a40'][v]); break;
     }
     case 'palazzo':
-      K.wall = ITX.smooth(pkA(['#ece0c4', '#cdbf9e', '#fff6e0'])); K.roof = 'hip'; K.s = 1.1; K.o = 1; K.H = 92; K.FH = 22; K.fl = 4; K.ww = 9; K.wh = 13; K.wz = 5; K.roofC = RTX.slate(pkA(['#2e3644', '#4a5466', '#5a6678'])); K.cornice = 1; K.chim = 1; K.frame = pkh('#4a4a52'); K.dcol = pkA(['#1a1a20', '#3a2a1a', '#5a4028']); K.base2 = pkA(['#b8ac94', '#9a8e78']); break;
+      K.wall = ITX.smooth(pkA(['#ece0c4', '#cdbf9e', '#fff6e0'])); K.roof = 'hip'; K.s = 1.1; K.o = 1; K.H = 92; K.FH = 22; K.fl = 4; K.ww = 9; K.wh = 13; K.wz = 5; K.roofC = RTX.slate(pkA(['#2e3644', '#4a5466', '#5a6678'])); K.cornice = 1; K.chim = 1; K.frame = pkh('#4a4a52'); K.dcol = pkA(['#1a1a20', '#3a2a1a', '#5a4028']); K.base2 = pkA(['#b8ac94', '#9a8e78']); if (e && e.pf) palazzoVar(K, e); break;
     default: { // medievale
       K.wall = ITX.plaster(pkA(['#eadfc1', '#d6c6a0', '#8a8e96', '#6e737a']), pkh('#5a3820'));
       K.roofC = RTX.tiles(pkA(e.c ? ['#173c5a', '#24557e', '#336f9e', '#4a8cbe'] : ['#5e1e14', '#842c1c', '#a83e26', '#c85a32'])); K.chim = 1; K.H = 34; K.FH = 34;
@@ -1914,7 +1931,7 @@ function isoBehindBox(b, ht) {
   return true;
 }
 function drawIsoHouse(e, sx, sy) {
-  const c = ispr('ih' + e.w + (e.hs || 'eu') + (e.c ? 1 : 0) + e.s + (e.ru ? 'r' : ''), () => mkIsoHouse(e));
+  const c = ispr('ih' + e.w + (e.hs || 'eu') + (e.c ? 1 : 0) + e.s + (e.ru ? 'r' : '') + (e.pf || ''), () => mkIsoHouse(e));
   const D = isoHD(e), a = isoBehindBox([e.x - e.hw, e.y - D, e.x + e.hw, e.y], c.zt) ? .45 : 1;
   ctx.globalAlpha = a; ctx.drawImage(c, sx - c.ax, sy - c.ay); ctx.globalAlpha = 1;
 }
@@ -2164,7 +2181,7 @@ function genElev() {
       for (let i = 0; i < N; i++) if (e[i] >= L && !o[i]) e[i] = L - 1;
     } }
   // posti spianati per i villaggi (sempre gli stessi per ogni mondo)
-  const RS = rngOf(seed + 4242), want = E ? (MW === EARTH_W ? { monte: 34, fattoria: 22, borgo: 16 } : { monte: 16, fattoria: 16, borgo: 12 }) : { monte: 2, fattoria: 2, borgo: 1 }, got = { monte: 0, fattoria: 0, borgo: 0 }, cand = [];
+  const RS = rngOf(seed + 4242), want = LAY === 3 ? { monte: 0, fattoria: 0, borgo: 0 } : E ? (MW === EARTH_W ? { monte: 34, fattoria: 22, borgo: 16 } : { monte: 16, fattoria: 16, borgo: 12 }) : { monte: 2, fattoria: 2, borgo: 1 }, got = { monte: 0, fattoria: 0, borgo: 0 }, cand = [];
   for (let t = 0; t < 90000 && cand.length < want.monte + want.fattoria + want.borgo; t++) {
     const tx = 14 + Math.floor(RS() * (MW - 28)), ty = 14 + Math.floor(RS() * (MH - 28)), k = tiles[ty * MW + tx];
     if (Math.hypot(tx - VCX, ty - VCY) < 26 || (E && nearCity(tx, ty, 26)) || cand.some(([x, y]) => Math.hypot(tx - x, ty - y) < 24)) continue;
@@ -2409,14 +2426,14 @@ function genEnts() {
   resetRoomCaches();
   const R = rngOf(seed + 77), E = [];
   const vx = VCX * TS + 8, vy = VCY * TS + 8;
-  const H = HOUSES;
+  const H = LAY === 3 ? [] : HOUSES;
   for (const [ox, oy, w, c] of H) {
     const h = { t: 'house', x: vx + ox * TS, y: vy + oy * TS, w, c, s: (R() * 1e6) | 0 };
     if (ox === 7 && oy === -5) h.hs = 'villa'; else if (ox === -8) h.hs = 'pietra';
     h.hw = houseHW(w);
     E.push(h);
   }
-  E.push({ t: 'well', x: vx, y: vy + 4 });
+  if (LAY !== 3) E.push({ t: 'well', x: vx, y: vy + 4 });
   const loots = ['basic', 'basic', 'food', 'basic', 'food'];
   H.forEach(([ox, oy, w], i) => E.push({ t: 'crate', x: vx + ox * TS + (i % 2 ? -1 : 1) * (houseHW(w) + 13), y: vy + oy * TS - 3, hp: 1, loot: loots[i] }));
   for (let ty = 1; ty < MH - 1; ty++) for (let tx = 1; tx < MW - 1; tx++) {
@@ -2430,7 +2447,7 @@ function genEnts() {
     if (nearW) { if (r < .04) E.push({ t: 'rock', x, y, hp: 5, v }); continue; }
     if (k === SNOW) { if (r < .045) E.push({ t: 'pine', x, y, hp: 6, v }); else if (r < .06) E.push({ t: 'rock', x, y, hp: 5, v }); continue; }
     if (k === SAVA) { if (r < .018) E.push({ t: 'tree', x, y, hp: 6, v: 0, b: 0, a: 0 }); else if (r < .04) E.push({ t: 'bush', x, y, st: 0 }); else if (r < .052) E.push({ t: 'rock', x, y, hp: 5, v }); continue; }
-    if (k === SAND && isEarth()) { if (r < .012) E.push({ t: 'rock', x, y, hp: 5, v }); else if (r < .016) E.push({ t: 'log', x, y, hp: 3 }); continue; }
+    if (k === SAND && isEarth()) { if (LAY === 3) continue; if (r < .012) E.push({ t: 'rock', x, y, hp: 5, v }); else if (r < .016) E.push({ t: 'log', x, y, hp: 3 }); continue; }
     const lat = isEarth() ? tileLat(ty) : 45, trop = Math.abs(lat) < 22, taiga = lat > 48;
     const autumn = !trop && fbm(tx / 14 + 70, ty / 14, seed + 31) > .6;
     const oak = (pa, pb) => { const b = R() < pb; return { t: 'tree', x, y, hp: 6, v: b ? v : autumn ? 2 : v, b: b ? 1 : 0, a: !b && !autumn && R() < pa ? 1 : 0 }; };
@@ -2460,6 +2477,7 @@ function genEnts() {
       if (isFree(x, y, 9)) { ents.push({ t: 'crate', x, y, hp: 1, loot }); rebuildSolids(); return; }
     }
   };
+  if (LAY === 3) { genMetro(R); genCityExtras(R); genMarket(R); for (const e of ents) if (e.t === 'house' && e.hs === 'palazzo' && !e.pf) e.pf = 3 + e.s % 4; spawnDog(R); genInteriors(); genMonWorld(R); spawnMons(R); return; } // città unica: niente villaggi, rovine e castelli
   place('gun'); place('basic'); place('food'); place('basic');
   if (isEarth()) { genCities(R); genMetro(R); styleCities(R); }
   genRuinedVillages(R);
@@ -2534,7 +2552,7 @@ function spawnRabbit(R = rnd) {
     return;
   }
 }
-const SR = { tlight: 3, jobs: 9, ore: 6, snowman: 5, clinic: 16, trainer: 5, car: 9, ruin: 6, tree: 5, pine: 5, rock: 6, iron: 6, bush: 4, crate: 6, well: 10, fire: 6, log: 7, lamp: 3, barrel: 5, hay: 6 };
+const SR = { umbrella: 2, tlight: 3, jobs: 9, ore: 6, snowman: 5, clinic: 16, trainer: 5, car: 9, ruin: 6, tree: 5, pine: 5, rock: 6, iron: 6, bush: 4, crate: 6, well: 10, fire: 6, log: 7, lamp: 3, barrel: 5, hay: 6 };
 let SG = new Map();
 const sgKey = (cx, cy) => (cx + 4000) * 8192 + cy + 4000;
 function rebuildSolids() {
@@ -2593,18 +2611,18 @@ function blocked(x, y, r, self, ignoreWater) {
 // ════════════════════════════════════════════════════════════════════════════
 const DIRV = [[0, 1], [-1, 0], [1, 0], [0, -1]]; // giù, sinistra, destra, su
 function newGame(creative) {
-  seed = (Math.random() * 1e9) | 0; PROC = true; setLay(2);
-  genWorld(EARTH_W, EARTH_H);
+  seed = (Math.random() * 1e9) | 0; PROC = false; setLay(3);
+  genWorld(C1_W, C1_H);
   const vx = VCX * TS + 8, vy = VCY * TS + 8;
   P = { seen: '', x: vx, y: vy + 46, hp: 100, food: 100, water: 100, dir: 0, anim: 0, cd: 0, swing: 0, sel: null, goal: 0, moving: false, kills: 0, creative: !!creative, skin: chosen };
   inv = {};
   P.g2 = 1;
-  if (creative) { for (const k in ITEMS) if (!CONV[k] && !GONE[k]) inv[k] = ITEMS[k].k === 'res' ? 99999 : 99; P.sel = 'spada'; }
-  else { inv.monete = 60; inv.benda = 1; }
+  if (creative) { for (const k in ITEMS) if (!CONV[k] && !GONE[k] && !ITEMS[k].bill && k !== 'contanti') inv[k] = ITEMS[k].k === 'res' ? 99999 : 99; P.sel = 'spada'; }
+  else { inv.monete = 10; inv.b50 = 1; inv.benda = 1; }
   time = DAY * .03;
   parts = []; texts = []; bullets = []; acid = [];
   startPlay();
-  if (isEarth()) setTimeout(() => toast(`Sei a ${CITIES[0][0]}! Questo mondo è nuovo e tutto a caso: tocca la mappina in alto a destra per vederlo`), 4500);
+  setTimeout(() => toast(`Benvenuto a ${C1.name}! Sei in ${CITIES[0][0]}: tocca la mappina in alto a destra per vedere la città con tutti i negozi`), 4500);
   setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : 'Lavora alla bacheca, guadagna monete e diventa il più ricco della città!'), 400);
 }
 function serialize() {
@@ -2612,6 +2630,7 @@ function serialize() {
 }
 function load(d) {
   if (!d || d.v !== 1 || !Array.isArray(d.ents)) return false;
+  if ((d.lay || 1) < 3) d = cityMigrate(d); // il mondo vecchio non c'è più: resta la città unica
   setWorld(d.mw || 96, d.mh || d.mw || 96);
   seed = d.seed; PROC = !!d.proc; setLay(d.lay || 1); tiles = genTiles(); waterDist = calcWaterDist(); genElev(); ground = renderGround(); genDecor();
   ents = d.ents; P = d.P; inv = d.inv || {}; time = d.time || 0;
@@ -2619,7 +2638,7 @@ function load(d) {
   parts = []; texts = []; bullets = []; acid = [];
   for (const e of ents) if (e.t === 'house') e.hw = houseHW(e.w); // le case ora sono più piccole
   rebuildSolids();
-  if (!ents.some(e => e.t === 'lamp' || e.t === 'crop')) { // salvataggi vecchi: aggiunge il nuovo arredo del villaggio
+  if (LAY !== 3 && !ents.some(e => e.t === 'lamp' || e.t === 'crop')) { // salvataggi vecchi: aggiunge il nuovo arredo del villaggio
     ents = ents.filter(e => !(e.t !== 'player' && tileAt(Math.floor(e.x / TS), Math.floor(e.y / TS)) === SOIL && e.t !== 'zombie'));
     rebuildSolids(); genVillageDecor();
   }
@@ -2635,11 +2654,11 @@ function load(d) {
   if (LAY >= 2 && isEarth() && !ents.some(e => e.t === 'landmark' && e.k === 'banca')) addBanks();
   resetRoomCaches();
   if (!d.mw) { for (const e of ents) if (e.t === 'castle') e.found = 1; P.seen = '1'.repeat(fogNX() * fogNY()); } // partite vecchie: tutto già scoperto
-  if (!ents.some(e => e.t === 'castle')) genCastles(); else for (const c of castleList()) dunGrid(c.cid, c.s); // salvataggi vecchi: aggiunge i castelli
-  if (!ents.some(e => e.t === 'mon')) { ents = ents.filter(e => e.t !== 'animal' && e.t !== 'rabbit' && e.t !== 'egg'); rebuildSolids(); genMonWorld(); spawnMons(); } // arrivano i Mostrilli al posto degli animali
+  if (LAY !== 3 && !ents.some(e => e.t === 'castle')) genCastles(); else for (const c of castleList()) dunGrid(c.cid, c.s); // salvataggi vecchi: aggiunge i castelli
+  if (LAY !== 3 && !ents.some(e => e.t === 'mon')) { ents = ents.filter(e => e.t !== 'animal' && e.t !== 'rabbit' && e.t !== 'egg'); rebuildSolids(); genMonWorld(); spawnMons(); } // arrivano i Mostrilli al posto degli animali
   for (const e of ents) if (e.t === 'mon' && !e.base) { e.base = e.s; e.s = evolveFor(e.s, e.l); }
-  for (const s2 of BASE_SPECIES) if (!ents.some(e => e.t === 'mon' && e.base === s2)) for (let i = 0; i < monTarget(); i++) spawnMon(s2); // salvataggi vecchi: arrivano i Mostrilli nuovi
-  if (!ents.some(e => e.t === 'landmark' || e.vil)) { // salvataggi vecchi: città tutte diverse e paesini distrutti
+  if (LAY !== 3) for (const s2 of BASE_SPECIES) if (!ents.some(e => e.t === 'mon' && e.base === s2)) for (let i = 0; i < monTarget(); i++) spawnMon(s2); // salvataggi vecchi: arrivano i Mostrilli nuovi
+  if (LAY !== 3 && !ents.some(e => e.t === 'landmark' || e.vil)) { // salvataggi vecchi: città tutte diverse e paesini distrutti
     const before = new Set(houseList());
     if (isEarth()) styleCities(rnd);
     genRuinedVillages(rnd);
@@ -2647,7 +2666,7 @@ function load(d) {
     if (fresh.length) genInteriors(fresh);
     resetRoomCaches();
   }
-  if (!ents.some(e => e.ham)) { // salvataggi vecchi: montagne, baite, fattorie e borghi
+  if (LAY !== 3 && !ents.some(e => e.ham)) { // salvataggi vecchi: montagne, baite, fattorie e borghi
     const before = new Set(houseList());
     for (const e of ents) if (e.t === 'house' && e.city != null && isEarth() && !e.ru) e.hs = altStyle(cityStyle(e.city), e.s);
     ents = ents.filter(e => !(['tree', 'pine', 'rock', 'bush', 'log', 'mushroom', 'ore', 'iron', 'ruin'].includes(e.t) && cliffNear(e.x, e.y, 6))); rebuildSolids();
@@ -2656,7 +2675,7 @@ function load(d) {
     if (fresh.length) genInteriors(fresh);
     resetRoomCaches();
   }
-  if (!ents.some(e => e.t === 'pool' || e.k === 'greentower')) { // salvataggi vecchi: ville moderne, torri verdi, baite alpine
+  if (LAY !== 3 && !ents.some(e => e.t === 'pool' || e.k === 'greentower')) { // salvataggi vecchi: ville moderne, torri verdi, baite alpine
     for (const e of ents) if (e.t === 'house' && !e.ru) { if (e.city != null && isEarth()) e.hs = altStyle(cityStyle(e.city), e.s); if (e.hs === 'baita' && e.s % 2) e.hs = 'alpina'; }
     genModern(rnd);
   }
@@ -2671,7 +2690,23 @@ function load(d) {
   applyDig(); GCH = new Map(); ROADS = null;
   syncSlots(true);
   if (!P.inside) unstick(P, 5);
+  if (P.migr) { const m = P.migr; delete P.migr; setTimeout(() => toast(`Il mondo è cambiato: ora c'è solo la grande città di ${C1.name}!` + (m.c || m.a ? ` Abbiamo venduto per te ${[m.c ? m.c + (m.c === 1 ? ' casa' : ' case') : '', m.a ? m.a + (m.a === 1 ? ' macchina' : ' macchine') : ''].filter(Boolean).join(' e ')}: ${fmtN(m.r)} monete sono in banca` : '') + (m.m ? ` · ${m.m} ${m.m === 1 ? 'mobile è' : 'mobili sono'} nel magazzino` : '')), 1800); }
   return true;
+}
+// i salvataggi del mondo vecchio: case e macchine nel garage diventano soldi in banca, i mobili vanno nel magazzino
+function cityMigrate(d) {
+  const P0 = d.P, inv0 = d.inv || {}, st = P0.mob || (P0.mob = {}), E0 = d.ents, m = { c: 0, a: 0, m: 0, r: 0 };
+  for (const e of E0) {
+    if (e.t === 'house' && e.mine) { m.r += priceOf(e) || 1500; m.c++; }
+    else if (e.t === 'garage' && e.car && (e.k === 1 || E0.some(h => h.t === 'house' && h.mine && h.vl && h.s === e.vh))) { m.r += CAR_MODELS[e.car.m]?.price || 300; m.a++; }
+    else if (e.t === 'furn' && e.my) { const id = mobIdOf(e); st[id] = (st[id] || 0) + 1; m.m++; }
+  }
+  if (P0.arrHold) { st[P0.arrHold] = (st[P0.arrHold] || 0) + 1; P0.arrHold = null; }
+  seed = d.seed >>> 0; PROC = false; setLay(3); genWorld(C1_W, C1_H);
+  P = P0; inv = inv0; time = d.time || 0;
+  Object.assign(P, { x: VCX * TS + 8, y: VCY * TS + 8 + 46, inside: 0, boat: null, swim: false, fish: null, jail: null, wanted: 0, cv: '', seen: '', visited: {}, homes: 0, jobs: [], cont: null, dead: 0 });
+  P.bank = (P.bank || 0) + m.r; if (m.c || m.a || m.m) P.migr = m; else P.migr = { c: 0, a: 0, m: 0, r: 0 };
+  return serialize();
 }
 function save() {
   if (NET.role) { netSave(); return; }
@@ -2705,8 +2740,8 @@ function give(k, n = 1, quiet) {
   if (!P.sel && BAR_ORDER.includes(k)) P.sel = k;
   hudDirty = true;
 }
-function take(k, n = 1) { if (P.creative) return; inv[k] = (inv[k] || 0) - n; if (inv[k] <= 0) { delete inv[k]; if (P.sel === k) P.sel = barItems()[0] || null; } hudDirty = true; }
-const has = (k, n = 1) => (inv[k] || 0) >= n;
+function take(k, n = 1) { if (P.creative) return; if (k === 'monete' && (inv.monete || 0) < n) { payCash(n); hudDirty = true; return; } inv[k] = (inv[k] || 0) - n; if (inv[k] <= 0) { delete inv[k]; if (P.sel === k) P.sel = barItems()[0] || null; } hudDirty = true; }
+const has = (k, n = 1) => (k === 'monete' ? cash() : inv[k] || 0) >= n;
 const barItems = () => P && P.slots ? P.slots.filter(k => k && inv[k] > 0) : BAR_ORDER.filter(k => inv[k] > 0);
 
 function emit(x, y, col, n = 6, spd = 40, z = 6) {
@@ -2740,7 +2775,7 @@ function die() {
   if (NET.role) { netDie(); return; }
   if (state === 'dead') return;
   P.hp = 0; state = 'dead'; sfx('death'); holdA = false; keys.clear();
-  P.lostH = P.creative ? 0 : Math.floor((inv.monete || 0) * .1);
+  P.lostH = P.creative ? 0 : Math.floor(cash() * .1);
   $('deadTxt').textContent = `Sei svenuto e ti hanno portato all'ospedale. Le cure costano ${P.lostH} monete dalle tasche: i soldi in banca, le case e le macchine restano tuoi.`;
   showUI(false);
   $('dead').classList.remove('hidden');
@@ -2804,7 +2839,7 @@ function action() {
   if (df) { netRevive(df); P.cd = .5; return; }
   const door = nearDoor();
   if (door) { enterHouse(door); P.cd = .3; return; }
-  if (atmNear()) { openBankAcc(); P.cd = .3; return; }
+  if (atmNear()) { openBankAcc(true); P.cd = .3; return; }
   const gar = garageNear(); if (gar && gar.car) { takeCar(gar); return; }
   const tc = trafficNear(); if (tc) { P.swing = 0; stealCar(tc); return; }
   if (P.inside) { const sf = findTarget(); if (sf && sf.t === 'furn' && SPECIAL_FURN.has(sf.k)) { useSpecial(sf); return; } }
@@ -3317,11 +3352,11 @@ let VW = 0, VH = 0, scale = 3, camX = 0, camY = 0;
 // Zoom: quanti pixel del gioco ci stanno sul lato corto dello schermo (più alto = tutto più piccolo)
 const ZOOMS = [760, 600, 460, 390, 320, 260, 215, 175, 145, 120];
 const ZOOM_N = ['Piccolissimo', 'Molto piccolo', 'Lontanissimo', 'Lontano', 'Medio', 'Vicino', 'Più vicino', 'Molto vicino', 'Vicinissimo', 'Al massimo'];
-let zoomI = 3;
+let zoomI = 3, ZOOM_FIX = 200; // zoom fisso sulla città: 200 pixel di gioco sul lato corto dello schermo
 try { const z = +localStorage.getItem('ultimo-rifugio-zoom3'); if (z >= 0 && z < ZOOMS.length && localStorage.getItem('ultimo-rifugio-zoom3') !== null) zoomI = z; } catch (e) { /* ignora */ }
 function resize() {
   const w = innerWidth, h = innerHeight, dpr = devicePixelRatio || 1;
-  const dev = Math.max(1, Math.round(Math.min(w, h) * dpr / ZOOMS[zoomI])); // pixel reali per pixel di gioco: sempre interi
+  const dev = Math.max(1, Math.round(Math.min(w, h) * dpr / (ZOOM_FIX || ZOOMS[zoomI]))); // pixel reali per pixel di gioco: sempre interi
   scale = dev / dpr;
   VW = Math.ceil(w / scale); VH = Math.ceil(h / scale);
   cv.width = VW; cv.height = VH; light.width = VW; light.height = VH;
@@ -3330,6 +3365,7 @@ function resize() {
   if ($('zoomLbl')) $('zoomLbl').textContent = ZOOM_N[zoomI];
 }
 function setZoom(d) {
+  if (ZOOM_FIX) return; // lo zoom è fisso
   const old = zoomI;
   zoomI = clamp(zoomI + d, 0, ZOOMS.length - 1);
   if (old !== zoomI && state === 'play' && typeof toast === 'function') toast('Zoom: ' + ZOOM_N[zoomI]);
@@ -4260,7 +4296,7 @@ const ROOM_CANVAS = {};
 // palazzi a più piani: ogni piano è una stanza uguale, 1000 pixel più in alto; si sale con l'ascensore
 const FLOOR_DY = 1000;
 const floorOfY = y => y > IY - 500 ? 0 : Math.floor((IY + 500 - y) / FLOOR_DY);
-function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'banca' || h.k === 'questura' ? 1 : h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
+function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'banca' || h.k === 'questura' ? 1 : h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? h.pf || 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
 function floorKind(h, f) { const n = floorsOf(h); if (h.t === 'landmark') return h.k === 'banca' ? 'banca' : h.k === 'questura' ? 'prigione' : !f ? 'lobby' : f === n - 1 ? 'attico' : 'ufficio'; return !f ? 'casa' : h.hs === 'palazzo' && f === n - 1 ? 'attico' : 'appartamento'; }
 function onFloor(rm, f) { if (!rm || rm.dun || !f) return rm; return Object.assign({}, rm, { oy: IY - f * FLOOR_DY, f, ck: rm.i + 'f' + f }); }
 const curRoom = () => P.inside ? onFloor(roomOf(P.inside - 1), floorOfY(P.y)) : null;
@@ -5560,7 +5596,7 @@ function exploreTick() {
 // ════════════════════════════════════════════════════════════════════════════
 const EARTH_W = 960, EARTH_H = 480, LAT0 = 78, LATS = 146;
 const lonX = lon => (lon + 180) / 360 * MW, latY = lat => (LAT0 - lat) / LATS * MH;
-const tileLat = ty => PROC ? 72 - (ty + .5) / MH * 144 : LAT0 - (ty + .5) / MH * LATS, tileLon = tx => (tx + .5) / MW * 360 - 180;
+const tileLat = ty => LAY === 3 ? 40 : PROC ? 72 - (ty + .5) / MH * 144 : LAT0 - (ty + .5) / MH * LATS, tileLon = tx => (tx + .5) / MW * 360 - 180;
 const LANDS = [
   // Nord America
   [-168,66,-162,70,-156,71,-140,70,-128,70,-115,68,-95,72,-85,70,-82,66,-87,64,-94,61,-93,58,-85,55,-80,52,-78,56,-77,60,-70,61,-64,60,-61,56,-56,52,-60,47,-66,45,-70,42,-74,40,-76,36,-81,31,-80,26,-81,25,-83,29,-85,30,-89,30,-94,29,-97,26,-97,22,-94,18,-90,21,-87,21,-88,16,-83,15,-83,10,-79,9,-77,8,-80,7,-85,10,-87,13,-92,15,-96,16,-105,20,-106,23,-110,24,-112,29,-115,30,-117,32,-121,35,-124,40,-124,47,-127,50,-133,55,-140,59,-148,60,-153,58,-158,57,-165,55,-160,59,-165,62],
@@ -5607,7 +5643,7 @@ const CITIES = [
   ['Rio de Janeiro', -43.5, -22.5], ['Buenos Aires', -59, -34], ['Lima', -76.5, -12], ['Bogotà', -74, 4.7],
 ];
 let CITY_T = []; // [tx, ty] di ogni città (calcolati col mondo)
-const isEarth = () => MW === EARTH_W || MW === 640;
+const isEarth = () => MW === EARTH_W || MW === 640 || LAY === 3;
 const WSC = () => isEarth() ? MW / 640 : 1; // quanto è più grande il mondo
 // ════════════════════════════════════════════════════════════════════════════
 //  Metropoli: strade a griglia, isolati con case e palazzi, parchi e mercati
@@ -5620,6 +5656,7 @@ let METRO_N = []; // per ogni metropoli quanti isolati per lato [nx, ny]
 const mHX = n => MB_W * n + 7 + RWD, mHY = n => MB_H * n + 4 + RWD;
 // ogni metropoli diventa grande quanto lo spazio libero intorno (in Europa le città sono vicine)
 function sizeMetros() {
+  if (LAY === 3) { METRO_N = CITY_T.map(() => [MB_N, MB_N]); return; }
   METRO_N = CITY_T.map((_, ci) => ci > 0 && MW === EARTH_W && METRO.has(CITIES[ci][0]) ? [MB_N, MB_N] : null);
   const ext = ci => METRO_N[ci] ? [mHX(METRO_N[ci][0]), mHY(METRO_N[ci][1])] : ci === 0 ? [20, 18] : [14, 14];
   for (let it = 0; it < 40; it++) {
@@ -5637,7 +5674,7 @@ function sizeMetros() {
     if (!ch) break;
   }
 }
-const isMetro = ci => ci > 0 && MW === EARTH_W && !!METRO_N[ci];
+const isMetro = ci => (LAY === 3 || (ci > 0 && MW === EARTH_W)) && !!METRO_N[ci];
 function cityDist(tx, ty, ci) {
   const [cx, cy] = CITY_T[ci];
   if (!isMetro(ci)) return Math.hypot(tx - cx, ty - cy);
@@ -5645,6 +5682,7 @@ function cityDist(tx, ty, ci) {
   return Math.hypot(Math.max(0, Math.abs(tx - cx) - Math.max(0, mHX(nx) - 13)), Math.max(0, Math.abs(ty - cy) - Math.max(0, mHY(ny) - 12)));
 }
 function metroBlock(ci, i, j) {
+  if (LAY === 3) return c1Block(ci, i, j);
   if (i === 0 && j === 0) return 'piazza';
   if (i === 0 && j === -1) return 'mon';
   if (i === -1 && j === 1) return 'parco';
@@ -5666,6 +5704,9 @@ function metroBlock(ci, i, j) {
   return 'case';
 }
 // disegna le caselle della metropoli (strade, marciapiedi, giardini)
+// come sono messe le ville di un isolato (nella città unica: a volte girate, a volte una villa sola grande)
+function villaPlan(ci, i, j) { return LAY === 3 ? { big: hash(ci * 29 + i + 4, j + 9, seed + 611) < .3, mir: [hash(ci + 1, i * 7 + j + 20, seed + 612) < .5, hash(ci + 3, i * 7 + j + 20, seed + 613) < .5] } : { big: false, mir: [false, false] }; }
+const villaGx = p => p.big ? [p.mir[0] ? 32 : 194] : [p.mir[0] ? 24 : 88, p.mir[1] ? 136 : 200]; // dove sta il garage (dal bordo dell'isolato)
 function paintMetro(t, ci) {
   const [cx, cy] = CITY_T[ci], snow = t[(cy + 6) * MW + cx] === SNOW, sand = cityStyle(ci) === 'deserto';
   const GR = snow ? SNOW : sand ? SAND : GRASS;
@@ -5673,14 +5714,16 @@ function paintMetro(t, ci) {
   for (let dy = -ny * MB_H - 4 - RWD; dy <= ny * MB_H + 3 + RWD; dy++) for (let dx = -nx * MB_W - 7 - RWD; dx <= nx * MB_W + 6 + RWD; dx++) {
     const x = cx + dx, y = cy + dy; if (x < 1 || y < 1 || x >= MW - 1 || y >= MH - 1) continue;
     const ax = ((dx + 7) % MB_W + MB_W) % MB_W, ay = ((dy + 4) % MB_H + MB_H) % MB_H, i = Math.floor((dx + 7) / MB_W), j = Math.floor((dy + 4) / MB_H);
-    let k;
-    if (ax >= 14 || ay >= 8) k = PATH;
+    let k = LAY === 3 ? c1TileAt(c1Merges(ci).get(i + ',' + j), i, j, ax, ay, GR) : null;
+    if (k != null) { /* isolato unito */ }
+    else if (ax >= 14 || ay >= 8) k = PATH;
     else if (LAY >= 2) { // marciapiede intorno a ogni isolato
       const b = metroBlock(ci, i, j), ring = ax === 0 || ax === 13 || ay === 0 || ay === 7;
-      if (ring || b === 'piazza' || b === 'mon' || b === 'mercato' || b === 'auto' || b === 'garage' || b === 'banca' || b === 'polizia') k = PLAZA;
+      if (ring || b === 'piazza' || b === 'mon' || b === 'mercato' || b === 'auto' || b === 'garage' || b === 'banca' || b === 'polizia' || b === 'negozi') k = PLAZA;
+      else if (b === 'ospedale') k = ay >= 4 || ax === 7 ? PLAZA : GR;
       else if (b === 'parco') k = ax === 7 || ay === 4 ? PLAZA : GR;
       else if (b === 'torre' || b === 'palazzi') k = ay >= 5 ? PLAZA : GR;
-      else if (b === 'ville') k = ay >= 5 && ((ax >= 4 && ax <= 6) || ax >= 11) ? PLAZA : GR;
+      else if (b === 'ville') { const gxs = villaGx(villaPlan(ci, i, j)); k = ay >= 5 && gxs.some(g => ax >= Math.floor((g - 16) / 16) && ax <= Math.floor((g + 15) / 16)) ? PLAZA : GR; }
       else k = GR;
     } else {
       const b = metroBlock(ci, i, j);
@@ -5712,6 +5755,7 @@ function genMetro(R) {
     };
     for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
       const b = metroBlock(ci, i, j), bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, BW = 14 * TS, BH = 8 * TS, base = by + BH - 4;
+      if (LAY === 3) { const m = c1Merges(ci).get(i + ',' + j); if (m && m.k !== 'unito') { if (m.r === 'a') c1FillMerged(m, ci, i, j, bx, by, R, { add, tree, lamp, style, st }); continue; } if (m && m.r === 'a') c1Gap(m, bx, by, R, { add, tree, lamp }); }
       let wet = false; for (let ty = 0; ty < 8 && !wet; ty++) for (let tx = 0; tx < 14; tx++) if (tileAt(bx / TS + tx, by / TS + ty) === WATER) { wet = true; break; }
       if (wet) continue;
       if (LAY >= 2) { add({ t: 'tlight', x: bx + BW - 6, y: by + BH - 3, o: (i + j) & 1 }); lamp(bx + 6, by + BH - 3); if (fillBlock2(b, ci, i, j, bx, by, R, { add, tree, lamp, style, st })) continue; }
@@ -5767,6 +5811,248 @@ function genMetro(R) {
     }
     rebuildSolids();
   });
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Città unica (LAY 3): un'isola tutta città, Nuova Fortuna, con 9 quartieri attaccati
+//  ognuno è una metropoli 5×5 isolati; le strade di confine sono in comune
+// ════════════════════════════════════════════════════════════════════════════
+const C1 = { name: 'Nuova Fortuna', mx: 16, my: 26, sx: 90, sy: 60 };
+const C1_D = [ // nome, colonna, riga, tipo, stile
+  ['Centro', 1, 1, 'centro', 'moderna'],
+  ['Quartiere Affari', 2, 1, 'affari', 'moderna'],
+  ['Porto Vecchio', 0, 1, 'porto', 'medievale'],
+  ["Collina d'Oro", 0, 0, 'ville', 'moderna'],
+  ['Belvedere', 1, 0, 'belvedere', 'moderna'],
+  ['Pineta', 2, 0, 'pineta', 'medievale'],
+  ['Borgo Marinaro', 0, 2, 'borgo', 'tropicale'],
+  ['Lungomare', 1, 2, 'lungomare', 'tropicale'],
+  ['Baia Azzurra', 2, 2, 'baia', 'tropicale'],
+];
+const isC1 = () => LAY === 3;
+const C1_W = C1.mx * 2 + C1.sx * 2 + 94, C1_H = C1.my + C1.sy * 2 + 64 + 24;
+const C1_G = () => [C1.mx, C1.my, C1.mx + C1.sx * 2 + 93, C1.my + C1.sy * 2 + 63]; // bordi della griglia di strade
+const C1_SPEC = { // isolati speciali di ogni quartiere: negozi e ospedali sparsi per la città
+  centro: { '0,0': 'piazza', '0,-1': 'torre', '1,0': 'banca', '-1,0': 'polizia', '-1,1': 'parco', '1,1': 'negozi', '1,-1': 'auto', '-1,-1': 'garage', '0,2': 'ospedale' },
+  affari: { '0,0': 'piazza', '1,0': 'banca', '-1,1': 'parco', '1,1': 'garage', '0,-1': 'negozi' },
+  porto: { '0,0': 'piazza', '1,0': 'auto', '-1,0': 'polizia', '0,1': 'mercato', '1,1': 'garage', '-1,-1': 'garage', '1,-1': 'negozi' },
+  ville: { '0,0': 'piazza', '-1,1': 'parco', '1,-1': 'parco' },
+  belvedere: { '0,0': 'piazza', '0,1': 'parco', '1,0': 'negozi', '-1,-1': 'ospedale' },
+  pineta: { '0,0': 'piazza', '-1,0': 'polizia', '1,1': 'parco', '1,-1': 'negozi' },
+  borgo: { '0,0': 'piazza', '-1,0': 'polizia', '1,0': 'mercato', '0,1': 'parco', '1,1': 'ospedale' },
+  lungomare: { '0,0': 'piazza', '1,0': 'banca', '-1,1': 'parco', '1,1': 'parco', '-1,0': 'negozi' },
+  baia: { '0,0': 'piazza', '0,1': 'parco', '-1,0': 'auto', '1,0': 'ospedale', '1,1': 'negozi' },
+};
+const C1_MIX = { // torre, palazzi, case, ville, parco
+  centro: [.62, .3, .05, 0, .03], affari: [.4, .45, .1, 0, .05], porto: [0, .3, .55, 0, .15], ville: [0, 0, .1, .78, .12],
+  belvedere: [0, .05, .4, .45, .1], pineta: [0, .05, .55, .3, .1], borgo: [0, .3, .55, 0, .15], lungomare: [.1, .5, .25, 0, .15], baia: [0, .05, .35, .5, .1],
+};
+let C1S = [], C1S_SEED = null;
+function c1Spec(ci) { // dove stanno gli isolati speciali di un quartiere: la piazza in mezzo, il resto a caso
+  if (C1S_SEED !== seed) { C1S = []; C1S_SEED = seed; }
+  if (C1S[ci]) return C1S[ci];
+  const k = C1_D[ci][3], R = rngOf(seed * 3 + ci * 977 + 11), out = { '0,0': 'piazza' }, spots = [];
+  for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (i || j) spots.push([i, j]);
+  for (let n = spots.length - 1; n > 0; n--) { const m = Math.floor(R() * (n + 1)); [spots[n], spots[m]] = [spots[m], spots[n]]; }
+  let q = 0;
+  for (const [key, b] of Object.entries(C1_SPEC[k])) if (key !== '0,0') { const [i, j] = spots[q++]; out[i + ',' + j] = b; }
+  return C1S[ci] = out;
+}
+function c1Block(ci, i, j) {
+  const k = C1_D[ci][3], sp = c1Spec(ci)[i + ',' + j]; if (sp) return sp;
+  const h = hash(ci * 7 + i + 3, j + 5, seed + 909), m = C1_MIX[k]; let a = 0;
+  for (const [n, b] of [[0, 'torre'], [1, 'palazzi'], [2, 'case'], [3, 'ville'], [4, 'parco']]) { a += m[n]; if (h < a) return b; }
+  return 'case';
+}
+// ── isolati uniti: a volte due isolati vicini non hanno la strada in mezzo, così la città non sembra a quadretti ──
+const C1_PLAIN = new Set(['torre', 'palazzi', 'case', 'ville', 'parco']);
+const C1_MERGE = { // tipi di isolati uniti per ogni quartiere: [uno accanto all'altro], [uno sopra l'altro]
+  centro: [['torri2', 'schiera', 'schiera', 'parco2', 'unito'], ['cortile', 'unito']],
+  affari: [['torri2', 'torri2', 'schiera', 'parco2'], ['cortile', 'unito']],
+  porto: [['schiera', 'schiera', 'unito', 'parco2'], ['cortile', 'unito', 'unito']],
+  ville: [['unito', 'unito', 'parco2'], ['unito', 'parco2']],
+  belvedere: [['unito', 'schiera', 'parco2'], ['unito', 'parco2']],
+  pineta: [['unito', 'schiera', 'parco2'], ['unito', 'parco2']],
+  borgo: [['schiera', 'schiera', 'unito', 'parco2'], ['cortile', 'unito']],
+  lungomare: [['schiera', 'torri2', 'unito', 'parco2'], ['cortile', 'unito', 'parco2']],
+  baia: [['unito', 'schiera', 'parco2'], ['unito', 'parco2']],
+};
+let C1M = [], C1M_SEED = null;
+function c1Merges(ci) {
+  if (C1M_SEED !== seed) { C1M = []; C1M_SEED = seed; }
+  if (C1M[ci]) return C1M[ci];
+  const m = new Map(), k = C1_D[ci][3], R = rngOf(seed * 7 + ci * 131 + 5), want = 3 + Math.floor(R() * 3);
+  const free = (i, j) => Math.abs(i) <= 2 && Math.abs(j) <= 2 && !m.has(i + ',' + j) && C1_PLAIN.has(c1Block(ci, i, j));
+  let park = 0, n = 0;
+  for (let t = 0; t < 80 && n < want; t++) {
+    const h = R() < .6, i = Math.floor(R() * (h ? 4 : 5)) - 2, j = Math.floor(R() * (h ? 5 : 4)) - 2, i2 = i + (h ? 1 : 0), j2 = j + (h ? 0 : 1);
+    if (!free(i, j) || !free(i2, j2)) continue;
+    const L = C1_MERGE[k][h ? 0 : 1], ty = L[Math.floor(R() * L.length)];
+    if (ty === 'parco2' && park) continue;
+    if (ty === 'parco2') park++;
+    const v = { d: h ? 'h' : 'v', k: ty, a: [i, j] };
+    m.set(i + ',' + j, { ...v, r: 'a' }); m.set(i2 + ',' + j2, { ...v, r: 'b' }); n++;
+  }
+  return C1M[ci] = m;
+}
+// che casella c'è in un isolato unito (null = come un isolato normale)
+function c1TileAt(m, i, j, ax, ay, GR) {
+  if (!m || (ax >= 14 && ay >= 8)) return null;
+  const gx = ax >= 14, gy = ay >= 8;
+  if (gx && !(m.r === 'a' && m.d === 'h')) return null;
+  if (gy && !(m.r === 'a' && m.d === 'v')) return null;
+  if (m.k === 'unito') { // la strada in mezzo diventa una via pedonale (o un giardino)
+    if (gx) return PLAZA;
+    if (gy) return ay === 8 || ay === 11 ? GR : PLAZA;
+    return null;
+  }
+  const lx = ax + (i - m.a[0]) * MB_W, ly = ay + (j - m.a[1]) * MB_H, LW = m.d === 'h' ? 14 + MB_W : 14, LH = m.d === 'v' ? 8 + MB_H : 8;
+  const ring = lx === 0 || ly === 0 || lx === LW - 1 || ly === LH - 1;
+  if (m.k === 'schiera') return ring || ly >= 5 ? PLAZA : GR;
+  if (m.k === 'torri2') return ring || ly >= 5 || (lx >= 13 && lx <= 18) ? PLAZA : GR;
+  if (m.k === 'cortile') return ring || ly >= 17 || (ly >= 6 && ly <= 12 && (lx === 6 || lx === 7 || ly === 6 || ly === 9 || ly === 12)) ? PLAZA : GR;
+  if (m.k === 'parco2') { // parco grande con il laghetto in mezzo
+    const h = m.d === 'h', cx = (LW - 1) / 2, cy = (LH - 1) / 2, rx = h ? 5.2 : 3.6, ry = h ? 2.3 : 5.2, d = ((lx - cx) / rx) ** 2 + ((ly - cy) / ry) ** 2;
+    if (d < 1) return WATER;
+    if (ring || d < 1.9) return PLAZA;
+    return (h ? ly === 4 : lx === 7) ? PLAZA : GR;
+  }
+  return null;
+}
+// fila di edifici attaccati, senza vicoli in mezzo (come nelle vie del centro)
+function c1Row(H, ci, x0, x1, y, R, pick) {
+  const ws = []; let tot = 0;
+  for (;;) {
+    const opts = [3, 4, 4, 5].filter(w => tot + w * HOUSE_P + 4 <= x1 - x0); if (!opts.length) break;
+    const w = opts[Math.floor(R() * opts.length)]; ws.push(w); tot += w * HOUSE_P + 4;
+  }
+  let cur = x0 + Math.floor((x1 - x0 - tot) / 2); const out = [];
+  for (const w of ws) {
+    const hw = houseHW(w), s = (R() * 1e6) | 0, hs = pick(w, s);
+    const e = H.add({ t: 'house', x: cur + hw, y, w, c: R() < .5 ? 1 : 0, s, hs, metro: ci, lazy: 1, hw });
+    if (hs === 'palazzo') e.pf = 3 + Math.floor(R() * 4);
+    out.push(e); cur += 2 * hw;
+  }
+  return out;
+}
+// che edifici mettere nella fila: palazzi in città, case a schiera tutte dello stesso tipo nei quartieri tranquilli
+function c1Pick(ci, R) {
+  const k = C1_D[ci][3], st = cityStyle(ci);
+  if (C1_MIX[k][1] >= .3 || C1_MIX[k][0] > 0) { const alt = st === 'moderna' ? 'modern' : st === 'tropicale' ? 'tropical' : null; return () => alt && R() < .3 ? alt : 'palazzo'; }
+  const s = (R() * 1e6) | 0, rs = R() < .5 ? STYLE_HOUSE[st] || 'eu' : altStyle(st, s);
+  return () => rs;
+}
+function c1Gap(m, bx, by, R, H) { // la via pedonale o il giardino dove prima c'era la strada
+  const { add, tree, lamp } = H;
+  if (m.d === 'h') {
+    const x = bx + 14 * TS + 32;
+    lamp(x, by + 26); lamp(x, by + 104);
+    if (R() < .5) add({ t: 'stall', x, y: by + 66, st: 0 }); else { tree(x - 18, by + 64); tree(x + 18, by + 64); }
+  } else {
+    const y = by + 8 * TS;
+    for (let x = bx + 24; x < bx + 14 * TS - 16; x += 44) { tree(x, y + 12); tree(x + 22, y + 60); }
+    lamp(bx + 60, y + 34); lamp(bx + 164, y + 34);
+  }
+}
+function c1FillMerged(m, ci, i, j, bx, by, R, H) {
+  const { add, tree, lamp } = H, W = (m.d === 'h' ? 14 + MB_W : 14) * TS, HH = (m.d === 'v' ? 8 + MB_H : 8) * TS;
+  const onG = (x, y) => { const k = tileAt(Math.floor(x / TS), Math.floor(y / TS)); return k === GRASS || k === SAND || k === SNOW; };
+  add({ t: 'tlight', x: bx + W - 6, y: by + HH - 3, o: (i + j) & 1 }); lamp(bx + 6, by + HH - 3);
+  if (m.k === 'schiera') {
+    c1Row(H, ci, bx + 4, bx + W - 4, by + 84, R, c1Pick(ci, R));
+    for (let x = bx + 64; x < bx + W; x += 128) lamp(x, by + 108);
+    for (let k = 0; k < 4; k++) tree(Math.round(bx + 24 + R() * (W - 48)), Math.round(by + 14 + R() * 10));
+  } else if (m.k === 'torri2') {
+    for (const x of [bx + 40, bx + 112, bx + 184, bx + W - 184, bx + W - 112, bx + W - 40]) add({ t: 'landmark', k: R() < .4 ? 'greentower' : 'tower', x, y: by + 84, s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 });
+    add({ t: 'well', x: bx + W / 2, y: by + 72 });
+    for (const [ox, oy] of [[-36, 34], [36, 34], [-36, 108], [36, 108]]) lamp(bx + W / 2 + ox, by + oy);
+    tree(bx + W / 2 - 30, by + 18); tree(bx + W / 2 + 30, by + 18);
+  } else if (m.k === 'cortile') {
+    const pick = c1Pick(ci, R);
+    c1Row(H, ci, bx + 4, bx + W - 4, by + 84, R, pick);
+    c1Row(H, ci, bx + 4, bx + W - 4, by + 276, R, pick);
+    add({ t: 'well', x: bx + 7 * TS + 8, y: by + 9 * TS + 12 });
+    for (let k = 0; k < 10; k++) { const x = bx + 20 + R() * (W - 40), y = by + 104 + R() * 96; if (onG(x, y) && onG(x, y - 10)) tree(Math.round(x), Math.round(y)); }
+    for (const [ox, oy] of [[3, 7], [11, 7], [3, 12], [11, 12]]) lamp(bx + ox * TS + 8, by + oy * TS + 10);
+  } else if (m.k === 'parco2') {
+    const h = m.d === 'h', cx = bx + W / 2, cy = by + HH / 2, rx = (h ? 5.2 : 3.6) * TS, ry = (h ? 2.3 : 5.2) * TS;
+    for (let k = 0; k < (h ? 30 : 24); k++) {
+      const x = Math.round(bx + 20 + R() * (W - 40)), y = Math.round(by + 22 + R() * (HH - 36));
+      if (!onG(x, y) || !onG(x, y - 10) || !onG(x - 8, y) || !onG(x + 8, y)) continue;
+      if (R() < .75) tree(x, y); else add({ t: 'bush', x, y, st: 0 });
+    }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .5; lamp(cx + Math.cos(a) * rx * 1.3, cy + Math.sin(a) * ry * 1.3 + 6); }
+    if (R() < .7) add({ t: 'stall', x: Math.round(cx + (h ? rx + 40 : 0)), y: Math.round(cy + (h ? 0 : ry + 34)), st: 0 });
+  }
+}
+// palazzi di tanti colori e di altezze diverse (solo quelli nuovi, con i piani segnati)
+const PAL_COL = [ // intonaco, tetto (s ardesia, t tegole, f piatto), mattoni
+  [['#ece0c4', '#cdbf9e', '#fff6e0'], 's'], [['#e4b47a', '#c8965c', '#f4d2a2'], 't'], [['#ecc6b6', '#d0a696', '#fadcd0'], 's'],
+  [['#ccd4dc', '#aab2bc', '#e6ecf2'], 'f'], [['#b4543c', '#94402c', '#c86a50'], 's', 1], [['#f0dc9c', '#d4bc7c', '#fcf0c4'], 't'],
+  [['#f2f0ea', '#d4d2cc', '#ffffff'], 'f'], [['#a8c8b4', '#88aa96', '#c8e4d2'], 't'], [['#d8a0a0', '#bc8282', '#ecc0c0'], 't'],
+];
+function palazzoVar(K, e) {
+  const pf = e.pf, q = PAL_COL[Math.floor(hash(e.s, 5, 9) * PAL_COL.length)];
+  K.fl = pf; K.H = pf * 22 + 4;
+  K.wall = q[2] ? ITX.brick(pkA(q[0])) : ITX.smooth(pkA(q[0]));
+  if (q[1] === 't') K.roofC = RTX.tiles(pkA(['#842c1c', '#a83e26', '#c85a32', '#e27e4c']));
+  else if (q[1] === 'f') { K.roof = 'flat'; K.flatC = pkA(['#5a5e66', '#6e737c']); K.chim = 0; }
+}
+function c1Setup() {
+  if (!procSetup.earth) procSetup.earth = { cities: CITIES.map(c => c.slice()), gyms: GYMS.map(g => g.slice()) };
+  CITIES.length = 0; CITY_T = [];
+  const RQ = rngOf(seed + 8080), col = [];
+  for (const row of [0, 1, 2]) {
+    const idx = C1_D.map((d, ci) => d[2] === row ? ci : -1).filter(c => c >= 0), cols = idx.map(ci => C1_D[ci][1]);
+    if (row === 1) { const sw = RQ() < .5; for (const ci of idx) col[ci] = C1_D[ci][1] === 1 || !sw ? C1_D[ci][1] : 2 - C1_D[ci][1]; } // il Centro resta in mezzo
+    else { for (let n = cols.length - 1; n > 0; n--) { const m = Math.floor(RQ() * (n + 1)); [cols[n], cols[m]] = [cols[m], cols[n]]; } idx.forEach((ci, k) => col[ci] = cols[k]); }
+  }
+  for (const [ci, [n, , r, , st]] of C1_D.entries()) { const c = col[ci]; CITIES.push([n, 0, 0]); CITY_T.push([C1.mx + 47 + C1.sx * c, C1.my + 32 + C1.sy * r]); CITY_STYLE[n] = st; RUINED_CITIES.delete(n); METRO.add(n); }
+  GYMS.length = 0; for (const ci of [6, 3, 5, 8, 2, 1]) GYMS.push([CITIES[ci][0], CITIES[ci][0], 10 + GYMS.length * 4]);
+  CONT = null; CONT_N = [];
+}
+function genCityTiles() {
+  c1Setup(); sizeMetros(); [VCX, VCY] = CITY_T[0];
+  const t = new Uint8Array(MW * MH), [gx0, gy0, gx1, gy1] = C1_G();
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    const n = (fbm(x / 7, y / 7, seed + 41) - .5) * 5, dx = x < gx0 ? gx0 - x : x > gx1 ? x - gx1 : 0, dy = y > gy1 ? y - gy1 : 0;
+    const edge = Math.min(x, MW - 1 - x, y, MH - 1 - y) + n * .6; // quanto sei lontano dal mare aperto
+    let k;
+    if (y > gy1) k = dy + n * .4 > 13 ? WATER : dy > 2 ? SAND : GRASS; // spiaggia lunga a sud
+    else if (edge < 3) k = WATER;
+    else if (edge < 5.5 || dx > 9 + n * .4) k = SAND;
+    else k = fbm(x / 9 + 20, y / 9, seed + 4) > (y < gy0 ? .45 : .62) ? FOREST : GRASS; // a nord le colline col bosco
+    t[y * MW + x] = k;
+  }
+  // il molo del Lungomare e quello del Porto Vecchio
+  for (const ci of [7, 6]) { const [cx] = CITY_T[ci], x0 = cx + (ci === 7 ? 0 : -20); for (let y = gy1 + 1; y < Math.min(MH - 2, gy1 + 20); y++) for (let x = x0 - 1; x <= x0 + 1; x++) t[y * MW + x] = PLAZA; }
+  tiles = t;
+  CITY_T.forEach((_, ci) => paintMetro(t, ci));
+  gardens = [];
+  return t;
+}
+// spiaggia e colline: palme, ombrelloni, lampioni sul molo, cassette in giro
+function genCityExtras(R) {
+  const [gx0, gy0, gx1, gy1] = C1_G(), add = (e, r) => { if (isFree(e.x, e.y, r)) { ents.push(e); return true; } return false; };
+  for (let x = gx0 + 2; x < gx1 - 2; x += 3) {
+    const ty = gy1 + 3 + Math.floor(R() * 7); if (tileAt(x, ty) !== SAND) continue;
+    const X = x * TS + 8, Y = ty * TS + 8;
+    if (R() < .45) add({ t: 'tree', x: X, y: Y, hp: 6, v: Math.floor(R() * 2), b: 0, a: 0, palm: 1 }, 10);
+    else if (R() < .55) add({ t: 'umbrella', x: X, y: Y, c: Math.floor(R() * 4) }, 9);
+  }
+  for (const ci of [7, 6]) { const [cx] = CITY_T[ci], x0 = cx + (ci === 7 ? 0 : -20); for (let y = gy1 + 4; y < gy1 + 19; y += 5) add({ t: 'lamp', x: (x0 - 1) * TS + 4, y: y * TS + 8 }, 5); }
+  rebuildSolids();
+}
+// ombrellone da spiaggia con l'asciugamano sotto
+const UMB_C = [['#d8343a', '#f4f0e6'], ['#2e6ae8', '#f4f0e6'], ['#2a9a4a', '#f2d24b'], ['#e88a1a', '#f4f0e6']];
+function mkUmbrella(v) {
+  const c = C(26, 30), g = c.getContext('2d'), [a, b] = UMB_C[v % 4], T = [['#3a9ad8', '#e4f4fa'], ['#e86a9a', '#fff0f4'], ['#f0c030', '#fff8d8'], ['#7a5ad0', '#ece4fa']][v % 4];
+  for (let y = 0; y < 6; y++) px(g, 5, 22 + y, y % 2 ? T[1] : T[0], 15, 1);
+  px(g, 12, 7, '#d8d0c0', 2, 19); px(g, 12, 7, '#f4ecdc', 1, 19);
+  for (let y = 0; y < 8; y++) { const hw = Math.round(2 + y * 1.6); for (let x = -hw; x <= hw; x++) px(g, 13 + x, 2 + y, (Math.floor((x + 40) / 3) % 2 ? a : b), 1, 1); }
+  for (let x = -13; x <= 12; x += 3) px(g, 13 + x, 10, a, 2, 1);
+  px(g, 12, 0, '#d8d0c0', 2, 2);
+  return outline(c);
 }
 
 function continentAt(lon, lat) {
@@ -6481,9 +6767,112 @@ function renderEquip() {
 ITEMS.monete = { n: 'Monete', k: 'res', d: 'I soldi che guadagni con i lavori della bacheca. Con le monete compri armi, cibo e barriere nei negozi, e anche ville, baite e palazzi.' };
 ICON_FN.monete = g => { for (const [x, y] of [[5, 11], [11, 10], [8, 6]]) { blob(g, x, y, 4.2, 3.6, ['#8a6a10', '#c8a020', '#f0d040', '#fff4a0'], x * 7); px(g, x - 1, y - 1, '#8a6a10', 2, 2); px(g, x, y - 2, '#8a6a10', 1, 4); } };
 RES_ORDER.push('monete');
+// ── Banconote: i contanti in tasca sono monete e banconote. Si prelevano e si depositano in banca o al bancomat ──
+const BILLS = [5, 10, 20, 50, 100, 200, 500];
+const BILL_C = { 5: ['#1e5a52', '#3a9a8c', '#9ee0d4'], 10: ['#7a3e16', '#c27a42', '#f2c89c'], 20: ['#7a1e4e', '#c8508c', '#f4b0d2'], 50: ['#1c3470', '#3e6ac8', '#a8c2f4'], 100: ['#1e4e24', '#3e9446', '#b0e2a4'], 200: ['#3e2270', '#7a4ec4', '#cfb6f2'], 500: ['#5e4008', '#b88a1c', '#ffe890'] };
+const bk = v => 'b' + v;
+const DIG = { 0: ['111', '101', '101', '101', '111'], 1: ['010', '110', '010', '010', '111'], 2: ['111', '001', '111', '100', '111'], 5: ['111', '100', '111', '001', '111'] };
+function billDigits(g, s, x, y, col, sc = 1) {
+  for (const ch of s) { const D = DIG[ch]; for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) if (D[r][c] === '1') px(g, x + c * sc, y + r * sc, col, sc, sc); x += 4 * sc; }
+}
+function drawBill(g, v) { // icona 16×16: due banconote una sopra l'altra
+  const [d, m, l] = BILL_C[v], s = String(v), w = s.length * 4 - 1;
+  px(g, 2, 2, d, 13, 8); px(g, 3, 3, m, 11, 6); px(g, 3, 3, l, 11, 1);
+  px(g, 0, 5, d, 16, 10); px(g, 1, 6, m, 14, 8); px(g, 1, 6, l, 14, 1);
+  const x = s.length < 3 ? 14 - w : 8 - (w >> 1);
+  if (s.length < 3) { px(g, 2, 9, l, 3, 3); px(g, 3, 10, '#fff8d0', 1, 1); }
+  billDigits(g, s, x + 1, 9, d); billDigits(g, s, x, 8, '#ffffff');
+}
+for (const v of BILLS) {
+  ITEMS[bk(v)] = { n: 'Banconota da ' + v, k: 'res', bill: v, d: `Vale ${v} monete. Si preleva e si deposita in banca o al bancomat, e si spende nei negozi: il resto te lo danno in monete.` };
+  ICON_FN[bk(v)] = g => drawBill(g, v);
+}
+ITEMS.contanti = { n: 'Contanti', k: 'res', d: 'Tutti i soldi che hai in tasca: monete e banconote.' };
+ICON_FN.contanti = g => { drawBill(g, 50); blob(g, 12, 12, 3.4, 3, ['#8a6a10', '#c8a020', '#f0d040', '#fff4a0'], 5); px(g, 11, 11, '#8a6a10', 2, 2); };
+// disegno grande della banconota (per la banca): sole di Nuova Fortuna a sinistra, numero a destra
+function billArt(v) {
+  return spr('bill' + v, () => {
+    const c = C(36, 18), g = c.getContext('2d'), [d, m, l] = BILL_C[v], s = String(v), w = s.length * 8 - 2;
+    px(g, 0, 1, d, 36, 16); px(g, 1, 0, d, 34, 18); px(g, 1, 1, m, 34, 16);
+    px(g, 2, 2, l, 32, 1); px(g, 2, 15, l, 32, 1); px(g, 2, 2, l, 1, 14); px(g, 33, 2, l, 1, 14);
+    const dk = '#' + [1, 3, 5].map(i => Math.round(parseInt(m.substr(i, 2), 16) * .86).toString(16).padStart(2, '0')).join('');
+    for (let x = 4; x < 32; x += 4) px(g, x, 4, dk, 2, 10); // filigrana
+    const sx = 8, sy = 9;
+    for (let a = 0; a < 8; a++) { const q = a * Math.PI / 4; px(g, Math.round(sx + Math.cos(q) * 5), Math.round(sy + Math.sin(q) * 5), l, 1, 1); }
+    blob(g, sx, sy, 3.4, 3.4, [d, l, '#fff8d0'], v);
+    billDigits(g, s, 33 - w, 5, d, 2); billDigits(g, s, 32 - w, 4, '#ffffff', 2);
+    return c;
+  });
+}
+const BILL_URL = {};
+function billUrl(v) {
+  if (BILL_URL[v]) return BILL_URL[v];
+  const a = billArt(v), c = C(a.width * 3, a.height * 3), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(a, 0, 0, c.width, c.height);
+  return (BILL_URL[v] = c.toDataURL());
+}
+const billsVal = () => BILLS.reduce((s, v) => s + (inv[bk(v)] || 0) * v, 0);
+const cash = () => (inv.monete || 0) + billsVal();
+// paga n monete: prima con le monete, poi con le banconote; il resto torna in monete
+function payCash(n) {
+  let need = n - (inv.monete || 0);
+  if (need <= 0) { inv.monete = (inv.monete || 0) - n; if (!inv.monete) delete inv.monete; return; }
+  delete inv.monete;
+  while (need > 0) {
+    const have = BILLS.filter(v => inv[bk(v)] > 0); if (!have.length) break;
+    const v = have.find(x => x >= need) || have[have.length - 1];
+    if (!--inv[bk(v)]) delete inv[bk(v)];
+    need -= v;
+  }
+  if (need < 0) inv.monete = -need;
+}
+// n monete date in banconote (le più grandi che servono), quello che avanza in monete
+function giveBills(n, quiet) {
+  n = Math.floor(n); const got = [];
+  for (const v of [...BILLS].reverse()) { const c = Math.floor(n / v); if (c) { inv[bk(v)] = (inv[bk(v)] || 0) + c; n -= c * v; got.push(v); } }
+  if (n > 0) inv.monete = (inv.monete || 0) + n;
+  if (!quiet && P && got.length) emit(P.x, P.y - 14, got.map(v => BILL_C[v][1]), 10, 34);
+  hudDirty = true;
+}
+function walletHTML() {
+  const L = BILLS.filter(v => inv[bk(v)] > 0).reverse();
+  return `<span title="Monete"><img src="${iconUrl('monete')}" alt="">${fmtN(inv.monete || 0)}</span>` + L.map(v => `<span title="Banconota da ${v}"><img src="${iconUrl(bk(v))}" alt="">${v} ×${inv[bk(v)]}</span>`).join('');
+}
+function openBankAcc(atm) {
+  if (state !== 'play') return;
+  BUY = {}; state = 'buy'; holdA = false; keys.clear(); sfx('clink');
+  const fx = (v, n) => { sfx('clink'); emit(P.x, P.y - 14, BILL_C[v] ? BILL_C[v].slice(1) : ['#ffe27a', '#f0c030'], 8, 30); texts.push({ x: P.x, y: P.y - 24, txt: n, life: 1.1, col: '#bff0a8' }); hudDirty = true; };
+  const draw = () => {
+    const c = cash(), co = inv.monete || 0, b = Math.floor(P.bank || 0), inf = P.creative, wal = BILLS.filter(v => inv[bk(v)] > 0);
+    $('buyBody').innerHTML = `<div class="liftw bankw"><h2>${atm ? '🏧 Bancomat' : '🏦 Conto in banca'}</h2><p class="bplace">I soldi in banca sono al sicuro: se la polizia ti arresta perdi solo i contanti che hai in tasca</p>
+      <p class="bprice"><img src="${iconUrl('monete')}" alt=""> In banca: <b>${fmtN(b)}</b> · contanti in tasca: <b>${inf ? '∞' : fmtN(c)}</b></p>
+      <h3>💵 Preleva banconote</h3>
+      <div class="bills">${BILLS.map(v => `<button class="bill" data-bw="${v}" ${b >= v ? '' : 'disabled'}><img src="${billUrl(v)}" alt="Banconota da ${v}"><span>Preleva ${v}</span></button>`).join('')}</div>
+      <div class="lift"><button class="mk" data-b="wdall" ${b > 0 ? '' : 'disabled'}>Preleva tutto (${fmtN(b)})</button></div>
+      <h3>📥 Deposita</h3>
+      ${wal.length ? `<div class="bills">${wal.map(v => `<button class="bill" data-bd="${v}"><img src="${billUrl(v)}" alt="Banconota da ${v}"><span>Ne hai ${inv[bk(v)]} · Deposita</span></button>`).join('')}</div>` : '<p class="bplace">Non hai banconote in tasca</p>'}
+      <div class="lift"><button class="mk" data-b="depb" ${wal.length ? '' : 'disabled'}>Deposita le banconote</button><button class="mk" data-b="depc" ${co ? '' : 'disabled'}>Deposita le monete (${fmtN(co)})</button><button class="mk" data-b="dep" ${c ? '' : 'disabled'}>Deposita tutto</button></div>
+      <div class="bbtns"><button class="mk alt" id="buyNo">Chiudi</button></div></div>`;
+    const body = $('buyBody');
+    for (const btn of body.querySelectorAll('[data-bw]')) btn.onclick = () => { const v = +btn.dataset.bw; if ((P.bank || 0) < v) return; P.bank -= v; inv[bk(v)] = (inv[bk(v)] || 0) + 1; P.bills = (P.bills || 0) + 1; fx(v, '+' + v + ' 💵'); draw(); };
+    for (const btn of body.querySelectorAll('[data-bd]')) btn.onclick = () => { const v = +btn.dataset.bd; if (!(inv[bk(v)] > 0)) return; if (!--inv[bk(v)]) delete inv[bk(v)]; P.bank = (P.bank || 0) + v; fx(v, '-' + v + ' 🏦'); draw(); };
+    for (const btn of body.querySelectorAll('[data-b]')) btn.onclick = () => {
+      const a = btn.dataset.b, bv = billsVal(), co2 = inv.monete || 0;
+      if (a === 'wdall') { const n = Math.floor(P.bank || 0); if (!n) return; P.bank -= n; giveBills(n, true); fx(n >= 500 ? 500 : 50, '+' + fmtN(n) + ' 💵'); }
+      else {
+        let n = 0;
+        if ((a === 'depb' || a === 'dep') && bv) { for (const v of BILLS) delete inv[bk(v)]; n += bv; }
+        if ((a === 'depc' || a === 'dep') && co2) { delete inv.monete; n += co2; }
+        if (!n) return; P.bank = (P.bank || 0) + n; fx(0, '-' + fmtN(n) + ' 🏦');
+      }
+      draw();
+    };
+    $('buyNo').onclick = () => closeBuy(true);
+  };
+  draw(); $('buyBox').classList.remove('hidden');
+}
 const SALE_PRICE = { baita: 900, baitan: 1000, alpina: 1400, villa: 1800, villamoderna: 3500, palazzo: 6000 };
 const STYLE_NAME = { baita: 'Baita di montagna', baitan: 'Baita nella neve', alpina: 'Baita alpina', villa: 'Villa con giardino', villamoderna: 'Villa moderna', palazzo: 'Palazzo di lusso' };
-const priceOf = h => SALE_PRICE[h.hs] ? SALE_PRICE[h.hs] + (h.w - 4) * 250 + (h.pool ? 900 : 0) + (h.vl ? 2200 : 0) : 0;
+const priceOf = h => SALE_PRICE[h.hs] ? SALE_PRICE[h.hs] + (h.w - 4) * 250 + (h.pool ? 900 : 0) + (h.vl ? 2200 : 0) + (h.pf ? (h.pf - 4) * 600 : 0) : 0;
 HOUSE2.palazzo = 1;
 // palazzo di lusso: bugnato sotto, finestre con i timpani, balcone e balaustra con le statue
 function mkPalazzo(w, seed) {
@@ -6550,14 +6939,14 @@ function drawSigns() {
   }
 }
 function cityName(ci) { return ci >= 0 && isEarth() ? CITIES[ci][0] : 'il villaggio'; }
-function placeOf(h) { if (h.metro != null && isEarth()) return CITIES[h.metro][0] + ' (metropoli)'; if (h.city != null && isEarth()) return CITIES[h.city][0]; if (h.ham === 'monte') return 'Villaggio di montagna'; if (h.ham === 'fattoria') return 'Fattoria in campagna'; if (h.ham === 'borgo') return 'Borgo di pietra'; return Math.hypot(h.x - VCX * TS, h.y - VCY * TS) < 400 ? (isEarth() ? 'Roma' : 'Il villaggio') : 'Campagna'; }
+function placeOf(h) { if (h.metro != null && isEarth()) return CITIES[h.metro][0] + (LAY === 3 ? ', ' + C1.name : ' (metropoli)'); if (h.city != null && isEarth()) return CITIES[h.city][0]; if (h.ham === 'monte') return 'Villaggio di montagna'; if (h.ham === 'fattoria') return 'Fattoria in campagna'; if (h.ham === 'borgo') return 'Borgo di pietra'; return Math.hypot(h.x - VCX * TS, h.y - VCY * TS) < 400 ? (isEarth() ? 'Roma' : 'Il villaggio') : 'Campagna'; }
 function genMarket(R = rnd) {
   // un palazzo di lusso in ogni città
   const centers = isEarth() ? CITY_T.map(([x, y], ci) => [x * TS + 8, y * TS + 8, ci]) : [[VCX * TS + 8, VCY * TS + 8, -1]];
   for (const [vx, vy, ci] of centers) {
     if (ci > 0 && RUINED_CITIES.has(CITIES[ci][0])) continue;
     const hs = ents.filter(e => e.t === 'house' && !e.ru && !e.ham && !e.vil && e.w >= 4 && Math.hypot(e.x - vx, e.y - vy) < 260 && e.hs !== 'pagoda').sort((a, b) => Math.hypot(a.x - vx, a.y - vy) - Math.hypot(b.x - vx, b.y - vy));
-    const h = hs.find(e => e.hs !== 'villa' && e.hs !== 'villamoderna') || hs[0]; if (h && !ents.some(e => e.hs === 'palazzo' && Math.hypot(e.x - vx, e.y - vy) < 260)) h.hs = 'palazzo';
+    const h = hs.find(e => e.hs !== 'villa' && e.hs !== 'villamoderna') || hs[0]; if (h && !ents.some(e => e.hs === 'palazzo' && Math.hypot(e.x - vx, e.y - vy) < 260)) { h.hs = 'palazzo'; if (LAY === 3) h.pf = 3 + h.s % 4; }
     // bacheca dei lavori in piazza
     if (!ents.some(e => e.t === 'jobs' && Math.hypot(e.x - vx, e.y - vy) < 200)) for (const [ox, oy] of [[3, 2], [-3, 2], [3, -2], [-3, -2], [4, 0], [-4, 0], [0, 3]]) {
       const x = vx + ox * TS, y = vy + oy * TS;
@@ -6597,7 +6986,7 @@ const jobReady = (j, b) => j.type === 'porta' ? has(j.item, j.n) : j.type === 'c
 function payJob(j, b) {
   if (j.type === 'porta') take(j.item, j.n);
   P.jobs = P.jobs.filter(x => x !== j); P.jobsDone = (P.jobsDone || 0) + 1;
-  give('monete', j.pay, true); sfx('fanfare');
+  giveBills(j.pay, true); sfx('fanfare');
   texts.push({ x: P.x, y: P.y - 26, txt: `+${j.pay} monete`, life: 1.8, col: '#ffe27a' });
   emit(P.x, P.y - 12, ['#ffe27a', '#f0c030', '#ffffff'], 14, 45);
   toast(`Lavoro finito: ${j.title}! Hai guadagnato ${j.pay} monete`);
@@ -6612,7 +7001,7 @@ function openJobs(b) { if (state !== 'play') return; BOARD = b; state = 'jobs'; 
 function closeJobs() { $('jobsBox').classList.add('hidden'); if (state === 'jobs') state = 'play'; hudDirty = true; }
 function renderJobs() {
   const b = BOARD; if (!b) return; P.jobs = P.jobs || []; P.taken = P.taken || {};
-  const offers = boardJobs(b), money = inv.monete || 0, oro = inv.oro || 0;
+  const offers = boardJobs(b), money = cash(), oro = inv.oro || 0;
   const bar = (a, n) => `<div class="jbar"><i style="width:${Math.min(100, a / n * 100)}%"></i></div><small>${Math.min(a, n)} / ${n}</small>`;
   const mine = P.jobs.map((j, i) => {
     const ready = jobReady(j, b), here = j.type === 'porta' || j.type === 'consegna';
@@ -6761,13 +7150,14 @@ function spotClear(x, y, hw, h, bigOnly) {
     if (BIG_H[e.t]) {
       const ehw = e.t === 'castle' ? 80 : e.t === 'shop' ? 38 : e.t === 'clinic' ? 32 : e.t === 'landmark' ? (e.k === 'torii' ? 34 : (LM_SIZE[e.k] || [30])[0]) : e.t === 'pool' ? (e.w || 40) / 2 : e.hw || 30;
       if (dx >= hw + ehw + 2) continue;
-      const top = e.y - (e.t === 'house' && e.hs === 'palazzo' ? 150 : BIG_H[e.t]);
+      const top = e.y - (e.t === 'house' && e.hs === 'palazzo' ? 60 + (e.pf || 4) * 22 : BIG_H[e.t]);
       if (e.y + 4 > y - h && top < y + 4) return false;
     } else if (!bigOnly && SMALL_S.has(e.t) && dx < hw + 6 && e.y > y - h + 6 && e.y < y + 8) return false;
   }
   return true;
 }
 function genShops(R = rnd) {
+  if (LAY === 3) return;
   const centers = isEarth() ? CITY_T.map(([x, y], ci) => [x * TS + 8, y * TS + 8, ci]) : [[VCX * TS + 8, VCY * TS + 8, -1]];
   const OFF = []; for (let r = 5; r <= 24; r++) for (let a = 0; a < 12; a++) OFF.push([Math.round(Math.cos(a / 12 * Math.PI * 2 + r) * r * 1.3), Math.round(Math.sin(a / 12 * Math.PI * 2 + r) * r * .8)]);
   for (const [vx, vy, ci] of centers) {
@@ -6794,7 +7184,7 @@ function openShop(e) {
 function closeShop() { $('shopBox').classList.add('hidden'); if (state === 'shop') state = 'play'; SHOP = null; P.y += 6; P.dir = 0; hudDirty = true; }
 function renderShop() {
   const e = SHOP; if (!e) return;
-  const money = inv.monete || 0, inf = P.creative;
+  const money = cash(), inf = P.creative;
   $('shopTitle').textContent = SHOP_NAME[e.k] + (isEarth() && e.city >= 0 ? ' · ' + cityName(e.city) : '');
   if (e.k === 'mobili') { const sb = $('shopBox').querySelector('.tcard'), st = sb.scrollTop; $('shopBody').innerHTML = renderMobili(); sb.scrollTop = st; return; }
   const row = ([k, price, q], gi, ii) => {
@@ -7034,7 +7424,7 @@ let BUY = null;
 function openBuy(h) {
   if (state !== 'play') return; BUY = h; state = 'buy'; holdA = false; keys.clear();
   const pic = mkHouseAny(h), cv = C(pic.width, pic.height + (h.pool ? 0 : 0)); cv.getContext('2d').drawImage(pic, 0, 0);
-  const money = inv.monete || 0, ok = P.creative || money >= h.sale;
+  const money = cash(), ok = P.creative || money >= h.sale;
   $('buyBody').innerHTML = `<img class="bpic" src="${cv.toDataURL()}" alt="">
     <h2>${STYLE_NAME[h.hs]}${h.pool ? ' con piscina' : ''}</h2><p class="bplace">${placeOf(h)}</p>
     <ul class="bfeat"><li>🛋️ È vuota: la arredi come vuoi con i mobili del negozio Arredamento</li><li>🛏️ Metti un letto e dormi al sicuro</li><li>🗺️ Dalle bacheche dei lavori puoi tornare a casa in un attimo</li>${h.pool ? '<li>🏊 Piscina privata che si illumina di notte</li>' : ''}${h.hs === 'palazzo' ? '<li>👑 Il palazzo più lussuoso della città</li>' : ''}${h.vl ? '<li>🚧 Muro tutto intorno e cancello automatico</li><li>🅿️ Garage privato per la tua macchina di lusso</li>' : ''}${floorsOf(h) > 1 ? `<li>🛗 ${floorsOf(h)} piani con l'ascensore</li>` : ''}</ul>
@@ -7249,16 +7639,36 @@ function wallCol(add, x, y0, y1, k) { const n = Math.ceil((y1 - y0) / 52); for (
 // riempie un isolato della città grande (true se l'ha fatto lui)
 function fillBlock2(b, ci, i, j, bx, by, R, H) {
   const { add, tree, lamp, style } = H, BW = 14 * TS, BH = 8 * TS;
+  const hv = n => LAY === 3 && hash(ci * 13 + i + 2, j + 7, seed + n);
+  if (b === 'case' && hv(515) < .4) { // case a schiera, tutte attaccate e dello stesso tipo
+    const s0 = (R() * 1e6) | 0, rs = R() < .5 ? STYLE_HOUSE[H.st] || 'eu' : altStyle(H.st, s0);
+    const placed = c1Row(H, ci, bx + 6, bx + BW - 6, by + 88, R, () => rs);
+    fenceRow(add, bx + 4, bx + BW - 4, by + 108, placed.map(h => houseDoor(h)[0]).sort((a, c) => a - c), 14, 1);
+    for (let k = 0; k < 3; k++) tree(Math.round(bx + 18 + R() * (BW - 36)), Math.round(by + 12 + R() * 12));
+    return true;
+  }
+  if (b === 'palazzi' && hv(516) < .55) { // palazzi attaccati uno all'altro, di colori e altezze diverse
+    c1Row(H, ci, bx + 4, bx + BW - 4, by + 84, R, () => H.st === 'moderna' && R() < .2 ? 'modern' : 'palazzo');
+    lamp(bx + 56, by + 108); lamp(bx + 168, by + 108);
+    for (let k = 0; k < 2; k++) tree(Math.round(bx + 24 + R() * (BW - 48)), Math.round(by + 14 + R() * 10));
+    return true;
+  }
+  if (b === 'torre' && hv(517) < .35) { // due grattacieli con la fontana in mezzo
+    for (const x of [bx + 40, bx + 184]) add({ t: 'landmark', k: R() < .4 ? 'greentower' : 'tower', x, y: by + 84, s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 });
+    add({ t: 'well', x: bx + 112, y: by + 96 }); tree(bx + 100, by + 30); tree(bx + 126, by + 44); lamp(bx + 84, by + 104); lamp(bx + 140, by + 104);
+    return true;
+  }
   if (b === 'case') {
-    let cur = bx + 8; const placed = [];
-    for (let n = 0; n < 3; n++) {
+    const c3 = LAY === 3; let cur = bx + 8 + (c3 ? Math.floor(R() * 16) : 0); const placed = [], nMax = c3 && R() < .3 ? 2 : 3;
+    for (let n = 0; n < nMax; n++) {
       let w = [3, 4, 4, 5][Math.floor(R() * 4)];
       while (w >= 3 && cur + w * HOUSE_P + 12 > bx + BW - 8) w--;
       if (w < 3) break;
-      const s = (R() * 1e6) | 0, wpx = w * HOUSE_P + 12, x = Math.round(cur + wpx / 2);
-      placed.push(add({ t: 'house', x, y: by + 88, w, c: R() < .5 ? 1 : 0, s, hs: style(s, w), metro: ci, lazy: 1, hw: houseHW(w) }));
-      cur += wpx + 10 + Math.floor(R() * 8);
+      const s = (R() * 1e6) | 0, wpx = w * HOUSE_P + 12, x = Math.round(cur + wpx / 2), y = by + 88 - (c3 ? Math.floor(R() * 3) * 6 : 0);
+      placed.push(add({ t: 'house', x, y, w, c: R() < .5 ? 1 : 0, s, hs: style(s, w), metro: ci, lazy: 1, hw: houseHW(w) }));
+      cur += wpx + 10 + Math.floor(R() * (c3 ? 30 : 8));
     }
+    if (c3 && placed.length < 3 && cur + 6 < bx + BW - 16) tree(Math.round(cur + 6), by + 92);
     // giardino davanti con la recinzione e un cancelletto davanti a ogni porta
     fenceRow(add, bx + 4, bx + BW - 4, by + 108, placed.map(h => houseDoor(h)[0]).sort((a, c) => a - c), 14, 1);
     for (let k = 0; k < 3; k++) tree(Math.round(bx + 18 + R() * (BW - 36)), Math.round(by + 12 + R() * 12));
@@ -7272,7 +7682,8 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
       while (w >= 4 && cur + w * HOUSE_P + 12 > bx + BW - 8) w--;
       if (w < 4) break;
       const s = (R() * 1e6) | 0, wpx = w * HOUSE_P + 12, x = Math.round(cur + wpx / 2);
-      placed.push(add({ t: 'house', x, y: by + 84, w, c: R() < .5 ? 1 : 0, s, hs: 'palazzo', metro: ci, lazy: 1, hw: houseHW(w) }));
+      const y = by + 84 - (LAY === 3 ? Math.floor(R() * 3) * 4 : 0);
+      placed.push(add({ t: 'house', x, y, w, c: R() < .5 ? 1 : 0, s, hs: 'palazzo', metro: ci, lazy: 1, hw: houseHW(w), ...(LAY === 3 ? { pf: 3 + Math.floor(R() * 4) } : {}) }));
       cur += wpx + 14 + Math.floor(R() * 8);
     }
     for (let k = 1; k < placed.length; k++) { const a = placed[k - 1], c = placed[k]; lamp((a.x + a.hw + c.x - c.hw) / 2, by + 96); }
@@ -7281,15 +7692,18 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
   }
   if (b === 'torre') {
     const ks = (i + j) & 1 ? ['tower', 'greentower', 'tower'] : ['greentower', 'tower', 'tower'];
-    [bx + 40, bx + 112, bx + 184].forEach((x, k) => add({ t: 'landmark', k: ks[k], x, y: by + 84, s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 }));
+    [bx + 40, bx + 112, bx + 184].forEach((x, k) => add({ t: 'landmark', k: LAY === 3 && R() < .3 ? ks[(k + 1) % 3] : ks[k], x: x + (LAY === 3 ? Math.round((R() - .5) * 14) : 0), y: by + 84 - (LAY === 3 ? Math.floor(R() * 4) * 4 : 0), s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 }));
     for (let k = 0; k < 2; k++) tree(bx + 76 + k * 72, by + 96);
     return true;
   }
   if (b === 'ville') {
-    for (const x0 of [bx + 2, bx + 114]) {
-      const x1 = x0 + 108, gx = x0 + 86, s = (R() * 1e6) | 0, hs = R() < .55 ? 'villamoderna' : 'villa';
-      add({ t: 'house', x: x0 + 35, y: by + 76, w: 3, c: R() < .5 ? 1 : 0, s, hs, metro: ci, lazy: 1, hw: houseHW(3), vl: 1, pool: 1 });
-      add({ t: 'pool', x: x0 + 34, y: by + 40, w: 42, h: 20, vl: 1 });
+    const vp = villaPlan(ci, i, j), big = vp.big, gxs = villaGx(vp); // a volte una villa sola, grande, con la piscina lunga; a volte girate al contrario
+    for (const [q, x0] of (big ? [bx + 2] : [bx + 2, bx + 114]).entries()) {
+      const x1 = big ? bx + 222 : x0 + 108, mir = vp.mir[q], s = (R() * 1e6) | 0, hs = R() < .55 ? 'villamoderna' : 'villa';
+      const w = big ? 5 : 3, hx = big ? (mir ? x1 - 62 : x0 + 62) : (mir ? x1 - 35 : x0 + 35), gx = bx + gxs[q];
+      add({ t: 'house', x: hx, y: by + 76, w, c: R() < .5 ? 1 : 0, s, hs, metro: ci, lazy: 1, hw: houseHW(w), vl: 1, pool: 1 });
+      if (big) add({ t: 'pool', x: Math.round((hx + gx) / 2 + (mir ? -10 : 10)), y: by + 42, w: 50, h: 24, vl: 1 });
+      else add({ t: 'pool', x: mir ? x1 - 34 : x0 + 34, y: by + 40, w: 42, h: 20, vl: 1 });
       // muro tutto intorno, cancello automatico sul vialetto del garage
       fenceRow(add, x0, x1, by + 8, [], 30, 0);
       wallCol(add, x0 + 2, by + 8, by + 106, 0); wallCol(add, x1 - 2, by + 8, by + 106, 0);
@@ -7297,7 +7711,8 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
       const inG = R() < .5, lc = { c: 6 + Math.floor(R() * 4), m: LUX[Math.floor(R() * 3)] };
       add({ t: 'garage', x: gx, y: by + 74, vh: s, k: 0, op: 0, car: inG ? lc : null });
       if (!inG) add({ t: 'car', x: gx, y: by + 94, c: lc.c, m: lc.m, dir: 0 });
-      tree(x1 - 12, by + 30); tree(x0 + 70, by + 24);
+      if (big) { tree(x0 + 16, by + 28); tree(x1 - 16, by + 28); tree(mir ? x1 - 14 : x0 + 14, by + 96); }
+      else if (mir) { tree(x0 + 12, by + 30); tree(x1 - 70, by + 24); } else { tree(x1 - 12, by + 30); tree(x0 + 70, by + 24); }
     }
     return true;
   }
@@ -7319,6 +7734,20 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
     add({ t: 'car', x: bx + 34, y: by + 100, c: 4, dir: 2, pol: 1 }); add({ t: 'car', x: bx + 88, y: by + 100, c: 4, dir: 1, pol: 1 });
     add({ t: 'body', x: bx + 180, y: by + 66, op: 0 });
     lamp(bx + 130, by + 98); tree(bx + 132, by + 26);
+    return true;
+  }
+  if (b === 'negozi') { // via dei negozi: supermercato e armeria davanti, arredamento dietro, bancomat
+    add({ t: 'shop', k: 'super', x: bx + 56, y: by + 100, city: ci, hw: 38 }); add({ t: 'shop', k: 'armi', x: bx + 168, y: by + 100, city: ci, hw: 38 });
+    add({ t: 'shop', k: 'mobili', x: bx + 112, y: by + 46, city: ci, hw: 38 });
+    add({ t: 'atm', x: bx + 112, y: by + 104 });
+    lamp(bx + 8, by + 104); lamp(bx + BW - 8, by + 104); tree(bx + 26, by + 30); tree(bx + 198, by + 30);
+    return true;
+  }
+  if (b === 'ospedale') { // ospedale col giardino
+    add({ t: 'clinic', x: bx + 112, y: by + 98, hw: 32 });
+    for (const x of [bx + 30, bx + 194]) { tree(x, by + 34); add({ t: 'bush', x, y: by + 54, st: 0 }); }
+    lamp(bx + 70, by + 106); lamp(bx + 154, by + 106);
+    add({ t: 'car', x: bx + 190, y: by + 104, c: 1, dir: 2 });
     return true;
   }
   if (b === 'garage') { // autorimessa pubblica: parcheggia qui la tua macchina
@@ -7535,7 +7964,7 @@ function takeCar(g) {
 // comprare una macchina al concessionario
 function openBuyCar(e) {
   if (state !== 'play') return; BUY = e; state = 'buy'; holdA = false; keys.clear();
-  const M = CAR_MODELS[e.m] || CAR_MODELS.sport, money = inv.monete || 0, ok = P.creative || money >= e.sale;
+  const M = CAR_MODELS[e.m] || CAR_MODELS.sport, money = cash(), ok = P.creative || money >= e.sale;
   const pic = carSprite(e.c, 1, false, e.m), cv = C(pic.width * 3, pic.height * 3), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pic, 0, 0, cv.width, cv.height);
   const bar = v => '■'.repeat(Math.round(v * 4)) + '□'.repeat(Math.max(0, 7 - Math.round(v * 4)));
   $('buyBody').innerHTML = `<img class="bpic" src="${cv.toDataURL()}" alt="">
@@ -7630,7 +8059,7 @@ function trafBlocks(ci) { // isolati veri (non in acqua) della metropoli
   const [cx, cy] = CITY_T[ci], [nx, ny] = METRO_N[ci], ok = new Set();
   for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
     const tx0 = cx + i * MB_W - 7, ty0 = cy + j * MB_H - 4; let wet = false;
-    for (let ty = -1; ty < 9 && !wet; ty++) for (let tx = -1; tx < 15; tx++) if (tileAt(tx0 + tx, ty0 + ty) === WATER) { wet = true; break; }
+    if (LAY !== 3) for (let ty = -1; ty < 9 && !wet; ty++) for (let tx = -1; tx < 15; tx++) if (tileAt(tx0 + tx, ty0 + ty) === WATER) { wet = true; break; }
     if (!wet) ok.add(i + ',' + j);
   }
   TRAF_BLK.set(ci, ok); return ok;
@@ -7646,7 +8075,7 @@ function loopPos(L, s) { // posizione sul giro intorno all'isolato (in senso ora
 function updateTraffic(dt) {
   TRAFFIC = [];
   if (LAY < 2 || P.inside || !isEarth()) return;
-  for (let ci = 1; ci < CITY_T.length; ci++) {
+  for (let ci = LAY === 3 ? 0 : 1; ci < CITY_T.length; ci++) {
     if (!isMetro(ci) || RUINED_CITIES.has(CITIES[ci][0])) continue;
     const [cx, cy] = CITY_T[ci], [nx, ny] = METRO_N[ci];
     const pi = Math.floor((P.x / TS - cx + 7 + RWD / 2) / MB_W), pj = Math.floor((P.y / TS - cy + 4 + RWD / 2) / MB_H);
@@ -7654,7 +8083,9 @@ function updateTraffic(dt) {
     const ok = trafBlocks(ci);
     for (let j = Math.max(-ny, pj - 2); j <= Math.min(ny, pj + 2); j++) for (let i = Math.max(-nx, pi - 2); i <= Math.min(nx, pi + 2); i++) {
       if (!ok.has(i + ',' + j)) continue;
-      const bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, L = { x0: bx - 8, y0: by - 8, x1: bx + 14 * TS + 8, y1: by + 8 * TS + 8 };
+      let ex = 0, ey = 0;
+      if (LAY === 3) { const m = c1Merges(ci).get(i + ',' + j); if (m) { if (m.r === 'b') continue; if (m.d === 'h') ex = MB_W * TS; else ey = MB_H * TS; } }
+      const bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, L = { x0: bx - 8, y0: by - 8, x1: bx + 14 * TS + 8 + ex, y1: by + 8 * TS + 8 + ey };
       L.per = 2 * (L.x1 - L.x0 + L.y1 - L.y0);
       for (let k = 0; k < 2; k++) {
         const key = ci + ':' + i + ':' + j + ':' + k;
@@ -7861,25 +8292,6 @@ function paintCar() {
   toast(w ? 'Macchina riverniciata! 🎨 La polizia non ti riconosce più' : 'Macchina riverniciata di un colore nuovo! 🎨');
 }
 // ── conto in banca (allo sportello o al bancomat) ──
-function openBankAcc() {
-  if (state !== 'play') return;
-  BUY = {}; state = 'buy'; holdA = false; keys.clear(); sfx('clink');
-  const draw = () => {
-    const m = inv.monete || 0, b = P.bank || 0;
-    $('buyBody').innerHTML = `<div class="liftw"><h2>🏦 Conto in banca</h2><p class="bplace">I soldi in banca sono al sicuro: se la polizia ti arresta perdi solo quelli che hai in tasca</p>
-      <p class="bprice"><img src="${iconUrl('monete')}" alt=""> In banca: <b>${b}</b> · in tasca: <b>${P.creative ? '∞' : m}</b></p>
-      <div class="lift"><button class="mk" data-b="dep" ${m ? '' : 'disabled'}>Metti tutto in banca</button><button class="mk" data-b="dep100" ${m >= 100 ? '' : 'disabled'}>Metti 100</button><button class="mk" data-b="wd100" ${b >= 100 ? '' : 'disabled'}>Prendi 100</button><button class="mk" data-b="wd" ${b ? '' : 'disabled'}>Prendi tutto</button></div>
-      <div class="bbtns"><button class="mk alt" id="buyNo">Chiudi</button></div></div>`;
-    for (const btn of $('buyBody').querySelectorAll('[data-b]')) btn.onclick = () => {
-      const a = btn.dataset.b, m2 = inv.monete || 0, b2 = P.bank || 0;
-      const n = a === 'dep' ? m2 : a === 'dep100' ? Math.min(100, m2) : a === 'wd100' ? -Math.min(100, b2) : -b2;
-      if (n > 0) { take('monete', n); P.bank = b2 + n; } else if (n < 0) { give('monete', -n, true); P.bank = b2 + n; }
-      sfx('clink'); hudDirty = true; draw();
-    };
-    $('buyNo').onclick = () => closeBuy(true);
-  };
-  draw(); $('buyBox').classList.remove('hidden');
-}
 // ── rapina in banca: stai vicino al caveau finché non si apre ──
 let ROB = null;
 function robVault(e) {
@@ -7900,9 +8312,9 @@ function updateRob(dt) {
   if (ROB.t >= 4) {
     const n = 220 + Math.floor(rnd() * 230);
     e.open = 1; e.rob = Math.floor(time / DAY); ROB = null;
-    give('monete', n); P.robs = (P.robs || 0) + 1;
+    giveBills(n); P.robs = (P.robs || 0) + 1;
     sfx('fanfare'); emit(e.x, e.y - 14, ['#ffe27a', '#e0b030', '#5ad06a'], 30, 70); shakeT = .2;
-    toast(`Colpo riuscito! 💰 +${n} monete`);
+    toast(`Colpo riuscito! 💰 +${n} monete in banconote`);
     const w = Math.min(5, Math.max(3, (P.wanted || 0) + 1));
     P.wanted = Math.max(P.wanted || 0, 2); setWanted(w, `Ora scappa: la polizia ti cerca! ${'★'.repeat(w)} Nasconditi o vai in carrozzeria`);
   }
@@ -8014,7 +8426,7 @@ function arrest() {
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = [];
   rebuildSolids(); hudDirty = true; sfx('locked'); shakeT = .3; P.cd = 1;
   if (q && !P.inside && jailPlayer(q)) { toast('Arrestato! 🚓 Ti hanno chiuso in prigione'); if (parked) setTimeout(() => toast('La tua macchina è nel parcheggio della questura'), 3000); wantedHUD(); return; }
-  const lost = P.creative ? 0 : Math.floor((inv.monete || 0) * .4);
+  const lost = P.creative ? 0 : Math.floor(cash() * .4);
   if (lost) take('monete', lost);
   if (q) { P.x = q.x; P.y = q.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; }
   toast(`Arrestato! 🚓 Hai pagato una multa di ${lost} monete${q ? ': ti hanno lasciato davanti alla questura' : ''}`);
@@ -8042,7 +8454,8 @@ function addBanks() {
     const add = e => { ents.push(e); return e; };
     const tree = (x, y) => add(palm ? { t: 'tree', x, y, hp: 6, v: Math.floor(R() * 2), b: 0, a: 0, palm: 1 } : st === 'neve' ? { t: 'pine', x, y, hp: 6, v: Math.floor(R() * 2) } : { t: 'tree', x, y, hp: 6, v: Math.floor(R() * 2), b: 0, a: 0 });
     const lamp = (x, y) => add({ t: 'lamp', x: Math.round(x), y: Math.round(y), metro: ci });
-    for (const [i, j] of [[1, 0], [-1, 0]]) {
+    const spots = LAY === 3 ? [].concat(...[-2, -1, 0, 1, 2].map(j => [-2, -1, 0, 1, 2].map(i => [i, j]))) : [[1, 0], [-1, 0]];
+    for (const [i, j] of spots) {
       const b = metroBlock(ci, i, j); if (b !== 'banca' && b !== 'polizia') continue;
       const bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, BW = 14 * TS, BH = 8 * TS;
       let wet = false; for (let ty = 0; ty < 8 && !wet; ty++) for (let tx = 0; tx < 14; tx++) if (tileAt(bx / TS + tx, by / TS + ty) === WATER) { wet = true; break; }
@@ -8066,7 +8479,7 @@ const lvOf = v => { let i = 0; while (i + 1 < RICH_LV.length && v >= RICH_LV[i +
 let WCACHE = { t: -9, p: null }, richT = 0, richShown = '';
 function wealth(force) {
   if (!force && WCACHE.p && Math.abs(time - WCACHE.t) < .5) return WCACHE.p;
-  const p = { tasche: inv.monete || 0, banca: Math.floor(P.bank || 0), case: 0, auto: 0, nCase: 0, nAuto: 0 };
+  const p = { tasche: cash(), banca: Math.floor(P.bank || 0), case: 0, auto: 0, nCase: 0, nAuto: 0 };
   for (const e of ents) {
     if (e.t === 'house' && e.mine) { p.case += priceOf(e) || 1500; p.nCase++; }
     else if (e.t === 'garage' && e.car && (e.k === 1 || villaOf(e)?.mine)) { p.auto += CAR_MODELS[e.car.m]?.price || 300; p.nAuto++; }
@@ -8115,7 +8528,7 @@ function payRent() {
 // all'ospedale invece di morire: paghi le cure e riparti
 function hospitalOut() {
   $('dead').classList.add('hidden');
-  const lost = Math.min(P.lostH || 0, inv.monete || 0); if (lost) take('monete', lost); P.lostH = 0;
+  const lost = Math.min(P.lostH || 0, cash()); if (lost) take('monete', lost); P.lostH = 0;
   const [ox, oy] = P.inside ? outPos() : [P.x, P.y];
   if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir }); P.car = null; }
   P.boat = null; P.swim = false; P.fish = null; P.inside = 0; P.jail = null; JAIL.on = false; JAIL.saw = null;
@@ -8222,7 +8635,7 @@ function openOfficina(k) {
   renderOfficina(); $('buyBox').classList.remove('hidden');
 }
 function renderOfficina() {
-  const k = OFF_K, g = gunStat(k), m = gmods(k), money = inv.monete || 0, inf = P.creative, guns = ownedGuns();
+  const k = OFF_K, g = gunStat(k), m = gmods(k), money = cash(), inf = P.creative, guns = ownedGuns();
   const owned = (m.skins || 'nero').split(',');
   $('buyBody').innerHTML = `<div class="liftw offw"><h2>🔧 Officina armi</h2>
     <div class="ofguns">${guns.map(x => `<button class="mk${x === k ? '' : ' alt'}" data-og="${x}"><img src="${iconUrl(x)}" alt="">${ITEMS[x].n}</button>`).join('')}</div>
@@ -8380,7 +8793,7 @@ const bailCost = () => Math.min(4000, 100 + Math.round(wealth(true).tot * .05));
 function openJailMenu() {
   if (!jailRoom() || state !== 'play') return;
   state = 'buy'; holdA = false; keys.clear();
-  const cost = bailCost(), money = (inv.monete || 0) + Math.floor(P.bank || 0), ok = P.creative || money >= cost;
+  const cost = bailCost(), money = cash() + Math.floor(P.bank || 0), ok = P.creative || money >= cost;
   $('buyBody').innerHTML = `<div class="liftw jailw"><h2>🔒 Sei in prigione!</h2><p>La polizia ti ha preso e ti ha chiuso in cella. Come vuoi uscire?</p>
     <div class="lift jailbtns">
       <button class="mk" data-jm="run">🏃 Provo a scappare<small>Trova una lima, sega le sbarre, prendi le chiavi della guardia senza farti vedere</small></button>
@@ -8394,8 +8807,8 @@ function payBail() {
   if (!jailRoom()) return;
   const cost = bailCost();
   if (!P.creative) {
-    if ((inv.monete || 0) + Math.floor(P.bank || 0) < cost) { toast('Non hai abbastanza monete per la cauzione'); return; }
-    const fromPocket = Math.min(cost, inv.monete || 0); if (fromPocket) take('monete', fromPocket);
+    if (cash() + Math.floor(P.bank || 0) < cost) { toast('Non hai abbastanza monete per la cauzione'); return; }
+    const fromPocket = Math.min(cost, cash()); if (fromPocket) take('monete', fromPocket);
     P.bank = Math.max(0, (P.bank || 0) - (cost - fromPocket));
   }
   jailRelease(`Hai pagato la cauzione (${fmtN(cost)} monete): sei libero! 🔓`);
@@ -8512,7 +8925,7 @@ function renderPhone() {
     const w = wealth(true), lv = lvOf(w.tot);
     h = `<div class="phHello"><b>${P.creative ? 'Creativa' : RICH_LV[lv][1]}</b><span>💎 Patrimonio ${P.creative ? '∞' : fmtN(w.tot)}</span></div><div class="apps">${PH_APPS().map(([id, ic, n]) => `<button class="app" data-pa="${id}"><i>${ic}</i>${n}</button>`).join('')}</div>`;
   } else if (a === 'auto') {
-    const cars = myGarageCars(), out = !P.inside && !P.car && !P.boat && !P.swim, money = inv.monete || 0, inf = P.creative;
+    const cars = myGarageCars(), out = !P.inside && !P.car && !P.boat && !P.swim, money = cash(), inf = P.creative;
     h = `${back}<h3>🚗 Le tue macchine</h3>${out ? '' : `<p class="phNote">${P.car ? 'Sei già in macchina!' : 'Esci all\'aperto per far arrivare una macchina'}</p>`}
       ${cars.length ? cars.map((g, i) => `<div class="phCard"><b>${carName(g.car.m)}</b><span class="dot" style="background:${carCol(g.car.c)}"></span><small>Nel garage a ${Math.round(Math.hypot(g.x - P.x, g.y - P.y) / TS)} m</small><button class="phBtn" data-pcar="${i}" ${out && (inf || money >= 30) ? '' : 'disabled'}>Fammela portare · 30</button></div>`).join('') : '<p class="phNote">Non hai macchine nei garage. Comprane una dal concessionario, oppure parcheggia nel garage la macchina che guidi.</p>'}
       <div class="phCard"><b>🚕 Noleggio</b><small>Una macchina normale arriva subito dove sei</small><button class="phBtn" data-pcar="rent" ${out && (inf || money >= 60) ? '' : 'disabled'}>Noleggia · 60</button></div>`;
@@ -8530,7 +8943,7 @@ function renderPhone() {
     const guns = ownedGuns();
     h = `${back}<h3>🔫 Le mie armi</h3>${guns.length ? guns.map(k => { const g = gunStat(k), m = gmods(k), on = Object.keys(MODS).filter(id => m[id] === 1).map(id => MODS[id].n); return `<div class="phCard"><b>${ITEMS[k].n}</b><small>Caricatore ${g.mag} · ricarica ${g.rl.toFixed(1)} s${on.length ? ' · ' + on.join(', ') : ''}</small></div>`; }).join('') : '<p class="phNote">Non hai armi da fuoco.</p>'}<p class="phNote">Per modificarle vai all'Armeria: c'è l'Officina armi.</p>`;
   } else if (a === 'avvocato') {
-    const cost = bailCost(), ok = P.creative || (inv.monete || 0) + Math.floor(P.bank || 0) >= cost;
+    const cost = bailCost(), ok = P.creative || cash() + Math.floor(P.bank || 0) >= cost;
     h = `${back}<h3>⚖️ Avvocato</h3><div class="phCard"><b>Cauzione: ${fmtN(cost)} monete</b><small>Paghi e ti fanno uscire subito di prigione</small><button class="phBtn" data-pbail="1" ${ok ? '' : 'disabled'}>Paga la cauzione</button></div>`;
   } else if (a === 'web') h = renderWeb();
   $('phBody').innerHTML = h;
@@ -8557,11 +8970,13 @@ const WEB = [
   ['gioca', 'Come si gioca a Ultimo Rifugio', 'come si gioca gioco guida inizio iniziare regole scopo obiettivo vincere',
     `<p>Sei in una grande città e parti senza soldi. <b>Lo scopo è diventare ricchissimo</b>: da Squattrinato fino a <b>Re della città</b> (150.000 monete di patrimonio).</p><ol><li>Vai alla <b>bacheca dei lavori</b> in piazza e accetta un lavoro.</li><li>Con le monete compra armi, macchine e case.</li><li>Metti i soldi in <b>banca</b>: lì sono al sicuro.</li><li>Le case che compri ti pagano l'<b>affitto</b> ogni mattina.</li><li>Se vuoi rischiare puoi <b>rapinare la banca</b>… ma poi arriva la polizia!</li></ol><p>In alto a sinistra vedi il tuo livello e il <b>patrimonio</b> (💎).</p>`],
   ['comandi', 'Tutti i comandi: tastiera e telefono', 'comandi tasti tastiera telefono touch muoversi sparare mirare guidare pulsanti',
-    `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o <b>Q</b>: cambia oggetto</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto · <b>+ −</b>: zoom</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
+    `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o <b>Q</b>: cambia oggetto</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
   ['soldi', 'Come fare tanti soldi in fretta', 'soldi monete ricco ricchezza guadagnare lavoro lavori patrimonio livelli affitto vendere',
     `<ul><li><b>Lavori</b> della bacheca: consegne, cantiere, giardiniere, medico…</li><li><b>Affitti</b>: ogni casa che compri ti paga il 4% del suo prezzo ogni mattina, direttamente in banca.</li><li><b>Rapina in banca</b>: da 220 a 450 monete, una volta al giorno per ogni banca.</li><li><b>Vendi</b> pesce, carne e frutta al supermercato.</li><li><b>Mostrilli</b>: batti gli allenatori e le palestre per i premi.</li><li>Nelle case, nei grattacieli e nei castelli trovi monete nei mobili e nelle casseforti.</li></ul><p>Livelli: Squattrinato → Lavoratore (1.000) → Benestante (5.000) → Ricco (15.000) → Riccone (40.000) → Magnate (80.000) → <b>Re della città</b> (150.000).</p>`],
-  ['banca', 'La banca: conto, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare',
-    `<p>Ogni città grande ha una <b>banca</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto. Fuori ci sono i <b>bancomat</b>.</p><p>I soldi sul conto sono <b>al sicuro</b>: se finisci in prigione o all'ospedale non li perdi.</p><p><b>Rapina</b>: vai al <b>caveau</b> in fondo e resta vicino finché non si apre. Scatta l'allarme e arriva la polizia (★★★). Poi scappa!</p>`],
+  ['banca', 'La banca: conto, banconote, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare deposito prelevare prelievo banconote banconota contanti resto',
+    `<p>In città ci sono tre <b>banche</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto. In giro ci sono tanti <b>bancomat</b> 🏧 (sulla mappa li vedi col simbolo).</p><p><b>Banconote</b>: dal conto prelevi banconote da 5, 10, 20, 50, 100, 200 e 500. Puoi anche depositare solo le banconote, solo le monete o tutto. Quando paghi con una banconota grande il <b>resto</b> te lo danno in monete. Gli stipendi dei lavori e i soldi delle rapine arrivano in banconote.</p><p>I soldi sul conto sono <b>al sicuro</b>: se finisci in prigione o all'ospedale non li perdi.</p><p><b>Rapina</b>: vai al <b>caveau</b> in fondo e resta vicino finché non si apre. Scatta l'allarme e arriva la polizia (★★★). Poi scappa!</p>`],
+  ['citta', 'La città di Nuova Fortuna e la mappa', 'citta città mappa quartiere quartieri nuova fortuna simboli segni legenda negozi spiaggia molo parco laghetto dove trovare',
+    `<p><b>Nuova Fortuna</b> è una grande città su un'isola, con 9 quartieri: Centro, Quartiere Affari, Porto Vecchio, Collina d'Oro, Belvedere, Pineta, Borgo Marinaro, Lungomare e Baia Azzurra.</p><ul><li>In centro ci sono i <b>grattacieli</b> e le vie con i <b>palazzi attaccati</b>, di tanti colori e altezze.</li><li>Sulle colline a nord ci sono le <b>ville</b>, a sud la <b>spiaggia</b> con gli ombrelloni e due <b>moli</b>.</li><li>Nei <b>parchi grandi</b> c'è il laghetto.</li></ul><p>Apri la <b>mappa</b> (tasto N o la mappina in alto a destra): ogni negozio, banca, bancomat, ospedale, polizia, garage e bacheca ha il suo <b>simbolo</b>. Tocca un simbolo per sapere cos'è e quanto è lontano. Tocca le voci della <b>legenda</b> per nascondere o mostrare i simboli (anche le case in vendita).</p>`],
   ['polizia', 'La polizia e le stelle da ricercato', 'polizia stelle ricercato arresto scappare seminare carrozzeria sirena',
     `<p>Se fai qualcosa di male (rapine, furti d'auto, spari in città) diventi <b>ricercato</b>: in alto vedi le stelle ★.</p><ul><li>Più stelle = più macchine della polizia e più poliziotti.</li><li>Per <b>seminarla</b>: scappa lontano, oppure nasconditi dentro un edificio finché non ti perdono di vista.</li><li>La <b>carrozzeria</b> ti cambia il colore della macchina e la polizia non ti riconosce più.</li><li>Se ti prendono vai in <b>prigione</b>.</li></ul>`],
   ['prigione', 'Come scappare di prigione', 'prigione evadere evasione scappare cella lima chiavi guardia cauzione pena arrestato',
@@ -8573,15 +8988,15 @@ const WEB = [
   ['armi', 'Armi e officina: silenziatore, caricatori, mirino', 'armi arma pistola fucile silenziatore caricatore caricatori mirino officina modifiche modificare munizioni ricaricare colore laser impugnatura',
     `<p>All'<b>Armeria</b> compri armi e munizioni. Dentro c'è l'<b>Officina armi</b> dove le modifichi:</p><ul><li><b>Silenziatore</b>: spari senza rumore, in città nessuno chiama la polizia.</li><li><b>Caricatore grande</b>: più colpi prima di ricaricare.</li><li><b>Caricatore rapido</b>: ricarichi in metà tempo.</li><li><b>Mirino</b>: più preciso e più lontano.</li><li><b>Impugnatura</b>: meno rinculo.</li><li><b>Puntatore laser</b>: una linea rossa ti mostra dove spari.</li><li><b>Colori</b>: mimetica, rossa, blu, rosa, oro, diamante.</li></ul><p>Quando il caricatore è vuoto l'arma ricarica da sola. Con <b>R</b> ricarichi quando vuoi.</p><p>Attento: senza silenziatore, se spari in città arriva la polizia!</p>`],
   ['mostrilli', 'Mostrilli: catturali e allenali', 'mostrilli mostrillo catturare sfera squadra allenatore palestra medaglie infermeria evoluzione',
-    `<p>I <b>Mostrilli</b> sono creature che vivono nel mondo. Lanciagli una <b>sfera</b> per catturarli.</p><ul><li>Apri la <b>Squadra</b> per vederli e scegliere chi ti segue.</li><li>Sfida gli <b>allenatori</b> e le <b>palestre</b> per vincere medaglie e premi.</li><li>Nell'<b>infermeria</b> li curi.</li><li>Crescendo si evolvono!</li></ul>`],
+    `<p>I <b>Mostrilli</b> sono creature che vivono in giro per la città. Lanciagli una <b>sfera</b> per catturarli.</p><ul><li>Apri la <b>Squadra</b> per vederli e scegliere chi ti segue.</li><li>Sfida gli <b>allenatori</b> e le <b>palestre</b> per vincere medaglie e premi.</li><li>Nell'<b>infermeria</b> li curi.</li><li>Crescendo si evolvono!</li></ul>`],
   ['online', 'Giocare online con gli amici', 'online amici server codice giocare insieme invitare',
     `<p>Dal menu premi <b>Gioca online</b>. Uno di voi tocca <b>Crea server</b> e legge il codice agli amici. Gli altri toccano <b>Entra nel server</b> e scrivono il codice. Giocate fino in 6 nella stessa città!</p>`],
   ['telefono', 'Il telefono: tutte le app', 'telefono app internet chiamare cercare',
-    `<ul><li><b>Auto</b>: fatti portare le tue macchine o noleggiane una.</li><li><b>Internet</b>: cerca qui come si fa qualunque cosa.</li><li><b>Banca</b>: guarda il conto e il patrimonio.</li><li><b>Mappa</b>: la mappa del mondo.</li><li><b>Le mie armi</b>: le tue armi con le modifiche.</li><li><b>Avvocato</b>: compare quando sei in prigione, per pagare la cauzione.</li></ul>`],
+    `<ul><li><b>Auto</b>: fatti portare le tue macchine o noleggiane una.</li><li><b>Internet</b>: cerca qui come si fa qualunque cosa.</li><li><b>Banca</b>: guarda il conto e il patrimonio.</li><li><b>Mappa</b>: la mappa della città con i simboli di tutti i negozi.</li><li><b>Le mie armi</b>: le tue armi con le modifiche.</li><li><b>Avvocato</b>: compare quando sei in prigione, per pagare la cauzione.</li></ul>`],
   ['mobili', 'Arredare casa: mobili, oro e vernici', 'mobili mobile arredamento arredare arreda casa vuota negozio wc water bagno cucina letto divano oro dorato dorata dorati vernice vernici pittura pitturare muri pavimento tappeto quadro',
     `<p>Le case in vendita sono <b>vuote</b>: dopo averla comprata, la arredi tu!</p><ol><li>Vai al negozio <b>ARREDAMENTO</b> in città (l'insegna azzurra con la poltrona).</li><li>Compra i mobili: camera, soggiorno, cucina, <b>bagno</b> (WC, doccia, vasca, lavandino), svago e quelli <b>d'oro</b> ✨ come il WC dorato.</li><li>Entra in casa tua e premi <b>🛋️ Arreda</b> (tasto B dal computer).</li><li>Scegli un mobile, muoviti e premi <b>Metti</b>: verde = c'entra, rosso = non c'entra.</li><li>Per spostarne uno: avvicinati e premi <b>Sposta</b>. <b>Metti via</b> lo rimette nel magazzino.</li></ol><p>Con le <b>vernici</b> 🎨 cambi il colore dei muri e il pavimento (anche d'oro!). Un barattolo pittura la stanza dove sei.</p><p>I mobili si usano: dormi nel letto, fai la doccia, apri il frigo, guarda la TV, suona il pianoforte...</p>`],
   ['salute', 'Salute, fame, sete e ospedale', 'salute fame sete mangiare bere ospedale morire cure cibo',
-    `<p>Le barre in alto sono salute, fame e sete. Mangia e bevi ogni tanto (il cibo si compra al supermercato, l'acqua la bevi dal mare, dai fiumi o dai pozzi).</p><p>Se la salute finisce vai all'<b>ospedale</b>: paghi un po' di cure con le monete in tasca e riparti. I soldi in banca restano tuoi.</p>`],
+    `<p>Le barre in alto sono salute, fame e sete. Mangia e bevi ogni tanto (il cibo si compra al supermercato, l'acqua la bevi dal mare, dai laghetti o dalle fontane).</p><p>Se la salute finisce vai all'<b>ospedale</b>: paghi un po' di cure con le monete in tasca e riparti. I soldi in banca restano tuoi.</p>`],
 ];
 const STOP = new Set(['come', 'si', 'a', 'il', 'lo', 'la', 'le', 'i', 'gli', 'di', 'del', 'della', 'per', 'un', 'una', 'e', 'in', 'con', 'che', 'fare', 'faccio', 'cosa', 'posso', 'dove', 'si', 'al', 'alla', 'ai', 'mi', 'ti']);
 function lev1(a, b) { // le parole uguali o con un solo errore di battitura
@@ -9146,7 +9561,7 @@ function drawGoldTwinkle(e, sx, sy, s) {
 // ── il negozio di mobili ──
 let MOBT = 'camera';
 function renderMobili() {
-  const money = inv.monete || 0, inf = P.creative, st = mobStore();
+  const money = cash(), inf = P.creative, st = mobStore();
   const tabs = `<div class="mtabs">${MOB_CAT.map(([id, em, n]) => `<button class="mk${MOBT === id ? '' : ' alt'}" data-mtab="${id}">${em} ${n}</button>`).join('')}<button class="mk${MOBT === 'vernici' ? '' : ' alt'}" data-mtab="vernici">🎨 Vernici</button></div>`;
   let grid;
   if (MOBT === 'vernici') {
@@ -9218,32 +9633,96 @@ function mkIsoShopMob() {
   return B.done(true);
 }
 
-// ── Mappa del mondo (tocca la mappina) ──
+// ── Mappa (tocca la mappina): la città con i segni di tutti i negozi e i posti che si usano ──
+const MAP_CAT = [ // id, simbolo, nome, che cosa è
+  ['casa', '🏠', 'Le tue case', e => e.t === 'house' && e.mine],
+  ['banca', '🏦', 'Banca', e => e.t === 'landmark' && e.k === 'banca' && !e.ru],
+  ['atm', '🏧', 'Bancomat', e => e.t === 'atm'],
+  ['super', '🛒', 'Supermercato', e => e.t === 'shop' && e.k === 'super'],
+  ['armi', '🔫', 'Armeria', e => e.t === 'shop' && e.k === 'armi'],
+  ['mobili', '🛋️', 'Arredamento', e => e.t === 'shop' && e.k === 'mobili'],
+  ['lavori', '📋', 'Bacheca dei lavori', e => e.t === 'jobs'],
+  ['ospedale', '🏥', 'Ospedale', e => e.t === 'clinic'],
+  ['polizia', '🚓', 'Polizia', e => e.t === 'landmark' && e.k === 'questura'],
+  ['auto', '🚗', 'Auto di lusso', e => e.t === 'dealer'],
+  ['garage', '🅿️', 'Garage', e => e.t === 'garage' && e.k === 1],
+  ['carrozzeria', '🎨', 'Carrozzeria', e => e.t === 'body'],
+  ['palestra', '🏅', 'Palestra dei Mostrilli', e => e.t === 'trainer' && e.gym],
+  ['vendita', '🏷️', 'Case in vendita', e => e.t === 'house' && e.sale],
+];
+const mapHidden = () => new Set((P.mapHide ?? 'vendita').split(',').filter(Boolean));
+function mapPins() { // un segno per ogni posto (quelli uguali e vicini diventano uno solo)
+  const out = [];
+  for (const e of ents) {
+    if (e.inside || e.t === 'furn') continue;
+    const c = MAP_CAT.find(c => c[3](e)); if (!c) continue;
+    const near = c[0] === 'atm' || c[0] === 'garage' ? 200 : c[0] === 'vendita' ? 40 : 24;
+    if (out.some(o => o.c === c && Math.abs(o.x - e.x) < near && Math.abs(o.y - e.y) < near)) continue;
+    out.push({ c, x: e.x, y: e.y, e });
+  }
+  return out;
+}
 function openWorldMap() {
   if (state !== 'play' || P.inside) return;
   state = 'map'; holdA = false; keys.clear();
-  const box = $('wmap'), cv = $('wmapCv'), W = Math.min(innerWidth - 70, (innerHeight - 120) * MW / MH), H = W * MH / MW;
+  const C1M = LAY === 3, side = innerWidth >= 560, box = $('wmap'), cv = $('wmapCv');
+  const W = Math.max(200, Math.min(innerWidth - (side ? 250 : 60), (innerHeight - (side ? 104 : 190)) * MW / MH)), H = W * MH / MW;
   cv.width = MW; cv.height = MH; cv.style.width = W + 'px'; cv.style.height = H + 'px';
   const g = cv.getContext('2d');
   g.drawImage(miniBase, 0, 0);
-  const NX = fogNX(), NY = fogNY(), sn = P.seen || '';
-  g.globalAlpha = .78;
-  for (let cy = 0; cy < NY; cy++) for (let cx = 0; cx < NX; cx++) if (sn[cy * NX + cx] !== '1') px(g, cx * 8, cy * 8, '#14202c', 8, 8);
-  g.globalAlpha = 1;
-  for (const c of castleList()) if (c.found) { const x = Math.round(c.x / TS), y = Math.round(c.y / TS); px(g, x - 3, y - 4, '#1a161c', 7, 5); px(g, x - 2, y - 4, c.cleared ? '#e0a830' : '#b4b0bc', 5, 4); }
-  const lab = $('wmapLab'); lab.innerHTML = '';
-  const vis = (P.cv || '').split(',').filter(Boolean).map(Number);
+  if (!C1M) { // nel mondo grande la nebbia copre i posti dove non sei ancora stato
+    const NX = fogNX(), NY = fogNY(), sn = P.seen || '';
+    g.globalAlpha = .78;
+    for (let cy = 0; cy < NY; cy++) for (let cx = 0; cx < NX; cx++) if (sn[cy * NX + cx] !== '1') px(g, cx * 8, cy * 8, '#14202c', 8, 8);
+    g.globalAlpha = 1;
+    for (const c of castleList()) if (c.found) { const x = Math.round(c.x / TS), y = Math.round(c.y / TS); px(g, x - 3, y - 4, '#1a161c', 7, 5); px(g, x - 2, y - 4, c.cleared ? '#e0a830' : '#b4b0bc', 5, 4); }
+  }
+  box.querySelector('h2').textContent = C1M ? 'Mappa di ' + C1.name : 'Mappa del mondo';
+  const lab = $('wmapLab'), vis = (P.cv || '').split(',').filter(Boolean).map(Number), hid = mapHidden();
+  let html = '';
   if (isEarth()) CITY_T.forEach(([x, y], i) => {
-    const known = vis.includes(i);
-    px(g, x - 2, y - 2, '#1a110a', 5, 5); px(g, x - 1, y - 1, known ? '#ffffff' : '#8a8a8a', 3, 3);
-    if (known) { const d = document.createElement('span'); d.textContent = CITIES[i][0]; d.style.left = (x / MW * 100) + '%'; d.style.top = (y / MH * 100) + '%'; lab.appendChild(d); }
+    const known = C1M || vis.includes(i);
+    if (!C1M) { px(g, x - 2, y - 2, '#1a110a', 5, 5); px(g, x - 1, y - 1, known ? '#ffffff' : '#8a8a8a', 3, 3); }
+    if (known) html += `<span class="${C1M ? 'wq' : ''}" style="left:${x / MW * 100}%;top:${(C1M ? y - 20 : y) / MH * 100}%">${CITIES[i][0]}</span>`;
   });
-  const [ox, oy] = outPos(), x = Math.round(ox / TS), y = Math.round(oy / TS);
-  px(g, x - 3, y - 3, '#1a110a', 7, 7); px(g, x - 2, y - 2, '#ffe27a', 5, 5); px(g, x - 1, y - 1, '#e8343a', 3, 3);
-  lab.style.width = W + 'px'; lab.style.height = H + 'px'; box.querySelector('.card').style.width = (W + 28) + 'px';
-  $('wmapInfo').textContent = isEarth() ? `Città: ${vis.length} su ${CITIES.length} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length} · Castelli: ${castleList().filter(c => c.found).length} su ${castleList().length}` : `Castelli trovati: ${castleList().filter(c => c.found).length} su ${castleList().length}`;
+  const pins = mapPins(), sh = pins.filter(p => !hid.has(p.c[0])), gap = innerHeight <= 500 ? 15 : 19;
+  for (const p of sh) { p.sx = p.x / TS / MW * W; p.sy = p.y / TS / MH * H; }
+  for (let it = 0; it < 14; it++) for (let a = 0; a < sh.length; a++) for (let b = a + 1; b < sh.length; b++) { // i segni troppo vicini si spostano un po'
+    const A = sh[a], B = sh[b]; let dx = B.sx - A.sx, dy = B.sy - A.sy, d = Math.hypot(dx, dy);
+    if (d >= gap) continue; if (d < .01) { dx = 1; dy = .3; d = 1.04; }
+    const k = (gap - d) / 2 / d; A.sx -= dx * k; A.sy -= dy * k; B.sx += dx * k; B.sy += dy * k;
+  }
+  for (const p of sh) html += `<i class="wpin${p.c[0] === 'casa' ? ' mine' : ''}" data-pin="${pins.indexOf(p)}" style="left:${p.sx.toFixed(1)}px;top:${p.sy.toFixed(1)}px" title="${p.c[2]}">${p.c[1]}</i>`;
+  const [ox, oy] = outPos();
+  html += `<b class="wme" style="left:${ox / TS / MW * 100}%;top:${oy / TS / MH * 100}%" title="Sei qui"></b>`;
+  lab.innerHTML = html;
+  lab.style.width = W + 'px'; lab.style.height = H + 'px';
+  const cnt = {}; for (const p of pins) cnt[p.c[0]] = (cnt[p.c[0]] || 0) + 1;
+  $('wmapLeg').innerHTML = `<b class="wlt">Tocca per nascondere</b>` + MAP_CAT.filter(c => cnt[c[0]]).map(c => `<button class="wleg${hid.has(c[0]) ? ' off' : ''}" data-mc="${c[0]}"><i>${c[1]}</i>${c[2]} <small>${cnt[c[0]]}</small></button>`).join('');
+  $('wmapBody').classList.toggle('side', side); $('wmapLeg').style.maxHeight = side ? H + 'px' : '';
+  box.querySelector('.card').style.width = (W + 28 + (side ? 196 : 0)) + 'px';
+  $('wmapInfo').textContent = C1M ? `Sei a ${placeName(ox, oy)} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length}` : isEarth() ? `Città: ${vis.length} su ${CITIES.length} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length} · Castelli: ${castleList().filter(c => c.found).length} su ${castleList().length}` : `Castelli trovati: ${castleList().filter(c => c.found).length} su ${castleList().length}`;
   box.classList.remove('hidden');
+  WMAP_PINS = pins;
 }
+let WMAP_PINS = [];
+// in che quartiere sei
+function placeName(x, y) {
+  let best = 0, bd = 1e9; CITY_T.forEach(([cx, cy], i) => { const d = Math.hypot(x / TS - cx, y / TS - cy); if (d < bd) { bd = d; best = i; } });
+  return CITIES[best] ? CITIES[best][0] : C1.name;
+}
+$('wmapLeg').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-mc]'); if (!b) return;
+  const h = mapHidden(), id = b.dataset.mc; if (h.has(id)) h.delete(id); else h.add(id);
+  P.mapHide = [...h].join(','); sfx('clink'); state = 'play'; openWorldMap();
+});
+$('wmapLab').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-pin]'); if (!b) return;
+  const p = WMAP_PINS[+b.dataset.pin]; if (!p) return;
+  const [ox, oy] = outPos(), d = Math.round(Math.hypot(p.x - ox, p.y - oy) / TS);
+  $('wmapInfo').textContent = `${p.c[1]} ${p.c[2]} · ${placeName(p.x, p.y)} · a ${d} passi da te`;
+  sfx('clink');
+});
 function closeWorldMap() { $('wmap').classList.add('hidden'); if (state === 'map') state = 'play'; }
 const fogNX = () => Math.ceil(MW / 8), fogNY = () => Math.ceil(MH / 8);
 function exploreEarth() {
@@ -9254,9 +9733,9 @@ function exploreEarth() {
     const vis = (P.cv || '').split(',').filter(Boolean);
     if (vis.includes(String(i))) return;
     vis.push(i); P.cv = vis.join(',');
-    sfx('chime'); toast(RUINED_CITIES.has(CITIES[i][0]) ? `${CITIES[i][0]} è una città abbandonata… cerca nelle macerie! (città ${vis.length} su ${CITIES.length})` : `Benvenuto a ${CITIES[i][0]}! (città ${vis.length} su ${CITIES.length})`);
+    sfx('chime'); toast(LAY === 3 ? `📍 ${CITIES[i][0]} · ${C1.name} (quartiere ${vis.length} su ${CITIES.length})` : RUINED_CITIES.has(CITIES[i][0]) ? `${CITIES[i][0]} è una città abbandonata… cerca nelle macerie! (città ${vis.length} su ${CITIES.length})` : `Benvenuto a ${CITIES[i][0]}! (città ${vis.length} su ${CITIES.length})`);
   });
-  if (isWater(P.x, P.y)) return;
+  if (isWater(P.x, P.y) || LAY === 3) return;
   const c = PROC ? procCont(Math.floor(tx), Math.floor(ty)) : continentAt(tileLon(Math.floor(tx)), tileLat(Math.floor(ty)));
   if (c && c !== P.cont) { const first = !!P.cont; P.cont = c; if (first) { sfx('fanfare'); toast(`Sei arrivato in ${c}!`); } }
 }
@@ -9364,7 +9843,7 @@ function drawEnt(e) {
     }
   }
 }
-const SHW = { cop: 11, drop: 0, pet: 11, shop: 74, wire: 0, jobs: 26, ore: 16, snowman: 12, mon: 11, trainer: 11, car: 24, dog: 13, ruin: 14, furn: 0, log: 20, lamp: 7, barrel: 11, hay: 14, stall: 30, mushroom: 8, tree: 26, pine: 21, rock: 16, iron: 16, bush: 14, crate: 13, well: 24, fire: 13, wall: 15, zombie: 11, rabbit: 9, player: 11 };
+const SHW = { umbrella: 0, cop: 11, drop: 0, pet: 11, shop: 74, wire: 0, jobs: 26, ore: 16, snowman: 12, mon: 11, trainer: 11, car: 24, dog: 13, ruin: 14, furn: 0, log: 20, lamp: 7, barrel: 11, hay: 14, stall: 30, mushroom: 8, tree: 26, pine: 21, rock: 16, iron: 16, bush: 14, crate: 13, well: 24, fire: 13, wall: 15, zombie: 11, rabbit: 9, player: 11 };
 function render() {
   const sh = shakeT > 0 ? 2 : 0;
   const room = curRoom();
@@ -9586,7 +10065,7 @@ function toast(msg) {
 }
 function renderHUD() {
   hudDirty = false;
-  $('res').innerHTML = RES_ORDER.map(k => `<span title="${ITEMS[k].n}"><img src="${iconUrl(k)}" alt="${ITEMS[k].n}">${P.creative ? '∞' : inv[k] || 0}</span>`).join('') + (has('barca') ? `<span title="Barca"><img src="${iconUrl('barca')}" alt="Barca">1</span>` : '');
+  $('res').innerHTML = RES_ORDER.map(k => { const mo = k === 'monete', ik = mo ? 'contanti' : k; return `<span title="${ITEMS[ik].n}"><img src="${iconUrl(ik)}" alt="${ITEMS[ik].n}">${P.creative ? '∞' : mo ? fmtN(cash()) : inv[k] || 0}</span>`; }).join('') + (has('barca') ? `<span title="Barca"><img src="${iconUrl('barca')}" alt="Barca">1</span>` : '');
   $('goal').textContent = (P.creative ? 'Creativa: armi e oggetti infiniti, non puoi morire' : jailGoal() || GOALS[P.goal] || GOALS[GOALS.length - 1])
     + (P.armor ? ' · 🛡 ' + ITEMS[P.armor].n : '') + (P.infected ? ' · ☣ INFETTO: usa un antidoto!' : '');
   $('creaBar').classList.toggle('hidden', !P.creative);
@@ -9718,6 +10197,9 @@ function drawMini() {
     if (big && (Math.abs(e.x / TS - mx - WIN / 2) > WIN / 2 + 4 || Math.abs(e.y / TS - my - WIN / 2) > WIN / 2 + 4)) continue;
     if (e.t === 'car') { px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS), '#e8343a', 3, 2); continue; }
     if (e.t === 'house') px(m, Math.round(e.x / TS) - 2, Math.round(e.y / TS) - 2, e.ru ? '#5a4a40' : e.c ? '#3f86b5' : '#c85a32', 4, 2);
+    else if (e.t === 'shop') px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS) - 2, e.k === 'armi' ? '#e8343a' : e.k === 'mobili' ? '#2ad0e0' : '#3ad06a', 3, 3);
+    else if (e.t === 'landmark' && (e.k === 'banca' || e.k === 'questura')) px(m, Math.round(e.x / TS) - 2, Math.round(e.y / TS) - 4, e.k === 'banca' ? '#ffd23b' : '#3a6ae8', 5, 4);
+    else if (e.t === 'dealer' || e.t === 'jobs') px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS) - 2, e.t === 'dealer' ? '#c060e0' : '#f0a030', 3, 3);
     else if (e.t === 'landmark' && e.k !== 'torii') px(m, Math.round(e.x / TS) - 2, Math.round(e.y / TS) - 4, e.ru ? '#5a4a40' : '#e8e0c8', 5, 4);
     else if (e.t === 'castle') { if (!e.found) continue; const x = Math.round(e.x / TS), y = Math.round(e.y / TS); px(m, x - 3, y - 4, '#1a161c', 7, 5); px(m, x - 2, y - 4, e.cleared ? '#e0a830' : '#b4b0bc', 5, 4); px(m, x, y - 2, '#1a161c', 1, 2); }
     else if (e.t === 'fire') px(m, Math.round(e.x / TS), Math.round(e.y / TS), '#ffb02e', 2, 2);
@@ -9725,9 +10207,9 @@ function drawMini() {
     else if (e.loot === 'gun') { const x = Math.round(e.x / TS), y = Math.round(e.y / TS); line(m, x - 2, y - 2, x + 2, y + 2, '#e8202a'); line(m, x - 2, y + 2, x + 2, y - 2, '#e8202a'); }
     else if (e.t === 'zombie' && darkness() > .2) px(m, Math.round(e.x / TS), Math.round(e.y / TS), '#7cff7a');
   }
-  const N = fogNX(), NY = fogNY(), sn = P.seen || '';
+  const N = fogNX(), NY = fogNY(), sn = LAY === 3 ? null : P.seen || '';
   m.globalAlpha = .8;
-  for (let cy = Math.floor(my / 8); cy < Math.min(NY, (my + (big ? WIN : MH)) / 8 + 1); cy++) for (let cx = Math.floor(mx / 8); cx < Math.min(N, (mx + (big ? WIN : MW)) / 8 + 1); cx++) if (sn[cy * N + cx] !== '1') px(m, cx * 8, cy * 8, '#14202c', 8, 8);
+  if (sn !== null) for (let cy = Math.floor(my / 8); cy < Math.min(NY, (my + (big ? WIN : MH)) / 8 + 1); cy++) for (let cx = Math.floor(mx / 8); cx < Math.min(N, (mx + (big ? WIN : MW)) / 8 + 1); cx++) if (sn[cy * N + cx] !== '1') px(m, cx * 8, cy * 8, '#14202c', 8, 8);
   m.globalAlpha = 1;
   if (NET.role) netMini(m);
   const x = Math.round(pox / TS), y = Math.round(poy / TS);
@@ -10221,7 +10703,7 @@ function monSpotOk(sp, tx, ty) {
   const k = tileAt(tx, ty);
   if (!sp.tiles.includes(k)) return false;
   if (sp.shore) { let w = false; for (let oy = -2; oy <= 2 && !w; oy++) for (let ox = -2; ox <= 2; ox++) if (tileAt(tx + ox, ty + oy) === WATER) { w = true; break; } if (!w) return false; }
-  if (isEarth() && sp.lat) { const la = tileLat(ty); if (la < sp.lat[0] || la > sp.lat[1]) return false; }
+  if (isEarth() && sp.lat && LAY !== 3) { const la = tileLat(ty); if (la < sp.lat[0] || la > sp.lat[1]) return false; }
   if (Math.hypot(tx - VCX, ty - VCY) < 8) return false;
   if (isEarth() && CITY_T.some(([cx, cy]) => Math.abs(tx - cx) < 8 && Math.abs(ty - cy) < 8)) return false; // niente Mostrilli selvatici dentro le città
   return true;
@@ -10303,7 +10785,7 @@ function genMonWorld(R = rnd) {
   for (const [vx, vy, ci] of centers) {
     const at = [[0, -46], [-56, -42], [56, -42], [0, 64], [-66, 44], [66, 44], [-34, -76], [34, -76], [-80, -10], [80, -10]].map(([ox, oy]) => [vx + ox, vy + oy]).find(([x, y]) => !isWater(x, y) && isFree(x, y, 16) && isFree(x - 22, y - 10, 9) && isFree(x + 22, y - 10, 9) && spotClear(x, y, 34, 66))
       || clinicSpiral(vx, vy) || placeNear(vx, vy, [[0, -46], [-46, -42], [46, -42], [0, 60], [-60, 40], [60, 40], [-30, -70], [30, -70]], 16);
-    if (at) { ents.push({ t: 'clinic', x: at[0], y: at[1], hw: 32 }); rebuildSolids(); }
+    if (at && LAY !== 3) { ents.push({ t: 'clinic', x: at[0], y: at[1], hw: 32 }); rebuildSolids(); }
     const city = isEarth() ? CITIES[ci][0] : '';
     const gym = GYMS.findIndex(g => g[0] === city);
     const n = ci === 0 ? 2 : 1;
@@ -10947,7 +11429,7 @@ function frame(now) {
 function boot(hotData) {
   if (hotData && load(hotData)) { startPlay(); }
   else {
-    seed = 20261218; PROC = false; setLay(2); tiles = genTiles(); waterDist = calcWaterDist(); genElev(); ground = renderGround(); genDecor();
+    seed = 20261218; PROC = false; setLay(3); setWorld(C1_W, C1_H); tiles = genTiles(); waterDist = calcWaterDist(); genElev(); ground = renderGround(); genDecor();
     P = { x: VCX * TS, y: VCY * TS, dir: 0, anim: 0, moving: false, sel: null };
     inv = {}; genEnts(); time = DAY * .2;
     toMenu();
@@ -11049,7 +11531,7 @@ function drawBullet(b) {
 //  Zaino da 16 posti che si apre dal basso, caratteristiche col dito premuto,
 //  oggetti per terra
 // ════════════════════════════════════════════════════════════════════════════
-const COUNTERS = new Set(['monete', 'munizioni']);
+const COUNTERS = new Set(['monete', 'munizioni', ...BILLS.map(bk)]);
 const BAG_N = 16, BAR_N = 8;
 const bagCap = () => P.creative ? Math.max(BAG_N, Math.ceil(Object.keys(inv).filter(k => !COUNTERS.has(k) && ITEMS[k]).length / 8) * 8) : BAG_N;
 let GROUND = [];
@@ -11174,7 +11656,7 @@ function actionsFor(k) {
 }
 function renderBag() {
   const S = syncSlots(), cap = bagCap(), k = S[BAG.sel];
-  $('bagMoney').innerHTML = `<span><img src="${iconUrl('monete')}" alt="">${P.creative ? '∞' : inv.monete || 0}</span><span><img src="${iconUrl('munizioni')}" alt="">${P.creative ? '∞' : inv.munizioni || 0}</span><span class="bagFree">${S.slice(0, cap).filter(x => !x).length} posti liberi su ${cap}</span>`;
+  $('bagMoney').innerHTML = `${P.creative ? `<span><img src="${iconUrl('monete')}" alt="">∞</span>` : walletHTML()}<span><img src="${iconUrl('munizioni')}" alt="">${P.creative ? '∞' : inv.munizioni || 0}</span><span class="bagFree">${S.slice(0, cap).filter(x => !x).length} posti liberi su ${cap}</span>`;
   $('bagGrid').innerHTML = S.slice(0, cap).map((s, i) => `<button class="bslot${i < BAR_N ? ' hb' : ''}${i === BAG.sel ? ' on' : ''}${s && s === P.sel ? ' hand' : ''}${s && s === P.armor ? ' worn' : ''}${s && rarCol(s) ? ' rar' : ''}" style="--rar:${s ? rarCol(s) : ''}" data-i="${i}" aria-label="${s ? ITEMS[s].n : 'posto libero'}">${i < BAR_N ? `<i>${i + 1}</i>` : ''}${s ? `<img src="${iconUrl(s)}" alt=""><small>${!P.creative && inv[s] > 1 ? inv[s] : ''}</small>` : ''}</button>`).join('');
   if (k) {
     const d = ITEMS[k], { bars } = itemSpecs(k);
@@ -11352,7 +11834,8 @@ function peerTransport() {
 }
 async function netTransport() {
   if (inClaude()) {
-    const api = await Promise.race([ROOM_API, new Promise(r => setTimeout(() => r(null), 20000))]);
+    let api = await Promise.race([ROOM_API, new Promise(r => setTimeout(() => r(0), 1500))]);
+    if (api === 0) { netMsg('Mi collego a Claude… può volerci fino a un minuto, non chiudere'); api = await Promise.race([ROOM_API, new Promise(r => setTimeout(() => r(null), 65000))]); }
     if (!api) throw new Error('noroom');
     return roomTransport(api);
   }
@@ -11704,7 +12187,7 @@ function netDie() {
   if (P.dead) return;
   P.dead = 1; P.hp = 0; P.deadT = 8; P.moving = false; holdA = false; P.fish = null;
   if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir }); P.car = null; rebuildSolids(); }
-  const lost = Math.floor((inv.monete || 0) * .1);
+  const lost = Math.floor(cash() * .1);
   if (lost > 0) take('monete', lost);
   sfx('death'); shakeT = .4; emit(P.x, P.y - 6, ['#c0303a', '#7a1a1a'], 14, 50, 8);
   toast(`Sei KO! Torni in gioco tra 8 secondi${lost > 0 ? ` (hai perso ${lost} monete)` : ''}`);
@@ -11891,7 +12374,7 @@ function netWorld(W, hs) {
   else {
     genWorld(W.mw, W.mh);
     P = { seen: '', x: 0, y: 0, hp: 100, food: 100, water: 100, dir: 0, anim: 0, cd: 0, swing: 0, sel: null, goal: 0, moving: false, kills: 0, creative: false, skin: chosen, g2: 1 };
-    inv = { monete: 60, benda: 1 };
+    inv = { monete: 10, b50: 1, benda: 1 };
     parts = []; texts = []; bullets = []; acid = [];
   }
   P.skin = chosen; P.dead = 0; P.creative = false;
@@ -11925,7 +12408,7 @@ function netSave() {
 
 // ── Entrare, creare, uscire ──
 const netMsg = (t, bad) => { const m = $('netMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
-const NET_ERR = { nohost: 'Nessun server con questo codice. Controlla il numero, che il tuo amico abbia il gioco aperto e che stiate aprendo il gioco nello stesso modo (tutti dal browser o tutti dentro Claude).', blocked: 'Il server c\'è, ma il collegamento non riesce. Provate a stare sulla stessa rete Wi-Fi e riprova.', net: 'Non riesco a collegarmi a internet. Controlla la connessione e riprova.', nolib: 'Non riesco a scaricare la parte online del gioco: serve internet.', noroom: 'Qui l\'online non è disponibile: accedi a Claude con il tuo account, oppure apri il file del gioco nel browser.', full: 'Il server è pieno (massimo 6 giocatori).', version: 'Tu e chi ha creato il server avete versioni diverse del gioco: usate tutti lo stesso file.', taken: 'Codice già usato, riprova.' };
+const NET_ERR = { nohost: 'Nessun server con questo codice. Controlla il numero, che il tuo amico abbia il gioco aperto e che stiate aprendo il gioco nello stesso modo (tutti dal browser o tutti dentro Claude).', blocked: 'Il server c\'è, ma il collegamento non riesce. Provate a stare sulla stessa rete Wi-Fi e riprova.', net: 'Non riesco a collegarmi a internet. Controlla la connessione e riprova.', nolib: 'Non riesco a scaricare la parte online del gioco: serve internet.', noroom: 'Qui l\'online non funziona. Forse hai aperto il FILE del gioco dentro Claude: apri invece il LINK del gioco su claude.ai, entrando con il tuo account Claude (o apri il file in Safari o Chrome). Anche i tuoi amici devono aprirlo nello stesso modo.', full: 'Il server è pieno (massimo 6 giocatori).', version: 'Tu e chi ha creato il server avete versioni diverse del gioco: usate tutti lo stesso file.', taken: 'Codice già usato, riprova.' };
 function netBusy(on) { for (const id of ['hostBtn', 'rehostBtn', 'joinBtn']) $(id).disabled = on; }
 function netReset() {
   Object.assign(NET, { role: null, tr: null, slot: 0, hits: [], shots: [], ev: [], lastHit: {}, slots: {}, hostId: null, lastEv: 0, joining: 0, lost: 0, hostSt: null, plDirty: true });
@@ -12073,7 +12556,7 @@ setInterval(() => {
   NET.bg = 1; try { for (let i = 0; i < steps; i++) update(.05); } finally { NET.bg = 0; }
 }, 250);
 
-window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop };
+window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); } };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

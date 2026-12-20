@@ -1,7 +1,13 @@
 # Ultimo Rifugio
 
-Gioco di sopravvivenza in pixel art: arriva al giorno 100 tra zombie, Mostrilli, città e castelli.
+Gioco in pixel art a visuale 3D: diventa ricco nella città di **Nuova Fortuna**. Lavora, compra case, ville e macchine di lusso, arreda casa, rapina la banca e scappa dalla polizia.
 
 **Gioca qui:** https://dariotomei.github.io/ultimo-rifugio/
 
-Online fino a 6 giocatori: uno tocca *Gioca online → Crea server*, gli altri scrivono il codice di 4 numeri e toccano *Entra nel server*.
+Funziona su telefono e computer, in Safari o Chrome.
+
+## Online con gli amici (fino a 6 giocatori)
+
+1. Tutti aprono il link qui sopra.
+2. Uno tocca *Gioca online → Crea server* e legge il codice di 4 numeri.
+3. Gli altri toccano *Gioca online*, scrivono il codice in *Entra da un amico* e toccano *Entra nel server*.

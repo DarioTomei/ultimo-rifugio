@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Ultimo Rifugio</title>
-<meta name="claude:search" content="Ultimo Rifugio è un gioco di sopravvivenza 2.5D, con una modalità creativa per provare tutte le armi, in pixel art, visto dall'alto in prospettiva 3/4, giocabile da tastiera o con joystick touch sul telefono. Si esplora un'isola con foreste, laghi e un villaggio medievale, si raccolgono legno, pietra e ferro, si costruiscono attrezzi, falò e mura, si gestiscono salute, fame e sete e si sopravvive alle notti piene di zombie. Ricorda i survival e i giochi di ruolo in pixel art.">
+<meta name="claude:search" content="Ultimo Rifugio è un gioco 2.5D in pixel art in una grande città: si lavora, si comprano case, ville e macchine di lusso, si rapinano banche, si scappa dalla polizia e dalla prigione, si modificano le armi e si usa il telefono, per diventare il più ricco della città. Ha una modalità creativa per provare tutte le armi, si gioca da tastiera o con joystick touch sul telefono, anche online con gli amici.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -246,6 +246,35 @@ body.touch #touch{display:block}
 .big:disabled{filter:grayscale(.7) brightness(.8);cursor:default}
 @media(orientation:landscape) and (max-height:520px){#online .card{grid-template-columns:1fr 1fr;width:min(720px,96vw)}#online .logo,#online .sub,#online .netf,#netMsg,#netBack,.nethelp{grid-column:1/-1}#net{grid-area:net}#netList{display:none}#online .sub{font-size:13px}#netName,#netCode{font-size:16px;padding:5px 8px}}
 @media(prefers-reduced-motion:reduce){.toast{animation:none}#hurt{transition:none}}
+
+#rich{font-size:11px;color:#ffe27a;position:relative;padding-bottom:4px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rich b{color:#fff}#rich i{position:absolute;left:0;bottom:0;height:2px;background:#ffe27a;box-shadow:0 0 4px #ffe27a}
+#monRow #phoneBtn{width:40px;flex:0 0 40px;font-size:17px}
+#phone{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:#000a}#phone.hidden{display:none}
+#phone .ph{width:min(330px,94vw);height:min(580px,96vh);background:#16161a;border:3px solid #3a3a44;border-radius:30px;box-shadow:0 12px 40px #000c,inset 0 0 0 2px #555;display:flex;flex-direction:column;padding:8px 8px 6px;box-sizing:border-box}
+.phTop{display:flex;justify-content:space-between;align-items:center;color:#fff;font-size:12px;padding:2px 16px 6px}.phCam{width:46px;height:12px;background:#000;border-radius:8px}
+#phBody{flex:1;overflow-y:auto;background:linear-gradient(165deg,#1e3a7a,#5a2a7a 70%,#8a3a5a);border-radius:18px;padding:10px;color:#fff;font-size:13px;text-align:left;-webkit-overflow-scrolling:touch}
+#phBody h3{margin:6px 0 8px;font-size:16px}
+.phBar{display:flex;justify-content:center;align-items:center;gap:16px;padding-top:6px}.phBar button{background:#2a2a32;color:#fff;border:2px solid #444;border-radius:16px;min-height:34px;padding:2px 14px;font:inherit;font-size:13px;cursor:pointer}
+.phHello{background:#0004;border-radius:14px;padding:10px;text-align:center;margin-bottom:10px}.phHello b{display:block;font-size:18px;color:#ffe27a}.phHello span{font-size:13px}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 6px}
+.app{background:none;border:0;color:#fff;display:flex;flex-direction:column;align-items:center;gap:4px;font:inherit;font-size:12px;cursor:pointer;padding:2px}
+.app i{font-style:normal;font-size:26px;width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;background:#ffffff2a;box-shadow:inset 0 -3px #0003,0 2px 6px #0004}
+.phBack{background:none;border:0;color:#9ad0ff;font:inherit;font-size:13px;cursor:pointer;padding:4px 0;min-height:30px}
+.phCard{background:#0005;border-radius:12px;padding:8px 10px;margin:6px 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.phCard b{flex:1 1 auto}.phCard small{flex:1 1 100%;opacity:.85;font-size:11px}.phCard.big b{font-size:16px;color:#ffe27a}
+.phCard .dot{width:14px;height:14px;border-radius:50%;border:2px solid #fff}
+.phBtn{background:#2e9a4a;color:#fff;border:0;border-radius:10px;padding:6px 12px;font:inherit;font-weight:700;cursor:pointer;min-height:36px}.phBtn:disabled{opacity:.45;cursor:default}
+.phNote{background:#0003;border-radius:10px;padding:6px 8px;font-size:12px;margin:6px 0}
+.webTop{font-size:18px;font-weight:700;text-align:center;margin:2px 0 8px;color:#fff;text-shadow:0 2px #0006}
+.srch{display:flex;gap:6px}.srch input{flex:1;min-width:0;font:inherit;font-size:16px;padding:6px 12px;border-radius:18px;border:0;color:#222;background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.chips button{background:#ffffff30;color:#fff;border:0;border-radius:14px;padding:5px 10px;font:inherit;font-size:12px;cursor:pointer;min-height:30px}
+.res{display:block;width:100%;text-align:left;background:#fff;color:#1a4aa8;border:0;border-radius:10px;padding:8px 10px;margin:6px 0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}.res small{display:block;color:#2a7a3a;font-size:11px;font-weight:400}.res span{display:block;color:#444;font-size:12px;font-weight:400}
+.web{background:#fff;color:#222;border-radius:12px;padding:10px 12px;line-height:1.45;font-size:13px}.web h3{margin:0 0 6px;color:#1a4aa8;font-size:16px}.web p{margin:6px 0}.web ul,.web ol{margin:6px 0;padding-left:20px}.web li{margin:4px 0}
+.offw h2{margin:2px 0 6px}.ofguns,.ofskins{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}.ofguns .mk,.ofskins .mk{font-size:12px;padding:3px 8px;min-height:34px;display:flex;align-items:center;gap:4px}.ofguns img{width:22px;height:22px;image-rendering:pixelated}.ofskins i{display:inline-block;width:12px;height:12px;border:2px solid #fff;border-radius:50%}
+.ofprev{display:flex;gap:10px;align-items:center;justify-content:center;background:#0003;padding:6px;margin:6px 0;text-align:left}.ofprev img{width:132px;image-rendering:pixelated;background:radial-gradient(circle,#5a4a3a,#2a1a0c);border:2px solid #e8b04a}.ofprev p{margin:3px 0;font-size:12px}
+.ofmods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;text-align:left}.ofmods .job{margin:0}@media(max-width:560px){.ofmods{grid-template-columns:1fr}}
+.offw h3{margin:8px 0 2px;font-size:14px}
+.jailbtns{grid-template-columns:1fr!important;max-width:420px}.jailbtns .mk{display:flex;flex-direction:column;align-items:center;gap:2px}.jailbtns small{font-weight:400;font-size:11px;opacity:.9}
+.ofbtn{display:block;width:100%;margin:6px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -257,6 +286,7 @@ body.touch #touch{display:block}
   <div class="bar food" id="barFood" title="Fame"><img id="icFood" alt="Fame"><b><span id="foodB"></span><em id="foodT"></em></b></div>
   <div class="bar water" id="barWater" title="Sete"><img id="icWater" alt="Sete"><b><span id="waterB"></span><em id="waterT"></em></b></div>
   <div id="res"></div>
+  <div id="rich"></div>
   <div id="wanted" class="hidden"></div>
   <div id="goal"></div>
 </div>
@@ -266,13 +296,14 @@ body.touch #touch{display:block}
   <div id="clock">06:00</div>
   <canvas id="mini" width="96" height="96" aria-label="Mappa: toccala per vedere il mondo" role="button" tabindex="0"></canvas>
   <div class="row"><button class="sq" id="craftBtn" aria-label="Apri lo zaino">Zaino</button><button class="sq" id="pauseBtn" aria-label="Pausa">II</button></div>
-  <div class="row" id="monRow"><button class="sq wide" id="teamBtn" aria-label="La tua squadra di Mostrilli">Squadra</button></div>
+  <div class="row" id="monRow"><button class="sq wide" id="teamBtn" aria-label="La tua squadra di Mostrilli">Squadra</button><button class="sq" id="phoneBtn" aria-label="Telefono">📱</button></div>
   <div class="row" id="zoomRow"><button class="sq" id="zmOut" aria-label="Allontana la visuale">−</button><span class="zl">Zoom</span><button class="sq" id="zmIn" aria-label="Avvicina la visuale">+</button></div>
   <div id="net" class="hidden"><div id="netCodeLbl"></div><div id="netList"></div><button class="sq wide" id="sayBtn" aria-label="Manda un messaggio agli amici">Parla</button><button class="sq wide hidden" id="inviteBtn2" aria-label="Invita amici">Invita</button></div>
-  <div class="row hidden" id="creaBar"><button class="sq wide" id="zombBtn" aria-label="Evoca 3 zombie">+3 Zombie</button><button class="sq wide alt" id="nightBtn">Notte</button></div>
+  <div class="row hidden" id="creaBar"><button class="sq wide" id="zombBtn" aria-label="Metti 3 bersagli">+3 Bersagli</button><button class="sq wide alt" id="nightBtn">Notte</button></div>
 </div>
 
 <div id="sayBox" class="panel hidden" role="dialog" aria-label="Messaggi rapidi"><div class="sayT">Messaggio agli amici<button class="sq" id="sayClose" aria-label="Chiudi">X</button></div><div id="sayList"></div></div>
+<div id="phone" class="hidden" role="dialog" aria-label="Telefono"><div class="ph"><div class="phTop"><span id="phClock"></span><span class="phCam"></span><span>📶 🔋</span></div><div id="phBody"></div><div class="phBar"><button id="phHome" aria-label="Schermata principale">⬤</button><button id="phClose">Chiudi</button></div></div></div>
 <div id="toasts"></div>
 <div id="hint" class="hidden"></div>
 <div id="hotbar" class="panel hidden"></div>
@@ -294,7 +325,7 @@ body.touch #touch{display:block}
 <div id="menu" class="overlay">
   <div class="card panel">
     <h1 class="logo">Ultimo<br>Rifugio</h1>
-    <p class="sub">Un mondo tutto nuovo ogni partita. Di giorno lavori, compri e ti prepari. Di notte arrivano gli zombie: sopravvivi 100 notti!</p>
+    <p class="sub">Una città tutta nuova ogni partita. Lavora, compra case e macchine di lusso, rapina le banche e scappa dalla polizia: diventa il Re della città!</p>
     <div class="pick" id="pick" role="radiogroup" aria-label="Personaggio">
       <button class="pc" data-c="naufrago" role="radio"><canvas width="30" height="38"></canvas><span>Naufrago</span></button>
       <button class="pc" data-c="cavaliere" role="radio"><canvas width="30" height="38"></canvas><span>Cavaliere</span></button>
@@ -313,7 +344,8 @@ body.touch #touch{display:block}
       <b>E</b><span>usa l'oggetto scelto (mangia, piazza, cura)</span>
       <b>1–9</b><span>scegli un oggetto</span>
       <b>C</b><span>zaino · Esc pausa</span>
-      <b>Z</b><span>in creativa: evoca 3 zombie</span>
+      <b>F</b><span>telefono · R ricarica</span>
+      <b>Z</b><span>in creativa: metti 3 bersagli</span>
       <b>M</b><span>suoni sì / no</span>
     </div>
     <p class="small" id="best"></p>
@@ -350,7 +382,7 @@ body.touch #touch{display:block}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto · rotella: zoom<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto · rotella: zoom<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D<br>F: telefono · R: ricarica l'arma<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
 <div id="buyBox" class="overlay hidden" role="dialog" aria-label="Compra casa">
   <div class="card panel tcard bcard"><div id="buyBody"></div></div>
 </div>
@@ -372,7 +404,7 @@ body.touch #touch{display:block}
 <div id="online" class="overlay hidden" role="dialog" aria-label="Gioca online">
   <div class="card panel">
     <h2 class="logo" style="font-size:40px">Online</h2>
-    <p class="sub">Giocate fino in 6 nello stesso mondo, con gli stessi zombie.</p>
+    <p class="sub">Giocate fino in 6 nella stessa città.</p>
     <label class="netf">Il tuo nome<input id="netName" maxlength="12" autocomplete="off" placeholder="Giocatore"></label>
     <div class="netbox">
       <b>Sei tu a ospitare?</b>
@@ -416,9 +448,9 @@ body.touch #touch{display:block}
 </div>
 <div id="dead" class="overlay hidden">
   <div class="card panel">
-    <h2 class="logo" style="font-size:46px;color:#ffb0a0">Sei morto</h2>
+    <h2 class="logo" style="font-size:40px;color:#ffb0a0">All'ospedale</h2>
     <p class="sub" id="deadTxt"></p>
-    <button class="big" id="againBtn">Nuova partita</button>
+    <button class="big green" id="againBtn">Esci dall'ospedale</button>
   </div>
 </div>
 
@@ -954,21 +986,21 @@ const ITEMS = {
   barca: { n: 'Barca', k: 'boat', d: 'Entra in acqua e ci sali sopra da solo. Serve per il mare profondo e per andare sulle altre isole.' },
   canna: { n: 'Canna da pesca', k: 'tool', dmg: 1, d: 'Mettiti davanti all\'acqua e lancia. Quando compare il «!» tira subito!' },
   piccone: { n: 'Piccone', k: 'tool', dmg: 1, d: 'Scava la pietra in fretta e permette di estrarre il ferro.' },
-  lancia: { n: 'Lancia', k: 'tool', dmg: 3, reach: 6, d: 'Colpisce più lontano. Buona contro gli zombie.' },
+  lancia: { n: 'Lancia', k: 'tool', dmg: 3, reach: 6, d: 'Colpisce più lontano delle altre armi da mischia.' },
   spada: { n: 'Spada', k: 'tool', dmg: 5, d: 'Una buona arma da mischia.' },
   spadone: { n: 'Spadone del Re', k: 'tool', dmg: 9, reach: 3, d: 'L\'arma da mischia più forte: la porta il Re dei Non-morti.' },
   pistola: { n: 'Pistola', k: 'gun', dmg: 6, cd: .32, pellets: 1, spread: 0, spd: 320, life: .7, d: 'Spara nella direzione in cui guardi. Usa munizioni.' },
   fucile: { n: 'Fucile a pompa', k: 'gun', dmg: 4, cd: .8, pellets: 5, spread: .32, spd: 300, life: .38, d: 'Una rosa di 5 pallini: devastante da vicino.' },
   mitra: { n: 'Mitra', k: 'gun', dmg: 3, cd: .09, pellets: 1, spread: .1, spd: 380, life: .6, d: 'Spara a raffica finché tieni premuto.' },
-  falo: { n: 'Falò', k: 'place', d: 'Fa luce, tiene lontani gli zombie e cuoce la carne.' },
-  muro: { n: 'Palizzata', k: 'place', d: 'Blocca il passaggio agli zombie.' },
+  falo: { n: 'Falò', k: 'place', d: 'Fa luce e cuoce la carne e il pesce.' },
+  muro: { n: 'Palizzata', k: 'place', d: 'Blocca il passaggio.' },
   benda: { n: 'Benda', k: 'heal', hp: 30, d: 'Recupera 30 di salute.' },
-  antidoto: { n: 'Antidoto', k: 'cure', d: 'Cura il virus degli zombie e ridà 10 di salute.' },
+  antidoto: { n: 'Antidoto', k: 'cure', d: 'Cura il veleno e ridà 10 di salute.' },
   giubbotto: { n: 'Giubbotto di cuoio', k: 'armor', d: 'Armatura semplice: -20% di danni.' },
   maglia: { n: 'Cotta di maglia', k: 'armor', d: 'Armatura di ferro: -35% di danni.' },
   militare: { n: 'Armatura militare', k: 'armor', d: 'Giubbotto antiproiettile ed elmetto: -55% di danni. Si trova solo nelle case.' },
   reale: { n: 'Armatura reale', k: 'armor', d: 'Armatura d\'oro con elmo: -65% di danni. È nel tesoro del Re.' },
-  tuta: { n: 'Tuta anti-virus', k: 'armor', d: 'Ti protegge dal virus degli zombie e dall\'acido. Si trova solo nelle case.' },
+  tuta: { n: 'Tuta anti-virus', k: 'armor', d: 'Ti protegge dal veleno e dall\'acido. Si trova solo nelle case.' },
   bacche: { n: 'Bacche', k: 'food', food: 12, water: 6 },
   mela: { n: 'Mela', k: 'food', food: 16, water: 5 },
   carota: { n: 'Carota', k: 'food', food: 14, water: 5 },
@@ -1005,12 +1037,11 @@ const RECIPES = [
 const GOALS = [
   'Vai alla bacheca dei lavori in piazza e accetta un lavoro',
   'Finisci il lavoro e guadagna le prime monete',
-  'Compra un\'arma all\'Armeria (e le munizioni!)',
-  'Compra una barriera all\'Armeria e mettila per difenderti dagli zombie',
-  'Apri la Squadra e scegli «Con te»: il tuo Mostrillo combatterà al tuo fianco',
-  'Esplora: trova un castello abbandonato, entra nel sotterraneo e sconfiggi il Re dei Non-morti',
-  'Guadagna abbastanza monete per comprare una casa tutta tua',
-  'Sopravvivi più notti che puoi',
+  'Metti le monete al sicuro in banca: allo sportello o al bancomat',
+  'Compra un\'arma all\'Armeria e modificala nell\'Officina armi',
+  'Prendi una macchina: comprala dal concessionario o… rubala!',
+  'Compra una casa: ogni mattina ti paga l\'affitto',
+  'Diventa il Re della città: arriva a 150.000 monete di patrimonio (📱 F = telefono)',
 ];
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -2501,7 +2532,7 @@ function rebuildSolids() {
     if (e.t === 'house' || e.t === 'castle' || e.t === 'wall' || e.t === 'fence' || e.t === 'pool' || (e.t === 'landmark' && e.k !== 'torii')) { solids.push(e); continue; }
     if (e.t === 'jobs') { e.sr = 9; solids.push(e); continue; }
     if (e.t === 'stall') { e.sr = 12; solids.push(e); continue; }
-    if (e.t === 'furn') { if (FURN_SOLID[e.k] && !(e.k === 'vaso' && e.open)) { e.sr = 8; solids.push(e); } continue; }
+    if (e.t === 'furn') { if (FURN_SOLID[e.k] && !((e.k === 'vaso' || e.k === 'cella') && e.open)) { e.sr = 8; solids.push(e); } continue; }
     const r = SR[e.t];
     if (r) { e.sr = (e.t === 'tree' || e.t === 'pine') && e.stump ? 3 : r; solids.push(e); }
   }
@@ -2557,7 +2588,7 @@ function newGame(creative) {
   parts = []; texts = []; bullets = []; acid = [];
   startPlay();
   if (isEarth()) setTimeout(() => toast(`Sei a ${CITIES[0][0]}! Questo mondo è nuovo e tutto a caso: tocca la mappina in alto a destra per vederlo`), 4500);
-  setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma ed evoca gli zombie' : 'Lavora alla bacheca, guadagna monete e prepara un rifugio prima del tramonto'), 400);
+  setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : 'Lavora alla bacheca, guadagna monete e diventa il più ricco della città!'), 400);
 }
 function serialize() {
   return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, time, P, inv, ents };
@@ -2577,7 +2608,9 @@ function load(d) {
   }
   if (!ents.some(e => e.t === 'dog')) spawnDog();
   if (!ents.some(e => e.t === 'furn')) genInteriors();
-  POLICE = []; ROB = null; WANT.shown = -1; WANT.catch = 0; WANT.seen = 0;
+  POLICE = []; ROB = null; WANT.shown = -1; WANT.catch = 0; WANT.seen = 0; JAIL.on = false; JAIL.g = null; JAIL.saw = null; P.rl = 0;
+  ents = ents.filter(e => e.t !== 'zombie' || e.dun); acid = []; // niente più zombie
+  for (const e of ents) if (e.t === 'landmark' && e.k === 'questura' && !e.ent) { e.ent = 1; e.lazy = 1; } // la questura ora ha la prigione
   if (LAY >= 2 && isEarth() && !ents.some(e => e.t === 'landmark' && e.k === 'banca')) addBanks();
   resetRoomCaches();
   if (!d.mw) { for (const e of ents) if (e.t === 'castle') e.found = 1; P.seen = '1'.repeat(fogNX() * fogNY()); } // partite vecchie: tutto già scoperto
@@ -2612,6 +2645,7 @@ function load(d) {
   for (const k of Object.keys(inv)) if (CONV[k] || GONE[k]) { inv.monete = (inv.monete || 0) + inv[k] * (CONV[k] || GONE[k]); delete inv[k]; }
   if (P.sel && !inv[P.sel]) P.sel = barItems()[0] || null;
   if (!P.g2) { P.g2 = 1; P.goal = 0; }
+  if (!P.g3) { P.g3 = 1; P.goal = 0; } // gioco di ricchezza: obiettivi nuovi
   if (!ents.some(e => e.t === 'shop')) genShops(rnd);
   applyDig(); GCH = new Map(); ROADS = null;
   syncSlots(true);
@@ -2677,18 +2711,16 @@ function infect(p) {
 }
 function win() {
   state = 'won'; sfx('fanfare'); holdA = false; keys.clear();
-  const homes = ents.filter(e => e.t === 'house' && e.mine).length;
-  $('wonTxt').innerHTML = `Sei sopravvissuto per <b>100 giorni</b>! Hai sconfitto ${P.kills} zombie, hai ${inv.monete || 0} monete${homes ? ` e ${homes} ${homes === 1 ? 'casa' : 'case'}` : ''}.<br>Sei il sopravvissuto più forte del mondo.`;
+  const w = wealth(true);
+  $('wonTxt').innerHTML = `Sei diventato il <b>Re della città</b>! Hai un patrimonio di <b>${fmtN(w.tot)}</b> monete${w.nCase ? `, ${w.nCase} ${w.nCase === 1 ? 'casa' : 'case'}` : ''}${w.nAuto ? ` e ${w.nAuto} ${w.nAuto === 1 ? 'macchina' : 'macchine'}` : ''}.<br>Sei il più ricco di tutti!`;
   showUI(false); $('dayBan').classList.remove('show'); $('toasts').innerHTML = ''; $('won').classList.remove('hidden'); save();
 }
 function die() {
   if (NET.role) { netDie(); return; }
-  P.hp = 0; state = 'dead'; sfx('death');
-  const d = day();
-  let best = 0;
-  try { best = +localStorage.getItem(BEST_KEY) || 0; if (d > best) localStorage.setItem(BEST_KEY, d); } catch (e) { /* ignora */ }
-  clearSave();
-  $('deadTxt').textContent = `Hai resistito ${d} ${d === 1 ? 'giorno' : 'giorni'} e sconfitto ${P.kills} zombie.` + (d > best ? ' Nuovo record!' : best ? ` Record: ${best} giorni.` : '');
+  if (state === 'dead') return;
+  P.hp = 0; state = 'dead'; sfx('death'); holdA = false; keys.clear();
+  P.lostH = P.creative ? 0 : Math.floor((inv.monete || 0) * .1);
+  $('deadTxt').textContent = `Sei svenuto e ti hanno portato all'ospedale. Le cure costano ${P.lostH} monete dalle tasche: i soldi in banca, le case e le macchine restano tuoi.`;
   showUI(false);
   $('dead').classList.remove('hidden');
 }
@@ -2867,6 +2899,7 @@ function damageZombie(z, dmg, dir) {
 // premio per chi sconfigge uno zombie (anche online, quando arriva la conferma dal server)
 function killReward(k, boss) {
   P.kills++;
+  if (k === 'bersaglio') return; // i bersagli della creativa non lasciano niente
   if (k === 'scheletro') { const r = rnd(); if (r < .5) give('oro', 1); else if (r < .75) give('munizioni', 2); return; }
   if (boss) { give('monete', 150 + day() * 15); give('munizioni', 40); toast(`Hai sconfitto il Capo dell'orda! +${150 + day() * 15} monete`); sfx('fanfare'); }
   if (k === 'bruto') { give('ferro', 2); give('munizioni', 3); }
@@ -2875,10 +2908,16 @@ function killReward(k, boss) {
   if (r < .45) give('fibra', 1); else if (r < .7) give('munizioni', 2); else if (r < .82) give('ferro', 1);
 }
 function shoot() {
-  const need = ITEMS[P.sel].ammo || 1;
+  if (P.rl > 0) return; // sta ricaricando
+  const g = gunStat(P.sel), need = g.ammo || 1;
   if (!has('munizioni', need)) { toast(need > 1 ? `Servono ${need} munizioni per sparare: comprale all'Armeria` : 'Niente munizioni: comprale all\'Armeria in città'); P.cd = .4; return; }
-  take('munizioni', need); sfx(P.sel);
-  const g = ITEMS[P.sel], base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
+  if (clipOf(P.sel) <= 0) { startReload(true); return; }
+  take('munizioni', need); P.clip[P.sel]--; hudDirty = true;
+  const sil = modOn(P.sel, 'sil');
+  sfx(sil ? 'silenced' : P.sel);
+  if (!sil) gunNoise();
+  if (P.clip[P.sel] <= 0) setTimeout(() => startReload(true), Math.max(60, g.cd * 1000));
+  const base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
   P.aim = base; faceTo(Math.cos(base), Math.sin(base));
   if (NET.role) netShot(base);
   if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare' : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
@@ -2887,7 +2926,7 @@ function shoot() {
     const lf = g.life * (g.boom ? 1 : .85 + rnd() * .3);
     bullets.push({ x: P.x + f[0] * 8, y: P.y + f[1] * 6, vx: Math.cos(a) * g.spd, vy: Math.sin(a) * g.spd, life: lf, l0: lf, t: 0, dmg: g.dmg, pierce: g.pierce || 0, boom: g.boom || 0, fx: g.fx });
   }
-  P.cd = g.cd; P.swing = .1; shakeT = g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06;
+  P.cd = g.cd; P.swing = .1; shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
   emit(P.x + f[0] * 12, P.y - 9 + f[1] * 8, ['#ffe27a', '#ffb02e'], 4, 30, 0);
 }
 function useItem() {
@@ -2962,9 +3001,7 @@ let holdA = false, spawnT = 0, rabbitT = 0, saveT = 0, labelT = 0, goalT = 0, la
 function update(dt) {
   time += dt;
   const dk = darkness();
-  if (day() > 100 && !P.won && !P.creative) { P.won = 1; win(); return; }
-  if (day() !== lastDay) { lastDay = day(); sfx('chime'); toast(`Giorno ${lastDay}: sei sopravvissuto alla notte`); hudDirty = true;
-    if (P.blood && P.blood === lastDay - 1) { P.blood = 0; P.bloods = (P.bloods || 0) + 1; give('oro', 5); give('munizioni', 10); sfx('fanfare'); toast('Sei sopravvissuto alla Luna rossa! Premio: 5 oro e 10 munizioni'); } }
+  if (day() !== lastDay) { lastDay = day(); hudDirty = true; }
 
   if (P.creative) { P.food = P.water = P.hp = 100; }
   P.food = Math.max(0, P.food - dt * 100 / 340);
@@ -3010,7 +3047,7 @@ function update(dt) {
   }
   updateSwim(dt);
   updateCar(dt);
-  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt);
+  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt);
   updateMons(dt);
   exploreTick();
   if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); }
@@ -3063,7 +3100,7 @@ function update(dt) {
     if (a.life <= 0 || blocked(a.x, a.y, 1, null, true)) { emit(a.x, a.y, ['#9aff3a', '#5a8a2a'], 6, 30, 2); acid.splice(i, 1); }
   }
   // spawn zombie di notte e conigli di giorno
-  if (dk > .4 && NET.role !== 'client') {
+  if (ZOMBI_ON && dk > .4 && NET.role !== 'client') {
     spawnT -= dt;
     if (spawnT <= 0) { const bm = bloodMoon(), d = Math.min(day(), 100), nP = netCount(); spawnT = (bm ? Math.max(.45, 1 - d * .005) : Math.max(.55, 2.6 - d * .021)) / nP; if (ents.filter(e => e.t === 'zombie' && !e.dun).length < Math.round(zombieCap() * (1 + .6 * (nP - 1)))) spawnZombie(); }
     hordeTick();
@@ -3091,11 +3128,11 @@ function update(dt) {
     const before = P.goal;
     if (P.goal === 0 && ((P.jobs && P.jobs.length) || P.jobsDone)) P.goal = 1;
     if (P.goal === 1 && P.jobsDone) P.goal = 2;
-    if (P.goal === 2 && Object.keys(inv).some(k => ITEMS[k] && ITEMS[k].k === 'gun')) P.goal = 3;
-    if (P.goal === 3 && ents.some(e => e.pl)) P.goal = 4;
-    if (P.goal === 4 && P.pet) P.goal = 5;
-    if (P.goal === 5 && castleList().some(c => c.cleared)) P.goal = 6;
-    if (P.goal === 6 && ents.some(e => e.t === 'house' && e.mine)) P.goal = 7;
+    if (P.goal === 2 && P.bank > 0) P.goal = 3;
+    if (P.goal === 3 && Object.keys(inv).some(k => ITEMS[k] && ITEMS[k].k === 'gun' && inv[k] > 0)) P.goal = 4;
+    if (P.goal === 4 && P.car) P.goal = 5;
+    if (P.goal === 5 && ents.some(e => e.t === 'house' && e.mine)) P.goal = 6;
+    if (P.goal > 6) P.goal = 6;
     if (P.goal !== before) { hudDirty = true; toast('Obiettivo completato!'); }
   }
   if (NET.role) netTick(dt);
@@ -3154,8 +3191,8 @@ function summonZombies(n) {
     const a = rnd() * Math.PI * 2, d = 70 + rnd() * 50, x = P.x + Math.cos(a) * d, y = P.y + Math.sin(a) * d;
     if (!isFree(x, y, 7)) continue;
     P.sumI = ((P.sumI || 0) + 1) % ZKINDS.length;
-    ents.push(makeZombie(x, y, ZKINDS[P.sumI]));
-    emit(x, y - 4, ['#5a8a4a', '#2a4a2a', '#444'], 10, 40);
+    ents.push(makeZombie(x, y, 'bersaglio'));
+    emit(x, y - 4, ['#8a5a30', '#c8343a', '#ffffff'], 10, 40);
     break;
   }
 }
@@ -3169,6 +3206,7 @@ function spawnZombie() {
   }
 }
 function updateZombie(z, dt, dk) {
+  if (z.k === 'bersaglio') { z.anim = 0; z.hitT = Math.max(0, (z.hitT || 0) - dt); return; }
   const kind = z.k || 'base', T = ZTYPES[kind] || ZTYPES.base, zin = z.inside || 0;
   const tg = NET.role === 'host' && !z.dun && !zin ? netTarget(z) : null; // online: il giocatore più vicino
   let gx = tg ? tg.x : P.x, gy = tg ? tg.y : P.y;
@@ -3839,7 +3877,7 @@ function drawHeld(x, y) {
   if (d.k === 'gun') {
     const a = P.aim != null ? isoAng(P.aim) : Math.atan2(DIRV[dir][1], DIRV[dir][0]);
     ctx.rotate(a); if (Math.cos(a) < 0) ctx.scale(1, -1);
-    ctx.drawImage(ic, -2, -5, 11, 11);
+    const art = gunArt(k), sc = 11 / ic.width; ctx.drawImage(art, -2, -5 - 3 * sc, art.width * sc, art.height * sc);
   } else {
     if (dir === 1) ctx.scale(-1, 1);
     const sw = P.swing > 0 ? (1 - P.swing / .22) : 0;
@@ -4200,8 +4238,8 @@ const ROOM_CANVAS = {};
 // palazzi a più piani: ogni piano è una stanza uguale, 1000 pixel più in alto; si sale con l'ascensore
 const FLOOR_DY = 1000;
 const floorOfY = y => y > IY - 500 ? 0 : Math.floor((IY + 500 - y) / FLOOR_DY);
-function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'banca' ? 1 : h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
-function floorKind(h, f) { const n = floorsOf(h); if (h.t === 'landmark') return h.k === 'banca' ? 'banca' : !f ? 'lobby' : f === n - 1 ? 'attico' : 'ufficio'; return !f ? 'casa' : h.hs === 'palazzo' && f === n - 1 ? 'attico' : 'appartamento'; }
+function floorsOf(h) { if (!h || h.t === 'castle') return 1; if (h.t === 'landmark') return h.k === 'banca' || h.k === 'questura' ? 1 : h.k === 'greentower' ? 6 : 8; return h.hs === 'palazzo' ? 4 : h.vl || h.hs === 'villamoderna' ? 2 : 1; }
+function floorKind(h, f) { const n = floorsOf(h); if (h.t === 'landmark') return h.k === 'banca' ? 'banca' : h.k === 'questura' ? 'prigione' : !f ? 'lobby' : f === n - 1 ? 'attico' : 'ufficio'; return !f ? 'casa' : h.hs === 'palazzo' && f === n - 1 ? 'attico' : 'appartamento'; }
 function onFloor(rm, f) { if (!rm || rm.dun || !f) return rm; return Object.assign({}, rm, { oy: IY - f * FLOOR_DY, f, ck: rm.i + 'f' + f }); }
 const curRoom = () => P.inside ? onFloor(roomOf(P.inside - 1), floorOfY(P.y)) : null;
 const floorName = (f, n) => !f ? 'Piano terra' : f === n - 1 && n > 2 ? `Attico (${f}° piano)` : `${f}° piano`;
@@ -4216,7 +4254,7 @@ function roomOf(i) {
   const hi = i >= 1000 ? i - 1000 : i, h = houseList().find(q => q.hid === hi);
   if (!h) return null;
   const w = ((h.t === 'landmark' ? 7 : h.w) * 2 + 4) * 16, ox = hi < 12 ? IX + hi * 600 : -100000 - (hi - 12) * 600, oy = IY;
-  return { i, h, ox, oy, w, hh: ROOM_H, doorX: ox + (w >> 1) };
+  return { i, h, ox, oy, w, hh: h.k === 'questura' ? JAIL_H : ROOM_H, doorX: ox + (w >> 1) };
 }
 const roomAtX = x => x <= -90000 ? roomOf((n => n >= 100 ? 1000 + n : n)(12 + Math.floor((-100000 - x + 599) / 600))) : x < -15000 ? roomOf(100 + dunCid(x)) : roomOf(Math.floor((x - IX) / 600));
 function houseDoor(h) {
@@ -4234,7 +4272,7 @@ function roomWall(x, y, r) {
   if (!rm) return true;
   const L = rm.ox + 14, Rr = rm.ox + rm.w - 14, T = rm.oy + 40, B = rm.oy + rm.hh - 6;
   if (x - r < L || x + r > Rr || y - r * .6 < T) return true;
-  if (y + r * .5 > B && (rm.f || Math.abs(x - rm.doorX) > 9)) return true;
+  if (y + r * .5 > B && (rm.f || Math.abs(x - rm.doorX) > 9 || (P.jail && rm.h.k === 'questura' && !P.jail.key))) return true;
   return y > rm.oy + rm.hh + 8;
 }
 const outPos = () => {
@@ -4275,6 +4313,7 @@ function mkRoom(rm) {
 }
 // i piani dei palazzi e dei grattacieli: atrio di marmo, uffici con la moquette, appartamenti, attico
 function mkFloorRoom(rm, c, g, kind, f, nF) {
+  if (kind === 'prigione') return mkJailRoom(rm, c, g);
   const { w, hh, h } = rm, s = h.s + f * 31;
   for (let y = 32; y < hh; y++) for (let x = 0; x < w; x++) {
     let col;
@@ -4327,6 +4366,7 @@ function mkFloorRoom(rm, c, g, kind, f, nF) {
 function roomCanvas(rm) { const k = rm.ck || rm.i; return ROOM_CANVAS[k] || (ROOM_CANVAS[k] = rm.dun ? mkDungeon(rm) : mkRoom(rm)); }
 // mobili (visti di fronte, in prospettiva 3/4)
 function mkFurn(k, open, v) {
+  if (JAIL_FURN[k]) return JAIL_FURN[k](open, v);
   if (k === 'forziere' || k === 'vaso' || k === 'trono') return mkDunFurn(k, open);
   const WD = ['#4a2c14', '#6e4424', '#8e5c32', '#a8743f'];
   let c, g;
@@ -4501,7 +4541,8 @@ function genInteriors(only) {
         box('cassaforte', ox + w - 24, oy + 74, ['monete:40']);
         add('pianta', ox + 24, oy + 46); add('pianta', ox + w - 104, oy + 46); add('pianta', ox + 24, oy + 92);
         add('divano', ox + 62, oy + 96);
-      } else if (kind === 'attico') {
+      } else if (kind === 'prigione') genJail(rm, add);
+      else if (kind === 'attico') {
         add('tv', ox + 60, oy + 44); add('divano', ox + 60, oy + 88);
         add('pianta', ox + 24, oy + 46); add('pianta', ox + w - 60, oy + 46);
         box('cassaforte', ox + w - 30, oy + 46, ['monete:120', 'munizioni:12', 'militare']);
@@ -4535,6 +4576,7 @@ function exitHouse() {
   if (!rm) return;
   const [dx, dy] = houseDoor(rm.h);
   P.x = dx; P.y = dy + 7; P.dir = 0; P.fx = 0; P.fy = 1;
+  if (P.jail && rm.h.k === 'questura') { P.jail = null; JAIL.on = false; JAIL.saw = null; sfx('fanfare'); hudDirty = true; setTimeout(() => setWanted(2, 'Sei evaso! ★★ La polizia ti cerca: seminala o vai in carrozzeria'), 400); }
   // gli zombie rimasti dentro escono con te
   for (const z of ents) if (z.t === 'zombie' && z.inside === old && !z.dun) { z.inside = 0; z.x = dx + (rnd() - .5) * 10; z.y = dy + 14; }
 }
@@ -4543,7 +4585,7 @@ function doorAhead() {
   for (let gy = Math.floor((P.y - 24) / 64); gy <= Math.floor((P.y + 4) / 64); gy++) for (let gx = Math.floor((P.x - 90) / 64); gx <= Math.floor((P.x + 90) / 64); gx++) {
     const cell = SG.get(sgKey(gx, gy)); if (!cell) continue;
     for (const h of cell) {
-      if (h.t !== 'house' && h.t !== 'castle' && !(h.t === 'landmark' && h.ent)) continue;
+      if (h.t !== 'house' && h.t !== 'castle' && !(h.t === 'landmark' && h.ent && h.k !== 'questura')) continue;
       const [dx, dy] = houseDoor(h), ddx = dx - P.x;
       if (Math.abs(ddx) < 16 && P.y - dy < 22 && P.y - dy > -2) return ddx;
     }
@@ -4758,7 +4800,7 @@ function mineOre(e, it, ex, ey) {
 // ════════════════════════════════════════════════════════════════════════════
 const DUN_W = 40, DUN_H = 30, DUN = {};
 const castleList = () => ents.filter(e => e.t === 'castle');
-const doorList = () => ents.filter(e => e.t === 'house' || e.t === 'castle' || (e.t === 'landmark' && e.ent));
+const doorList = () => ents.filter(e => e.t === 'house' || e.t === 'castle' || (e.t === 'landmark' && e.ent && e.k !== 'questura'));
 const dunOX = cid => -20000 - cid * 1000;
 const dunCid = x => Math.floor((-19300 - x) / 1000);
 function resetRoomCaches() { for (const k in DUN) delete DUN[k]; for (const k in ROOM_CANVAS) delete ROOM_CANVAS[k]; }
@@ -5324,7 +5366,7 @@ function petDog(e) {
   if (!food) { toast('Il cane ha fame: portagli un pezzo di carne o un pesce'); return; }
   take(food); e.tame = 1; e.name = 'Fido'; e.heartT = 2; sfx('bark');
   emit(e.x, e.y - 8, ['#e0304a', '#ff9aa8', '#ffffff'], 10, 30);
-  toast('Hai fatto amicizia con il cane! Si chiama Fido: ti segue ovunque e morde gli zombie');
+  toast('Hai fatto amicizia con il cane! Si chiama Fido: ti segue ovunque');
 }
 
 // ════════════════════════════════════════════════════════════════════════════
@@ -5382,8 +5424,8 @@ function drawFishing() {
 // ════════════════════════════════════════════════════════════════════════════
 //  Luna rossa: ogni 5 giorni una notte con tantissimi zombie e un premio all'alba
 // ════════════════════════════════════════════════════════════════════════════
-const bloodMoon = () => !!P && day() % 5 === 0 && phase() > .6;
-$('wonGo').onclick = () => { $('won').classList.add('hidden'); state = 'play'; showUI(true); hudDirty = true; toast('Modalità infinita: le notti restano difficilissime'); };
+const bloodMoon = () => false; // niente più luna rossa con gli zombie
+$('wonGo').onclick = () => { $('won').classList.add('hidden'); state = 'play'; showUI(true); hudDirty = true; toast('Continua a fare soldi: compra tutta la città!'); };
 $('wonNew').onclick = () => location.reload();
 let lastBlood = false;
 function updateBlood() {
@@ -5427,7 +5469,7 @@ function updateSwim(dt) {
   if (P.boat && P.moving && (wakeT -= dt) <= 0) { wakeT = .12; const f = facing(); emit(P.x - f[0] * 14, P.y - 4 - f[1] * 10, ['#ffffff', '#d6f0fa', '#bfe6ff'], 2, 20, 1); }
   const was = P.swim;
   P.swim = wet && !P.boat;
-  if (P.swim && !was) { sfx('splash'); emit(P.x, P.y - 4, ['#d6f0fa', '#9ad6ff', '#5ab3df'], 12, 50, 3); if (!P.swam) { P.swam = 1; toast('Stai nuotando! Gli zombie non sanno nuotare. Premi Bevi per bere'); } }
+  if (P.swim && !was) { sfx('splash'); emit(P.x, P.y - 4, ['#d6f0fa', '#9ad6ff', '#5ab3df'], 12, 50, 3); if (!P.swam) { P.swam = 1; toast('Stai nuotando! Premi Bevi per bere'); } }
   if (!P.swim && was) emit(P.x, P.y - 2, ['#d6f0fa', '#9ad6ff'], 6, 30, 2);
   if (P.swim) {
     P.food = Math.max(0, P.food - dt * .25); // nuotare stanca
@@ -6510,7 +6552,7 @@ function boardJobs(b) {
     const r = R(), id = `${Math.floor(b.x)}:${Math.floor(b.y)}:${d}:${out.length}`;
     let j;
     if (r < .2) { const [it, val, title, desc] = JOB_ITEMS[Math.floor(R() * JOB_ITEMS.length)]; if (used.has(it)) continue; used.add(it); const n = val >= 20 ? 3 + Math.floor(R() * 4) : val >= 10 ? 5 + Math.floor(R() * 8) : 10 + Math.floor(R() * 20); j = { type: 'porta', item: it, n, pay: Math.round(n * val * 1.5 / 5) * 5 + 20, title, desc: desc.replace('{n}', n) }; }
-    else if (r < .3) { if (used.has('z')) continue; used.add('z'); const n = 3 + Math.floor(R() * 6); j = { type: 'zombie', n, pay: n * 40, title: 'Guardia', desc: `Elimina ${n} zombie che danno fastidio alla città` }; }
+    else if (r < .3) { if (!ZOMBI_ON || used.has('z')) continue; used.add('z'); const n = 3 + Math.floor(R() * 6); j = { type: 'zombie', n, pay: n * 40, title: 'Guardia', desc: `Elimina ${n} zombie che danno fastidio alla città` }; }
     else if (r < .38) { if (used.has('c')) continue; used.add('c'); const n = 1 + Math.floor(R() * 3); j = { type: 'cattura', n, pay: n * 120, title: 'Ricercatore', desc: `Cattura ${n} Mostrill${n > 1 ? 'i' : 'o'} per lo studio della scienza` }; }
     else if (r < .44) { if (used.has('a')) continue; used.add('a'); const n = 1 + Math.floor(R() * 2); j = { type: 'allenatore', n, pay: n * 180, title: 'Sfidante', desc: `Batti ${n} allenator${n > 1 ? 'i' : 'e'} in una sfida di Mostrilli` }; }
     else if (r >= .54) { const w = workJob(R, b, used); if (!w) continue; j = w; }
@@ -6588,14 +6630,14 @@ Object.assign(ITEMS, {
   fucile_tattico: { n: 'Fucile a pompa tattico', k: 'gun', dmg: 4, cd: .38, pellets: 6, spread: .3, spd: 320, life: .4, d: 'Un fucile a pompa semiautomatico: 6 pallini e spara molto più veloce.' },
   assalto: { n: 'Fucile d\'assalto', k: 'gun', dmg: 5, cd: .12, pellets: 1, spread: .06, spd: 430, life: .7, d: 'Preciso e veloce, arriva lontano. Tieni premuto per la raffica.' },
   minigun: { n: 'Minigun', k: 'gun', dmg: 6, cd: .045, pellets: 1, spread: .14, spd: 420, life: .65, heavy: 1, d: 'Sei canne che girano: una pioggia di colpi! Consuma tante munizioni!' },
-  motosega: { n: 'Motosega', k: 'tool', dmg: 7, d: 'Taglia un albero in un colpo solo e fa a pezzi gli zombie. Il legno lo vendi subito.' },
+  motosega: { n: 'Motosega', k: 'tool', dmg: 7, d: 'Taglia un albero in un colpo solo. Il legno lo vendi subito.' },
   trivella: { n: 'Trivella', k: 'tool', dmg: 2, d: 'Spacca le rocce e cambia il terreno: la casella davanti a te diventa alta come quella dove sei. Così scavi strade nelle montagne o costruisci rampe.' },
-  barriera: { n: 'Barriera di metallo', k: 'place', d: 'Molto più forte della barricata di legno: gli zombie ci mettono tanto a romperla.' },
-  filo: { n: 'Filo spinato', k: 'place', d: 'Gli zombie ci passano sopra lentissimi e si fanno male.' },
+  barriera: { n: 'Barriera di metallo', k: 'place', d: 'Molto più forte della barricata di legno.' },
+  filo: { n: 'Filo spinato', k: 'place', d: 'Chi ci passa sopra va lentissimo.' },
   acqua: { n: 'Bottiglia d\'acqua', k: 'food', food: 0, water: 45, d: 'Toglie la sete.' },
   panino: { n: 'Panino', k: 'food', food: 30, water: 2, hp: 3, d: 'Un panino del supermercato.' },
 });
-ITEMS.muro.n = 'Barricata di legno'; ITEMS.muro.d = 'Mettila davanti a te: blocca gli zombie finché non la rompono.';
+ITEMS.muro.n = 'Barricata di legno'; ITEMS.muro.d = 'Mettila davanti a te: blocca il passaggio.';
 ITEMS.legno.k = ITEMS.pietra.k = ITEMS.fibra.k = ITEMS.ferro.k = ITEMS.oro.k = 'res';
 BAR_ORDER.splice(BAR_ORDER.indexOf('fucile') + 1, 0, 'fucile_tattico', 'assalto');
 BAR_ORDER.splice(BAR_ORDER.indexOf('mitra') + 1, 0, 'minigun', 'motosega', 'trivella');
@@ -6648,7 +6690,7 @@ const SHOPS = {
     ['Munizioni', [['munizioni', 25, 20], ['munizioni', 110, 100], ['munizioni', 500, 500]]],
     ['Armi da mischia', [['lancia', 60], ['spada', 100], ['spada_argento', 350], ['spada_diamante', 1200]]],
     ['Attrezzi', [['motosega', 450], ['trivella', 600]]],
-    ['Barriere contro gli zombie', [['muro', 30], ['barriera', 90], ['filo', 50], ['falo', 25]]],
+    ['Campeggio', [['falo', 25]]],
     ['Armature', [['giubbotto', 120], ['maglia', 260], ['armatura_rame', 300], ['tuta', 350], ['militare', 700], ['armatura_diamante', 2500]]],
   ],
 };
@@ -6735,6 +6777,7 @@ function renderShop() {
   };
   const sell = e.k === 'super' ? Object.entries(SELL).filter(([k]) => inv[k] > 0) : [];
   $('shopBody').innerHTML = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : money}</b> monete <span class="jx">Guadagnale con i lavori della bacheca in piazza</span></div>`
+    + (e.k === 'armi' ? '<button class="mk ofbtn" data-officina="1">🔧 Officina armi: silenziatore, caricatori, mirino, colori</button>' : '')
     + SHOPS[e.k].map(([title, list], gi) => `<h3>${title}</h3>` + list.map((it, ii) => row(it, gi, ii)).join('')).join('')
     + (e.k === 'super' ? `<h3>Vendi <small>(il supermercato compra pesce, carne e frutta)</small></h3>` + (sell.length ? sell.map(([k, p]) => `<div class="job"><img class="sic" src="${iconUrl(k)}" alt=""><div style="flex:1"><b>${ITEMS[k].n}</b> <span class="pay">${p}</span><p>Ne hai ${inv[k]}</p></div><div class="jbtn"><button class="mk" data-sell="${k}">Vendi 1</button><button class="mk alt" data-sellall="${k}">Tutti</button></div></div>`).join('') : '<p class="small">Non hai niente da vendere. Pesca o raccogli frutta!</p>') : '');
 }
@@ -6758,6 +6801,7 @@ function buyItem(k, price, q, times) {
 }
 $('shopBody').addEventListener('click', ev => {
   const t = ev.target.closest('button'); if (!t || t.disabled || !SHOP) return;
+  if (t.dataset.officina) { closeShop(); P.y -= 6; openOfficina(); return; }
   const ref = t.dataset.buy || t.dataset.buy5;
   if (ref) { const [gi, ii] = ref.split(':').map(Number), [k, price, q] = SHOPS[SHOP.k][gi][1][ii]; buyItem(k, price, q, t.dataset.buy5 ? 5 : 1); }
   else if (t.dataset.sell || t.dataset.sellall) { const k = t.dataset.sell || t.dataset.sellall, n = t.dataset.sellall ? inv[k] || 0 : 1; if (n > 0 && has(k, n)) { take(k, n); inv.monete = (inv.monete || 0) + SELL[k] * n; sfx('pickup'); toast(`Venduto: +${SELL[k] * n} monete`); } }
@@ -6946,8 +6990,8 @@ function dayTick() {
   const d = day();
   if (d === dayShown || state === 'won') return;
   dayShown = d;
-  const lv = Math.min(d, 100), stars = '★'.repeat(Math.min(5, 1 + Math.floor(lv / 20))) + '☆'.repeat(Math.max(0, 4 - Math.floor(lv / 20)));
-  const el = $('dayBan'); el.innerHTML = `<b>GIORNO ${d}${d <= 100 ? '<span style="font-size:.45em;opacity:.8"> / 100</span>' : ''}</b><small style="display:block;color:#ffb0a0">Pericolo stanotte: ${stars}${d % 10 === 0 ? ' · ORDA!' : ''}</small><small>${bloodMoon() ? 'Stanotte c\'è la luna rossa: attenzione!' : d === 1 ? 'Il primo giorno: cerca un lavoro in città' : 'Sei sopravvissuto a un\'altra notte'}</small>`;
+  const rent = P.creative ? 0 : payRent(), w = wealth(true);
+  const el = $('dayBan'); el.innerHTML = `<b>GIORNO ${d}</b><small style="display:block;color:#ffe27a">${P.creative ? 'Modalità creativa' : `${RICH_LV[lvOf(w.tot)][1]} · patrimonio ${fmtN(w.tot)} monete`}</small><small>${rent ? `Affitti delle tue case: +${fmtN(rent)} monete in banca` : d === 1 ? 'Il primo giorno: cerca un lavoro in città' : 'Un nuovo giorno per fare soldi!'}</small>`;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
   if (dayShown > 1) sfx('chime');
   if (!dayTick.help && !document.body.classList.contains('touch')) { dayTick.help = 1; $('keysHelp').classList.remove('hidden'); setTimeout(() => $('keysHelp').classList.add('hidden'), 14000); }
@@ -6972,8 +7016,8 @@ function openBuy(h) {
 }
 function closeBuy(bought) { $('buyBox').classList.add('hidden'); if (state === 'buy') state = 'play'; if (!bought) { P.y += 10; P.dir = 0; } BUY = null; hudDirty = true; }
 // ascensore: scegli il piano e ci vai subito
-const useSpecial = e => e.k === 'ascensore' ? openLift(e) : e.k === 'caveau' ? robVault(e) : openBankAcc();
-function specialLabel() { const e = findTarget(); return e && e.t === 'furn' && SPECIAL_FURN.has(e.k) ? (e.k === 'ascensore' ? 'Ascensore' : e.k === 'caveau' ? (e.open && e.rob === Math.floor(time / DAY) ? 'Vuoto' : 'Rapina') : 'Conto') : null; }
+const useSpecial = e => JAIL_USE[e.k] ? JAIL_USE[e.k](e) : e.k === 'ascensore' ? openLift(e) : e.k === 'caveau' ? robVault(e) : openBankAcc();
+function specialLabel() { const e = findTarget(); if (e && e.t === 'furn' && JAIL_LBL[e.k]) return JAIL_LBL[e.k](e); return e && e.t === 'furn' && SPECIAL_FURN.has(e.k) ? (e.k === 'ascensore' ? 'Ascensore' : e.k === 'caveau' ? (e.open && e.rob === Math.floor(time / DAY) ? 'Vuoto' : 'Rapina') : 'Conto') : null; }
 function openLift(e) {
   if (state !== 'play' || !P.inside) return;
   const rm = roomOf(P.inside - 1); if (!rm) return;
@@ -7240,7 +7284,7 @@ function fillBlock2(b, ci, i, j, bx, by, R, H) {
     return true;
   }
   if (b === 'polizia') { // questura con le volanti parcheggiate e la carrozzeria
-    add({ t: 'landmark', k: 'questura', x: bx + 62, y: by + 66, s: (R() * 1e6) | 0, ru: 0, metro: ci });
+    add({ t: 'landmark', k: 'questura', x: bx + 62, y: by + 66, s: (R() * 1e6) | 0, ru: 0, metro: ci, ent: 1, lazy: 1 });
     add({ t: 'car', x: bx + 34, y: by + 100, c: 4, dir: 2, pol: 1 }); add({ t: 'car', x: bx + 88, y: by + 100, c: 4, dir: 1, pol: 1 });
     add({ t: 'body', x: bx + 180, y: by + 66, op: 0 });
     lamp(bx + 130, by + 98); tree(bx + 132, by + 26);
@@ -7929,8 +7973,6 @@ function updatePolice(dt) {
   wantedHUD();
 }
 function arrest() {
-  const lost = P.creative ? 0 : Math.floor((inv.monete || 0) * .4);
-  if (lost) take('monete', lost);
   let q = null, bd = 1e9;
   for (const e of ents) if (e.t === 'landmark' && e.k === 'questura') { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; q = e; } }
   let parked = false;
@@ -7939,8 +7981,11 @@ function arrest() {
     P.car = null;
   }
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = [];
-  if (q) { P.x = q.x; P.y = q.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; }
   rebuildSolids(); hudDirty = true; sfx('locked'); shakeT = .3; P.cd = 1;
+  if (q && !P.inside && jailPlayer(q)) { toast('Arrestato! 🚓 Ti hanno chiuso in prigione'); if (parked) setTimeout(() => toast('La tua macchina è nel parcheggio della questura'), 3000); wantedHUD(); return; }
+  const lost = P.creative ? 0 : Math.floor((inv.monete || 0) * .4);
+  if (lost) take('monete', lost);
+  if (q) { P.x = q.x; P.y = q.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; }
   toast(`Arrestato! 🚓 Hai pagato una multa di ${lost} monete${q ? ': ti hanno lasciato davanti alla questura' : ''}`);
   if (parked) setTimeout(() => toast('La tua macchina è nel parcheggio della questura'), 2500);
   wantedHUD();
@@ -7979,6 +8024,610 @@ function addBanks() {
   });
   rebuildSolids();
 }
+const ZOMBI_ON = false; // il gioco ora è di ricchezza: niente zombie in giro
+// ════════════════════════════════════════════════════════════════════════════
+//  Gioco di ricchezza: niente zombie, patrimonio, livelli, affitti, ospedale
+// ════════════════════════════════════════════════════════════════════════════
+const RICH_LV = [[0, 'Squattrinato'], [1000, 'Lavoratore'], [5000, 'Benestante'], [15000, 'Ricco'], [40000, 'Riccone'], [80000, 'Magnate'], [150000, 'Re della città']];
+const RICH_KEY = 'ultimo-rifugio-ricco';
+const fmtN = n => Math.round(n).toLocaleString('it-IT');
+const lvOf = v => { let i = 0; while (i + 1 < RICH_LV.length && v >= RICH_LV[i + 1][0]) i++; return i; };
+let WCACHE = { t: -9, p: null }, richT = 0, richShown = '';
+function wealth(force) {
+  if (!force && WCACHE.p && Math.abs(time - WCACHE.t) < .5) return WCACHE.p;
+  const p = { tasche: inv.monete || 0, banca: Math.floor(P.bank || 0), case: 0, auto: 0, nCase: 0, nAuto: 0 };
+  for (const e of ents) {
+    if (e.t === 'house' && e.mine) { p.case += priceOf(e) || 1500; p.nCase++; }
+    else if (e.t === 'garage' && e.car && (e.k === 1 || villaOf(e)?.mine)) { p.auto += CAR_MODELS[e.car.m]?.price || 300; p.nAuto++; }
+  }
+  if (P.car) { p.auto += CAR_MODELS[P.car.m]?.price || 300; p.nAuto++; }
+  p.tot = p.tasche + p.banca + p.case + p.auto;
+  WCACHE = { t: time, p };
+  return p;
+}
+function richHUD() {
+  const el = $('rich'); if (!el || !P) return;
+  if (P.creative) { if (richShown !== 'c') { richShown = 'c'; el.innerHTML = '<b>Creativa</b>'; } return; }
+  const w = wealth(), lv = lvOf(w.tot), nx = RICH_LV[lv + 1], pct = nx ? Math.round(100 * (w.tot - RICH_LV[lv][0]) / (nx[0] - RICH_LV[lv][0])) : 100;
+  const key = lv + ':' + w.tot;
+  if (key === richShown) return;
+  richShown = key;
+  el.innerHTML = `<b>${RICH_LV[lv][1]}</b> · 💎 ${fmtN(w.tot)}<i style="width:${clamp(pct, 2, 100)}%"></i>`;
+  el.title = nx ? `Patrimonio: ${fmtN(w.tot)} monete. Prossimo livello: ${nx[1]} a ${fmtN(nx[0])}` : 'Sei il Re della città!';
+}
+function richTick(dt) {
+  richT -= dt; if (richT > 0) return; richT = 1;
+  if (!P || P.creative) { richHUD(); return; }
+  const w = wealth(true), lv = lvOf(w.tot);
+  if (P.lvl === undefined) P.lvl = lv; // salvataggi vecchi: niente festa per i livelli già raggiunti
+  if (lv > P.lvl) {
+    P.lvl = lv; sfx('fanfare'); emit(P.x, P.y - 14, ['#ffe27a', '#ffffff', '#5ad06a'], 20, 60);
+    toast(`Sei diventato: ${RICH_LV[lv][1]}! 💰 Patrimonio ${fmtN(w.tot)} monete`);
+    if (lv === RICH_LV.length - 1 && !P.rich) { P.rich = 1; setTimeout(() => { if (state === 'play') win(); }, 1500); }
+  }
+  try { if (w.tot > (+localStorage.getItem(RICH_KEY) || 0)) localStorage.setItem(RICH_KEY, Math.round(w.tot)); } catch (e) { /* ignora */ }
+  richHUD();
+}
+// gli affitti delle case che hai comprato arrivano in banca ogni mattina
+function payRent() {
+  const d = day();
+  if (P.rentDay === undefined) { P.rentDay = d; return 0; }
+  if (P.rentDay >= d) return 0;
+  const days = Math.min(3, d - P.rentDay); P.rentDay = d;
+  let r = 0;
+  for (const e of ents) if (e.t === 'house' && e.mine) r += Math.round((priceOf(e) || 1500) * .04);
+  r *= days;
+  if (r > 0 && !P.creative) { P.bank = (P.bank || 0) + r; setTimeout(() => toast(`Affitti delle tue case: +${fmtN(r)} monete in banca 🏠`), 2600); }
+  return P.creative ? 0 : r;
+}
+// all'ospedale invece di morire: paghi le cure e riparti
+function hospitalOut() {
+  $('dead').classList.add('hidden');
+  const lost = Math.min(P.lostH || 0, inv.monete || 0); if (lost) take('monete', lost); P.lostH = 0;
+  const [ox, oy] = P.inside ? outPos() : [P.x, P.y];
+  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir }); P.car = null; }
+  P.boat = null; P.swim = false; P.fish = null; P.inside = 0; P.jail = null; JAIL.on = false; JAIL.saw = null;
+  P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = []; wantedHUD();
+  let c = null, bd = 1e9;
+  for (const e of ents) if (e.t === 'clinic') { const d = Math.hypot(e.x - ox, e.y - oy); if (d < bd) { bd = d; c = e; } }
+  if (c) { P.x = c.x; P.y = c.y + 18; } else { P.x = ox; P.y = oy + 8; }
+  P.hp = 100; P.food = Math.max(P.food, 60); P.water = Math.max(P.water, 60); P.infected = 0; P.dead = 0; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .5;
+  state = 'play'; showUI(true); rebuildSolids(); hudDirty = true; save();
+  toast(lost ? `Sei guarito! Le cure sono costate ${lost} monete` : 'Sei guarito! Esci dall\'ospedale');
+}
+// bersagli di legno per provare le armi (in creativa al posto degli zombie)
+ZTYPES.bersaglio = { hp: 2.5, sp: 0, dmg: 0, cd: 9, r: 6, noInf: 1 };
+function mkTarget() {
+  const c = C(16, 26), g = c.getContext('2d');
+  px(g, 7, 12, '#6a4422', 2, 14); px(g, 7, 12, '#8a5a30', 1, 14); px(g, 3, 24, '#5a3a1c', 10, 2);
+  blob(g, 8, 7, 6.5, 6.5, ['#c8343a', '#e8484a', '#ffffff'], 3);
+  for (let y = 0; y < 14; y++) for (let x = 0; x < 16; x++) { const d = Math.hypot(x - 7.5, y - 6.5); if (d < 6.6) px(g, x, y, d < 1.8 ? '#e8343a' : d < 3.6 ? '#ffffff' : d < 5.2 ? '#e8343a' : '#f4f0e8'); }
+  return outline(c);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Armi modificabili: officina all'armeria, caricatori e ricarica
+// ════════════════════════════════════════════════════════════════════════════
+const MODS = {
+  sil: { n: 'Silenziatore', p: 150, d: 'Spari senza far rumore: in città la polizia non ti sente' },
+  mag: { n: 'Caricatore grande', p: 120, d: 'Molti più colpi prima di ricaricare' },
+  fast: { n: 'Caricatore rapido', p: 100, d: 'Ricarichi in metà tempo' },
+  sight: { n: 'Mirino', p: 130, d: 'Più preciso e spara più lontano' },
+  grip: { n: 'Impugnatura', p: 80, d: 'Meno rinculo: spari un po\' più veloce e più dritto' },
+  laser: { n: 'Puntatore laser', p: 60, d: 'Una linea rossa ti fa vedere dove stai mirando' },
+};
+const SKINS = { nero: ['Nero', 0, null], mimetica: ['Mimetica', 80, '#4e6a30'], rossa: ['Rossa', 80, '#c8343a'], blu: ['Blu', 80, '#2e6ae8'], rosa: ['Rosa', 80, '#f07ab8'], oro: ['Oro', 400, '#f0c030'], diamante: ['Diamante', 900, '#7ae8f4'] };
+const gmods = k => (P && P.mods && P.mods[k]) || {};
+const modOn = (k, id) => gmods(k)[id] === 1;
+const magOf = d => d.mag || (d.ammo >= 2 ? 4 : d.pellets > 1 ? 6 : d.cd <= .08 ? 30 : d.cd <= .16 ? 20 : d.cd <= .35 ? 12 : 6);
+const rlOf = d => d.cd <= .08 ? 1.8 : d.ammo >= 2 ? 1.6 : 1.2;
+function gunStat(k) {
+  const d = ITEMS[k];
+  if (!d || d.k !== 'gun') return d;
+  const g = Object.assign({}, d);
+  if (modOn(k, 'sight')) { g.spread *= .4; g.life *= 1.25; }
+  if (modOn(k, 'grip')) { g.spread *= .75; g.cd *= .88; }
+  if (modOn(k, 'laser')) g.spread *= .85;
+  g.mag = Math.ceil(magOf(d) * (modOn(k, 'mag') ? 1.6 : 1));
+  g.rl = rlOf(d) * (modOn(k, 'fast') ? .5 : 1);
+  return g;
+}
+function clipOf(k) { const g = gunStat(k); if (!P.clip) P.clip = {}; if (P.clip[k] === undefined || P.clip[k] > g.mag) P.clip[k] = g.mag; return P.clip[k]; }
+function startReload(quiet) {
+  const k = P.sel; if (!k || ITEMS[k]?.k !== 'gun' || P.rl > 0) return;
+  const g = gunStat(k); if (clipOf(k) >= g.mag) { if (!quiet) toast('Il caricatore è già pieno'); return; }
+  P.rl = g.rl; P.rlk = k; sfx('reload'); hudDirty = true;
+}
+function reloadTick(dt) {
+  if (!(P.rl > 0)) return;
+  P.rl -= dt;
+  if (P.rl <= 0) { P.rl = 0; if (P.rlk) { if (!P.clip) P.clip = {}; P.clip[P.rlk] = gunStat(P.rlk).mag; } sfx('reload'); hudDirty = true; }
+}
+SOUNDS.silenced = () => { tone('triangle', 260, 90, .07, .05); tone('sine', 900, 300, .03, .02); };
+SOUNDS.reload = () => { tone('square', 900, 700, .03, .03); tone('square', 600, 820, .04, .03, .14); };
+SOUNDS.saw = () => tone('sawtooth', 280, 520, .12, .03);
+SND_GAP.saw = .22; SND_GAP.silenced = .05;
+// sparare in città senza silenziatore fa arrivare la polizia
+function gunNoise() {
+  if (P.inside || P.creative || P.wanted || !TRAFFIC.length) return;
+  WANT.noise = (WANT.noise || 0) + 1; WANT.noiseT = 5;
+  if (WANT.noise >= 3) { WANT.noise = 0; setWanted(1, 'Hai sparato in città: hanno chiamato la polizia! ★ Col silenziatore nessuno ti sente'); }
+}
+// disegno dell'arma con i pezzi montati (si usa in mano e nell'officina)
+const GUNART = {};
+function gunArt(k) {
+  const m = gmods(k), key = k + (m.skin || '') + ['sil', 'sight', 'laser', 'mag', 'grip'].map(id => m[id] === 1 ? 1 : 0).join('');
+  if (GUNART[key]) return GUNART[key];
+  const ic = icon(k), W = ic.width, H = ic.height, c = C(W + 8, H + 4), g = c.getContext('2d');
+  g.drawImage(ic, 0, 3);
+  const sk = SKINS[m.skin]?.[2];
+  if (sk) {
+    const t = C(W, H), tg = t.getContext('2d'); tg.drawImage(ic, 0, 0); tg.globalCompositeOperation = 'source-atop'; tg.globalAlpha = .6; tg.fillStyle = sk; tg.fillRect(0, 0, W, H);
+    if (m.skin === 'mimetica') { tg.globalAlpha = .7; for (let i = 0; i < 9; i++) { tg.fillStyle = i % 2 ? '#2a3a1a' : '#8a7a4a'; tg.fillRect((i * 5 + 1) % W, (i * 7 + 3) % H, 3, 2); } }
+    if (m.skin === 'oro' || m.skin === 'diamante') { tg.globalAlpha = .9; tg.fillStyle = '#ffffff'; for (let i = 0; i < 4; i++) tg.fillRect((i * 5 + 3) % W, (i * 3 + 4) % H, 1, 1); }
+    g.drawImage(t, 0, 3);
+  }
+  // dove finisce la canna (il pixel pieno più a destra) e dove sta la parte alta dell'arma
+  const d = ic.getContext('2d').getImageData(0, 0, W, H).data;
+  let mx = 0, my = H >> 1, top = H, tx = W >> 1;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (d[(y * W + x) * 4 + 3] > 100) { if (x > mx) { mx = x; my = y; } if (y < top) { top = y; tx = x; } }
+  const Y = 3;
+  if (m.sil === 1) { px(g, mx + 1, my + Y - 1, '#121216', 7, 3); px(g, mx + 1, my + Y - 1, '#5a5a64', 7, 1); px(g, mx + 1, my + Y - 1, '#121216', 1, 3); }
+  if (m.sight === 1) { const sx = Math.max(2, Math.min(W - 7, Math.round(W * .38))); px(g, sx, top + Y - 3, '#121216', 6, 3); px(g, sx + 5, top + Y - 2, '#5ab0ff', 1, 1); px(g, sx + 2, top + Y, '#121216', 1, 1); }
+  if (m.laser === 1) { px(g, mx - 4, my + Y + 1, '#2a2a30', 3, 2); px(g, mx - 2, my + Y + 1, '#ff3a3a', 1, 1); }
+  if (m.mag === 1) { const bx = Math.round(W * .45); px(g, bx, H + Y - 6, '#121216', 3, 5); px(g, bx, H + Y - 6, '#5a5a64', 1, 5); }
+  if (m.grip === 1) { const bx = Math.round(W * .62); px(g, bx, H + Y - 7, '#3a2a1a', 2, 4); }
+  return (GUNART[key] = c);
+}
+const gunArtUrl = k => { const a = gunArt(k), c = C(a.width * 6, a.height * 6), g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(a, 0, 0, c.width, c.height); return c.toDataURL(); };
+let OFF_K = null;
+function ownedGuns() { return Object.keys(inv).filter(x => ITEMS[x] && ITEMS[x].k === 'gun' && inv[x] > 0); }
+function openOfficina(k) {
+  const guns = ownedGuns();
+  if (!guns.length) { toast('Non hai armi da fuoco: comprane una qui all\'Armeria'); return; }
+  OFF_K = k && guns.includes(k) ? k : guns.includes(P.sel) ? P.sel : guns[0];
+  state = 'buy'; holdA = false; keys.clear();
+  renderOfficina(); $('buyBox').classList.remove('hidden');
+}
+function renderOfficina() {
+  const k = OFF_K, g = gunStat(k), m = gmods(k), money = inv.monete || 0, inf = P.creative, guns = ownedGuns();
+  const owned = (m.skins || 'nero').split(',');
+  $('buyBody').innerHTML = `<div class="liftw offw"><h2>🔧 Officina armi</h2>
+    <div class="ofguns">${guns.map(x => `<button class="mk${x === k ? '' : ' alt'}" data-og="${x}"><img src="${iconUrl(x)}" alt="">${ITEMS[x].n}</button>`).join('')}</div>
+    <div class="ofprev"><img src="${gunArtUrl(k)}" alt="${ITEMS[k].n}"><div><b>${ITEMS[k].n}</b><p>Caricatore: <b>${g.mag}</b> colpi · Ricarica: <b>${g.rl.toFixed(1)}</b> s · Precisione: <b>${Math.round((1 - g.spread / .4) * 100)}%</b>${modOn(k, 'sil') ? ' · <b>silenziosa</b>' : ''}</p><p class="small">Monete: ${inf ? '∞' : fmtN(money)}</p></div></div>
+    <div class="ofmods">${Object.entries(MODS).map(([id, M]) => `<div class="job${m[id] === 1 ? ' mine' : ''}"><div style="flex:1"><b>${M.n}</b> ${m[id] ? '' : `<span class="pay ${inf || money >= M.p ? '' : 'no'}">${M.p}</span>`}<p>${M.d}</p></div><div class="jbtn">${m[id] ? `<button class="mk${m[id] === 1 ? '' : ' alt'}" data-otog="${id}">${m[id] === 1 ? 'Montato ✓' : 'Monta'}</button>` : `<button class="mk" data-obuy="${id}" ${inf || money >= M.p ? '' : 'disabled'}>Compra</button>`}</div></div>`).join('')}</div>
+    <h3>Colore</h3><div class="ofskins">${Object.entries(SKINS).map(([id, S]) => { const has = owned.includes(id) || !S[1]; return `<button class="mk${(m.skin || 'nero') === id ? '' : ' alt'}" data-oskin="${id}" ${has || inf || money >= S[1] ? '' : 'disabled'}><i style="background:${S[2] || '#2a2a30'}"></i>${S[0]}${has ? '' : ' · ' + S[1]}</button>`; }).join('')}</div>
+    <div class="bbtns"><button class="mk alt" id="buyNo">Chiudi</button></div></div>`;
+  $('buyNo').onclick = () => { OFF_K = null; closeBuy(true); };
+}
+$('buyBody').addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t || t.disabled || !OFF_K || !$('buyBody').querySelector('.offw')) return;
+  const k = OFF_K, inf = P.creative;
+  if (!P.mods) P.mods = {};
+  const m = P.mods[k] || (P.mods[k] = {});
+  if (t.dataset.og) { OFF_K = t.dataset.og; sfx('beep'); }
+  else if (t.dataset.obuy) { const id = t.dataset.obuy, M = MODS[id]; if (!inf && !has('monete', M.p)) return; if (!inf) take('monete', M.p); m[id] = 1; sfx('craft'); toast(`${M.n} montato sulla ${ITEMS[k].n}!`); if (P.clip) delete P.clip[k]; }
+  else if (t.dataset.otog) { const id = t.dataset.otog; m[id] = m[id] === 1 ? 2 : 1; sfx('beep'); if (P.clip) delete P.clip[k]; }
+  else if (t.dataset.oskin) {
+    const id = t.dataset.oskin, S = SKINS[id], owned = (m.skins || 'nero').split(',');
+    if (!owned.includes(id) && S[1]) { if (!inf && !has('monete', S[1])) return; if (!inf) take('monete', S[1]); owned.push(id); m.skins = owned.join(','); toast(`Arma colorata: ${S[0]}!`); }
+    m.skin = id; sfx('craft');
+  } else return;
+  hudDirty = true; renderOfficina();
+});
+
+// ════════════════════════════════════════════════════════════════════════════
+//  La prigione: se la polizia ti prende, ti chiude in cella. Scappa!
+// ════════════════════════════════════════════════════════════════════════════
+const JAIL = { on: false, g: null, saw: null, alert: 0, seen: false, hush: false, tip: 0 };
+const JAIL_H = 176;
+Object.assign(FURN_SOLID, { sbarre: [8, 4], cella: [10, 4], muro_cella: [3, 54], brandina: [14, 7], gabinetto: [6, 5], banco: [14, 10], detenuto: [0, 0] });
+for (const k of ['cella', 'gabinetto', 'banco', 'brandina', 'portone', 'detenuto']) SPECIAL_FURN.add(k);
+delete FURN_SOLID.detenuto;
+function mkJailRoom(rm, c, g) {
+  const { w, hh } = rm;
+  for (let y = 32; y < hh; y++) for (let x = 0; x < w; x++) {
+    const v = hash(x >> 2, y >> 2, 909), cell = y < 88, base = cell ? (v > .8 ? '#6e7278' : '#7a7e84') : (v > .8 ? '#8a8e94' : '#969aa0');
+    px(g, x, y, ((x & 31) === 0 || ((y - 32) & 31) === 0) && !cell ? '#7e8288' : base);
+  }
+  for (let x = 60; x < w - 30; x += 10) px(g, x, 125, '#e8c030', 6, 1); // la strada della guardia
+  px(g, 20, 126, '#e8c030', 1, 1);
+  // parete in fondo: blocchi di cemento e finestrelle con le sbarre
+  for (let y = 0; y < 32; y++) for (let x = 0; x < w; x++) { const row = y >> 3, seam = (y & 7) === 7 || ((x + (row & 1) * 8) & 15) === 0; px(g, x, y, y > 28 ? '#4a4e56' : seam ? '#8a8e94' : hash(x >> 3, row, 5) > .5 ? '#b4b8be' : '#a8acb2'); }
+  px(g, 0, 0, '#3a3e46', w, 3);
+  for (const wx of [55, 144, 233]) { px(g, wx - 9, 6, '#3a3e46', 18, 12); px(g, wx - 8, 7, '#6a98c8', 16, 10); px(g, wx - 8, 7, '#9ac8ec', 16, 3); for (let x = wx - 7; x < wx + 8; x += 3) px(g, x, 7, '#2a2e36', 1, 10); }
+  const T = isoText('PRIGIONE'), tx = (w >> 1) - (T.w >> 1);
+  px(g, tx - 3, 19, '#1e2e50', T.w + 6, 11);
+  for (let v = 0; v < 9; v++) for (let u = 0; u < T.w; u++) if (T.at(u, v)) px(g, tx + u, 20 + v, '#ffffff');
+  // muri laterali e muro davanti (la porta blindata è un mobile a parte)
+  const WT = '#4a4e58', WD = '#2a2e36';
+  px(g, 0, 0, WT, 12, hh); px(g, 10, 0, WD, 2, hh); px(g, w - 12, 0, WT, 12, hh); px(g, w - 12, 0, WD, 2, hh);
+  px(g, 0, hh - 4, WT, rm.doorX - rm.ox - 12, 12); px(g, rm.doorX - rm.ox + 12, hh - 4, WT, w, 12);
+  px(g, rm.doorX - rm.ox - 12, hh - 4, '#1a1c22', 24, 12);
+  return c;
+}
+const JAIL_FURN = {
+  sbarre() {
+    const c = C(16, 32), g = c.getContext('2d');
+    px(g, 0, 0, '#3a3e46', 16, 3); px(g, 0, 28, '#3a3e46', 16, 4); px(g, 0, 0, '#7a7e86', 16, 1);
+    for (let x = 1; x < 16; x += 3) { px(g, x, 3, '#5a5e66', 2, 25); px(g, x, 3, '#a8acb4', 1, 25); }
+    px(g, 0, 14, '#3a3e46', 16, 2);
+    return c;
+  },
+  cella(open) {
+    const c = C(22, 34), g = c.getContext('2d');
+    px(g, 0, 0, '#2a2e36', 22, 3); px(g, 0, 30, '#2a2e36', 22, 4); px(g, 0, 0, '#2a2e36', 2, 34); px(g, 20, 0, '#2a2e36', 2, 34);
+    if (open) { // sbarre segate: ne restano due pezzetti piegati
+      px(g, 4, 3, '#5a5e66', 2, 6); px(g, 4, 3, '#a8acb4', 1, 6); px(g, 15, 24, '#5a5e66', 2, 6); px(g, 15, 24, '#a8acb4', 1, 6);
+      px(g, 5, 9, '#d8dce4', 1, 1); px(g, 16, 23, '#d8dce4', 1, 1);
+    } else {
+      for (let x = 3; x < 20; x += 3) { px(g, x, 3, '#5a5e66', 2, 27); px(g, x, 3, '#a8acb4', 1, 27); }
+      px(g, 2, 15, '#2a2e36', 18, 3); px(g, 14, 13, '#c8a040', 5, 6); px(g, 16, 15, '#2a2010', 1, 2);
+    }
+    return c;
+  },
+  muro_cella() {
+    const c = C(6, 78), g = c.getContext('2d');
+    px(g, 0, 0, '#c4c8ce', 6, 56); px(g, 0, 0, '#d8dce2', 1, 56); px(g, 5, 0, '#9a9ea6', 1, 56);
+    px(g, 0, 56, '#8a8e96', 6, 22); px(g, 0, 56, '#6a6e76', 6, 1); for (let y = 60; y < 78; y += 5) px(g, 0, y, '#7a7e86', 6, 1);
+    return c;
+  },
+  brandina() {
+    const c = C(30, 18), g = c.getContext('2d');
+    px(g, 1, 12, '#3a3e46', 2, 6); px(g, 27, 12, '#3a3e46', 2, 6);
+    px(g, 0, 5, '#5a5e66', 30, 8); px(g, 1, 4, '#8a8e96', 28, 7); px(g, 2, 3, '#6a7a5a', 26, 7); px(g, 2, 3, '#7a8a6a', 26, 2);
+    px(g, 3, 2, '#e8e4dc', 7, 5); px(g, 3, 2, '#ffffff', 7, 1);
+    return outline(c);
+  },
+  gabinetto(open) {
+    const c = C(12, 18), g = c.getContext('2d');
+    px(g, 2, 0, '#b8bcc4', 8, 7); px(g, 2, 0, '#e4e8ee', 8, 1); if (open) { px(g, 3, 2, '#2a2e36', 6, 3); }
+    px(g, 1, 8, '#c8ccd4', 10, 6); px(g, 2, 9, '#5a8ab8', 8, 3); px(g, 3, 14, '#a8acb4', 6, 4);
+    return outline(c);
+  },
+  banco(open) {
+    const c = C(30, 24), g = c.getContext('2d');
+    px(g, 0, 8, '#4a3424', 30, 16); px(g, 0, 8, '#6a4a30', 30, 3); px(g, 2, 12, '#3a2818', 26, 1);
+    px(g, 4, 0, '#2a2e36', 12, 9); px(g, 5, 1, '#4ac06a', 10, 6); px(g, 6, 2, '#9af0aa', 3, 1);
+    if (!open) { px(g, 20, 5, '#e8c040', 4, 4); px(g, 21, 6, '#4a3424', 2, 2); px(g, 23, 7, '#e8c040', 5, 1); px(g, 26, 8, '#e8c040', 1, 2); }
+    return outline(c);
+  },
+  portone(open) {
+    const c = C(24, 14), g = c.getContext('2d');
+    if (open) { px(g, 0, 0, '#121418', 24, 14); px(g, 0, 0, '#4ad06a', 24, 1); }
+    else { px(g, 0, 0, '#5a5e66', 24, 14); px(g, 1, 1, '#8a8e96', 22, 1); for (let x = 3; x < 22; x += 5) px(g, x, 3, '#4a4e56', 1, 10); px(g, 17, 6, '#c8a040', 4, 4); px(g, 0, 0, '#e8343a', 3, 2); }
+    return c;
+  },
+};
+// il carcerato: tuta arancione (tutto disegnato apposta)
+CHARDEF.carcerato = k => {
+  const { g, dir, yb } = k, U = ['#b8540e', '#e8742a', '#f8a44a'], BO = ['#141418', '#24242a', '#3a3a42'];
+  pArmsFar(k, U, SKIN); pLegs(k, U, BO); pTorso(k, U, '#8a3a08', '#e8742a');
+  if (dir === 0) { px(g, CX - 2, yb - 13, '#ffffff', 4, 2); px(g, CX - 1, yb - 13, '#2a2a2a', 2, 1); }
+  pArmsNear(k, U, SKIN, null, true);
+  pHead(k, SKIN); pFace(k, SKIN, { brow: '#3e2714' }); pEar(k, SKIN); pHair(k, ['#4a3a2a', '#6a5038', '#8a6a48'], false);
+};
+function jailRoom() { if (!P || !P.jail || !P.inside) return null; const rm = roomOf(P.inside - 1); return rm && rm.h.t === 'landmark' && rm.h.k === 'questura' ? rm : null; }
+const inRoomBox = (rm, e) => e.x > rm.ox && e.x < rm.ox + rm.w && e.y > rm.oy && e.y < rm.oy + rm.hh + 12;
+function jailFurn(rm, k, f) { return ents.find(e => e.t === 'furn' && e.k === k && inRoomBox(rm, e) && (!f || f(e))); }
+function genJail(rm, add) {
+  const { ox, oy, w } = rm, cx = [ox + 55, ox + 144, ox + 233];
+  for (const x of [ox + 98, ox + 190]) add('muro_cella', x, oy + 86);
+  for (let x = ox + 20; x < ox + w - 12; x += 15) if (!cx.some(c => Math.abs(c - x) < 16)) add('sbarre', x, oy + 86);
+  cx.forEach((x, i) => add('cella', x, oy + 86, { pc: i === 1 ? 1 : 0, open: 0 }));
+  add('brandina', ox + 120, oy + 60); add('gabinetto', ox + 176, oy + 52, { open: 0 });
+  add('brandina', ox + 40, oy + 58); add('detenuto', ox + 66, oy + 70);
+  add('brandina', ox + 252, oy + 58); add('detenuto', ox + 222, oy + 64);
+  add('banco', ox + 30, oy + 142, { open: 0 });
+  add('portone', rm.doorX, oy + rm.hh + 6, { open: 0 });
+  add('pianta', ox + w - 26, oy + 168); add('sedia', ox + 30, oy + 156);
+}
+function resetJail(rm, keepLima) {
+  const door = jailFurn(rm, 'cella', e => e.pc); if (door) door.open = 0;
+  const desk = jailFurn(rm, 'banco'); if (desk) desk.open = 0;
+  const gate = jailFurn(rm, 'portone'); if (gate) gate.open = 0;
+  const wc = jailFurn(rm, 'gabinetto'); if (wc) wc.open = keepLima && P.jail.lima ? 1 : 0;
+  P.jail.saw = 0; P.jail.key = 0; JAIL.saw = null; JAIL.alert = 0;
+  rebuildSolids();
+}
+function newGuard(rm) { return { t: 'cop', x: rm.ox + 80, y: rm.oy + 124, dir: 2, face: 1, anim: 0, moving: true, wait: 0, room: rm.i }; }
+function jailPlayer(q) {
+  if (q.lazy || q.hid === undefined) { delete q.lazy; genInteriors([q]); }
+  const idx = q.hid >= 100 ? 1000 + q.hid : q.hid, rm = roomOf(idx);
+  if (!rm) return false;
+  P.inside = idx + 1; P.jail = { lima: 0, key: 0, saw: 0 };
+  resetJail(rm);
+  P.x = rm.ox + 144; P.y = rm.oy + 68; P.dir = 0; P.fx = 0; P.fy = 1; P.moving = false;
+  JAIL.on = true; JAIL.g = newGuard(rm);
+  if (PET.on) { PET.inside = P.inside; PET.x = P.x + 10; PET.y = P.y; }
+  hudDirty = true;
+  setTimeout(openJailMenu, 700);
+  return true;
+}
+const bailCost = () => Math.min(4000, 100 + Math.round(wealth(true).tot * .05));
+function openJailMenu() {
+  if (!jailRoom() || state !== 'play') return;
+  state = 'buy'; holdA = false; keys.clear();
+  const cost = bailCost(), money = (inv.monete || 0) + Math.floor(P.bank || 0), ok = P.creative || money >= cost;
+  $('buyBody').innerHTML = `<div class="liftw jailw"><h2>🔒 Sei in prigione!</h2><p>La polizia ti ha preso e ti ha chiuso in cella. Come vuoi uscire?</p>
+    <div class="lift jailbtns">
+      <button class="mk" data-jm="run">🏃 Provo a scappare<small>Trova una lima, sega le sbarre, prendi le chiavi della guardia senza farti vedere</small></button>
+      <button class="mk" data-jm="bail" ${ok ? '' : 'disabled'}>💰 Pago la cauzione: ${fmtN(cost)} monete<small>${ok ? 'Le prendo dalle tasche e dalla banca' : 'Non hai abbastanza monete'}</small></button>
+      <button class="mk alt" data-jm="wait">😴 Sconto la pena<small>Dormo in cella fino a domattina, poi mi liberano</small></button>
+    </div></div>`;
+  $('buyBox').classList.remove('hidden');
+  for (const b of $('buyBody').querySelectorAll('[data-jm]')) b.onclick = () => { const a = b.dataset.jm; closeBuy(true); if (a === 'bail') payBail(); else if (a === 'wait') serveTime(); else toast('Cerca una lima nella cella: guarda bene nel gabinetto! 🔎'); };
+}
+function payBail() {
+  if (!jailRoom()) return;
+  const cost = bailCost();
+  if (!P.creative) {
+    if ((inv.monete || 0) + Math.floor(P.bank || 0) < cost) { toast('Non hai abbastanza monete per la cauzione'); return; }
+    const fromPocket = Math.min(cost, inv.monete || 0); if (fromPocket) take('monete', fromPocket);
+    P.bank = Math.max(0, (P.bank || 0) - (cost - fromPocket));
+  }
+  jailRelease(`Hai pagato la cauzione (${fmtN(cost)} monete): sei libero! 🔓`);
+}
+function serveTime() {
+  if (!jailRoom()) return;
+  if (!NET.role) time = Math.ceil(time / DAY) * DAY + DAY * .02;
+  P.hp = 100;
+  jailRelease('Hai scontato la pena: sei libero! Buongiorno ☀️');
+}
+function jailRelease(msg) {
+  P.jail = null; JAIL.on = false; JAIL.saw = null;
+  exitHouse(); P.wanted = 0; wantedHUD(); hudDirty = true; sfx('chime'); toast(msg);
+}
+function jailCaught(rm) {
+  JAIL.alert = 0; JAIL.saw = null;
+  P.x = rm.ox + 144; P.y = rm.oy + 68; P.dir = 0; P.fx = 0; P.fy = 1; P.moving = false;
+  resetJail(rm, true);
+  sfx('locked'); shakeT = .3; hudDirty = true;
+  toast('La guardia ti ha visto! 👮 Ti riporta in cella e ripara le sbarre. Riprova quando ti dà le spalle');
+}
+function jailTick(dt) {
+  if (P.jail && !P.inside) P.jail = null;
+  const rm = jailRoom();
+  if (!rm) { JAIL.on = false; return; }
+  JAIL.on = true;
+  let g = JAIL.g; if (!g || g.room !== rm.i) g = JAIL.g = newGuard(rm);
+  const x0 = rm.ox + 64, x1 = rm.ox + rm.w - 30;
+  if (g.wait > 0) { g.wait -= dt; g.moving = false; if (g.wait <= 0) g.face = -g.face; }
+  else {
+    g.x += g.face * 26 * dt; g.moving = true; g.anim += dt * 6;
+    if ((g.face > 0 && g.x >= x1) || (g.face < 0 && g.x <= x0)) { g.x = clamp(g.x, x0, x1); g.wait = 1.6; }
+  }
+  g.dir = g.face > 0 ? 2 : 1;
+  if (state !== 'play') return;
+  const dx = P.x - g.x, dy = P.y - g.y, out = P.y > rm.oy + 89;
+  JAIL.seen = out && !P.dead && ((Math.abs(dy) < 36 && dx * g.face > -4 && Math.abs(dx) < 100) || Math.hypot(dx, dy) < 16);
+  if (JAIL.seen) { JAIL.alert += dt * 3; if (JAIL.alert >= 1) { jailCaught(rm); return; } } else JAIL.alert = Math.max(0, JAIL.alert - dt * 2);
+  if (JAIL.saw) {
+    const door = JAIL.saw;
+    if (door.open || Math.hypot(P.x - door.x, P.y - door.y) > 26) { JAIL.saw = null; return; }
+    JAIL.hush = Math.abs(g.x - door.x) < 70;
+    if (!JAIL.hush) { P.jail.saw = (P.jail.saw || 0) + dt; sfx('saw'); }
+    if (P.jail.saw >= 3) { door.open = 1; JAIL.saw = null; rebuildSolids(); sfx('break'); emit(door.x, door.y - 14, ['#d8dce4', '#8a8e96'], 12, 40); hudDirty = true; toast('Sbarre segate! Ora prendi le chiavi sulla scrivania della guardia, senza farti vedere'); }
+  }
+}
+const JAIL_TIPS = ['Psst! Nel gabinetto della tua cella qualcuno ha nascosto una lima…', 'La guardia cammina avanti e indietro: muoviti quando ti dà le spalle!', 'Se la guardia è vicina, fermati: sente il rumore della lima', 'Le chiavi della porta sono sulla scrivania della guardia, a sinistra', 'Io sono qui da 10 anni… tu scappa finché puoi!'];
+const JAIL_USE = {
+  cella(e) {
+    if (!P.jail || !e.pc) { toast('È la cella di un altro detenuto'); return; }
+    if (e.open) { toast('Le sbarre sono già segate: esci!'); return; }
+    if (!P.jail.lima) { sfx('locked'); toast('La cella è chiusa a chiave. Ti serve qualcosa per segare le sbarre…'); return; }
+    JAIL.saw = e; toast('Stai segando le sbarre: resta qui vicino finché non si rompono');
+  },
+  gabinetto(e) {
+    if (!P.jail) { toast('È solo un gabinetto'); return; }
+    if (P.jail.lima) { toast('Qui non c\'è più niente'); return; }
+    P.jail.lima = 1; e.open = 1; sfx('chest'); emit(e.x, e.y - 10, ['#ffd166', '#d8dce4'], 10, 40); hudDirty = true;
+    toast('Hai trovato una LIMA nascosta nel gabinetto! Usala sulle sbarre della porta della cella');
+  },
+  banco(e) {
+    if (!P.jail) return;
+    if (e.open || P.jail.key) { toast('Le chiavi le hai già prese'); return; }
+    e.open = 1; P.jail.key = 1; sfx('pickup'); emit(e.x, e.y - 12, ['#e8c040', '#ffffff'], 10, 40); hudDirty = true;
+    const gate = jailFurn(jailRoom() || roomOf(P.inside - 1), 'portone'); if (gate) gate.open = 1;
+    toast('Hai le chiavi! 🔑 Corri alla porta blindata in fondo e scappa');
+  },
+  brandina() { if (P.jail) openJailMenu(); },
+  portone(e) {
+    if (!P.jail) return;
+    if (!P.jail.key) { sfx('locked'); toast('La porta blindata è chiusa: servono le chiavi della guardia'); return; }
+    const rm = jailRoom(); if (rm) { P.x = rm.doorX; P.y = rm.oy + rm.hh - 3; }
+  },
+  detenuto() { toast('Detenuto: «' + JAIL_TIPS[JAIL.tip++ % JAIL_TIPS.length] + '»'); },
+};
+const JAIL_LBL = {
+  cella: e => !P.jail || !e.pc ? 'Cella' : e.open ? 'Aperta' : P.jail.lima ? 'Sega' : 'Chiusa',
+  gabinetto: () => P.jail && !P.jail.lima ? 'Cerca' : 'Vuoto',
+  banco: e => e.open ? 'Vuoto' : 'Chiavi',
+  brandina: () => 'Dormi',
+  portone: () => P.jail && P.jail.key ? 'Scappa' : 'Chiusa',
+  detenuto: () => 'Parla',
+};
+function jailGoal() {
+  const rm = jailRoom(); if (!rm) return null;
+  const door = jailFurn(rm, 'cella', e => e.pc);
+  return !P.jail.lima ? 'Prigione: cerca qualcosa nella cella per scappare (o premi sul letto per uscire in altri modi)'
+    : door && !door.open ? 'Prigione: vai alla porta della cella e sega le sbarre con la lima'
+      : !P.jail.key ? 'Prigione: prendi le chiavi sulla scrivania della guardia senza farti vedere'
+        : 'Prigione: scappa dalla porta blindata in fondo!';
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Il telefono: chiami le tue macchine, cerchi su internet come si gioca, guardi i soldi
+// ════════════════════════════════════════════════════════════════════════════
+const PHONE = { app: 'home', q: '', page: null, res: null };
+function openPhone(app) {
+  if (state !== 'play' || P.dead) return;
+  state = 'phone'; holdA = false; keys.clear(); PHONE.app = app || 'home';
+  renderPhone(); $('phone').classList.remove('hidden'); sfx('beep');
+}
+function closePhone() { $('phone').classList.add('hidden'); if (state === 'phone') state = 'play'; hudDirty = true; }
+const PH_APPS = () => [['auto', '🚗', 'Auto'], ['web', '🌐', 'Internet'], ['banca', '🏦', 'Banca'], ['mappa', '🗺️', 'Mappa'], ['armi', '🔫', 'Le mie armi'], ...(jailRoom() ? [['avvocato', '⚖️', 'Avvocato']] : [])];
+function myGarageCars() {
+  const out = [];
+  for (const g of GARAGES) if (g.car && (g.k === 1 || villaOf(g)?.mine)) out.push(g);
+  return out.sort((a, b) => Math.hypot(a.x - P.x, a.y - P.y) - Math.hypot(b.x - P.x, b.y - P.y)).slice(0, 12);
+}
+function renderPhone() {
+  $('phClock').textContent = $('clock').textContent;
+  const a = PHONE.app, back = '<button class="phBack" data-pa="home">‹ Home</button>';
+  let h = '';
+  if (a === 'home') {
+    const w = wealth(true), lv = lvOf(w.tot);
+    h = `<div class="phHello"><b>${P.creative ? 'Creativa' : RICH_LV[lv][1]}</b><span>💎 Patrimonio ${P.creative ? '∞' : fmtN(w.tot)}</span></div><div class="apps">${PH_APPS().map(([id, ic, n]) => `<button class="app" data-pa="${id}"><i>${ic}</i>${n}</button>`).join('')}</div>`;
+  } else if (a === 'auto') {
+    const cars = myGarageCars(), out = !P.inside && !P.car && !P.boat && !P.swim, money = inv.monete || 0, inf = P.creative;
+    h = `${back}<h3>🚗 Le tue macchine</h3>${out ? '' : `<p class="phNote">${P.car ? 'Sei già in macchina!' : 'Esci all\'aperto per far arrivare una macchina'}</p>`}
+      ${cars.length ? cars.map((g, i) => `<div class="phCard"><b>${carName(g.car.m)}</b><span class="dot" style="background:${carCol(g.car.c)}"></span><small>Nel garage a ${Math.round(Math.hypot(g.x - P.x, g.y - P.y) / TS)} m</small><button class="phBtn" data-pcar="${i}" ${out && (inf || money >= 30) ? '' : 'disabled'}>Fammela portare · 30</button></div>`).join('') : '<p class="phNote">Non hai macchine nei garage. Comprane una dal concessionario, oppure parcheggia nel garage la macchina che guidi.</p>'}
+      <div class="phCard"><b>🚕 Noleggio</b><small>Una macchina normale arriva subito dove sei</small><button class="phBtn" data-pcar="rent" ${out && (inf || money >= 60) ? '' : 'disabled'}>Noleggia · 60</button></div>`;
+    PHONE.cars = cars;
+  } else if (a === 'banca') {
+    const w = wealth(true), lv = lvOf(w.tot), nx = RICH_LV[lv + 1];
+    h = `${back}<h3>🏦 Banca e patrimonio</h3>
+      <div class="phCard"><b>Conto in banca: ${fmtN(w.banca)}</b><small>Al sicuro: se ti arrestano o finisci all'ospedale non li perdi</small></div>
+      <div class="phCard"><b>In tasca: ${P.creative ? '∞' : fmtN(w.tasche)}</b><small>Mettili in banca allo sportello o al bancomat</small></div>
+      <div class="phCard"><b>Case: ${fmtN(w.case)}</b><small>${w.nCase ? `${w.nCase} ${w.nCase === 1 ? 'casa' : 'case'}: ogni mattina ti pagano l'affitto` : 'Non hai ancora case'}</small></div>
+      <div class="phCard"><b>Macchine: ${fmtN(w.auto)}</b><small>${w.nAuto ? `${w.nAuto} ${w.nAuto === 1 ? 'macchina' : 'macchine'} tue` : 'Le macchine nei tuoi garage contano'}</small></div>
+      <div class="phCard big"><b>Patrimonio: ${fmtN(w.tot)}</b><small>Livello: ${RICH_LV[lv][1]}${nx ? ` · prossimo: ${nx[1]} a ${fmtN(nx[0])}` : ' · il massimo!'}</small></div>`;
+  } else if (a === 'armi') {
+    const guns = ownedGuns();
+    h = `${back}<h3>🔫 Le mie armi</h3>${guns.length ? guns.map(k => { const g = gunStat(k), m = gmods(k), on = Object.keys(MODS).filter(id => m[id] === 1).map(id => MODS[id].n); return `<div class="phCard"><b>${ITEMS[k].n}</b><small>Caricatore ${g.mag} · ricarica ${g.rl.toFixed(1)} s${on.length ? ' · ' + on.join(', ') : ''}</small></div>`; }).join('') : '<p class="phNote">Non hai armi da fuoco.</p>'}<p class="phNote">Per modificarle vai all'Armeria: c'è l'Officina armi.</p>`;
+  } else if (a === 'avvocato') {
+    const cost = bailCost(), ok = P.creative || (inv.monete || 0) + Math.floor(P.bank || 0) >= cost;
+    h = `${back}<h3>⚖️ Avvocato</h3><div class="phCard"><b>Cauzione: ${fmtN(cost)} monete</b><small>Paghi e ti fanno uscire subito di prigione</small><button class="phBtn" data-pbail="1" ${ok ? '' : 'disabled'}>Paga la cauzione</button></div>`;
+  } else if (a === 'web') h = renderWeb();
+  $('phBody').innerHTML = h;
+  const inp = $('phBody').querySelector('#phQ');
+  if (inp) { inp.value = PHONE.q; inp.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter') { PHONE.q = inp.value; PHONE.page = null; PHONE.res = webSearch(PHONE.q); renderPhone(); } else if (ev.key === 'Escape') closePhone(); }); }
+}
+const carCol = c => { const v = CAR_COLS[c]; return Array.isArray(v) ? v[1] || v[0] : v || '#888'; };
+function phoneCar(g) {
+  if (P.inside || P.jail) { toast('Sei al chiuso: esci in strada per far arrivare la macchina'); return; }
+  if (P.car) { toast('Sei già in macchina!'); return; }
+  const cost = g ? 30 : 60;
+  if (!P.creative && !has('monete', cost)) { toast(`Servono ${cost} monete`); return; }
+  const sp = [[0, 26], [0, -26], [-30, 0], [30, 0], [-26, 22], [26, 22], [0, 44], [40, 10], [-40, 10], [0, 60]].find(([ox, oy]) => isFree(P.x + ox, P.y + oy, 10) && !isWater(P.x + ox, P.y + oy));
+  if (!sp) { toast('Non c\'è spazio qui: spostati in un posto più libero'); return; }
+  if (!P.creative) take('monete', cost);
+  const car = g ? g.car : { c: Math.floor(rnd() * CAR_COLS.length), m: null };
+  if (g) g.car = null;
+  ents.push({ t: 'car', x: Math.round(P.x + sp[0]), y: Math.round(P.y + sp[1]), c: car.c, m: car.m, dir: 2 }); rebuildSolids();
+  closePhone(); sfx('engine'); emit(P.x + sp[0], P.y + sp[1] - 8, ['#ffffff', '#dcdee4'], 10, 40);
+  toast(g ? `Ecco la tua ${carName(car.m)}! Te l'hanno portata qui: premi Guida` : 'La macchina a noleggio è arrivata: avvicinati e premi Guida');
+}
+// ── internet: il motore di ricerca «Cercatutto» con la guida del gioco ──
+const WEB = [
+  ['gioca', 'Come si gioca a Ultimo Rifugio', 'come si gioca gioco guida inizio iniziare regole scopo obiettivo vincere',
+    `<p>Sei in una grande città e parti senza soldi. <b>Lo scopo è diventare ricchissimo</b>: da Squattrinato fino a <b>Re della città</b> (150.000 monete di patrimonio).</p><ol><li>Vai alla <b>bacheca dei lavori</b> in piazza e accetta un lavoro.</li><li>Con le monete compra armi, macchine e case.</li><li>Metti i soldi in <b>banca</b>: lì sono al sicuro.</li><li>Le case che compri ti pagano l'<b>affitto</b> ogni mattina.</li><li>Se vuoi rischiare puoi <b>rapinare la banca</b>… ma poi arriva la polizia!</li></ol><p>In alto a sinistra vedi il tuo livello e il <b>patrimonio</b> (💎).</p>`],
+  ['comandi', 'Tutti i comandi: tastiera e telefono', 'comandi tasti tastiera telefono touch muoversi sparare mirare guidare pulsanti',
+    `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o <b>Q</b>: cambia oggetto</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto · <b>+ −</b>: zoom</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
+  ['soldi', 'Come fare tanti soldi in fretta', 'soldi monete ricco ricchezza guadagnare lavoro lavori patrimonio livelli affitto vendere',
+    `<ul><li><b>Lavori</b> della bacheca: consegne, cantiere, giardiniere, medico…</li><li><b>Affitti</b>: ogni casa che compri ti paga il 4% del suo prezzo ogni mattina, direttamente in banca.</li><li><b>Rapina in banca</b>: da 220 a 450 monete, una volta al giorno per ogni banca.</li><li><b>Vendi</b> pesce, carne e frutta al supermercato.</li><li><b>Mostrilli</b>: batti gli allenatori e le palestre per i premi.</li><li>Nelle case, nei grattacieli e nei castelli trovi monete nei mobili e nelle casseforti.</li></ul><p>Livelli: Squattrinato → Lavoratore (1.000) → Benestante (5.000) → Ricco (15.000) → Riccone (40.000) → Magnate (80.000) → <b>Re della città</b> (150.000).</p>`],
+  ['banca', 'La banca: conto, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare',
+    `<p>Ogni città grande ha una <b>banca</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto. Fuori ci sono i <b>bancomat</b>.</p><p>I soldi sul conto sono <b>al sicuro</b>: se finisci in prigione o all'ospedale non li perdi.</p><p><b>Rapina</b>: vai al <b>caveau</b> in fondo e resta vicino finché non si apre. Scatta l'allarme e arriva la polizia (★★★). Poi scappa!</p>`],
+  ['polizia', 'La polizia e le stelle da ricercato', 'polizia stelle ricercato arresto scappare seminare carrozzeria sirena',
+    `<p>Se fai qualcosa di male (rapine, furti d'auto, spari in città) diventi <b>ricercato</b>: in alto vedi le stelle ★.</p><ul><li>Più stelle = più macchine della polizia e più poliziotti.</li><li>Per <b>seminarla</b>: scappa lontano, oppure nasconditi dentro un edificio finché non ti perdono di vista.</li><li>La <b>carrozzeria</b> ti cambia il colore della macchina e la polizia non ti riconosce più.</li><li>Se ti prendono vai in <b>prigione</b>.</li></ul>`],
+  ['prigione', 'Come scappare di prigione', 'prigione evadere evasione scappare cella lima chiavi guardia cauzione pena arrestato',
+    `<p>Quando la polizia ti prende finisci in cella. Hai tre modi per uscire:</p><ol><li><b>Scappare</b>: cerca la <b>lima</b> nascosta nel gabinetto, poi vai alla porta della cella e <b>sega le sbarre</b> (fermati se la guardia è vicina!). Esci quando la guardia ti dà le spalle, prendi le <b>chiavi</b> sulla sua scrivania e corri alla porta blindata. Fuori avrai ★★.</li><li><b>Cauzione</b>: paghi e esci subito (anche dal telefono, app Avvocato).</li><li><b>Scontare la pena</b>: dormi sulla brandina fino al mattino.</li></ol><p>Se la guardia ti vede (la zona gialla davanti a lei) ti riporta in cella.</p>`],
+  ['auto', 'Macchine, garage e concessionario', 'macchina macchine auto garage concessionario rubare guidare parcheggiare chiamare noleggio supercar',
+    `<ul><li>Al <b>concessionario</b> compri macchine di lusso: Sportiva, SUV di lusso, Supercar.</li><li>Puoi anche <b>rubare</b> le macchine del traffico… ma a volte qualcuno chiama la polizia.</li><li>Parcheggia nei <b>garage</b> pubblici o nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina dal garage, oppure ne noleggi una.</li><li>Le macchine della polizia sono chiuse a chiave.</li></ul>`],
+  ['case', 'Comprare case, ville e palazzi', 'casa case villa ville comprare affitto palazzo grattacielo ascensore piani cancello',
+    `<p>Le case con il cartello <b>VENDESI</b> si possono comprare: entra dalla porta e premi Compra.</p><ul><li>Ogni mattina la casa ti paga l'<b>affitto</b> in banca.</li><li>Nella tua casa puoi <b>dormire</b> e i mobili da cercare sono tuoi.</li><li>Le <b>ville</b> hanno muro, cancello automatico e garage privato.</li><li>I <b>palazzi</b> e i <b>grattacieli</b> hanno tanti piani con l'ascensore: in cima c'è l'attico con la cassaforte.</li></ul>`],
+  ['armi', 'Armi e officina: silenziatore, caricatori, mirino', 'armi arma pistola fucile silenziatore caricatore caricatori mirino officina modifiche modificare munizioni ricaricare colore laser impugnatura',
+    `<p>All'<b>Armeria</b> compri armi e munizioni. Dentro c'è l'<b>Officina armi</b> dove le modifichi:</p><ul><li><b>Silenziatore</b>: spari senza rumore, in città nessuno chiama la polizia.</li><li><b>Caricatore grande</b>: più colpi prima di ricaricare.</li><li><b>Caricatore rapido</b>: ricarichi in metà tempo.</li><li><b>Mirino</b>: più preciso e più lontano.</li><li><b>Impugnatura</b>: meno rinculo.</li><li><b>Puntatore laser</b>: una linea rossa ti mostra dove spari.</li><li><b>Colori</b>: mimetica, rossa, blu, rosa, oro, diamante.</li></ul><p>Quando il caricatore è vuoto l'arma ricarica da sola. Con <b>R</b> ricarichi quando vuoi.</p><p>Attento: senza silenziatore, se spari in città arriva la polizia!</p>`],
+  ['mostrilli', 'Mostrilli: catturali e allenali', 'mostrilli mostrillo catturare sfera squadra allenatore palestra medaglie infermeria evoluzione',
+    `<p>I <b>Mostrilli</b> sono creature che vivono nel mondo. Lanciagli una <b>sfera</b> per catturarli.</p><ul><li>Apri la <b>Squadra</b> per vederli e scegliere chi ti segue.</li><li>Sfida gli <b>allenatori</b> e le <b>palestre</b> per vincere medaglie e premi.</li><li>Nell'<b>infermeria</b> li curi.</li><li>Crescendo si evolvono!</li></ul>`],
+  ['online', 'Giocare online con gli amici', 'online amici server codice giocare insieme invitare',
+    `<p>Dal menu premi <b>Gioca online</b>. Uno di voi tocca <b>Crea server</b> e legge il codice agli amici. Gli altri toccano <b>Entra nel server</b> e scrivono il codice. Giocate fino in 6 nella stessa città!</p>`],
+  ['telefono', 'Il telefono: tutte le app', 'telefono app internet chiamare cercare',
+    `<ul><li><b>Auto</b>: fatti portare le tue macchine o noleggiane una.</li><li><b>Internet</b>: cerca qui come si fa qualunque cosa.</li><li><b>Banca</b>: guarda il conto e il patrimonio.</li><li><b>Mappa</b>: la mappa del mondo.</li><li><b>Le mie armi</b>: le tue armi con le modifiche.</li><li><b>Avvocato</b>: compare quando sei in prigione, per pagare la cauzione.</li></ul>`],
+  ['salute', 'Salute, fame, sete e ospedale', 'salute fame sete mangiare bere ospedale morire cure cibo',
+    `<p>Le barre in alto sono salute, fame e sete. Mangia e bevi ogni tanto (il cibo si compra al supermercato, l'acqua la bevi dal mare, dai fiumi o dai pozzi).</p><p>Se la salute finisce vai all'<b>ospedale</b>: paghi un po' di cure con le monete in tasca e riparti. I soldi in banca restano tuoi.</p>`],
+];
+const STOP = new Set(['come', 'si', 'a', 'il', 'lo', 'la', 'le', 'i', 'gli', 'di', 'del', 'della', 'per', 'un', 'una', 'e', 'in', 'con', 'che', 'fare', 'faccio', 'cosa', 'posso', 'dove', 'si', 'al', 'alla', 'ai', 'mi', 'ti']);
+function lev1(a, b) { // le parole uguali o con un solo errore di battitura
+  if (a === b) return true;
+  if (Math.abs(a.length - b.length) > 1 || a.length < 4) return false;
+  let i = 0, j = 0, e = 0;
+  while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
+  return e + (a.length - i) + (b.length - j) <= 1;
+}
+function webSearch(q) {
+  const words = q.toLowerCase().split(/[^a-z0-9àèéìòù]+/).filter(w => w.length > 1 && !STOP.has(w));
+  if (!words.length) return WEB.slice(0, 4);
+  const sc = WEB.map(p => {
+    const tw = p[1].toLowerCase().split(/[^a-z0-9àèéìòù]+/), kw = p[2].split(' '), tx = p[3].replace(/<[^>]+>/g, ' ').toLowerCase().split(/[^a-z0-9àèéìòù]+/);
+    let s = 0;
+    for (const w of words) {
+      const ex = x => x === w, m = x => (w.length >= 4 && x.length >= 4 && (x.startsWith(w.slice(0, -1)) || w.startsWith(x.slice(0, -1)))) || lev1(w, x);
+      s += tw.some(ex) ? 4 : tw.some(m) ? 2 : 0; s += kw.some(ex) ? 3 : kw.some(m) ? 1.5 : 0; s += tx.some(ex) ? 1 : tx.some(m) ? 0.5 : 0;
+    }
+    return [s, p];
+  }).filter(r => r[0] > 0).sort((a, b) => b[0] - a[0]);
+  return sc.map(r => r[1]);
+}
+function renderWeb() {
+  const back = '<button class="phBack" data-pa="home">‹ Home</button>';
+  const bar = `<div class="srch"><input id="phQ" type="search" placeholder="Cerca… es. come si gioca" aria-label="Cerca su internet" autocomplete="off"><button class="phBtn" data-pgo="1">Cerca</button></div>`;
+  const chips = `<div class="chips">${['come si gioca', 'fare soldi', 'scappare di prigione', 'silenziatore', 'polizia', 'comprare casa', 'macchine', 'comandi'].map(c => `<button data-pq="${c}">${c}</button>`).join('')}</div>`;
+  if (PHONE.page) { const p = WEB.find(x => x[0] === PHONE.page); return `${back}<div class="webTop">🔎 Cercatutto</div><button class="phBack" data-pres="1">‹ Risultati</button><div class="web"><h3>${p[1]}</h3>${p[3]}</div>`; }
+  const res = PHONE.res;
+  return `${back}<div class="webTop">🔎 Cercatutto</div>${bar}${res ? (res.length ? `<p class="phNote">${res.length} risultati per «${PHONE.q.replace(/[<>&"]/g, '')}»</p>` + res.map(p => `<button class="res" data-pp="${p[0]}">${p[1]}<small>guida.gioco/${p[0]}</small><span>${p[3].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90)}…</span></button>`).join('') : '<p class="phNote">Nessun risultato. Prova a scrivere «come si gioca» o tocca una ricerca qui sotto.</p>' + chips) : '<p class="phNote">Il motore di ricerca della città. Cosa vuoi sapere?</p>' + chips}`;
+}
+$('phBody').addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.pa) { if (d.pa === 'mappa') { closePhone(); openWorldMap(); return; } PHONE.app = d.pa; if (d.pa === 'web') { PHONE.page = null; } sfx('beep'); }
+  else if (d.pq) { PHONE.q = d.pq; PHONE.page = null; PHONE.res = webSearch(d.pq); }
+  else if (d.pgo) { const i = $('phBody').querySelector('#phQ'); PHONE.q = i ? i.value : ''; PHONE.page = null; PHONE.res = webSearch(PHONE.q); }
+  else if (d.pp) { PHONE.page = d.pp; }
+  else if (d.pres) { PHONE.page = null; }
+  else if (d.pcar) { phoneCar(d.pcar === 'rent' ? null : PHONE.cars[+d.pcar]); return; }
+  else if (d.pbail) { closePhone(); payBail(); return; }
+  else return;
+  renderPhone();
+  $('phBody').scrollTop = 0;
+});
+$('phHome').onclick = () => { PHONE.app = 'home'; renderPhone(); };
+$('phClose').onclick = closePhone;
+$('phone').addEventListener('click', ev => { if (ev.target === $('phone')) closePhone(); });
+$('phoneBtn').onclick = () => openPhone();
+
+// ── ogni fotogramma ──
+function gta4Tick(dt) {
+  reloadTick(dt);
+  if (WANT.noiseT > 0) { WANT.noiseT -= dt; if (WANT.noiseT <= 0) WANT.noise = 0; }
+  jailTick(dt);
+  richTick(dt);
+}
+// disegni sopra al mondo: linea laser, guardia della prigione, barre
+function drawGTA4() {
+  if (state !== 'play' || P.dead) return;
+  if (P.sel && ITEMS[P.sel]?.k === 'gun' && modOn(P.sel, 'laser') && !P.car && !P.boat && !P.swim) {
+    const a = P.aim != null ? P.aim : Math.atan2(DIRV[P.dir][1], DIRV[P.dir][0]), x0 = SX(P.x, P.y), y0 = SY(P.x, P.y) - (ISOV ? 9 : 8);
+    const x1 = SX(P.x + Math.cos(a) * 110, P.y + Math.sin(a) * 110), y1 = SY(P.x + Math.cos(a) * 110, P.y + Math.sin(a) * 110) - (ISOV ? 9 : 8);
+    ctx.strokeStyle = 'rgba(255,40,40,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.fillStyle = '#ff3a3a'; ctx.fillRect(Math.round(x1) - 1, Math.round(y1) - 1, 2, 2);
+  }
+  const bar = (v, col, txt, dy = 0) => {
+    const sx = Math.round(SX(P.x, P.y)), sy = Math.round(SY(P.x, P.y)) - (P.car ? 40 : 46) - dy;
+    px(ctx, sx - 17, sy, '#1a110a', 34, 6); px(ctx, sx - 16, sy + 1, col, Math.round(32 * clamp(v, 0, 1)), 4);
+    ctx.font = 'bold 9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(txt, sx + 1, sy - 2); ctx.fillStyle = '#fff'; ctx.fillText(txt, sx, sy - 3); ctx.textAlign = 'left';
+  };
+  if (P.rl > 0 && P.rlk) bar(1 - P.rl / gunStat(P.rlk).rl, '#f0c030', 'Ricarico...');
+  if (JAIL.on && JAIL.g) {
+    const g = JAIL.g, gx = g.x - camX, gy = g.y - camY - 10;
+    ctx.fillStyle = JAIL.seen ? 'rgba(255,60,40,.28)' : 'rgba(255,230,120,.16)';
+    ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx + g.face * 100, gy - 30); ctx.lineTo(gx + g.face * 100, gy + 46); ctx.closePath(); ctx.fill();
+    if (JAIL.alert > .05) { ctx.font = 'bold 12px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText('!', gx + 1, gy - 22); ctx.fillStyle = '#ff4a3a'; ctx.fillText('!', gx, gy - 23); ctx.textAlign = 'left'; }
+    if (JAIL.saw) bar(P.jail.saw / 3, JAIL.hush ? '#e8484a' : '#d8dce4', JAIL.hush ? 'Shh! La guardia è vicina' : 'Sego le sbarre...');
+  }
+}
+
 // ── Mappa del mondo (tocca la mappina) ──
 function openWorldMap() {
   if (state !== 'play' || P.inside) return;
@@ -8015,7 +8664,7 @@ function exploreEarth() {
     const vis = (P.cv || '').split(',').filter(Boolean);
     if (vis.includes(String(i))) return;
     vis.push(i); P.cv = vis.join(',');
-    sfx('chime'); toast(RUINED_CITIES.has(CITIES[i][0]) ? `${CITIES[i][0]} è stata distrutta dagli zombie… cerca nelle macerie! (città ${vis.length} su ${CITIES.length})` : `Benvenuto a ${CITIES[i][0]}! (città ${vis.length} su ${CITIES.length})`);
+    sfx('chime'); toast(RUINED_CITIES.has(CITIES[i][0]) ? `${CITIES[i][0]} è una città abbandonata… cerca nelle macerie! (città ${vis.length} su ${CITIES.length})` : `Benvenuto a ${CITIES[i][0]}! (città ${vis.length} su ${CITIES.length})`);
   });
   if (isWater(P.x, P.y)) return;
   const c = PROC ? procCont(Math.floor(tx), Math.floor(ty)) : continentAt(tileLon(Math.floor(tx)), tileLat(Math.floor(ty)));
@@ -8038,6 +8687,7 @@ function isoBehind(e, hw, h) {
 function drawEnt(e) {
   const sx = Math.round(e.x - camX), sy = Math.round(e.y - camY);
   if (e.t === 'car') { drawCarEnt(e); return; }
+  if (e.t === 'furn' && e.k === 'detenuto') { ctx.drawImage(charSprite('carcerato', 0, 0), sx - CX, sy - CY); return; }
   if (e.t === 'cop') { ctx.drawImage(charSprite('poliziotto', e.dir & 3, e.moving ? Math.floor(e.anim) % 4 : 0), sx - CX, sy - CY); return; }
   if (CITY_ENT.has(e.t)) { drawCityEnt(e, sx, sy); return; }
   if (e.t === 'mon') { drawMonEnt(e); return; }
@@ -8061,6 +8711,7 @@ function drawEnt(e) {
     if (P.dir !== 3) drawHeld(sx, sy + ky);
     return;
   }
+  if (e.t === 'zombie' && e.k === 'bersaglio') { const s = spr('bersaglio', mkTarget), wg = e.hitT > 0 ? Math.round(Math.sin(e.hitT * 70)) : 0; ctx.drawImage(s, sx - 8 + wg, sy - s.height + 2); return; }
   if (e.t === 'zombie') {
     if (e.hitT > 0) ctx.globalAlpha = .6;
     const kind = e.k || 'base';
@@ -8174,6 +8825,7 @@ function render() {
   vis.push(me);
   for (const c of TRAFFIC) vis.push(c);
   if (!P.inside) for (const u of POLICE) vis.push(u);
+  if (JAIL.on && JAIL.g && P.inside) vis.push(JAIL.g);
   if (NET.role) netVis(vis);
   if (PET.on && petMon() && PET.inside === (P.inside || 0)) vis.push({ t: 'pet', x: PET.x, y: PET.y });
   for (const e of vis) {
@@ -8302,7 +8954,7 @@ function render() {
     }
   }
   drawRain(room);
-  drawDoorHints(); drawGTA();
+  drawDoorHints(); drawGTA(); drawGTA4();
   drawInfection();
   drawVignette();
   if (NET.role) netOverlay();
@@ -8342,14 +8994,16 @@ function toast(msg) {
 function renderHUD() {
   hudDirty = false;
   $('res').innerHTML = RES_ORDER.map(k => `<span title="${ITEMS[k].n}"><img src="${iconUrl(k)}" alt="${ITEMS[k].n}">${P.creative ? '∞' : inv[k] || 0}</span>`).join('') + (has('barca') ? `<span title="Barca"><img src="${iconUrl('barca')}" alt="Barca">1</span>` : '');
-  $('goal').textContent = (P.creative ? 'Creativa: armi e oggetti infiniti, non puoi morire' : GOALS[P.goal])
+  $('goal').textContent = (P.creative ? 'Creativa: armi e oggetti infiniti, non puoi morire' : jailGoal() || GOALS[P.goal] || GOALS[GOALS.length - 1])
     + (P.armor ? ' · 🛡 ' + ITEMS[P.armor].n : '') + (P.infected ? ' · ☣ INFETTO: usa un antidoto!' : '');
   $('creaBar').classList.toggle('hidden', !P.creative);
   $('nightBtn').textContent = darkness() > .4 ? 'Giorno' : 'Notte';
   const items = barItems();
   if (P.sel && !items.includes(P.sel)) P.sel = items[0] || null;
   renderHotbar();
-  const bmh = bloodMoon(); $('day').textContent = bmh ? 'Luna rossa!' : day() % 10 === 0 && darkness() > .3 ? 'Notte dell\'orda!' : `Giorno ${day()}${day() <= 100 ? '/100' : ''}`; $('day').style.color = bmh ? '#ff6a6a' : '';
+  $('day').textContent = `Giorno ${day()}`; $('day').style.color = '';
+  if (P.sel && ITEMS[P.sel]?.k === 'gun') $('res').insertAdjacentHTML('beforeend', `<span title="Colpi nel caricatore">🔫${P.rl > 0 ? '…' : clipOf(P.sel)}/${gunStat(P.sel).mag}</span>`);
+  richShown = ''; richHUD();
   if (state === 'craft') renderCraft();
 }
 // ── Zaino organizzato a schede ──
@@ -8504,6 +9158,8 @@ addEventListener('keydown', e => {
     if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) e.preventDefault();
     if (k === ' ' || k === 'j') { if (!e.repeat) action(); holdA = true; }
     else if (k === 'z' && P.creative) summonZombies(3);
+    else if (k === 'f') openPhone();
+    else if (k === 'r') startReload();
     else if (k === 'e' || k === 'k') useItem();
     else if (k === 'c') openCraft('inv');
     else if (k === 'h') $('keysHelp').classList.toggle('hidden');
@@ -8528,6 +9184,7 @@ addEventListener('keydown', e => {
   else if (state === 'jobs' && k === 'escape') closeJobs();
   else if (state === 'buy' && k === 'escape') closeBuy();
   else if (state === 'shop' && k === 'escape') closeShop();
+  else if (state === 'phone' && (k === 'escape' || k === 'f')) closePhone();
   else if (state === 'bag' && (k === 'escape' || k === 'i' || k === 'c')) { if (!$('specBox').classList.contains('hidden')) closeSpecs(); else closeBag(); }
 });
 addEventListener('keyup', e => { const k = e.key.toLowerCase(); keys.delete(k); if (k === ' ' || k === 'j') holdA = false; });
@@ -9636,7 +10293,7 @@ $('nightBtn').onclick = () => {
   hudDirty = true;
 };
 $('contBtn').onclick = () => { if (NET.role) netStop(); if (load(readSave())) startPlay(); };
-$('againBtn').onclick = () => { $('dead').classList.add('hidden'); newGame(false); };
+$('againBtn').onclick = () => hospitalOut();
 addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (state === 'play') pauseGame(); } });
 addEventListener('pagehide', save);
 
@@ -9668,8 +10325,8 @@ function toMenu() {
   state = 'menu';
   showUI(false);
   $('contBtn').classList.toggle('hidden', !readSave());
-  let best = 0; try { best = +localStorage.getItem(BEST_KEY) || 0; } catch (e) { /* ignora */ }
-  $('best').textContent = best ? `Record: ${best} ${best === 1 ? 'giorno' : 'giorni'} di sopravvivenza` : '';
+  let best = 0; try { best = +localStorage.getItem(RICH_KEY) || 0; } catch (e) { /* ignora */ }
+  $('best').textContent = best ? `Record: patrimonio di ${fmtN(best)} monete` : '';
   $('menu').classList.remove('hidden');
 }
 
@@ -9849,8 +10506,9 @@ function itemSpecs(k) {
     bar('Gittata', range, 20, '#4a9ae8', `${range} caselle`);
     bar('Precisione', 1 - d.spread / .4, 1, '#5ad06a', `${Math.round((1 - d.spread / .4) * 100)}%`);
     if (d.boom) bar('Esplosione', d.boom, 54, '#ff7a1a', `${Math.round(d.boom / TS * 10) / 10} caselle`);
-    if (d.pierce) rows.push(['Attraversa', `${d.pierce + 1} zombie in fila`]);
+    if (d.pierce) rows.push(['Attraversa', `${d.pierce + 1} bersagli in fila`]);
     rows.push(['Munizioni', `${d.ammo || 1} per colpo` + (P.creative ? '' : ` · ne hai ${inv.munizioni || 0}`)]);
+    { const gs = gunStat(k), on = Object.keys(MODS).filter(id => modOn(k, id)).map(id => MODS[id].n); rows.push(['Caricatore', `${gs.mag} colpi · ricarica ${gs.rl.toFixed(1)} s`]); rows.push(['Modifiche', on.length ? on.join(', ') : 'nessuna: vai all\'Officina armi dell\'Armeria']); }
     rows.push(['Come si usa', 'Sceglila e premi Spara. Si mira toccando lo schermo o col mouse.']);
   } else if (d.k === 'tool') {
     const reach = Math.round((12 + (d.reach || 0)) / TS * 10) / 10;
@@ -9862,7 +10520,7 @@ function itemSpecs(k) {
     if (k === 'canna') rows.push(['Speciale', 'Mettiti davanti all\'acqua e pesca']);
   } else if (d.k === 'armor') {
     bar('Protezione', ARMOR[k] || 0, .75, '#4a9ae8', `-${Math.round((ARMOR[k] || 0) * 100)}% danni`);
-    rows.push(['Virus', k === 'tuta' ? 'Ti protegge dal virus e dall\'acido' : 'Non protegge dal virus']);
+    if (k === 'tuta') rows.push(['Speciale', 'Ti protegge dal veleno e dall\'acido']);
     rows.push(['Ora', P.armor === k ? 'La stai indossando' : 'Nello zaino']);
   } else if (d.k === 'food') {
     if (d.food) bar('Fame', d.food, 40, '#e8a23a', `+${d.food}`);
@@ -9870,11 +10528,11 @@ function itemSpecs(k) {
     if (d.hp) bar('Salute', Math.abs(d.hp), 10, d.hp > 0 ? '#5ad06a' : '#c0303a', `${d.hp > 0 ? '+' : ''}${d.hp}`);
     if (k === 'carne' || k === 'pesce') rows.push(['Consiglio', 'Cuocilo vicino a un falò: diventa molto più buono']);
   } else if (d.k === 'heal') bar('Salute', d.hp, 40, '#5ad06a', `+${d.hp}`);
-  else if (d.k === 'cure') { rows.push(['Effetto', 'Guarisce dal virus degli zombie']); bar('Salute', 10, 40, '#5ad06a', '+10'); }
+  else if (d.k === 'cure') { rows.push(['Effetto', 'Guarisce dal veleno']); bar('Salute', 10, 40, '#5ad06a', '+10'); }
   else if (d.k === 'place') {
-    if (PLACE_HP[k]) bar('Resistenza', PLACE_HP[k], 15, '#9aa2aa', `${PLACE_HP[k]} pugni di zombie`);
-    if (k === 'filo') rows.push(['Effetto', 'Gli zombie vanno 3 volte più piano e perdono vita']);
-    if (k === 'falo') rows.push(['Effetto', 'Fa luce, tiene lontani gli zombie, cuoce il cibo']);
+    if (PLACE_HP[k]) bar('Resistenza', PLACE_HP[k], 15, '#9aa2aa', `${PLACE_HP[k]} colpi`);
+    if (k === 'filo') rows.push(['Effetto', 'Chi ci passa va 3 volte più piano']);
+    if (k === 'falo') rows.push(['Effetto', 'Fa luce e cuoce il cibo']);
   } else if (d.k === 'ball') { const c = { sfera: 1, sfera_super: 1.6, sfera_max: 9 }[k] || 1; bar('Facilità di cattura', c, 2, '#e8343a', k === 'sfera_max' ? 'Sicura!' : '×' + c); }
   const pr = shopPrice(k);
   if (pr) rows.push(['Prezzo in negozio', pr + ' monete']);
@@ -10563,7 +11221,7 @@ function netGiftsIn(r, st) {
 }
 
 // ── Messaggi rapidi e frecce verso gli amici ──
-const SAYS = ['Ciao!', 'Aiuto!', 'Seguimi', 'Aspettami', 'Grazie!', 'Zombie qui!', 'Andiamo!', 'Ben fatto!'];
+const SAYS = ['Ciao!', 'Aiuto!', 'Seguimi', 'Aspettami', 'Grazie!', 'Polizia!', 'Andiamo!', 'Ben fatto!'];
 const sayOpen = () => !$('sayBox').classList.contains('hidden');
 function toggleSay(on = !sayOpen()) {
   const box = $('sayBox');
@@ -10820,7 +11478,7 @@ setInterval(() => {
   NET.bg = 1; try { for (let i = 0; i < steps; i++) update(.05); } finally { NET.bg = 0; }
 }, 250);
 
-window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d) };
+window.__ultimo = { NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; } };
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

@@ -8990,7 +8990,7 @@ const WEB = [
   ['mostrilli', 'Mostrilli: catturali e allenali', 'mostrilli mostrillo catturare sfera squadra allenatore palestra medaglie infermeria evoluzione',
     `<p>I <b>Mostrilli</b> sono creature che vivono in giro per la città. Lanciagli una <b>sfera</b> per catturarli.</p><ul><li>Apri la <b>Squadra</b> per vederli e scegliere chi ti segue.</li><li>Sfida gli <b>allenatori</b> e le <b>palestre</b> per vincere medaglie e premi.</li><li>Nell'<b>infermeria</b> li curi.</li><li>Crescendo si evolvono!</li></ul>`],
   ['online', 'Giocare online con gli amici', 'online amici server codice giocare insieme invitare',
-    `<p>Dal menu premi <b>Gioca online</b>. Uno di voi tocca <b>Crea server</b> e legge il codice agli amici. Gli altri toccano <b>Entra nel server</b> e scrivono il codice. Giocate fino in 6 nella stessa città!</p>`],
+    `<p>Dal menu premi <b>Gioca online</b>. Uno di voi tocca <b>Crea server</b> e legge il codice agli amici. Gli altri toccano <b>Entra nel server</b> e scrivono il codice. Giocate fino in 6 nella stessa città!</p><p>Potete essere in case diverse, con Wi-Fi diversi o con i dati del telefono. Aprite tutti lo stesso gioco nello stesso modo: tutti dal link del sito oppure tutti dentro Claude. Se il collegamento diretto non riesce, il gioco passa da solo da un <b>ponte su internet</b>: può volerci qualche secondo in più.</p>`],
   ['telefono', 'Il telefono: tutte le app', 'telefono app internet chiamare cercare',
     `<ul><li><b>Auto</b>: fatti portare le tue macchine o noleggiane una.</li><li><b>Internet</b>: cerca qui come si fa qualunque cosa.</li><li><b>Banca</b>: guarda il conto e il patrimonio.</li><li><b>Mappa</b>: la mappa della città con i simboli di tutti i negozi.</li><li><b>Le mie armi</b>: le tue armi con le modifiche.</li><li><b>Avvocato</b>: compare quando sei in prigione, per pagare la cauzione.</li></ul>`],
   ['mobili', 'Arredare casa: mobili, oro e vernici', 'mobili mobile arredamento arredare arreda casa vuota negozio wc water bagno cucina letto divano oro dorato dorata dorati vernice vernici pittura pitturare muri pavimento tappeto quadro',
@@ -11765,18 +11765,20 @@ function roomTransport(api) {
 }
 
 // ── Trasporto 2: PeerJS (quando il gioco è un file aperto nel browser) ──
-let PEERJS_P = null;
-function loadPeerJS() {
-  if (window.Peer) return Promise.resolve(true);
-  if (PEERJS_P) return PEERJS_P;
-  const urls = ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'];
-  PEERJS_P = urls.reduce((p, u) => p.then(ok => ok || new Promise(res => {
+const LIBS = {};
+function loadLib(name, urls, ok) {
+  if (ok()) return Promise.resolve(true);
+  if (LIBS[name]) return LIBS[name];
+  return LIBS[name] = urls.reduce((p, u) => p.then(r => r || new Promise(res => {
     const s = document.createElement('script'); s.src = u; s.async = true;
-    s.onload = () => res(!!window.Peer); s.onerror = () => { s.remove(); res(false); };
+    let fin = false; const end = v => { if (!fin) { fin = true; clearTimeout(to); res(v); } };
+    const to = setTimeout(() => end(ok()), 12000); // internet troppo lento: prova l'altro indirizzo
+    s.onload = () => end(ok()); s.onerror = () => { s.remove(); end(false); };
     document.head.appendChild(s);
-  })), Promise.resolve(false)).then(ok => { if (!ok) PEERJS_P = null; return ok; });
-  return PEERJS_P;
+  })), Promise.resolve(false)).then(r => { if (!r) LIBS[name] = null; return r; });
 }
+const loadPeerJS = () => loadLib('peer', ['https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js', 'https://unpkg.com/peerjs@1.5.5/dist/peerjs.min.js'], () => !!window.Peer);
+const loadMQTT = () => loadLib('mqtt', ['https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js', 'https://unpkg.com/mqtt@5.18.0/dist/mqtt.min.js'], () => !!(window.mqtt && window.mqtt.connect));
 function peerTransport() {
   const T = { kind: 'peer', myId: null, peer: null, conns: new Map(), host: null, known: new Set() };
   T.open = (code, asHost) => new Promise((res, rej) => {
@@ -11785,7 +11787,7 @@ function peerTransport() {
     let done = false;
     const fail = why => { if (!done) { done = true; try { p.destroy(); } catch (e) { /* ignora */ } rej(new Error(why)); } };
     const p = T.peer = asHost ? new Peer(hid, cfg) : new Peer(cfg);
-    const to = setTimeout(() => fail(asHost || !p.open ? 'net' : 'blocked'), 15000);
+    const to = setTimeout(() => fail(asHost || !p.open ? 'net' : 'blocked'), asHost ? 15000 : 10000);
     p.on('open', id => {
       T.myId = NET.myId = id;
       if (asHost) { done = true; clearTimeout(to); res(); return; }
@@ -11806,7 +11808,7 @@ function peerTransport() {
     p.on('connection', c => {
       if (!asHost) { c.close(); return; }
       c.on('open', () => {
-        if (T.conns.size >= NET_MAX - 1) { try { c.send({ full: 1 }); } catch (e) { /* ignora */ } setTimeout(() => c.close(), 600); return; }
+        if ((T.count ? T.count() : T.conns.size) >= NET_MAX - 1) { try { c.send({ full: 1 }); } catch (e) { /* ignora */ } setTimeout(() => c.close(), 600); return; }
         T.conns.set(c.peer, c);
       });
       c.on('data', d => { if (T.conns.has(c.peer) && d && typeof d === 'object') netOnState(c.peer, d); });
@@ -11821,26 +11823,173 @@ function peerTransport() {
       else if (!done) fail('net');
     });
   });
-  T.send = st => {
+  T.send = (st, rel) => {
     if (T.host) { if (T.host.open) try { T.host.send(st); } catch (e) { /* ignora */ } return; }
     if (!T.conns.size) return;
-    const rel = {};
-    for (const [id, r] of NET.peers) if (r.st && T.conns.has(id)) { const c = Object.assign({}, r.st); delete c.hi; rel[id] = c; }
+    rel = rel || netRel(id => T.conns.has(id));
     for (const [id, c] of T.conns) if (c.open) try { c.send({ h: st, o: rel }); } catch (e) { /* ignora */ }
   };
+  T.drop = id => { const c = T.conns.get(id); if (c) { T.conns.delete(id); try { c.close(); } catch (e) { /* ignora */ } } };
   T.close = () => { try { if (T.peer) T.peer.destroy(); } catch (e) { /* ignora */ } T.peer = null; T.conns.clear(); T.host = null; };
   T.hostThere = () => false;
   return T;
 }
-async function netTransport() {
+const netRel = has => { const rel = {}; for (const [id, r] of NET.peers) if (r.st && has(id)) { const c = Object.assign({}, r.st); delete c.hi; rel[id] = c; } return rel; };
+
+// ── Trasporto 3: ponte su internet (MQTT), quando il collegamento diretto tra telefoni non riesce ──
+// Passa da un server di messaggi pubblico: funziona anche da case diverse e con i dati del telefono.
+const RELAY_URLS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+function relayTransport() {
+  const T = { kind: 'relay', myId: null, cl: null, conns: new Map(), isHost: false, top: '', hid: '', lastPub: 0, known: new Set(), seenHost: 0, full: 0 };
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const pub = (t, o) => { if (T.cl && T.cl.connected) try { T.cl.publish(t, JSON.stringify(o)); } catch (e) { /* ignora */ } };
+  const parse = m => {
+    if (!m || m.length > 60000) return null;
+    try { const d = JSON.parse(typeof m === 'string' ? m : new TextDecoder().decode(m)); return d && typeof d === 'object' && !Array.isArray(d) ? d : null; } catch (e) { return null; }
+  };
+  const connect = (url, will) => new Promise(res => {
+    let cl, fin = false;
+    const end = v => { if (fin) return; fin = true; clearTimeout(to); if (!v) try { cl && cl.end(true); } catch (e) { /* ignora */ } res(v); };
+    const to = setTimeout(() => end(null), 7000);
+    try { cl = window.mqtt.connect(url, { clientId: 'ur_' + T.myId + '_' + Math.random().toString(36).slice(2, 6), keepalive: 20, connectTimeout: 6000, reconnectPeriod: 0, clean: true, will }); }
+    catch (e) { end(null); return; }
+    cl.on('error', () => { /* gestito sotto */ });
+    cl.once('connect', () => end(cl));
+    cl.once('error', () => end(null));
+    cl.once('close', () => end(null));
+  });
+  const sub = (cl, t) => new Promise(res => cl.subscribe(t, { qos: 0 }, e => res(!e)));
+  const onHost = (t, m) => { // il server riceve i giocatori arrivati dal ponte
+    if (!t.startsWith(T.top + 'c/')) return;
+    const id = t.slice(T.top.length + 2), d = parse(m);
+    if (!d || !id || id.length > 24) return;
+    if (d.bye) { if (T.conns.delete(id)) netOnLeave(id); return; }
+    if (!T.conns.has(id) && (T.count ? T.count() : T.conns.size) >= NET_MAX - 1) { pub(T.top + 'x/' + id, { full: 1 }); return; }
+    T.conns.set(id, nowMs());
+    if (d.v) netOnState(id, d);
+  };
+  const onClient = (t, m) => { // chi entra riceve il mondo dal server
+    const d = parse(m);
+    if (!d) return;
+    if (t === T.top + 'x/' + T.myId) { if (d.full) { T.full = 1; netFull(); } return; }
+    if (t !== T.top + 'h') return;
+    if (d.bye) { if (T.seenHost) netOnLeave(T.hid); return; }
+    T.seenHost = 1;
+    if (d.h) netOnState(T.hid, d.h);
+    const o = d.o && typeof d.o === 'object' ? d.o : {}, now = new Set();
+    for (const id in o) { if (id === T.myId) continue; now.add(id); netOnState(id, o[id]); }
+    for (const id of T.known) if (!now.has(id)) netOnLeave(id);
+    T.known = now;
+  };
+  T.open = async (code, asHost) => {
+    T.isHost = asHost; T.hid = NET_PREFIX + code; T.top = 'ultimorifugio/v1/' + code + '/';
+    T.myId = asHost ? T.hid : 'r' + Math.random().toString(36).slice(2, 12);
+    let reached = false;
+    for (const url of (window.__relayUrls || RELAY_URLS)) {
+      const cl = await connect(url, { topic: asHost ? T.top + 'h' : T.top + 'c/' + T.myId, payload: '{"bye":1}', qos: 0, retain: false });
+      if (!cl) continue;
+      reached = true;
+      if (asHost) {
+        let busy = false; // c'è già un server con questo codice?
+        const chk = t => { if (t === T.top + 'h') busy = true; };
+        cl.on('message', chk);
+        await sub(cl, T.top + 'h'); await wait(1200);
+        cl.removeListener('message', chk); cl.unsubscribe(T.top + 'h');
+        if (busy) { try { cl.end(true); } catch (e) { /* ignora */ } throw new Error('taken'); }
+        T.cl = cl; cl.on('message', onHost);
+        await sub(cl, T.top + 'c/+');
+      } else {
+        T.cl = cl; cl.on('message', onClient);
+        await sub(cl, [T.top + 'h', T.top + 'x/' + T.myId]);
+        const t0 = nowMs();
+        while (!T.seenHost && !T.full && nowMs() - t0 < 6000) { pub(T.top + 'c/' + T.myId, { hi: 1 }); await wait(500); }
+        if (T.full) throw new Error('full');
+        if (!T.seenHost) { T.cl = null; try { cl.end(true); } catch (e) { /* ignora */ } continue; }
+      }
+      cl.options.reconnectPeriod = 2000; // se cade, si ricollega da solo
+      T.myId = NET.myId = T.myId;
+      return;
+    }
+    throw new Error(reached ? 'nohost' : 'net');
+  };
+  T.send = (st, rel) => {
+    const t = nowMs();
+    if (t - T.lastPub < 190) return; // 5 volte al secondo bastano sul ponte
+    if (T.isHost) {
+      for (const [id, s] of T.conns) if (t - s > 30000) T.conns.delete(id);
+      if (!T.conns.size) return;
+      T.lastPub = t;
+      pub(T.top + 'h', { h: st, o: rel || netRel(id => T.conns.has(id)) });
+    } else { T.lastPub = t; pub(T.top + 'c/' + T.myId, st); }
+  };
+  T.drop = id => T.conns.delete(id);
+  T.close = () => {
+    const cl = T.cl; T.cl = null; T.conns.clear();
+    if (!cl) return;
+    try { if (cl.connected) cl.publish(T.isHost ? T.top + 'h' : T.top + 'c/' + T.myId, '{"bye":1}'); cl.options.reconnectPeriod = 0; cl.end(); } catch (e) { /* ignora */ }
+  };
+  T.hostThere = () => false;
+  return T;
+}
+// Chi crea il server dal browser apre tutte e due le strade insieme
+function mixHost() {
+  const T = { kind: 'mix', parts: [], myId: null };
+  const count = () => T.parts.reduce((n, p) => n + p.conns.size, 0);
+  T.open = async code => {
+    const [hp, hm] = await Promise.all([loadPeerJS(), loadMQTT()]);
+    if (!hp && !hm) throw new Error('nolib');
+    const cand = [];
+    if (hp) cand.push(peerTransport());
+    if (hm) cand.push(relayTransport());
+    for (const p of cand) p.count = count;
+    const rs = await Promise.allSettled(cand.map(p => p.open(code, true)));
+    const ok = cand.filter((p, i) => rs[i].status === 'fulfilled');
+    if (rs.some(r => r.status === 'rejected' && r.reason && r.reason.message === 'taken')) { cand.forEach(p => p.close()); throw new Error('taken'); }
+    cand.filter(p => !ok.includes(p)).forEach(p => p.close());
+    if (!ok.length) throw new Error('net');
+    T.parts = ok;
+    T.myId = NET.myId = NET_PREFIX + code;
+  };
+  T.has = id => T.parts.some(p => p.conns.has(id));
+  T.send = st => { const rel = netRel(T.has); for (const p of T.parts) p.send(st, rel); };
+  T.drop = id => T.parts.forEach(p => p.drop(id));
+  T.close = () => T.parts.forEach(p => p.close());
+  T.hostThere = () => false;
+  return T;
+}
+// Chi entra prova prima il collegamento diretto, poi il ponte su internet
+function autoClient() {
+  const T = { kind: 'auto', cur: null, tries: [] };
+  const RANK = { full: 5, version: 4, blocked: 3, nohost: 2, net: 1, nolib: 0 };
+  T.open = async code => {
+    const [hp, hm] = await Promise.all([loadPeerJS(), loadMQTT()]);
+    if (!hp && !hm) throw new Error('nolib');
+    let err = null;
+    const keep = e => { if (!err || (RANK[e.message] || 0) > (RANK[err.message] || 0)) err = e; };
+    if (hp) {
+      const p = peerTransport(); T.tries.push(p);
+      try { await p.open(code, false); T.cur = p; T.kind = 'peer'; return; } catch (e) { p.close(); keep(e); if (e.message === 'full') throw e; }
+    }
+    if (hm) {
+      if (NET.joining) netMsg('Il collegamento diretto non va: provo la strada su internet…');
+      const r = relayTransport(); T.tries.push(r);
+      try { await r.open(code, false); T.cur = r; T.kind = 'relay'; return; } catch (e) { r.close(); keep(e); }
+    }
+    throw err;
+  };
+  T.send = st => { if (T.cur) T.cur.send(st); };
+  T.close = () => { T.tries.forEach(p => p.close()); T.cur = null; };
+  T.hostThere = () => false;
+  return T;
+}
+async function netTransport(asHost) {
   if (inClaude()) {
     let api = await Promise.race([ROOM_API, new Promise(r => setTimeout(() => r(0), 1500))]);
     if (api === 0) { netMsg('Mi collego a Claude… può volerci fino a un minuto, non chiudere'); api = await Promise.race([ROOM_API, new Promise(r => setTimeout(() => r(null), 65000))]); }
     if (!api) throw new Error('noroom');
     return roomTransport(api);
   }
-  if (!(await loadPeerJS())) throw new Error('nolib');
-  return peerTransport();
+  return asHost ? mixHost() : autoClient();
 }
 
 // ── Stato inviato 10 volte al secondo ──
@@ -12179,7 +12328,7 @@ function netTick(dt) {
   if (NET.role === 'client' && !NET.lost && !document.hidden && nowMs() - NET.hostSeen > 15000) netLost();
   if (NET.role === 'host' && (NET.staleT -= dt) <= 0) { // chi non risponde da 25 secondi esce dal server
     NET.staleT = 1;
-    for (const [id, r] of NET.peers) if (nowMs() - r.seen > 25000) { if (NET.tr && NET.tr.conns) { const c = NET.tr.conns.get(id); if (c) { NET.tr.conns.delete(id); try { c.close(); } catch (e) { /* ignora */ } } } netOnLeave(id); }
+    for (const [id, r] of NET.peers) if (nowMs() - r.seen > 25000) { if (NET.tr && NET.tr.drop) NET.tr.drop(id); netOnLeave(id); }
   }
 }
 // KO: si torna in gioco dopo qualche secondo vicino a un amico
@@ -12408,7 +12557,7 @@ function netSave() {
 
 // ── Entrare, creare, uscire ──
 const netMsg = (t, bad) => { const m = $('netMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
-const NET_ERR = { nohost: 'Nessun server con questo codice. Controlla il numero, che il tuo amico abbia il gioco aperto e che stiate aprendo il gioco nello stesso modo (tutti dal browser o tutti dentro Claude).', blocked: 'Il server c\'è, ma il collegamento non riesce. Provate a stare sulla stessa rete Wi-Fi e riprova.', net: 'Non riesco a collegarmi a internet. Controlla la connessione e riprova.', nolib: 'Non riesco a scaricare la parte online del gioco: serve internet.', noroom: 'Qui l\'online non funziona. Forse hai aperto il FILE del gioco dentro Claude: apri invece il LINK del gioco su claude.ai, entrando con il tuo account Claude (o apri il file in Safari o Chrome). Anche i tuoi amici devono aprirlo nello stesso modo.', full: 'Il server è pieno (massimo 6 giocatori).', version: 'Tu e chi ha creato il server avete versioni diverse del gioco: usate tutti lo stesso file.', taken: 'Codice già usato, riprova.' };
+const NET_ERR = { nohost: 'Nessun server con questo codice. Controlla il numero, che il tuo amico abbia il gioco aperto e che stiate aprendo il gioco nello stesso modo (tutti dal link del sito o tutti dentro Claude).', blocked: 'Il server c\'è, ma il collegamento non riesce. Controllate di avere internet (Wi-Fi o dati) e riprovate tra poco.', net: 'Non riesco a collegarmi a internet. Controlla la connessione e riprova.', nolib: 'Non riesco a scaricare la parte online del gioco: serve internet.', noroom: 'Qui l\'online non funziona. Forse hai aperto il FILE del gioco dentro Claude: apri invece il LINK del gioco su claude.ai, entrando con il tuo account Claude (o apri il file in Safari o Chrome). Anche i tuoi amici devono aprirlo nello stesso modo.', full: 'Il server è pieno (massimo 6 giocatori).', version: 'Tu e chi ha creato il server avete versioni diverse del gioco: usate tutti lo stesso file.', taken: 'Codice già usato, riprova.' };
 function netBusy(on) { for (const id of ['hostBtn', 'rehostBtn', 'joinBtn']) $(id).disabled = on; }
 function netReset() {
   Object.assign(NET, { role: null, tr: null, slot: 0, hits: [], shots: [], ev: [], lastHit: {}, slots: {}, hostId: null, lastEv: 0, joining: 0, lost: 0, hostSt: null, plDirty: true });
@@ -12434,7 +12583,7 @@ async function netHost(reopen) {
   try {
     for (let tries = 0; tries < 4; tries++) {
       code = tries === 0 && sv && sv.net && /^\d{4}$/.test(sv.net.code) ? sv.net.code : String(1000 + Math.floor(Math.random() * 9000));
-      tr = await netTransport();
+      tr = await netTransport(true);
       NET.role = 'host';
       try { await tr.open(code, true); } catch (e) { NET.role = null; if (e.message === 'taken') continue; throw e; }
       if (tr.kind === 'room') { await new Promise(r => setTimeout(r, 1500)); if (tr.hostThere()) { tr.close(); NET.role = null; continue; } }
@@ -12459,7 +12608,7 @@ async function netJoin(code) {
   const hello = () => ({ v: NET_V, n: NET.name, s: chosen, r: 'c', p: [0, 0, 0, 0, 0, 0, 100, 0, 0, 1, 0], w: '', a: '', sh: [], bw: '', hi: [] });
   let tr, iv;
   try {
-    tr = await netTransport();
+    tr = await netTransport(false);
     NET.role = 'client'; NET.joining = 1; NET.code = code; NET.hostSt = null; NET.full = 0;
     NET.tr = tr;
     await tr.open(code, false);
@@ -12529,10 +12678,10 @@ function openOnline() {
   netMsg(inClaude() ? 'Stai giocando dentro Claude: entrano solo gli amici a cui hai condiviso questo gioco.' : 'Serve internet. Chi crea il server deve tenere il gioco aperto.');
   $('netMode').textContent = inClaude()
     ? 'Adesso stai giocando DENTRO CLAUDE. Qui possono entrare solo gli amici che hanno un account Claude e a cui hai condiviso questo gioco (tasto Condividi su claude.ai). Chi apre il file del gioco nel browser NON può entrare in un server creato qui: per giocare con tutti usate il file o il link su internet, tutti nello stesso modo.'
-    : 'Adesso stai giocando DAL BROWSER. I tuoi amici devono aprire lo stesso gioco nel browser (Safari, Chrome…), non dentro Claude, e tutti con la stessa versione. Se il codice è giusto ma non entra, provate a stare sulla stessa rete Wi-Fi e riprovate.';
+    : 'Adesso stai giocando DAL BROWSER. I tuoi amici devono aprire lo stesso gioco nel browser (Safari, Chrome…), non dentro Claude, e tutti con la stessa versione. Potete essere in posti diversi, con Wi-Fi diversi o con i dati del telefono: se il collegamento diretto non va, il gioco passa da solo da un ponte su internet.';
   $('inviteBtn').classList.toggle('hidden', !canInvite());
   $('online').classList.remove('hidden');
-  if (!inClaude()) loadPeerJS();
+  if (!inClaude()) { loadPeerJS(); loadMQTT(); }
 }
 $('onlineBtn').onclick = openOnline;
 $('inviteBtn').onclick = invite;

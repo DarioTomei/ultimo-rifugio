@@ -397,7 +397,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div id="day">Giorno 1</div>
   <div id="clock">06:00</div>
   <canvas id="mini" width="96" height="96" aria-label="Mappa: toccala per vedere il mondo" role="button" tabindex="0"></canvas>
-  <div class="row"><button class="sq" id="craftBtn" aria-label="Apri lo zaino">Zaino</button><button class="sq" id="pauseBtn" aria-label="Pausa">II</button></div>
+  <div class="row"><button class="sq" id="craftBtn" aria-label="Apri lo zaino">Zaino</button><button class="sq" id="pauseBtn" aria-label="Impostazioni">⚙️</button></div>
   <div class="row" id="monRow"><button class="sq wide" id="teamBtn" aria-label="La tua squadra di Mostrilli">Squadra</button><button class="sq" id="phoneBtn" aria-label="Telefono">📱</button></div>
   <div class="row" id="zoomRow"><button class="sq" id="zmOut" aria-label="Allontana la visuale">−</button><span class="zl">Zoom</span><button class="sq" id="zmIn" aria-label="Avvicina la visuale">+</button></div>
   <div id="net" class="hidden"><div id="netCodeLbl"></div><div id="netList"></div><button class="sq wide" id="sayBtn" aria-label="Manda un messaggio agli amici">Parla</button><button class="sq wide hidden" id="inviteBtn2" aria-label="Invita amici">Invita</button></div>
@@ -496,7 +496,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -509,17 +509,34 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
 <div id="teamBox" class="overlay hidden" role="dialog" aria-label="Squadra">
   <div class="card panel tcard"><button class="sq close" id="teamClose" aria-label="Chiudi">X</button><h2>La tua squadra</h2><div id="teamList"></div></div>
 </div>
-<div id="pause" class="overlay hidden">
-  <div class="card panel">
-    <h2 class="logo" style="font-size:44px">Pausa</h2>
-    <button class="big" id="resumeBtn">Continua</button>
-    <button class="big alt" id="pgEdit3">Cambia aspetto</button>
+<div id="pause" class="overlay hidden" role="dialog" aria-label="Impostazioni">
+  <div class="card panel setCard">
+    <div class="setHead"><h2 class="logo">⚙️ Impostazioni</h2><button class="sq close" id="setX" aria-label="Chiudi e continua">X</button></div>
+    <button class="big" id="resumeBtn">▶ Continua a giocare</button>
+    <div class="setGrid">
+      <section class="setBox"><h3>💾 Partita</h3>
+        <button class="big alt" id="saveNow">💾 Salva adesso</button>
+        <button class="big alt" id="quitBtn">Salva ed esci</button>
+        <button class="big alt" id="pgEdit3">🧍 Cambia aspetto</button>
+        <p class="small" id="saveInfo">Si salva anche da sola ogni 15 secondi.</p>
+      </section>
+      <section class="setBox"><h3>🔊 Volume</h3>
+        <div class="setRow"><button class="sq" id="soundBtn" aria-label="Suoni sì o no">🔊</button><input type="range" id="volR" min="0" max="100" step="5" aria-label="Volume"><b id="volV">55%</b></div>
+        <h3>✨ Grafica</h3>
+        <div class="seg" id="qSeg"><button data-q="2">Alta</button><button data-q="1">Media</button><button data-q="0">Bassa</button></div>
+        <p class="small" id="qInfo"></p>
+        <button class="big alt" id="fsBtn2">⛶ Schermo intero</button>
+      </section>
+      <section class="setBox"><h3>👁️ Visuale</h3>
+        <button class="big alt" id="viewBtn">Visuale: 3D</button>
+        <div class="setRow"><span>Prima persona a casa</span><button class="tog" id="fpTog">Sì</button></div>
+        <div class="setRow"><span>In macchina</span><button class="tog" id="cockTog">Da fuori</button></div>
+        <div class="setRow"><span>Distanza</span><input type="range" id="camR" min="70" max="160" step="5" aria-label="Distanza della telecamera"></div>
+        <div class="setRow"><span>Velocità</span><input type="range" id="sensR" min="40" max="200" step="10" aria-label="Velocità della visuale"></div>
+      </section>
+    </div>
     <div class="zoom"><button class="sq" id="zoomOut" aria-label="Rimpicciolisci">−</button><span>Zoom: <b id="zoomLbl">Più vicino</b></span><button class="sq" id="zoomIn" aria-label="Ingrandisci">+</button></div>
-    <button class="big alt" id="soundBtn">Suoni: sì</button>
-    <button class="big alt" id="fsBtn2">⛶ Schermo intero</button>
-    <button class="big alt" id="viewBtn">Visuale: 3D</button>
-    <button class="big alt" id="quitBtn">Salva ed esci</button>
-    <p class="small">La partita si salva da sola ogni 15 secondi in questo browser.</p>
+    <button class="big alt" id="keysBtn">⌨️ Comandi da computer</button>
   </div>
 </div>
 
@@ -6400,7 +6417,8 @@ function kingDefeated(z) {
 // ════════════════════════════════════════════════════════════════════════════
 //  Suoni: tutti sintetizzati al momento (nessun file audio)
 // ════════════════════════════════════════════════════════════════════════════
-const AU = { ctx: null, on: true, last: {}, noise: null, rainG: null, master: null };
+const AU = { ctx: null, on: true, vol: .55, last: {}, noise: null, rainG: null, master: null };
+try { const v = parseFloat(localStorage.getItem('ur-vol')); if (v >= 0 && v <= 1) AU.vol = v; } catch (e) { /* ignora */ }
 try { AU.on = localStorage.getItem('ultimo-rifugio-audio') !== '0'; } catch (e) { /* ignora */ }
 function audioInit() {
   if (AU.ctx) { if (AU.ctx.state === 'suspended') AU.ctx.resume(); return; }
@@ -6408,7 +6426,7 @@ function audioInit() {
   if (!AC) return;
   try {
     const c = AU.ctx = new AC();
-    AU.master = c.createGain(); AU.master.gain.value = AU.on ? .55 : 0; AU.master.connect(c.destination);
+    AU.master = c.createGain(); AU.master.gain.value = AU.on ? AU.vol : 0; AU.master.connect(c.destination);
     const len = Math.floor(c.sampleRate * 1.5), b = c.createBuffer(1, len, c.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     AU.noise = b;
@@ -6485,8 +6503,8 @@ function sfx(name) {
 function setAudio(on) {
   AU.on = on;
   try { localStorage.setItem('ultimo-rifugio-audio', on ? '1' : '0'); } catch (e) { /* ignora */ }
-  if (AU.master) AU.master.gain.value = on ? .55 : 0;
-  const b = $('soundBtn'); if (b) b.textContent = 'Suoni: ' + (on ? 'sì' : 'no');
+  if (AU.master) AU.master.gain.value = on ? AU.vol : 0;
+  if (typeof setVolUI === 'function') setVolUI();
 }
 // suoni d'ambiente: uccellini di giorno, grilli di notte, gocce nei sotterranei, lamenti degli zombie vicini
 let ambT = 2, groanT = 3;
@@ -10798,6 +10816,8 @@ WEB.push(['ruota', 'La ruota delle armi', 'ruota armi arma cambiare scegliere pi
     `<p>Con la <b>ruota delle armi</b> scegli subito l'arma che vuoi, come nei giochi di città moderni.</p><ul><li><b>Computer</b>: tieni premuto <b>Tab</b>, muovi il mouse sullo spicchio e lascia Tab. La <b>rotella</b> (o Q ed E) cambia arma dello stesso tipo. I tasti <b>1-8</b> scelgono uno spicchio al volo.</li><li><b>Telefono</b>: tocca il pulsante <b>🔫</b> e poi lo spicchio. Con <b>‹ ›</b> cambi arma dello stesso tipo.</li><li>Gli spicchi sono 8: corpo a corpo, pistole, mitragliette, fucili a pompa, fucili d'assalto, precisione, armi pesanti e «altro» (cibo, cure e attrezzi). In mezzo c'è <b>✋ Mani</b> per mettere via le armi.</li><li>Quando sei da solo, con la ruota aperta il gioco va <b>al rallentatore</b>.</li></ul>`]);
 WEB.push(['bagagliaio', 'Il bagagliaio delle macchine', 'bagagliaio baule macchina auto inventario lasciare mettere oggetti armi garage zaino pieno spazio',
     `<p>Ogni macchina ha un <b>bagagliaio</b> con <b>10 posti</b>. Scendi, avvicinati alla macchina e premi <b>🧳 Bagagliaio</b> (al computer anche il tasto <b>B</b>).</p><ul><li>Tocca un oggetto del tuo <b>zaino</b> per metterlo nel bagagliaio, tocca un oggetto del <b>bagagliaio</b> per riprenderlo. Con «Sposta: tutti» li sposti tutti insieme.</li><li>Le cose restano nella macchina anche quando la <b>parcheggi in garage</b> o la fai arrivare col telefono.</li><li>Se vendi la macchina, le cose del bagagliaio tornano a te.</li><li>Lo <b>zaino</b> adesso ha <b>24 posti</b>.</li></ul>`]);
+WEB.push(['impostazioni', 'Le impostazioni (la rotellina ⚙️)', 'impostazioni rotellina ingranaggio menu pausa salvare salva esci uscire volume suoni audio visuale grafica qualità schermo intero distanza velocità prima persona',
+    `<p>In alto a destra c'è la <b>rotellina ⚙️</b> (al computer anche il tasto <b>P</b> o <b>Esc</b>). Da lì puoi:</p><ul><li><b>Salvare</b> la partita quando vuoi, oppure <b>salvare e uscire</b> al menu.</li><li>Cambiare il <b>volume</b> col cursore (🔊 per togliere o rimettere i suoni).</li><li>Scegliere la <b>grafica</b>: Alta (più bella), Media o Bassa (più veloce sui telefoni vecchi).</li><li>Cambiare la <b>visuale</b>: 3D vera o disegnata, prima persona a casa, in macchina da fuori o da dentro, la <b>distanza</b> della telecamera e la <b>velocità</b> con cui gira.</li></ul>`]);
 function webSearch(q) {
   const words = q.toLowerCase().split(/[^a-z0-9àèéìòù]+/).filter(w => w.length > 1 && !STOP.has(w));
   if (!words.length) return WEB.slice(0, 4);
@@ -13268,7 +13288,7 @@ $('inv').addEventListener('click', e => { const b = e.target.closest('.islot'); 
 $('equip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !b.dataset.use) return; const k = b.dataset.use, old = P.sel; P.sel = k; P.cd = 0; useItem(); if (old && old !== k && inv[old] > 0) P.sel = old; hudDirty = true; renderCraft(); });
 $('invInfo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hold) { P.sel = b.dataset.hold; hudDirty = true; sfx('pickup'); } else if (b.dataset.use) { const k = b.dataset.use; if (ITEMS[k] && ITEMS[k].k === 'jewel') wearJewel(k); else { if (BAR_ORDER.includes(k)) P.sel = k; useItem(); } } renderCraft(); });
 function closeCraft() { state = 'play'; $('craft').classList.add('hidden'); hudDirty = true; }
-function pauseGame() { if (state !== 'play') return; state = 'pause'; holdA = false; keys.clear(); save(); $('pause').classList.remove('hidden'); }
+function pauseGame() { if (state !== 'play') return; state = 'pause'; holdA = false; keys.clear(); save(); $('pause').classList.remove('hidden'); $('keysHelp').classList.add('hidden'); setRender(); }
 function resume() { state = 'play'; $('pause').classList.add('hidden'); }
 $('craftBtn').onclick = openCraft;
 $('teamBtn').onclick = openTeam;
@@ -13312,7 +13332,7 @@ if (/github\.io$/.test(location.hostname)) for (const [rel, href] of [['manifest
 $('zoomOut').onclick = () => setZoom(-1);
 $('zmOut').onclick = () => setZoom(-1);
 $('zmIn').onclick = () => setZoom(1);
-$('soundBtn').onclick = () => { audioInit(); setAudio(!AU.on); if (AU.on) sfx('pickup'); };
+$('soundBtn').onclick = () => { audioInit(); if (!AU.on && AU.vol < .05) AU.vol = .55; setAudio(!AU.on); if (AU.on) sfx('pickup'); };
 // visuale 3D (a rombi) oppure quella di prima, vista dall'alto
 function setView(iso) {
   ISO = iso; P && (P._iz = null);
@@ -17668,7 +17688,7 @@ function giftHintTick() {
 const FPL = { id: null, x: 0, y: 0, mv: 0, mouse: false, t0: 0 };
 const FP_SENS = .0075, FP_PSENS = .0016, FP_PMAX = .28;
 function fpLookMove(dx, dy) {
-  FP.a += dx * FP_SENS;
+  FP.a += dx * FP_SENS * (G3.sens || 1);
   FP.p = clamp((FP.p || 0) - dy * FP_PSENS, -FP_PMAX, FP_PMAX);
 }
 addEventListener('pointerdown', e => {
@@ -24881,7 +24901,8 @@ function g3Render() {
   g3Keys(dt);
   // misure: la tela 3D sta sotto quella del gioco, grande uguale
   const cw = VW * scale, ch = VH * scale, dpr = devicePixelRatio || 1;
-  if (!G3.pr) G3.pr = Math.min(dpr, G3.mobile ? 2 : 2);
+  if (!G3.pr) G3.pr = Math.min(dpr, G3.qmax || 2);
+  if (G3.sun && G3.sun.castShadow !== !G3.noSh) G3.sun.castShadow = !G3.noSh; // grafica bassa: niente ombre
   if (G3.cw !== cw || G3.ch !== ch || G3.prS !== G3.pr) { G3.cw = cw; G3.ch = ch; G3.prS = G3.pr; G3.R.setPixelRatio(G3.pr); G3.R.setSize(cw, ch, false); G3.cv.style.width = cw + 'px'; G3.cv.style.height = ch + 'px'; }
   if (G3.cv.style.display !== 'block') G3.cv.style.display = 'block';
   // la scena giusta
@@ -24940,7 +24961,7 @@ function g3Render() {
   if (now - (G3.qT || 0) > 2500) {
     G3.qT = now;
     if (G3.ms > 40 && G3.pr > .75) { G3.pr = Math.max(.75, G3.pr * .8); }
-    else if (G3.ms < 20 && G3.pr < Math.min(dpr, 2)) G3.pr = Math.min(Math.min(dpr, 2), G3.pr * 1.15);
+    else if (G3.ms < 20 && G3.pr < Math.min(dpr, G3.qmax || 2)) G3.pr = Math.min(Math.min(dpr, G3.qmax || 2), G3.pr * 1.15);
   }
   G3.on = !fp;
   if (!G3.told && state === 'play') { G3.told = true; setTimeout(() => toast(document.body.classList.contains('touch') ? 'TUTTO IN 3D 🌍 Levetta a sinistra per muoverti, trascina il dito a destra per girare la visuale' : 'TUTTO IN 3D 🌍 Gira la visuale: tasto destro del mouse trascinato, oppure Z e X. Rotella = più vicino o più lontano'), 900); }
@@ -25078,11 +25099,11 @@ function g3Input() {
     const d = G3.drag;
     if (d && e.pointerId === d.id) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
-      g3Rot(dx * .0085); G3.manT = performance.now(); if (g3Chase()) G3.cp = clamp(G3.cp + dy * .004, .18, .85); else if (G3.inR) G3.rp = clamp(G3.rp + dy * .004, .1, .6); else G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
+      g3Rot(dx * .0085 * (G3.sens || 1)); G3.manT = performance.now(); if (g3Chase()) G3.cp = clamp(G3.cp + dy * .004, .18, .85); else if (G3.inR) G3.rp = clamp(G3.rp + dy * .004, .1, .6); else G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
       return;
     }
     const t = G3.tdrag;
-    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.mv += Math.abs(dx) + Math.abs(e.clientY - t.y); t.x = e.clientX; t.y = e.clientY; g3Rot(dx * .011); G3.manT = performance.now(); } // dito a destra = la visuale gira a destra (niente zoom)
+    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.mv += Math.abs(dx) + Math.abs(e.clientY - t.y); t.x = e.clientX; t.y = e.clientY; g3Rot(dx * .011 * (G3.sens || 1)); G3.manT = performance.now(); } // dito a destra = la visuale gira a destra (niente zoom)
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
     const d = G3.drag;
@@ -25103,6 +25124,101 @@ function g3Input() {
   cv.addEventListener('wheel', e => { if (!G3.on) return; e.preventDefault(); e.stopImmediatePropagation(); g3Zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false, capture: true });
 }
 
+// ═════════════════════════════════════════════════════════════════
+//  Impostazioni (la rotellina ⚙️ in alto a destra, o P / Esc al computer)
+//  salva, esci, volume, grafica, visuale. Restano salvate in questo browser.
+// ═════════════════════════════════════════════════════════════════
+const SET = { q: 2, cz: 1, sens: 1, fp: true, cock: false };
+try { Object.assign(SET, JSON.parse(localStorage.getItem('ur-set') || '{}')); } catch (e) { /* ignora */ }
+const SET_Q = [[.8, 0, 'Bassa: va più veloce, senza ombre'], [1.25, 1, 'Media: un po\' meno nitida, più veloce'], [2, 1, 'Alta: la più bella']];
+function setSave() { try { localStorage.setItem('ur-set', JSON.stringify(SET)); } catch (e) { /* ignora */ } }
+function setApply() {
+  const q = SET_Q[SET.q] || SET_Q[2];
+  G3.qmax = q[0]; G3.noSh = !q[1];
+  if (G3.pr && G3.pr > q[0]) G3.pr = q[0];
+  G3.cz = clamp(+SET.cz || 1, .7, 1.6); G3.sens = clamp(+SET.sens || 1, .4, 2);
+  FP.want = SET.fp !== false; G3.cock = !!SET.cock;
+}
+function setVolUI() {
+  const r = $('volR'), v = $('volV'), b = $('soundBtn'), on = AU.on && AU.vol > 0;
+  if (r && document.activeElement !== r) r.value = Math.round(AU.vol * 100);
+  if (v) v.textContent = on ? Math.round(AU.vol * 100) + '%' : 'muto';
+  if (b) { b.textContent = on ? (AU.vol < .34 ? '🔈' : AU.vol < .67 ? '🔉' : '🔊') : '🔇'; b.classList.toggle('off', !on); }
+}
+function setRender() {
+  // quello che si cambia anche coi tasti (O, rotella, visuale in macchina) lo rileggo da lì
+  SET.fp = FP.want !== false; SET.cock = !!G3.cock; SET.cz = Math.round((G3.cz || 1) * 100) / 100;
+  setVolUI();
+  for (const b of document.querySelectorAll('#qSeg [data-q]')) b.classList.toggle('on', +b.dataset.q === SET.q);
+  $('qInfo').textContent = (SET_Q[SET.q] || SET_Q[2])[2];
+  $('fpTog').textContent = SET.fp ? 'Sì' : 'No'; $('fpTog').classList.toggle('off', !SET.fp);
+  $('cockTog').textContent = SET.cock ? 'Da dentro' : 'Da fuori';
+  $('camR').value = Math.round(SET.cz * 100); $('sensR').value = Math.round(SET.sens * 100);
+  if (typeof g3ViewLbl === 'function') g3ViewLbl();
+  const g3 = !!G3.want; for (const id of ['camR', 'sensR', 'cockTog']) $(id).closest('.setRow').classList.toggle('dim', !g3);
+}
+{
+  const st = document.createElement('style');
+  st.textContent = `
+#pauseBtn{font-size:17px}
+#pause .setCard{width:min(880px,96vw);gap:10px;padding:14px 18px 16px;text-align:left}
+.setHead{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.setHead .logo{font-size:34px!important;margin:0;line-height:1}
+.setHead .close{position:static;flex:none}
+#resumeBtn{width:100%}
+.setGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.setBox{background:#0003;border:2px solid #0004;padding:8px 9px 10px;display:grid;gap:7px;align-content:start}
+.setBox h3{margin:2px 0 0;font-size:15px;color:var(--gold)}
+.setBox .big{font-size:15px;padding:7px 10px;min-height:40px;box-shadow:inset 0 -4px 0 #24577d,inset 0 2px 0 #7fbfe6}
+.setRow{display:flex;align-items:center;gap:8px;justify-content:space-between;font-size:13px;min-height:34px}
+.setRow.dim{opacity:.45}
+.setRow input[type=range]{flex:1;min-width:0;accent-color:#e8a03a;height:30px;margin:0}
+.setRow b{min-width:42px;text-align:right;font-size:13px}
+#soundBtn{width:40px;height:36px;font-size:18px;flex:none}
+#soundBtn.off{filter:grayscale(1)}
+.seg{display:flex;gap:4px}
+.seg button,.tog{font:inherit;font-weight:700;font-size:13px;padding:6px 4px;background:var(--wood2);color:#f4e4c4;border:2px solid #7a4e28;min-height:36px}
+.seg button{flex:1}
+.seg button.on{background:#c8742e;border-color:var(--dark);color:#fff;box-shadow:inset 0 -3px 0 #8a4a1a}
+.tog{min-width:92px;background:#2f7a3c;border-color:var(--dark);color:#fff}
+.tog.off{background:#5a4a3a}
+#keysBtn{font-size:15px;padding:7px 10px;min-height:40px}
+body.touch #keysBtn{display:none}
+#saveInfo,#qInfo{margin:0;font-size:11.5px;opacity:.8}
+@media (max-width:720px){.setGrid{grid-template-columns:1fr 1fr}}
+@media (max-width:440px){.setGrid{grid-template-columns:1fr}}
+@media (max-height:520px){#pause .setCard{padding:8px 12px 10px;gap:6px}.setHead .logo{font-size:24px!important}#pause #resumeBtn{min-height:40px;padding:6px 12px;font-size:17px}.setBox{gap:5px;padding:6px 8px 8px}.setBox h3{font-size:13px}.setBox .big{min-height:34px;padding:4px 8px;font-size:13px}.setRow{min-height:30px}.seg button,.tog{min-height:32px;padding:4px}}
+`;
+  document.head.appendChild(st);
+  setApply();
+  const on = (id, ev, f) => { const el = $(id); if (el) el.addEventListener(ev, f); };
+  on('setX', 'click', () => resume());
+  on('saveNow', 'click', () => {
+    save(); sfx('pickup');
+    const t = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    $('saveInfo').textContent = `Salvata ✓ alle ${t}` + (NET.role ? ' (online)' : '');
+    toast('Partita salvata 💾');
+  });
+  on('volR', 'input', e => {
+    audioInit(); AU.vol = clamp(+e.target.value / 100, 0, 1);
+    try { localStorage.setItem('ur-vol', String(AU.vol)); } catch (err) { /* ignora */ }
+    if (AU.vol > 0 && !AU.on) setAudio(true); else if (AU.master) AU.master.gain.value = AU.on ? AU.vol : 0;
+    setVolUI();
+  });
+  on('volR', 'change', () => sfx('pickup'));
+  on('qSeg', 'click', e => { const b = e.target.closest('[data-q]'); if (!b) return; SET.q = +b.dataset.q; setApply(); setSave(); setRender(); sfx('pickup'); });
+  on('fpTog', 'click', () => { SET.fp = !(FP.want !== false); FP.want = SET.fp; setSave(); setRender(); sfx('pickup'); });
+  on('cockTog', 'click', () => { SET.cock = !G3.cock; G3.cock = SET.cock; setSave(); setRender(); sfx('pickup'); });
+  on('camR', 'input', e => { SET.cz = +e.target.value / 100; G3.cz = clamp(SET.cz, .7, 1.6); setSave(); });
+  on('sensR', 'input', e => { SET.sens = +e.target.value / 100; G3.sens = SET.sens; setSave(); });
+  on('keysBtn', 'click', () => { resume(); $('keysHelp').classList.remove('hidden'); });
+  on('viewBtn', 'click', () => setTimeout(setRender, 0));
+  // quando chiudi la partita la rotella del mouse cambia la distanza: la ricordo
+  let wt = 0;
+  addEventListener('wheel', () => { if (state === 'play' && G3.on) { clearTimeout(wt); wt = setTimeout(() => { if (Math.abs((G3.cz || 1) - SET.cz) > .01) { SET.cz = Math.round(G3.cz * 100) / 100; setSave(); } }, 600); } }, { passive: true });
+  setVolUI();
+}
+
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)
 if (!window.THREE) G3.want = false;
@@ -25111,7 +25227,7 @@ WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite b
   `<p>A <b>est</b> di Nuova Fortuna, oltre il <b>ponte sul mare</b>, c'è il <b>Monte Pinolo</b> con la <b>Valle delle Baite</b>.</p><ul><li>Prendi la <b>macchina</b> e segui il viale verso est: la strada passa sul ponte e poi sale a <b>tornanti</b> tra i prati e i boschi di pini.</li><li>Lungo la strada ci sono <b>5 baite in vendita</b>: Chalet Alpino, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo e Casa Nordica.</li><li>In cima la strada finisce al <b>belvedere</b>: da lì vedi tutta la città. Più in alto c'è la <b>neve</b>.</li></ul>`]);
 WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
   `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
-window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
+window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, SET, setApply, setRender, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
 Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);

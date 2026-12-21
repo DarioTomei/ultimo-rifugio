@@ -375,9 +375,12 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
 .offw h3{margin:8px 0 2px;font-size:14px}
 .jailbtns{grid-template-columns:1fr!important;max-width:420px}.jailbtns .mk{display:flex;flex-direction:column;align-items:center;gap:2px}.jailbtns small{font-weight:400;font-size:11px;opacity:.9}
 .ofbtn{display:block;width:100%;margin:6px 0;font-size:14px}
+#nvOv{position:fixed;inset:0;z-index:6;pointer-events:none;display:none;mix-blend-mode:multiply;background:repeating-linear-gradient(0deg,rgba(0,0,0,.07) 0 1px,transparent 1px 3px),radial-gradient(ellipse at center,#a8ffb0 0%,#7cf58a 50%,#2a8a3c 90%,#0e4a1c 100%)}
+body.nv #nvOv{display:block}
 </style>
 </head>
 <body>
+<div id="nvOv"></div>
 <canvas id="cv" aria-label="Mondo di gioco"></canvas>
 <div id="hurt"></div>
 
@@ -530,6 +533,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
       <section class="setBox"><h3>👁️ Visuale</h3>
         <button class="big alt" id="viewBtn">Visuale: 3D</button>
         <div class="setRow"><span>Prima persona a casa</span><button class="tog" id="fpTog">Sì</button></div>
+        <div class="setRow"><span>Prima persona in città</span><button class="tog" id="fpcTog">No</button></div>
         <div class="setRow"><span>In macchina</span><button class="tog" id="cockTog">Da fuori</button></div>
         <div class="setRow"><span>Distanza</span><input type="range" id="camR" min="70" max="160" step="5" aria-label="Distanza della telecamera"></div>
         <div class="setRow"><span>Velocità</span><input type="range" id="sensR" min="40" max="200" step="10" aria-label="Velocità della visuale"></div>
@@ -1061,6 +1065,7 @@ const ICON_FN = {
   giubbotto: g => { px(g, 3, 3, '#6e4424', 10, 11); px(g, 3, 3, '#94643a', 3, 11); px(g, 7, 3, '#2a1a10', 2, 11); px(g, 1, 3, '#6e4424', 2, 5); px(g, 13, 3, '#4a2c14', 2, 5); px(g, 3, 10, '#3a2414', 10, 1); px(g, 5, 6, '#c9a14a'); px(g, 10, 6, '#c9a14a'); },
   maglia: g => { for (let y = 3; y < 14; y++) for (let x = 3; x < 13; x++) px(g, x, y, (x + y) % 2 ? '#8d939b' : '#c4c9ce'); px(g, 1, 3, '#8d939b', 2, 5); px(g, 13, 3, '#767b84', 2, 5); px(g, 6, 3, '#4e5158', 4, 2); },
   antiproiettile: g => { px(g, 3, 4, '#2a2c30', 10, 10); px(g, 3, 4, '#3c3e44', 2, 10); px(g, 5, 2, '#2a2c30', 2, 3); px(g, 9, 2, '#2a2c30', 2, 3); px(g, 6, 4, '#16171a', 4, 2); for (const x of [4, 7, 10]) px(g, x, 10, '#16171a', 2, 3); px(g, 5, 7, '#e8e8ea', 6, 1); },
+  casco_nv: g => { px(g, 4, 3, '#2a2e26', 8, 6); px(g, 3, 5, '#2a2e26', 10, 4); px(g, 4, 3, '#3c4236', 3, 2); px(g, 3, 9, '#16181a', 10, 1); px(g, 5, 9, '#16181a', 6, 4); px(g, 5, 10, '#1e2420', 2, 3); px(g, 9, 10, '#1e2420', 2, 3); px(g, 5, 12, '#48ff6a', 2, 1); px(g, 9, 12, '#48ff6a', 2, 1); px(g, 7, 7, '#16181a', 2, 2); },
   antiproiettile_l: g => { px(g, 3, 5, '#4a5a6a', 10, 8); px(g, 3, 5, '#5c6e80', 2, 8); px(g, 5, 3, '#4a5a6a', 2, 3); px(g, 9, 3, '#4a5a6a', 2, 3); px(g, 6, 5, '#2a3440', 4, 2); px(g, 5, 9, '#2a3440', 6, 2); },
   militare: g => { px(g, 3, 6, '#4a5a30', 10, 9); px(g, 3, 6, '#66783e', 2, 9); for (const x of [4, 7, 10]) px(g, x, 10, '#2e3820', 2, 3); px(g, 4, 1, '#4a5a30', 8, 1); px(g, 3, 2, '#4a5a30', 10, 3); px(g, 2, 4, '#2e3820', 12, 1); px(g, 5, 1, '#7e9050', 3, 2); },
   tuta: g => { px(g, 4, 1, '#d8a828', 8, 6); px(g, 5, 3, '#2a2a30', 6, 3); px(g, 5, 3, '#9ad0f0', 2, 1); px(g, 9, 3, '#9ad0f0', 2, 1); px(g, 7, 5, '#6a7079', 2, 2); px(g, 3, 7, '#d8a828', 10, 8); px(g, 3, 7, '#f4cc48', 2, 8); px(g, 3, 11, '#2a2a30', 10, 1); },
@@ -1166,6 +1171,7 @@ const ITEMS = {
   benda: { n: 'Benda', k: 'heal', hp: 30, d: 'Recupera 30 di salute.' },
   antidoto: { n: 'Antidoto', k: 'cure', d: 'Cura il veleno e ridà 10 di salute.' },
   antiproiettile_l: { n: 'Giubbotto antiproiettile leggero', k: 'kevlar', arm: 50, d: 'Riempie metà della barra blu: prende i colpi al posto tuo finché non si consuma.' },
+  casco_nv: { n: 'Casco con visore notturno', k: 'nvg', d: 'Mettilo (E o il pulsante): di notte vedi tutto chiaro e verde, come i soldati. Usalo di nuovo per alzare il visore.' },
   antiproiettile: { n: 'Giubbotto antiproiettile', k: 'kevlar', arm: 100, d: 'Riempie tutta la barra blu: prende i colpi al posto tuo finché non si consuma. Si vede addosso.' },
   giubbotto: { n: 'Giubbotto di cuoio', k: 'armor', d: 'Armatura semplice: -20% di danni.' },
   maglia: { n: 'Cotta di maglia', k: 'armor', d: 'Armatura di ferro: -35% di danni.' },
@@ -3792,6 +3798,8 @@ function useItem() {
     if (d.water) P.water = Math.min(100, P.water + d.water);
     if (d.hp) { if (d.hp < 0) { hurt(-d.hp, true); toast('Il cibo crudo fa male: cuocilo vicino al falò'); } else P.hp = Math.min(100, P.hp + d.hp); }
     texts.push({ x: P.x, y: P.y - 22, txt: d.food ? '+Cibo' : '+Acqua', life: 1, col: d.food ? '#ffcf8a' : '#9ad6ff' });
+  } else if (d.k === 'nvg') {
+    nvToggle();
   } else if (d.k === 'kevlar') {
     const mx = d.arm || 100;
     if ((P.arm || 0) >= mx) { toast('Il giubbotto che hai addosso è già pieno 🛡️'); return; }
@@ -8581,7 +8589,7 @@ const SHOPS = {
     ['Armi da mischia', [['lancia', 300], ['spada', 600], ['spada_argento', 2400], ['spada_diamante', 9000]]],
     ['Attrezzi', [['motosega', 3500], ['trivella', 5000]]],
     ['Campeggio', [['falo', 100]]],
-    ['Armature', [['antiproiettile_l', 1500], ['antiproiettile', 3000], ['giubbotto', 900], ['maglia', 1800], ['armatura_rame', 2200], ['tuta', 2500], ['militare', 6000], ['armatura_diamante', 22000]]],
+    ['Armature', [['antiproiettile_l', 1500], ['antiproiettile', 3000], ['casco_nv', 8000], ['giubbotto', 900], ['maglia', 1800], ['armatura_rame', 2200], ['tuta', 2500], ['militare', 6000], ['armatura_diamante', 22000]]],
   ],
 };
 const SELL = { pesce: 25, carne: 16, uovo: 12, funghi: 8, bacche: 4, mela: 8, carota: 8, pesce_cotto: 32, cotta: 28 };
@@ -12212,6 +12220,7 @@ addEventListener('keydown', e => {
     else if (k === 'i') openCraft('inv');
     else if (k === 'n') openWorldMap();
     else if (k === 'o' && P.car && G3.want) g3CockToggle();
+    else if (k === 'o' && !P.inside && !fpGardens().some(g => P.x > g.x0 && P.x < g.x1 && P.y > g.y0 && P.y < g.y1)) fpCityToggle();
     else if (k === 'o') { FP.want = !FP.want; toast(FP.want ? 'Prima persona a casa tua: accesa' : 'Prima persona a casa tua: spenta (premi O per riaccenderla)'); }
     else if (k === 't') openTeam();
     else if (k === 'g' && NET.role) toggleSay();
@@ -16334,8 +16343,9 @@ function fpGardens() {
 }
 function fpZone() {
   if (!P || P.dead || P.car || P.boat || P.swim || ARR.on || (state !== 'play' && state !== 'shop' && state !== 'chat' && state !== 'gift')) return null;
-  if (P.inside) { const rm = curRoom(); return rm && !rm.dun && rm.h && (rm.h.mine || friendOf(rm.h)) ? { k: 'r', rm, key: 'r' + (rm.ck || rm.i) } : null; }
+  if (P.inside) { const rm = curRoom(); return rm && !rm.dun && rm.h && (rm.h.mine || friendOf(rm.h) || (FP.city && G3.want && rm.h.hall)) ? { k: 'r', rm, key: 'r' + (rm.ck || rm.i) } : null; }
   for (const g of fpGardens()) if (P.x > g.x0 + 1 && P.x < g.x1 - 1 && P.y > g.y0 && P.y < g.y1 - 4) return { k: 'g', g, key: 'g' + g.h.x + '_' + g.h.y };
+  if (FP.city && G3.want && !P.roll) return { k: 'c', key: 'c' }; // l'hai scelta tu: prima persona per tutta la città
   return null;
 }
 // ogni fotogramma, prima del movimento: accende o spegne la prima persona
@@ -17035,7 +17045,7 @@ function fpHands(g, RW, RH, hz) {
 }
 // ── disegno: un raggio per ogni colonna dello schermo ──
 function fpRender() {
-  const z = FP.zone; if (!z) return false;
+  const z = FP.zone; if (!z || z.k === 'c') return false;
   const t0 = performance.now();
   if (FP.key !== z.key || (z.k === 'r' && t0 - FP.bt > 600)) {
     const sig = z.k === 'r' ? fpRoomSig(z.rm) : '';
@@ -18414,7 +18424,7 @@ function g3Unproject(cx, cy, zp) {
 }
 // ── giorno, tramonto, notte: sole, cielo, luci ──
 function g3Lights(room) {
-  const dk = darkness(), k = clamp(dk / .82, 0, 1), p = phase(), S = G3.scene;
+  const nv = nvTick(), dk = darkness(), k = clamp(dk / .82, 0, 1) * (nv ? .08 : 1), p = phase(), S = G3.scene; // col visore notturno la notte si vede chiara
   const t = (p + .07) / .76, sunUp = t > 0 && t < 1, el = sunUp ? Math.sin(Math.PI * t) : 0;
   const dusk = clamp(1 - Math.abs(p - .66) / .07, 0, 1) + clamp(1 - Math.abs(p - .965) / .05, 0, 1) * .6;
   const [tx, ty, tz] = (!room && G3.SC) || G3.T, sd = room ? [-.28, .42, 1] : sunUp ? [Math.cos(Math.PI * t), .55, .32 + el * 1.1] : [-.4, .5, .9];
@@ -18425,7 +18435,7 @@ function g3Lights(room) {
   G3.sun.color.copy(sunC); G3.sun.intensity = (room ? .4 : .95) * G3_LK * (1 - k * .82) * (sunUp || k > .5 ? 1 : .5);
   G3.hemi.color.copy(new THREE.Color(0xd4e8ff).lerp(new THREE.Color(0x3a4a7a), k));
   G3.hemi.groundColor.copy(new THREE.Color(0x7a6a52).lerp(new THREE.Color(0x14141c), k));
-  G3.hemi.intensity = (room ? .74 : .62) * G3_LK * (1 - k * .55);
+  G3.hemi.intensity = (room ? .74 : .62) * G3_LK * (1 - k * .55) * (nv ? 1.25 : 1);
   const sky = new THREE.Color(0x9ccbef).lerp(new THREE.Color(0xf0a070), dusk * .55).lerp(new THREE.Color(0x0a1024), k);
   if (bloodMoon() && !room) sky.lerp(new THREE.Color(0x3a0610), k);
   S.background = room ? new THREE.Color(0x120c0a) : sky;
@@ -25759,7 +25769,7 @@ function g3PutSign(h) {
 }
 function g3SyncPlayers() {
   P._iz = G3.inR ? 0 : isoZ(P, P.x, P.y, G3.dt);
-  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: P.skin || LOOK_DEF, jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
+  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: nvLook(P.skin || LOOK_DEF), jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
   if (NET.role) for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
@@ -26052,7 +26062,7 @@ function setApply() {
   G3.qmax = q[0]; G3.noSh = !q[1];
   if (G3.pr && G3.pr > q[0]) G3.pr = q[0];
   G3.cz = clamp(+SET.cz || 1, .7, 1.6); G3.sens = clamp(+SET.sens || 1, .4, 2);
-  FP.want = SET.fp !== false; G3.cock = !!SET.cock;
+  FP.want = SET.fp !== false; FP.city = !!SET.fpc; G3.cock = !!SET.cock;
 }
 function setVolUI() {
   const r = $('volR'), v = $('volV'), b = $('soundBtn'), on = AU.on && AU.vol > 0;
@@ -26062,11 +26072,12 @@ function setVolUI() {
 }
 function setRender() {
   // quello che si cambia anche coi tasti (O, rotella, visuale in macchina) lo rileggo da lì
-  SET.fp = FP.want !== false; SET.cock = !!G3.cock; SET.cz = Math.round((G3.cz || 1) * 100) / 100;
+  SET.fp = FP.want !== false; SET.fpc = !!FP.city; SET.cock = !!G3.cock; SET.cz = Math.round((G3.cz || 1) * 100) / 100;
   setVolUI();
   for (const b of document.querySelectorAll('#qSeg [data-q]')) b.classList.toggle('on', +b.dataset.q === SET.q);
   $('qInfo').textContent = (SET_Q[SET.q] || SET_Q[2])[2];
   $('fpTog').textContent = SET.fp ? 'Sì' : 'No'; $('fpTog').classList.toggle('off', !SET.fp);
+  $('fpcTog').textContent = SET.fpc ? 'Sì' : 'No'; $('fpcTog').classList.toggle('off', !SET.fpc);
   $('cockTog').textContent = SET.cock ? 'Da dentro' : 'Da fuori';
   $('camR').value = Math.round(SET.cz * 100); $('sensR').value = Math.round(SET.sens * 100);
   if (typeof g3ViewLbl === 'function') g3ViewLbl();
@@ -26123,6 +26134,7 @@ body.touch #keysBtn{display:none}
   on('volR', 'change', () => sfx('pickup'));
   on('qSeg', 'click', e => { const b = e.target.closest('[data-q]'); if (!b) return; SET.q = +b.dataset.q; setApply(); setSave(); setRender(); sfx('pickup'); });
   on('fpTog', 'click', () => { SET.fp = !(FP.want !== false); FP.want = SET.fp; setSave(); setRender(); sfx('pickup'); });
+  on('fpcTog', 'click', () => fpCityToggle());
   on('cockTog', 'click', () => { SET.cock = !G3.cock; G3.cock = SET.cock; setSave(); setRender(); sfx('pickup'); });
   on('camR', 'input', e => { SET.cz = +e.target.value / 100; G3.cz = clamp(SET.cz, .7, 1.6); setSave(); });
   on('sensR', 'input', e => { SET.sens = +e.target.value / 100; G3.sens = SET.sens; setSave(); });
@@ -26133,6 +26145,99 @@ body.touch #keysBtn{display:none}
   addEventListener('wheel', () => { if (state === 'play' && G3.on) { clearTimeout(wt); wt = setTimeout(() => { if (Math.abs((G3.cz || 1) - SET.cz) > .01) { SET.cz = Math.round(G3.cz * 100) / 100; setSave(); } }, 600); } }, { passive: true });
   setVolUI();
 }
+
+// la prima persona anche in città (la scegli tu: tasto O per strada, o qui nelle impostazioni)
+function fpCityToggle() {
+  FP.city = !FP.city; SET.fpc = FP.city; if (FP.city) { FP.want = true; SET.fp = true; }
+  setSave(); if ($('fpcTog')) setRender(); sfx('pickup');
+  toast(FP.city ? (G3.want ? 'PRIMA PERSONA IN CITTÀ 👀 accesa: vedi con gli occhi del personaggio' : 'Prima persona in città accesa: funziona con la visuale 3D vera (tasto V)') : 'Prima persona in città: spenta (torni a vedere il personaggio da dietro)');
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Il suono di ogni arma: ognuna ha il suo sparo (botto, schiocco, colpo basso,
+//  eco che si allontana) e i suoi rumori di ferro (pompa, otturatore, tamburo).
+//  Tutto fatto col sintetizzatore del gioco: nessun file audio.
+// ════════════════════════════════════════════════════════════════════════════
+// [botto: durata, volume, da Hz, a Hz] [schiocco: durata, volume, Hz] [basso: da Hz, a Hz, durata, volume] [eco: durata, volume, Hz] ferro
+const GUN_SND = {
+  pistola:            { b: [.11, .6, 3200, 500], c: [.03, .35, 5200], t: [210, 60, .09, .22], e: [.28, .1, 900], m: 'slide' },
+  pistola_auto:       { b: [.07, .5, 3800, 700], c: [.02, .3, 6000], t: [260, 90, .05, .14], e: [.16, .06, 1100] },
+  pistola_silenziata: { sil: 1 },
+  pistolone:          { b: [.2, .85, 2400, 260], c: [.04, .45, 4200], t: [150, 38, .2, .42], e: [.55, .16, 600], m: 'slide' },
+  revolver:           { b: [.17, .8, 2700, 320], c: [.035, .5, 4800], t: [170, 45, .16, .36], e: [.5, .15, 700], m: 'cyl' },
+  mitraglietta:       { b: [.05, .42, 4200, 900], c: [.018, .3, 6500], t: [320, 130, .035, .1], e: [.1, .05, 1400] },
+  mitra:              { b: [.065, .48, 3400, 700], c: [.02, .3, 5600], t: [270, 100, .045, .12], e: [.13, .06, 1100] },
+  mitra_tamburo:      { b: [.07, .5, 2900, 600], c: [.02, .28, 5000], t: [230, 85, .05, .15], e: [.13, .06, 900], m: 'rattle' },
+  fucile:             { b: [.3, .85, 2000, 200], c: [.05, .4, 3600], t: [120, 38, .26, .42], e: [.7, .18, 520], m: 'pump' },
+  pompa_carica:       { b: [.34, .95, 1700, 160], c: [.05, .42, 3200], t: [105, 32, .3, .5], e: [.8, .2, 460], m: 'pump' },
+  fucile_tattico:     { b: [.22, .8, 2300, 260], c: [.04, .42, 4000], t: [135, 45, .18, .38], e: [.45, .14, 620], m: 'auto' },
+  carabina:           { b: [.1, .6, 3000, 520], c: [.03, .42, 5400], t: [200, 70, .08, .2], e: [.3, .1, 900] },
+  fucile_caccia:      { b: [.26, .9, 2300, 220], c: [.05, .6, 4600], t: [130, 36, .24, .42], e: [1.1, .2, 560], m: 'bolt' },
+  fucile_mirino:      { b: [.12, .65, 2800, 420], c: [.03, .46, 5200], t: [180, 60, .1, .24], e: [.4, .12, 800] },
+  assalto:            { b: [.09, .62, 3100, 520], c: [.028, .45, 5600], t: [205, 72, .07, .2], e: [.26, .1, 950] },
+  assalto_pesante:    { b: [.12, .72, 2400, 380], c: [.03, .48, 4600], t: [160, 52, .1, .28], e: [.34, .12, 760] },
+  mitragliatrice:     { b: [.11, .7, 2200, 340], c: [.03, .44, 4200], t: [150, 50, .09, .28], e: [.3, .11, 700], m: 'link' },
+  fucile_precisione:  { b: [.3, .95, 2600, 200], c: [.05, .7, 5200], t: [125, 32, .3, .46], e: [1.4, .22, 600], m: 'bolt' },
+  cecchino_pesante:   { b: [.42, 1, 1900, 130], c: [.06, .75, 4400], t: [95, 26, .42, .6], e: [1.8, .26, 460], m: 'bolt' },
+  minigun:            { b: [.045, .45, 3000, 800], c: [.015, .3, 5200], t: [240, 110, .035, .12], e: [.08, .05, 1000], m: 'whir' },
+  lanciagranate:      { thump: 1 },
+  lanciarazzi:        { rocket: 1 },
+};
+const GUN_GAP = { pistola_auto: .05, mitraglietta: .045, mitra: .05, mitra_tamburo: .04, carabina: .06, fucile_mirino: .08, assalto: .06, assalto_pesante: .07, mitragliatrice: .05, minigun: .03, fucile_tattico: .15 };
+// i rumori di ferro dopo lo sparo
+const GUN_MECH = {
+  slide: () => { noiseHit(.025, .12, 'highpass', 3800, .05); tone('square', 1700, 1200, .02, .025, .055); },
+  cyl: () => { tone('square', 1300, 1300, .018, .04, .2); tone('square', 1800, 1800, .02, .035, .26); },
+  pump: () => { noiseHit(.07, .3, 'bandpass', 1300, .3, 3); tone('square', 420, 300, .04, .06, .3); noiseHit(.06, .32, 'bandpass', 1800, .46, 3); tone('square', 620, 480, .035, .06, .46); },
+  auto: () => { noiseHit(.03, .16, 'bandpass', 2200, .09, 3); },
+  bolt: () => { noiseHit(.05, .2, 'bandpass', 2400, .42, 4); tone('square', 900, 700, .03, .04, .44); noiseHit(.05, .22, 'bandpass', 1900, .62, 4); tone('triangle', 2600, 2100, .12, .03, .7); },
+  rattle: () => noiseHit(.03, .08, 'bandpass', 2800, .03, 5),
+  link: () => { noiseHit(.025, .1, 'highpass', 4500, .04); tone('triangle', 3200, 2600, .05, .02, .05); },
+  whir: () => tone('sawtooth', 420, 440, .06, .035),
+};
+function gunShotSnd(k) {
+  const S = GUN_SND[k]; if (!S) return false;
+  let sil = !!S.sil; try { if (gmods(k).sil === 1) sil = true; } catch (err) { /* nessun pezzo */ }
+  if (S.thump) { // lanciagranate: un "tump" sordo
+    tone('sine', 190, 55, .22, .55); noiseHit(.14, .5, 'lowpass', 900, 0, 1, 200); noiseHit(.05, .2, 'bandpass', 1800, .16, 3); return true;
+  }
+  if (S.rocket) { // lanciarazzi: botto e soffio del razzo che parte
+    noiseHit(.2, .8, 'lowpass', 1500, 0, 1, 200); tone('sine', 140, 40, .25, .45);
+    noiseHit(1.1, .4, 'bandpass', 900, .05, .7, 2600); noiseHit(.9, .25, 'highpass', 2500, .1); return true;
+  }
+  if (sil) { // col silenziatore: un soffio corto e il ferro che si muove
+    const big = S.b && S.b[0] > .15;
+    noiseHit(big ? .09 : .06, big ? .3 : .22, 'bandpass', big ? 1400 : 1900, 0, 1.2, 600); tone('sine', big ? 260 : 380, 120, .05, .08);
+    noiseHit(.03, .1, 'highpass', 4200, .04); tone('square', 1500, 1100, .02, .02, .05); return true;
+  }
+  const r = .94 + Math.random() * .12, [bd, bv, bf, bf1] = S.b, [cd, cv2, cf] = S.c, [t0, t1, td, tv] = S.t, [ed, ev, ef] = S.e;
+  noiseHit(bd, bv, 'lowpass', bf * r, 0, 1, bf1);          // il botto
+  noiseHit(cd, cv2, 'highpass', cf * r);                    // lo schiocco
+  tone('sine', t0 * r, t1, td, tv);                         // il colpo basso
+  tone('square', t0 * 1.6 * r, t1 * 1.4, td * .5, tv * .25);
+  if (!P.inside) noiseHit(ed, ev, 'lowpass', ef, bd * .5, .7, ef * .35); // l'eco tra i palazzi
+  else noiseHit(ed * .35, ev * 1.3, 'bandpass', ef * 1.6, .03, 1.5);     // al chiuso: rimbomba corto
+  if (S.m && GUN_MECH[S.m]) GUN_MECH[S.m]();
+  return true;
+}
+for (const k of Object.keys(GUN_SND)) { SOUNDS[k] = () => gunShotSnd(k); if (GUN_GAP[k]) SND_GAP[k] = GUN_GAP[k]; else if (k !== 'mitra') SND_GAP[k] = .05; }
+
+// ── il casco con visore notturno: si mette e si toglie dalla barra; di notte tutto chiaro e verde ──
+function nvToggle() {
+  P.nv = P.nv ? 0 : 1; sfx(P.nv ? 'beep' : 'armor'); hudDirty = true; nvTick();
+  toast(P.nv ? 'VISORE NOTTURNO 🟢 acceso: di notte vedi tutto. Usalo di nuovo per alzarlo' : 'Hai alzato il visore notturno (il casco resta nello zaino)');
+}
+// ogni fotogramma: il verde sullo schermo c'è solo se ce l'hai acceso (e hai ancora il casco)
+function nvTick() {
+  if (P && P.nv && !(inv.casco_nv > 0) && !P.creative) P.nv = 0;
+  const on = !!(P && P.nv && !P.dead && state !== 'menu');
+  if (document.body.classList.contains('nv') !== on) document.body.classList.toggle('nv', on);
+  return on;
+}
+// addosso si vede: il casco tattico con gli occhiali
+const nvLook = L => P && P.nv && typeof L === 'string' && L.length > 8 && L[0] === 'L' ? L.slice(0, 7) + '7' + L.slice(8) : L;
+WEB.push(['visore', 'Casco con visore notturno', 'casco visore notturno notte buio verde armeria vedere',
+  `<p>All'<b>Armeria</b> (reparto Armature) c'è il <b>casco con visore notturno</b>: costa 8.000 monete.</p><ul><li>Sceglilo nella barra in basso e premi <b>E</b> (o il pulsante): il visore si accende.</li><li>Di notte vedi tutto chiaro e verde, come i soldati.</li><li>Usalo di nuovo per alzare il visore. Il casco resta tuo.</li></ul>`]);
 
 // ═════════════════════════════════════════════════════════════════
 //  GPS: tocchi un punto (o un segno) sulla mappa e una linea viola ti porta lì per le strade.

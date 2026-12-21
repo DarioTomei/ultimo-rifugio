@@ -421,7 +421,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <button class="tb" id="btnA">Colpisci</button>
   <button class="tb" id="btnRun" aria-label="Scatta">🏃</button>
   <button class="tb" id="btnWheel" aria-label="Ruota delle armi">🔫</button>
-  <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button><button class="dv air" id="dvUp" aria-label="Sali">▲<small>SALI</small></button><button class="dv air" id="dvDn" aria-label="Scendi">▼<small>GIÙ</small></button></div>
+  <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button><button class="dv" id="dvHorn" aria-label="Clacson">📯</button><button class="dv air" id="dvUp" aria-label="Sali">▲<small>SALI</small></button><button class="dv air" id="dvDn" aria-label="Scendi">▼<small>GIÙ</small></button></div>
 </div>
 
 <div id="craft" class="modal panel hidden" role="dialog" aria-label="Crea">
@@ -496,7 +496,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -3917,7 +3917,7 @@ function update(dt) {
   else g3AimTick();
   updateSwim(dt);
   updateCar(dt);
-  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); shopCircleTick();
+  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
   updateMons(dt);
   exploreTick();
   if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); else aptDoorTick(); }
@@ -9243,13 +9243,13 @@ function enterCar(e) {
   if (e.sale) { openBuyCar(e); return; }
   if (isAir(e.m)) {
     P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), z: 0, v: 0, rpm: 0 }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
-    removeEnt(e); sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true;
+    removeEnt(e); sfx('door'); setTimeout(() => sfx('carstart'), 150); hudDirty = true;
     toast(e.m === 'heli' ? 'Elicottero Libellula 🚁 SALI (▲ / Shift) per alzarti, GAS per andare avanti, ◀ ▶ per girare' : 'Aereo Rondine ✈️ GAS per correre sulla pista, poi SALI (▲ / Shift) per decollare');
     return;
   }
   if (e.m && !P.drove2) { P.drove2 = 1; setTimeout(() => toast(`${carName(e.m)}: ${CAR_MODELS[e.m].d} Parcheggiala in un garage per tenerla al sicuro`), 600); }
   P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), stolen: e.stolen, pol: e.pol, trunk: e.trunk }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
-  removeEnt(e); sfx('door'); setTimeout(() => sfx('engine'), 200);
+  removeEnt(e); sfx('door'); setTimeout(() => sfx('carstart'), 150);
   if (!P.drove) { P.drove = 1; toast('Sei in macchina! Sulle strade vai velocissimo. Premi Scendi per uscire'); }
   hudDirty = true;
 }
@@ -9266,7 +9266,6 @@ function exitCar() {
 let engT = 0;
 function updateCar(dt) {
   if (!P.car) return;
-  if (P.moving && (engT -= dt) <= 0) { engT = .3 - .16 * Math.min(1, Math.abs(P.car.v || 0) / 220); sfx('engine'); }
   if (!P.moving) return;
   for (const z of ents) {
     if (z.t !== 'zombie' || z.inside || (z.carT || 0) > time) continue;
@@ -9739,7 +9738,7 @@ function takeCar(g) {
   if (!garageOk(g)) return;
   if (!g.car) { toast('Il garage è vuoto: arriva con una macchina per parcheggiarla'); return; }
   P.car = { c: g.car.c, m: g.car.m, stolen: g.car.stolen, pol: g.car.pol, trunk: g.car.trunk }; g.car = null; P.x = g.x; P.y = g.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .5; P.fish = null;
-  sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true; toast(`Sei sulla tua ${carName(P.car.m)}!`);
+  sfx('door'); setTimeout(() => sfx('carstart'), 150); hudDirty = true; toast(`Sei sulla tua ${carName(P.car.m)}!`);
 }
 // comprare una macchina al concessionario
 function openBuyCar(e) {
@@ -9899,7 +9898,7 @@ function trafficHit(x, y, r) { for (const c of TRAFFIC) if (Math.abs(x - c.x) < 
 function trafficNear() { if (P.car || P.inside) return null; let best = null, bd = 22; for (const c of TRAFFIC) { const d = Math.hypot(c.x - P.x, c.y - P.y); if (d < bd) { bd = d; best = c; } } return best; }
 function stealCar(c) {
   c.gone = time + 120; P.car = { c: c.c, m: c.m, ang: c.ang, stolen: 1 }; addRep(-3); P.x = c.x; P.y = c.y; P.dir = c.dir; P.fish = null; P.cd = .5;
-  sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true;
+  sfx('door'); setTimeout(() => sfx('carstart'), 150); hudDirty = true;
   emit(c.x, c.y - 8, ['#ffffff', '#dcdee4'], 8, 30);
   toast(c.m ? `Hai preso una ${carName(c.m)}! L'autista è scappato via` : 'Hai preso la macchina! L\'autista è scappato via');
   if (rnd() < .5) setTimeout(() => { if (P.car && !P.dead) setWanted(1, 'Qualcuno ha chiamato la polizia! ★ Seminala o vai in carrozzeria'); }, 1500);
@@ -10818,6 +10817,10 @@ WEB.push(['bagagliaio', 'Il bagagliaio delle macchine', 'bagagliaio baule macchi
     `<p>Ogni macchina ha un <b>bagagliaio</b> con <b>10 posti</b>. Scendi, avvicinati alla macchina e premi <b>🧳 Bagagliaio</b> (al computer anche il tasto <b>B</b>).</p><ul><li>Tocca un oggetto del tuo <b>zaino</b> per metterlo nel bagagliaio, tocca un oggetto del <b>bagagliaio</b> per riprenderlo. Con «Sposta: tutti» li sposti tutti insieme.</li><li>Le cose restano nella macchina anche quando la <b>parcheggi in garage</b> o la fai arrivare col telefono.</li><li>Se vendi la macchina, le cose del bagagliaio tornano a te.</li><li>Lo <b>zaino</b> adesso ha <b>24 posti</b>.</li></ul>`]);
 WEB.push(['impostazioni', 'Le impostazioni (la rotellina ⚙️)', 'impostazioni rotellina ingranaggio menu pausa salvare salva esci uscire volume suoni audio visuale grafica qualità schermo intero distanza velocità prima persona',
     `<p>In alto a destra c'è la <b>rotellina ⚙️</b> (al computer anche il tasto <b>P</b> o <b>Esc</b>). Da lì puoi:</p><ul><li><b>Salvare</b> la partita quando vuoi, oppure <b>salvare e uscire</b> al menu.</li><li>Cambiare il <b>volume</b> col cursore (🔊 per togliere o rimettere i suoni).</li><li>Scegliere la <b>grafica</b>: Alta (più bella), Media o Bassa (più veloce sui telefoni vecchi).</li><li>Cambiare la <b>visuale</b>: 3D vera o disegnata, prima persona a casa, in macchina da fuori o da dentro, la <b>distanza</b> della telecamera e la <b>velocità</b> con cui gira.</li></ul>`]);
+WEB.push(['gps', 'Il GPS: farsi guidare per la strada', 'gps navigatore mappa strada percorso arrivare andare guidare punto destinazione linea viola indicazioni minimappa',
+    `<p>Apri la <b>mappa</b> (tocca la minimappa in alto a destra, o il tasto <b>N</b>) e <b>tocca un punto</b> o un <b>segno</b> (negozi, banca, casa tua…). Il GPS trova la strada più veloce <b>lungo le vie</b>.</p><ul><li>Per terra compare una <b>linea viola con le frecce</b>: seguila. All'arrivo c'è una <b>colonna di luce</b>.</li><li>La linea c'è anche sulla <b>minimappa</b> e sulla mappa grande.</li><li>In basso il GPS ti dice <b>dove girare</b> («Tra 40 m gira a destra») e quanta strada manca.</li><li>Se sbagli strada <b>ricalcola</b> da solo. Per toglierlo premi <b>✕</b>.</li></ul>`]);
+WEB.push(['suoni', 'I suoni delle macchine e il clacson', 'suoni rumore motore macchina clacson trombetta suonare gomme frenata elicottero aereo traffico volume',
+    `<p>Le macchine hanno il <b>rumore del motore</b> che sale quando acceleri e cambia marcia; le supercar suonano più acute. In curva forte o in frenata le <b>gomme stridono</b>.</p><ul><li><b>Clacson</b>: tasto <b>H</b> al computer, pulsante <b>📯</b> sul telefono.</li><li>L'<b>elicottero</b> fa il rumore delle pale e l'<b>aereo</b> quello dell'elica.</li><li>Vicino alle strade senti il <b>traffico</b>.</li><li>Il volume si cambia nelle <b>Impostazioni ⚙️</b>.</li></ul>`]);
 function webSearch(q) {
   const words = q.toLowerCase().split(/[^a-z0-9àèéìòù]+/).filter(w => w.length > 1 && !STOP.has(w));
   if (!words.length) return WEB.slice(0, 4);
@@ -11627,6 +11630,7 @@ function openWorldMap() {
   lab.style.width = W + 'px'; lab.style.height = H + 'px';
   const cnt = {}; for (const p of pins) cnt[p.c[0]] = (cnt[p.c[0]] || 0) + 1;
   $('wmapLeg').innerHTML = `<b class="wlt">Tocca per nascondere</b>` + MAP_CAT.filter(c => cnt[c[0]]).map(c => `<button class="wleg${hid.has(c[0]) ? ' off' : ''}" data-mc="${c[0]}"><i>${c[1]}</i>${c[2]} <small>${cnt[c[0]]}</small></button>`).join('');
+  gpsWmap(g, lab);
   $('wmapBody').classList.toggle('side', side); $('wmapLeg').style.maxHeight = side ? H + 'px' : '';
   box.querySelector('.card').style.width = (W + 28 + (side ? 196 : 0)) + 'px';
   $('wmapInfo').textContent = C1M && NOMON ? `Sei a ${placeName(ox, oy)}` : C1M ? `Sei a ${placeName(ox, oy)} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length}` : isEarth() ? `Città: ${vis.length} su ${CITIES.length} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length} · Castelli: ${castleList().filter(c => c.found).length} su ${castleList().length}` : `Castelli trovati: ${castleList().filter(c => c.found).length} su ${castleList().length}`;
@@ -12155,6 +12159,7 @@ function drawMini() {
   if (sn !== null) for (let cy = Math.floor(my / 8); cy < Math.min(NY, (my + (big ? WIN : MH)) / 8 + 1); cy++) for (let cx = Math.floor(mx / 8); cx < Math.min(N, (mx + (big ? WIN : MW)) / 8 + 1); cx++) if (sn[cy * N + cx] !== '1') px(m, cx * 8, cy * 8, '#14202c', 8, 8);
   m.globalAlpha = 1;
   if (NET.role) netMini(m);
+  gpsMini(m, mx, my, big ? WIN : MW);
   const x = Math.round(pox / TS), y = Math.round(poy / TS);
   px(m, x - 1, y - 1, '#1a110a', 4, 4); px(m, x, y, '#ffe27a', 2, 2);
   m.restore();
@@ -12183,6 +12188,7 @@ addEventListener('keydown', e => {
     else if (k === 'r') startReload();
     else if (k === 'e' || k === 'k') useItem();
     else if (k === 'c') openCraft('inv');
+    else if (k === 'h' && P.car && !isAir(P.car.m)) honk();
     else if (k === 'h') $('keysHelp').classList.toggle('hidden');
     else if (k === 'i') openCraft('inv');
     else if (k === 'n') openWorldMap();
@@ -23707,7 +23713,7 @@ function flyAir(dt, off) {
   P.dir = dirOfAngle(isoView() ? scrAng(C.ang) : C.ang); P.fx = ca; P.fy = sa;
   if (P.moving) P.anim += dt * 9;
   // il rumore del motore
-  if ((C.snd = (C.snd || 0) - dt) <= 0) { C.snd = heli ? .14 : .2 - .1 * Math.min(1, Math.abs(v) / A.vmax); sfx('engine'); }
+  // il rumore delle pale e dell'elica: vedi g3_snd.js
   const fl = z > 0 || Math.abs(v) > 2;
   if (document.body.classList.contains('flying') !== true) document.body.classList.add('flying');
   return fl;
@@ -24953,7 +24959,7 @@ function g3Render() {
   g3Lights(room);
   g3Sky(room, cam);
   // disegna (e misura quanto ci mette: se va piano, meno pixel)
-  G3.R.render(G3.scene, cam);
+  gpsG3(); G3.R.render(G3.scene, cam);
   if (fp && typeof vm3Render === 'function') vm3Render(cam); // le mani e la cosa in mano, sopra a tutto
   G3.vp = (G3.vpM || (G3.vpM = new THREE.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   G3.vpe = G3.vp.elements; G3.vpw = true; G3.cam3 = cam;
@@ -25219,6 +25225,386 @@ body.touch #keysBtn{display:none}
   setVolUI();
 }
 
+// ═════════════════════════════════════════════════════════════════
+//  GPS: tocchi un punto (o un segno) sulla mappa e una linea viola ti porta lì per le strade.
+//  La linea è per terra (3D), sulla minimappa e sulla mappa grande; in basso le indicazioni.
+//  Se sbagli strada ricalcola da solo.
+// ═════════════════════════════════════════════════════════════════
+const GPS = { on: false, x: 0, y: 0, n: '', pts: null, cum: null, S: null, cumS: null, tot: 0, k: 0, along: 0, off: 0, rt: 0, t: 0, ver: 0, P: null, el: null, turnJ: -1, g3: null };
+const GPS_COL = '#c04cff';
+let GPS_EDGE = null, GPS_EKEY = '';
+function gpsEdge() { // quanto sei lontano dal bordo della strada (per stare in mezzo)
+  const key = MW + 'x' + MH + ':' + seed + ':' + tiles.length;
+  if (GPS_EDGE && GPS_EKEY === key) return GPS_EDGE;
+  const N = MW * MH, d = new Uint8Array(N);
+  for (let i = 0; i < N; i++) d[i] = tiles[i] === PATH ? 9 : 0;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { const i = y * MW + x; if (!d[i]) continue; let v = d[i]; if (x > 0) v = Math.min(v, d[i - 1] + 1); if (y > 0) v = Math.min(v, d[i - MW] + 1); d[i] = v; }
+  for (let y = MH - 1; y >= 0; y--) for (let x = MW - 1; x >= 0; x--) { const i = y * MW + x; if (!d[i]) continue; let v = d[i]; if (x < MW - 1) v = Math.min(v, d[i + 1] + 1); if (y < MH - 1) v = Math.min(v, d[i + MW] + 1); d[i] = v; }
+  GPS_EDGE = d; GPS_EKEY = key; return d;
+}
+function gpsCost(i, roadOnly) {
+  const t = tiles[i];
+  if (t === PATH) { const e = GPS_EDGE[i]; return (ROADS && ROADS.av[i] > 0 ? 1 : 1.2) + (3 - Math.min(3, e)) * .35; }
+  if (roadOnly) return Infinity;
+  if (t === WATER) return Infinity;
+  return t === PLAZA ? 3 : 9;
+}
+function gpsSnap(tx, ty, r = 26) { // la casella di strada più vicina
+  tx = clamp(Math.round(tx), 0, MW - 1); ty = clamp(Math.round(ty), 0, MH - 1);
+  let best = -1, bd = 1e9;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) {
+    const x = tx + dx, y = ty + dy; if (x < 0 || y < 0 || x >= MW || y >= MH) continue;
+    const d = dx * dx + dy * dy; if (d >= bd) continue;
+    if (tiles[y * MW + x] === PATH) { bd = d; best = y * MW + x; }
+  }
+  return best;
+}
+function gpsFind(s, g, roadOnly) { // A* sulle caselle (8 direzioni, senza tagliare gli angoli)
+  if (!ROADS) buildRoads(); gpsEdge();
+  const N = MW * MH, G = new Float32Array(N).fill(Infinity), came = new Int32Array(N).fill(-1), done = new Uint8Array(N);
+  const gx = g % MW, gy = (g / MW) | 0, H = i => { const dx = Math.abs(i % MW - gx), dy = Math.abs(((i / MW) | 0) - gy); return (dx + dy) + (1.4142 - 2) * Math.min(dx, dy); };
+  const hi = [], hf = [];
+  const push = (i, f) => { let n = hi.length; hi.push(i); hf.push(f); while (n) { const p = (n - 1) >> 1; if (hf[p] <= f) break; hi[n] = hi[p]; hf[n] = hf[p]; n = p; } hi[n] = i; hf[n] = f; };
+  const pop = () => { const top = hi[0], li = hi.pop(), lf = hf.pop(); if (hi.length) { let n = 0; const L = hi.length; for (;;) { let c = 2 * n + 1; if (c >= L) break; if (c + 1 < L && hf[c + 1] < hf[c]) c++; if (hf[c] >= lf) break; hi[n] = hi[c]; hf[n] = hf[c]; n = c; } hi[n] = li; hf[n] = lf; } return top; };
+  G[s] = 0; push(s, H(s));
+  let it = 0;
+  while (hi.length && it++ < 400000) {
+    const i = pop(); if (done[i]) continue; done[i] = 1;
+    if (i === g) break;
+    const x = i % MW, y = (i / MW) | 0;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue;
+      const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= MW || ny >= MH) continue;
+      const j = ny * MW + nx; if (done[j]) continue;
+      let c = gpsCost(j, roadOnly); if (c === Infinity) continue;
+      if (dx && dy) { if (gpsCost(y * MW + nx, roadOnly) === Infinity || gpsCost(ny * MW + x, roadOnly) === Infinity) continue; c *= 1.4142; }
+      const ng = G[i] + c; if (ng >= G[j]) continue;
+      G[j] = ng; came[j] = i; push(j, ng + H(j));
+    }
+  }
+  if (!done[g]) return null;
+  const out = []; for (let i = g; i >= 0; i = came[i]) { out.push(i); if (i === s) break; }
+  return out.reverse();
+}
+function gpsRDP(pts, eps) { // toglie i punti in più lasciando le curve
+  if (pts.length < 3) return pts.slice();
+  const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
+  const st = [[0, pts.length - 1]];
+  while (st.length) {
+    const [a, b] = st.pop(); const [ax, ay] = pts[a], [bx, by] = pts[b], L = Math.hypot(bx - ax, by - ay) || 1;
+    let md = 0, mi = -1;
+    for (let i = a + 1; i < b; i++) { const d = Math.abs((bx - ax) * (ay - pts[i][1]) - (ax - pts[i][0]) * (by - ay)) / L; if (d > md) { md = d; mi = i; } }
+    if (md > eps && mi > 0) { keep[mi] = 1; st.push([a, mi], [mi, b]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+const gpsCum = pts => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
+function gpsRoute() {
+  GPS.rt = performance.now();
+  const [ox, oy] = typeof outPos === 'function' ? outPos() : [P.x, P.y];
+  const s = gpsSnap(ox / TS, oy / TS), g = gpsSnap(GPS.x / TS, GPS.y / TS);
+  let path = s >= 0 && g >= 0 ? (s === g ? [s] : gpsFind(s, g, true) || gpsFind(s, g, false)) : null;
+  if (!path) { // niente strade: una linea dritta
+    GPS.S = [[ox, oy], [GPS.x, GPS.y]];
+  } else {
+    let pts = path.map(i => [(i % MW + .5) * TS, (((i / MW) | 0) + .5) * TS]);
+    pts = gpsRDP(pts, TS * .45);
+    if (Math.hypot(pts[pts.length - 1][0] - GPS.x, pts[pts.length - 1][1] - GPS.y) > TS * .8) pts.push([GPS.x, GPS.y]);
+    GPS.S = pts;
+  }
+  GPS.cumS = gpsCum(GPS.S); GPS.tot = GPS.cumS[GPS.cumS.length - 1];
+  // la linea per terra: angoli un po' arrotondati
+  const sm = [GPS.S[0]];
+  for (let i = 1; i < GPS.S.length - 1; i++) {
+    const [px0, py0] = GPS.S[i - 1], [x, y] = GPS.S[i], [nx, ny] = GPS.S[i + 1];
+    const la = Math.hypot(x - px0, y - py0) || 1, lb = Math.hypot(nx - x, ny - y) || 1, ca = Math.min(10, la * .3), cb = Math.min(10, lb * .3);
+    sm.push([x - (x - px0) / la * ca, y - (y - py0) / la * ca], [x + (nx - x) / lb * cb, y + (ny - y) / lb * cb]);
+  }
+  if (GPS.S.length > 1) sm.push(GPS.S[GPS.S.length - 1]);
+  GPS.pts = sm; GPS.cum = gpsCum(sm); GPS.k = 0; GPS.off = 0; GPS.ver++; GPS.turnJ = -1;
+}
+function gpsSet(x, y, n) {
+  GPS.on = true; GPS.x = Math.round(x); GPS.y = Math.round(y); GPS.n = n || placeName(x, y);
+  P.gps = { x: GPS.x, y: GPS.y, n: GPS.n }; GPS.P = P;
+  gpsRoute(); gpsProgress(); sfx('clink'); hudDirty = true;
+}
+function gpsOff(quiet) {
+  GPS.on = false; GPS.pts = GPS.S = null; if (P) delete P.gps; GPS.ver++;
+  if (GPS.el) GPS.el.classList.add('hidden');
+  if (!quiet) sfx('clink');
+}
+const gpsM = u => { const m = u / (typeof AIR_M !== 'undefined' ? AIR_M : 7.3); return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : Math.max(10, Math.round(m / 10) * 10) + ' m'; };
+function gpsProgress() {
+  const pts = GPS.pts; if (!pts || pts.length < 2) return;
+  const [ox, oy] = typeof outPos === 'function' ? outPos() : [P.x, P.y];
+  let bk = GPS.k, bd = 1e12, bt = 0;
+  for (let i = Math.max(0, GPS.k - 4); i < Math.min(pts.length - 1, GPS.k + 80); i++) {
+    const [ax, ay] = pts[i], [bx, by] = pts[i + 1], dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
+    const t = clamp(((ox - ax) * dx + (oy - ay) * dy) / L2, 0, 1), qx = ax + dx * t - ox, qy = ay + dy * t - oy, d = qx * qx + qy * qy;
+    if (d < bd) { bd = d; bk = i; bt = t; }
+  }
+  GPS.k = bk; GPS.dist = Math.sqrt(bd);
+  GPS.along = GPS.cum[bk] + bt * (GPS.cum[bk + 1] - GPS.cum[bk]);
+  // a che punto sei sulla linea semplice (per le curve)
+  const fr = GPS.tot ? GPS.along / GPS.cum[GPS.cum.length - 1] : 0;
+  GPS.alongS = fr * GPS.tot;
+}
+function gpsTurn() { // la prossima curva
+  const S = GPS.S, c = GPS.cumS, a = GPS.alongS || 0;
+  for (let j = 1; j < S.length - 1; j++) {
+    if (c[j] < a + 6) continue;
+    const ax = S[j][0] - S[j - 1][0], ay = S[j][1] - S[j - 1][1], bx = S[j + 1][0] - S[j][0], by = S[j + 1][1] - S[j][1];
+    const la = Math.hypot(ax, ay) || 1, lb = Math.hypot(bx, by) || 1, cr = (ax * by - ay * bx) / la / lb, dt = (ax * bx + ay * by) / la / lb;
+    const ang = Math.atan2(cr, dt);
+    if (Math.abs(ang) < .55) continue;
+    return { j, d: c[j] - a, r: ang > 0, u: Math.abs(ang) > 2.6 };
+  }
+  return null;
+}
+function gpsUI() {
+  if (!GPS.el) {
+    const st = document.createElement('style');
+    st.textContent = `
+#gpsBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(66px + env(safe-area-inset-bottom));z-index:12;display:flex;align-items:center;gap:8px;padding:5px 6px 5px 8px;background:#1a1026e8;border:2px solid ${GPS_COL};border-radius:12px;color:#fff;box-shadow:0 3px 0 #0007;max-width:min(440px,60vw);pointer-events:auto}
+#gpsBar.hidden{display:none}
+#gpsBar .ga{font-size:28px;line-height:1;width:36px;text-align:center;color:#e8b8ff;flex:none}
+#gpsBar .gt{display:grid;min-width:0}#gpsBar .gt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#gpsBar .gt small{font-size:11.5px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#gpsBar button{flex:none;width:30px;height:30px;border-radius:8px;border:2px solid #000;background:#5a3a7a;color:#fff;font-weight:700;padding:0}
+body.driving #gpsBar{bottom:calc(126px + env(safe-area-inset-bottom))}
+body.cock #gpsBar{bottom:calc(14px + env(safe-area-inset-bottom))}
+@media (max-height:520px){#gpsBar{bottom:calc(50px + env(safe-area-inset-bottom));padding:3px 4px 3px 6px}#gpsBar .ga{font-size:22px;width:28px}#gpsBar .gt b{font-size:13px}body.driving #gpsBar{bottom:calc(104px + env(safe-area-inset-bottom));max-width:44vw}}
+.gpsBox{display:grid;gap:4px;background:#1a1026cc;border:2px solid ${GPS_COL};padding:6px;margin-bottom:6px;text-align:left}
+.gpsBox b{font-size:13px}.gpsBox small{font-size:11.5px;opacity:.85;line-height:1.3}
+.gpsBox .row{display:flex;gap:4px}.gpsBox button{flex:1;min-height:34px;font-size:13px}
+#wmapCv{cursor:crosshair}
+.wgps{position:absolute;transform:translate(-50%,-100%);font-size:20px;pointer-events:none;filter:drop-shadow(0 1px 0 #000)}
+`;
+    document.head.appendChild(st);
+    const el = document.createElement('div'); el.id = 'gpsBar'; el.className = 'hidden'; el.setAttribute('role', 'status');
+    el.innerHTML = '<span class="ga">⬆</span><span class="gt"><b></b><small></small></span><button aria-label="Togli il GPS">✕</button>';
+    el.querySelector('button').addEventListener('click', e => { e.stopPropagation(); gpsOff(); toast('GPS tolto'); });
+    document.body.appendChild(el); GPS.el = el;
+  }
+  return GPS.el;
+}
+function gpsTick(dt) {
+  if (GPS.P !== P) { GPS.P = P; GPS.on = !!(P && P.gps); GPS.pts = null; if (GPS.on) { GPS.x = P.gps.x; GPS.y = P.gps.y; GPS.n = P.gps.n; } }
+  const el = gpsUI();
+  const show = GPS.on && state === 'play' && !P.inside && !P.dead;
+  if (el.classList.contains('hidden') === show) el.classList.toggle('hidden', !show);
+  if (!GPS.on || P.inside) return;
+  if ((GPS.t -= dt) > 0) return; GPS.t = .25;
+  if (!GPS.pts) gpsRoute();
+  gpsProgress();
+  const [ox, oy] = typeof outPos === 'function' ? outPos() : [P.x, P.y];
+  const left = Math.hypot(GPS.x - ox, GPS.y - oy);
+  if (left < (P.car ? 44 : 30)) { const n = GPS.n; gpsOff(true); sfx('pickup'); toast(`🏁 Sei arrivato: ${n}!`); return; }
+  // strada sbagliata: ricalcola
+  if (GPS.dist > TS * 4.5) { GPS.off += .25; if (GPS.off >= 1 && performance.now() - GPS.rt > 1500) { gpsRoute(); gpsProgress(); } } else GPS.off = 0;
+  const rem = Math.max(left, GPS.tot - (GPS.alongS || 0)), tr = gpsTurn();
+  let arrow = '⬆', txt = 'Sempre dritto';
+  // stai andando al contrario?
+  const k = GPS.k, p = GPS.pts, hd = P.car ? (P.car.ang ?? 0) : Math.atan2(P.fy || 0, P.fx || 0);
+  const ra = p && p[k + 1] ? Math.atan2(p[k + 1][1] - p[k][1], p[k + 1][0] - p[k][0]) : hd;
+  const dif = Math.abs(((hd - ra) % (Math.PI * 2) + Math.PI * 3) % (Math.PI * 2) - Math.PI);
+  if (P.car && Math.abs(P.car.v || 0) > 15 && dif > 2.2) { arrow = '↩'; txt = 'Torna indietro'; }
+  else if (tr) {
+    if (tr.d < 260 || !tr.u) { arrow = tr.u ? '↩' : tr.r ? '↱' : '↰'; txt = `${tr.d < 25 ? 'Ora' : 'Tra ' + gpsM(tr.d)} ${tr.u ? 'torna indietro' : tr.r ? 'gira a destra' : 'gira a sinistra'}`; }
+    if (tr.d < 40 && GPS.turnJ !== tr.j) { GPS.turnJ = tr.j; sfx('gps'); }
+  }
+  el.querySelector('.ga').textContent = arrow;
+  const b = el.querySelector('b'), sm = el.querySelector('small');
+  if (b.textContent !== txt) b.textContent = txt;
+  const s2 = `📍 ${GPS.n} · ${gpsM(rem)}`; if (sm.textContent !== s2) sm.textContent = s2;
+}
+SOUNDS.gps = () => { tone('sine', 880, 880, .09, .08); tone('sine', 1320, 1320, .12, .07, .1); };
+// ── minimappa ──
+function gpsMini(m, mx, my, win) {
+  if (!GPS.on || !GPS.S) return;
+  const S = GPS.S;
+  m.save(); m.strokeStyle = '#1a0a26'; m.lineWidth = 3.4; m.lineJoin = m.lineCap = 'round';
+  const path = () => { m.beginPath(); const [ox, oy] = outPos(); m.moveTo(ox / TS, oy / TS); let st = false; for (let i = 0; i < S.length; i++) { if (!st && GPS.cumS[i] <= (GPS.alongS || 0)) continue; st = true; m.lineTo(S[i][0] / TS, S[i][1] / TS); } };
+  path(); m.stroke(); m.strokeStyle = GPS_COL; m.lineWidth = 2; path(); m.stroke();
+  // l'arrivo (se è fuori dalla minimappa resta sul bordo)
+  const dx = clamp(GPS.x / TS, mx + 2, mx + win - 3), dy = clamp(GPS.y / TS, my + 2, my + win - 3);
+  px(m, Math.round(dx) - 2, Math.round(dy) - 2, '#1a0a26', 5, 5); px(m, Math.round(dx) - 1, Math.round(dy) - 1, '#ffd23b', 3, 3);
+  m.restore();
+}
+// ── mappa grande ──
+function gpsWmap(g, lab) {
+  if (GPS.on && !GPS.S) gpsRoute();
+  if (GPS.on && GPS.S) {
+    g.save(); g.lineJoin = g.lineCap = 'round';
+    for (const [w, c] of [[3.2, '#1a0a26'], [1.8, GPS_COL]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); GPS.S.forEach(([x, y], i) => i ? g.lineTo(x / TS, y / TS) : g.moveTo(x / TS, y / TS)); g.stroke(); }
+    g.restore();
+    lab.insertAdjacentHTML('beforeend', `<span class="wgps" style="left:${GPS.x / TS / MW * 100}%;top:${GPS.y / TS / MH * 100}%">📍</span>`);
+  }
+  const box = GPS.on
+    ? `<div class="gpsBox"><b>📍 GPS: ${GPS.n}</b><small>${gpsM(GPS.tot)} di strada. Segui la linea viola!</small><div class="row"><button class="mk" data-gps="go">✔ Vai!</button><button class="mk alt" data-gps="off">✕ Togli</button></div></div>`
+    : `<div class="gpsBox"><b>📍 GPS</b><small>Tocca un punto o un segno della mappa: ti faccio vedere la strada per arrivarci.</small></div>`;
+  $('wmapLeg').insertAdjacentHTML('afterbegin', box);
+}
+{
+  const lab = $('wmapLab'), leg = $('wmapLeg');
+  // il clic arriva sul disegno della mappa (sotto) o su un segno (sopra): li ascolto tutti e due dal contenitore
+  if (lab) (lab.parentElement || lab).addEventListener('click', ev => {
+    if (state !== 'map') return;
+    const pin = ev.target.closest('[data-pin]');
+    let x, y, n;
+    if (pin && WMAP_PINS[+pin.dataset.pin]) { const p = WMAP_PINS[+pin.dataset.pin]; x = p.x; y = p.y; n = p.c[2]; }
+    else {
+      const cv = $('wmapCv'), r = cv.getBoundingClientRect(), cw = cv.clientWidth || r.width, ch = cv.clientHeight || r.height;
+      x = (ev.clientX - r.left - cv.clientLeft) / cw * MW * TS; y = (ev.clientY - r.top - cv.clientTop) / ch * MH * TS; n = null;
+      if (x < 0 || y < 0 || x > MW * TS || y > MH * TS) return;
+    }
+    const [ox, oy] = outPos(); if (Math.hypot(x - ox, y - oy) < TS * 3) { toast('Sei già qui!'); return; }
+    gpsSet(x, y, n);
+    const info = $('wmapInfo').textContent;
+    state = 'play'; openWorldMap(); if (pin) $('wmapInfo').textContent = info;
+  });
+  if (leg) leg.addEventListener('click', ev => {
+    const b = ev.target.closest('[data-gps]'); if (!b) return;
+    if (b.dataset.gps === 'off') { gpsOff(); state = 'play'; openWorldMap(); }
+    else { closeWorldMap(); toast('Segui la linea viola 📍'); }
+  });
+}
+// ── la linea per terra in 3D, con le frecce che scorrono, e la colonna di luce sull'arrivo ──
+function gpsG3() {
+  const on = GPS.on && GPS.pts && !G3.inR && !G3.fp && !P.inside;
+  let R = GPS.g3;
+  if (!on) { if (R) R.grp.visible = false; return; }
+  if (!R) {
+    const cv = document.createElement('canvas'); cv.width = 32; cv.height = 32; const c = cv.getContext('2d');
+    c.fillStyle = 'rgba(192,76,255,.55)'; c.fillRect(0, 0, 32, 32);
+    c.strokeStyle = 'rgba(255,240,255,.95)'; c.lineWidth = 5; c.lineJoin = 'round'; c.beginPath(); c.moveTo(6, 24); c.lineTo(16, 10); c.lineTo(26, 24); c.stroke();
+    const tex = new THREE.CanvasTexture(cv); tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, side: THREE.DoubleSide, fog: false });
+    const beamM = new THREE.MeshBasicMaterial({ color: 0xc04cff, transparent: true, opacity: .32, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false });
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 320, 20, 1, true), beamM); beam.rotation.x = Math.PI / 2;
+    const ring = new THREE.Mesh(new THREE.RingGeometry(9, 14, 32), new THREE.MeshBasicMaterial({ color: 0xffd23b, transparent: true, opacity: .85, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    const grp = new THREE.Group(), mesh = new THREE.Mesh(new THREE.BufferGeometry(), mat); mesh.frustumCulled = false; mesh.renderOrder = 3;
+    grp.add(mesh, beam, ring); G3.scene.add(grp);
+    R = GPS.g3 = { grp, mesh, tex, beam, ring, ver: -1, t: 0, k: -1 };
+  }
+  R.grp.visible = true;
+  R.tex.offset.y -= (G3.dt || .016) * 1.6;
+  const now = performance.now();
+  if (R.ver !== GPS.ver || (now - R.t > 400 && R.k !== GPS.k)) {
+    R.ver = GPS.ver; R.t = now; R.k = GPS.k;
+    const pts = GPS.pts, cum = GPS.cum, a0 = Math.max(0, GPS.along - 30), a1 = GPS.along + 1500, W = 3.2;
+    const pos = [], uv = [], idx = [];
+    let i = 0; while (i < pts.length - 2 && cum[i + 1] < a0) i++;
+    for (let a = a0; a <= Math.min(a1, cum[cum.length - 1]); a += 6) {
+      while (i < pts.length - 2 && cum[i + 1] < a) i++;
+      const L = cum[i + 1] - cum[i] || 1, t = clamp((a - cum[i]) / L, 0, 1);
+      const dx = (pts[i + 1][0] - pts[i][0]) / L, dy = (pts[i + 1][1] - pts[i][1]) / L, x = pts[i][0] + dx * t * L, y = pts[i][1] + dy * t * L;
+      const z = zAt(x, y) + .7, nx = -dy * W, ny = dx * W, n = pos.length / 3;
+      pos.push(x - nx, -(y - ny), z, x + nx, -(y + ny), z);
+      uv.push(0, a / 10, 1, a / 10);
+      if (n) idx.push(n - 2, n - 1, n, n - 1, n + 1, n);
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+    R.mesh.geometry.dispose(); R.mesh.geometry = geo;
+    const gz = zAt(GPS.x, GPS.y);
+    R.beam.position.set(GPS.x, -GPS.y, gz + 160); R.ring.position.set(GPS.x, -GPS.y, gz + .8);
+  }
+  const pulse = .26 + .1 * Math.sin(now / 300); R.beam.material.opacity = pulse;
+}
+
+// ═════════════════════════════════════════════════════════════════
+//  Suoni dei mezzi: il motore vero (sale di giri e cambia marcia), le gomme che stridono,
+//  il clacson (H / 📯), le pale dell'elicottero, l'elica dell'aereo e il traffico intorno
+// ═════════════════════════════════════════════════════════════════
+const ENG = { v: null, tr: null, lastV: 0, lastA: 0, sk: 0 };
+SOUNDS.carstart = () => { noiseHit(.07, .16, 'bandpass', 260, 0, 3); noiseHit(.07, .16, 'bandpass', 260, .11, 3); noiseHit(.07, .16, 'bandpass', 280, .22, 3); tone('sawtooth', 45, 110, .3, .09, .32); tone('sawtooth', 110, 60, .35, .06, .6); };
+SOUNDS.clacson = () => { tone('square', 392, 392, .42, .06); tone('square', 494, 490, .42, .05); tone('sawtooth', 196, 196, .42, .04); };
+SOUNDS.skid = () => noiseHit(.14, .06, 'bandpass', 2300 + Math.random() * 500, 0, 7);
+SND_GAP.clacson = .45; SND_GAP.skid = .09;
+function engVoice(kind) {
+  const c = AU.ctx, out = c.createGain(); out.gain.value = 0; out.connect(AU.master);
+  const nodes = [], V = { kind, out, nodes };
+  const osc = (type, f) => { const o = c.createOscillator(); o.type = type; o.frequency.value = f; o.start(); nodes.push(o); return o; };
+  const noise = () => { const s = c.createBufferSource(); s.buffer = AU.noise; s.loop = true; s.start(0, Math.random()); nodes.push(s); return s; };
+  const filt = (type, f, q = 1) => { const b = c.createBiquadFilter(); b.type = type; b.frequency.value = f; b.Q.value = q; return b; };
+  const gain = v => { const g = c.createGain(); g.gain.value = v; return g; };
+  if (kind === 'car' || kind === 'traffic') {
+    const o1 = osc('sawtooth', 50), o2 = osc('square', 25), f = filt('lowpass', 500, kind === 'car' ? 3 : 1), g2 = gain(.4);
+    o1.connect(f); o2.connect(g2); g2.connect(f); f.connect(out);
+    const n = noise(), nf = filt('lowpass', 160), ng = gain(kind === 'car' ? .7 : 1.2); n.connect(nf); nf.connect(ng); ng.connect(out);
+    Object.assign(V, { o1, o2, f });
+  } else if (kind === 'heli') {
+    const n = noise(), bf = filt('bandpass', 320, 1.2), am = gain(.5), lfo = osc('sine', 10), lg = gain(.5);
+    lfo.connect(lg); lg.connect(am.gain); n.connect(bf); bf.connect(am); am.connect(out);
+    const wh = osc('sine', 900), wg = gain(.05); wh.connect(wg); wg.connect(out);
+    Object.assign(V, { lfo, wh, bf });
+  } else { // aereo a elica
+    const o1 = osc('sawtooth', 70), f = filt('lowpass', 700, 2), am = gain(.6), lfo = osc('sine', 30), lg = gain(.35);
+    lfo.connect(lg); lg.connect(am.gain); o1.connect(f); f.connect(am); am.connect(out);
+    const n = noise(), hf = filt('highpass', 1800), hg = gain(.15); n.connect(hf); hf.connect(hg); hg.connect(out);
+    Object.assign(V, { o1, lfo, f });
+  }
+  return V;
+}
+function engStop(V) {
+  if (!V) return;
+  try { V.out.gain.setTargetAtTime(0, AU.ctx.currentTime, .06); } catch (e) { /* ignora */ }
+  setTimeout(() => { for (const n of V.nodes) { try { n.stop(); } catch (e) { /* ignora */ } } try { V.out.disconnect(); } catch (e) { /* ignora */ } }, 500);
+}
+function sndTick() {
+  const c = AU.ctx;
+  if (!c || c.state !== 'running' || !P) { if (ENG.v) { engStop(ENG.v); ENG.v = null; } if (ENG.tr) { engStop(ENG.tr); ENG.tr = null; } return; }
+  const live = (state === 'play' || (NET.role && NET_BG.has(state))) && !P.dead, t = c.currentTime, set = (prm, v, k = .06) => prm.setTargetAtTime(v, t, k);
+  const C = live && P.car ? P.car : null, kind = C ? (C.m === 'heli' ? 'heli' : C.m === 'aereo' ? 'plane' : 'car') : '';
+  if (ENG.v && ENG.v.kind !== kind) { engStop(ENG.v); ENG.v = null; }
+  if (kind && !ENG.v) ENG.v = engVoice(kind);
+  const V = ENG.v;
+  if (V && C) {
+    const gas = !!(keys.has('w') || keys.has('arrowup') || DRV.gas || (stick.id !== null && stick.dy < -.35));
+    const v = C.v || 0, sp = Math.abs(v);
+    if (kind === 'car') {
+      const perf = CAR_PERF[C.m] || CAR_PERF.base, vmax = Math.max(60, typeof carMax === 'function' ? carMax(C) : perf[0]), r = clamp(sp / vmax, 0, 1);
+      const gi = Math.min(4, Math.floor(r * 5)), fr = r * 5 - gi, rpm = sp < 3 ? (gas ? .3 : .1) : .15 + .85 * fr * (gi === 4 ? .8 : 1) + (gi ? .12 : 0);
+      const hi = perf[0] >= 240 ? 1.3 : perf[0] >= 200 ? 1.12 : 1, f0 = (34 + rpm * 95 + gi * 7) * hi;
+      set(V.o1.frequency, f0, .04); set(V.o2.frequency, f0 * .5 * 1.01, .04);
+      set(V.f.frequency, 260 + rpm * 1500 + (gas ? 500 : 0), .05);
+      const cock = G3.inCock ? 1.25 : 1;
+      set(V.out.gain, (.05 + .07 * rpm + (gas ? .035 : 0)) * cock, .08);
+      // gomme che stridono: curve strette veloci o frenate forti
+      const da = Math.abs(((C.ang || 0) - ENG.lastA + Math.PI * 3) % (Math.PI * 2) - Math.PI) / .1, dv = (v - ENG.lastV) / .1;
+      if ((sp > 120 && da * sp > 230) || (dv < -190 && sp > 50)) sfx('skid');
+      ENG.lastA = C.ang || 0; ENG.lastV = v;
+    } else if (kind === 'heli') {
+      const rp = C.rpm || 0;
+      set(V.lfo.frequency, 6 + rp * 9 + sp / 60); set(V.wh.frequency, 600 + rp * 700 + sp); set(V.bf.frequency, 250 + rp * 200);
+      set(V.out.gain, .03 + rp * .13, .1);
+    } else {
+      const rp = C.rpm || 0, A = (typeof AIR !== 'undefined' && AIR.aereo) || { vmax: 400 }, r = clamp(sp / A.vmax, 0, 1);
+      set(V.o1.frequency, 55 + rp * 50 + r * 60); set(V.lfo.frequency, 18 + rp * 30 + r * 25); set(V.f.frequency, 500 + rp * 600 + r * 600);
+      set(V.out.gain, .03 + rp * .08 + r * .04, .1);
+    }
+  } else if (V) set(V.out.gain, 0, .05);
+  // il traffico intorno: un brusio di motori che si sente di più se le macchine sono vicine
+  let near = 0, nv = 0;
+  if (live && !P.inside && typeof TRAFFIC !== 'undefined') for (const q of TRAFFIC) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < 260) { const w = 1 - d / 260; near += w * w; nv = Math.max(nv, w); } }
+  if (near > .01 && !ENG.tr) ENG.tr = engVoice('traffic');
+  if (ENG.tr) {
+    const T = ENG.tr; set(T.out.gain, Math.min(.07, near * .045) * (P.car ? .6 : 1), .25);
+    set(T.o1.frequency, 42 + nv * 30, .3); set(T.o2.frequency, 21 + nv * 15, .3); set(T.f.frequency, 220 + nv * 300, .3);
+    if (near <= .01 && T.out.gain.value < .002) { engStop(T); ENG.tr = null; }
+  }
+}
+setInterval(() => { try { sndTick(); } catch (e) { /* i suoni non devono mai fermare il gioco */ } }, 100);
+// il clacson: tasto H in macchina, pulsante 📯 sul telefono
+function honk() { if (!P || !P.car || isAir(P.car.m)) return; audioInit(); sfx('clacson'); }
+{
+  const st = document.createElement('style');
+  st.textContent = '#dvHorn{right:calc(14px + env(safe-area-inset-right));top:calc(38% + 62px + env(safe-area-inset-top));width:52px;height:52px;font-size:24px;border-radius:50%;background:#7a5a2a;box-shadow:inset 0 -4px 0 #4a3414,inset 0 3px 0 #c8a060}body.flying #dvHorn{display:none}@media (max-height:520px){#dvHorn{top:calc(38% + 56px + env(safe-area-inset-top));width:46px;height:46px;font-size:21px}}';
+  document.head.appendChild(st);
+  const b = document.getElementById('dvHorn');
+  if (b) { b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); b.classList.add('on'); honk(); }); for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, () => b.classList.remove('on')); }
+}
+
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)
 if (!window.THREE) G3.want = false;
@@ -25227,7 +25613,7 @@ WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite b
   `<p>A <b>est</b> di Nuova Fortuna, oltre il <b>ponte sul mare</b>, c'è il <b>Monte Pinolo</b> con la <b>Valle delle Baite</b>.</p><ul><li>Prendi la <b>macchina</b> e segui il viale verso est: la strada passa sul ponte e poi sale a <b>tornanti</b> tra i prati e i boschi di pini.</li><li>Lungo la strada ci sono <b>5 baite in vendita</b>: Chalet Alpino, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo e Casa Nordica.</li><li>In cima la strada finisce al <b>belvedere</b>: da lì vedi tutta la città. Più in alto c'è la <b>neve</b>.</li></ul>`]);
 WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
   `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
-window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, SET, setApply, setRender, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
+window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, GPS, gpsSet, gpsOff, gpsRoute, gpsTick, ENG, sndTick, honk, SET, setApply, setRender, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
 Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);

@@ -17803,6 +17803,48 @@ function g3Col(hex) { return new THREE.Color(hex); }
 function g3Mat(key, mk) { let m = G3.mats.get(key); if (!m) { m = mk(); G3.mats.set(key, m); } return m; }
 const g3Lam = (hex, o = {}) => g3Mat('L' + hex + JSON.stringify(o), () => new THREE.MeshLambertMaterial(Object.assign({ color: hex }, o)));
 const g3Pho = (hex, sh = 60, o = {}) => g3Mat('P' + hex + sh + JSON.stringify(o), () => new THREE.MeshPhongMaterial(Object.assign({ color: hex, shininess: sh, specular: 0x444444 }, o)));
+// riflessi: il cielo e i palazzi lontani si specchiano sulle cose lucide (vernice delle macchine, vetri, cromature)
+// un cubo piccolo (6 quadratini 64×64) disegnato una volta sola: in alto il cielo, all'orizzonte la città, sotto la strada
+function g3Env() {
+  if (G3.env !== undefined) return G3.env;
+  G3.env = null;
+  try {
+    const N = 64, F = [(u, v) => [1, -v, -u], (u, v) => [-1, -v, u], (u, v) => [u, 1, v], (u, v) => [u, -1, -v], (u, v) => [u, -v, 1], (u, v) => [-u, -v, -1]];
+    const hgt = i => { const h = Math.sin(i * 12.9898) * 43758.5453; return (h - Math.floor(h)); };
+    const mix = (a, b, t) => a + (b - a) * t;
+    const cvs = F.map(f => {
+      const c = document.createElement('canvas'); c.width = c.height = N;
+      const g = c.getContext('2d'), im = g.createImageData(N, N), d = im.data;
+      for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+        const [x, y, z0] = f((i + .5) / N * 2 - 1, (j + .5) / N * 2 - 1), L = Math.hypot(x, y, z0), z = z0 / L;
+        const az = Math.floor((Math.atan2(y, x) + Math.PI) / (2 * Math.PI) * 40), r0 = hgt(az), top = .03 + r0 * r0 * .2;
+        let R, G, B;
+        if (z > top) { const t = Math.pow(Math.min(1, (z - top) / (1 - top)), .55); R = mix(206, 58, t); G = mix(222, 112, t); B = mix(240, 206, t); }
+        else if (z > 0) { const t = .82 + r0 * .3; R = 118 * t; G = 128 * t; B = 144 * t; }
+        else { const t = Math.min(1, -z * 2.5); R = mix(104, 58, t); G = mix(106, 60, t); B = mix(110, 64, t); }
+        const o = (j * N + i) * 4; d[o] = R; d[o + 1] = G; d[o + 2] = B; d[o + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); return c;
+    });
+    const t = new THREE.CubeTexture(cvs); t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true;
+    G3.env = t; G3.envMats = [];
+  } catch (err) { G3.env = null; }
+  return G3.env;
+}
+// rende lucido un materiale: r = quanto si specchia di giorno (di notte e dentro casa molto meno)
+function g3EnvMat(m, r) {
+  const e = g3Env(); if (!e) return m;
+  m.envMap = e; m.combine = THREE.MixOperation; m.reflectivity = r; m.userData.envR = r; G3.envMats.push(m);
+  // come la vernice vera: si specchia poco guardandola di fronte, tanto sui bordi e di sbieco (Fresnel);
+  // i vetri (scuri e azzurrati) si specchiano tanto; vernice, gomme e plastica nera poco (così i colori restano vivi)
+  m.onBeforeCompile = sh => {
+    sh.fragmentShader = sh.fragmentShader.replace('#include <envmap_fragment>', THREE.ShaderChunk.envmap_fragment.replace(
+      'outgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity );',
+      'float g3G = smoothstep( 1.6, 2.8, diffuseColor.b / ( diffuseColor.r + .002 ) ) * ( 1.0 - smoothstep( .25, .45, diffuseColor.b ) );\n\t\tfloat g3Fr = mix( mix( .04, .55, g3G ), mix( .35, 1.0, g3G ), pow( 1.0 - clamp( dot( - cameraToFrag, worldNormal ), 0.0, 1.0 ), 3.0 ) );\n\t\toutgoingLight = mix( outgoingLight, envColor.xyz, specularStrength * reflectivity * g3Fr );'));
+  };
+  m.customProgramCacheKey = () => 'g3fr';
+  return m;
+}
 function g3CanvasTex(c, rep) {
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false;
@@ -18372,6 +18414,8 @@ function g3Lights(room) {
   // l'ombra copre la zona che si vede
   const sc = G3.sun.shadow.camera, ext = G3.fp ? 260 : G3.SC && !room ? 340 : Math.min(900, D * 1.25);
   if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.updateProjectionMatrix(); }
+  // i riflessi del cielo: forti di giorno, quasi spenti di notte e dentro casa
+  if (G3.envMats) { const f = (1 - k * .88) * (room ? .45 : 1); for (const m of G3.envMats) m.reflectivity = m.userData.envR * f; }
   // finestre accese di notte
   if (G3.winMats) for (const m of G3.winMats) m.emissive.setScalar(k * .95);
   g3cNight(k);
@@ -23822,7 +23866,7 @@ function c3Car(c, m, burnt) {
   const base = c3Base(m, burnt), ci = (c | 0) % CAR_COLS.length, pc = new THREE.Color(ci === 6 ? '#202028' : CAR_COLS[ci][1]);
   if (burnt) pc.lerp(new THREE.Color(0x1e1612), .8);
   const grp = new THREE.Group(), mats = [
-    g3Mat('car3s', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x7a7a7a })),
+    g3Mat('car3s', () => g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x7a7a7a }), .6)),
     g3Mat('car3m', () => new THREE.MeshLambertMaterial({ vertexColors: true })),
     g3Mat('car3g', () => new THREE.MeshBasicMaterial({ vertexColors: true })),
   ];
@@ -24900,7 +24944,7 @@ function g3CarMake(c, m, burnt) {
   if (typeof isAir === 'function' && isAir(m)) { const k = 'air' + m + (c | 0); return [k, g3Make(k, () => g3AirModel(m, c))]; } // elicottero e aereo (g3_air.js)
   if (typeof C3_SPEC !== 'undefined' && C3_SPEC[m]) return [key, g3Make(key, () => c3Car(c | 0, m, burnt))]; // le 10 macchine nuove (g3_cars.js)
   return [key, g3Make(key, () => {
-    const grp = new THREE.Group(), mat = g3Mat('carPaint', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x6a6a6a }));
+    const grp = new THREE.Group(), mat = g3Mat('carPaint', () => g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x6a6a6a }), .55));
     const opts = pol ? ['p0', 'p1', 'p2'] : [''];
     grp.userData.pl = opts.map((o, i) => { const me = new THREE.Mesh(g3CarGeo(c | 0, m, o, burnt), mat); me.castShadow = true; me.receiveShadow = true; me.visible = i === opts.length - 1; grp.add(me); return me; });
     return grp;

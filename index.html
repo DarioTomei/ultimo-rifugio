@@ -3342,7 +3342,7 @@ function newGame(creative) {
   setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : 'Lavora alla bacheca, guadagna monete e diventa il più ricco della città!'), 400);
 }
 function serialize() {
-  return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, city: LAY === 3 ? CITY_VER : undefined, one: LAY === 3 && ONE1 ? 1 : undefined, time, P, inv, ents: ents.some(e => e.fr) ? ents.filter(e => !e.fr) : ents };
+  return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, city: LAY === 3 ? CITY_VER : undefined, one: LAY === 3 && ONE1 ? 1 : undefined, shp: LAY === 3 ? 1 : undefined, time, P, inv, ents: ents.some(e => e.fr) ? ents.filter(e => !e.fr) : ents };
 }
 function load(d) {
   if (!d || d.v !== 1 || !Array.isArray(d.ents)) return false;
@@ -3409,6 +3409,7 @@ function load(d) {
   if (!ents.some(e => e.t === 'shop')) genShops(rnd);
   if (NOMON) { for (const k of ['sfera', 'sfera_super', 'sfera_max']) delete inv[k]; if (P.slots) P.slots = P.slots.map(k => k && k.startsWith('sfera') ? null : k); if (P.sel && P.sel.startsWith('sfera')) P.sel = null; }
   if (NOMON && ents.some(e => e.t === 'mon' || e.t === 'trainer' || e.k === 'sx_sfere')) { ents = ents.filter(e => e.t !== 'mon' && e.t !== 'trainer' && !(e.t === 'furn' && (e.k === 'sx_sfere' || (e.k === 'cerchio' && e.cat === 'Per i Mostrilli')))); rebuildSolids(); }
+  if (LAY === 3 && ONE1 && d.one && !d.shp) { const r = c1AddShops(); if (r.shops || r.dealers) setTimeout(() => toast(`Sono tornati i negozi di prima: ${r.shops} negozi e ${r.dealers} concessionari, al posto di alcuni palazzi. Dentro ci sono di nuovo tutte le armi, le collane, gli anelli e i mobili!`), 2600); }
   if (LAY === 3 && ONE1 && !d.one) { c1Thin(); resetRoomCaches(); setTimeout(() => toast('Pulizia fatta: in città è rimasta una cosa sola per tipo (una casa da comprare, un negozio per tipo, una macchina, un albero per tipo...). Le tue cose sono rimaste tutte!'), 1800); }
   if (LAY === 3 && !ents.some(e => e.t === 'house' && e.hm != null)) { try { if (addPhotoHomes()) { resetRoomCaches(); setTimeout(() => toast('In città ci sono 10 case nuove in vendita, come quelle delle foto: vai a vederle!'), 2600); } } catch (err) { console.warn('case nuove', err); } }
   applyDig(); GCH = new Map(); ROADS = null;
@@ -15071,10 +15072,10 @@ function oneKey(e) {
     case 'tree': return e.palm ? 'palma' : e.sk ? 'sakura' : 'albero';
     case 'house': return e.hm != null ? null : e.sale ? 'casa' : 'x';
     case 'landmark': return e.k === 'greentower' ? 'lm:tower' : 'lm:' + e.k;
-    case 'shop': return 'shop:' + e.k;
+    case 'shop': case 'dealer': return null; // tutti i negozi e i concessionari restano (g3_shops.js)
     case 'boss': return e.g ? 'x' : 'boss';
     case 'mon': case 'trainer': return NOMON ? 'x' : e.t;
-    case 'car': return 'x';
+    case 'car': return e.sale && !e.pol ? null : 'x'; // le macchine in vetrina dei concessionari restano
     case 'garage': return e.k === 1 ? 'x' : 'dep';
     case 'vwall': case 'gate': return 'dep';
     case 'pool': return e.vl ? 'dep' : null;
@@ -15121,6 +15122,7 @@ function c1Thin() {
     if (rm && rm.h && !keep.has(rm.h)) keep.delete(e);
     else if (e.k === 'sx_oro' || (e.k === 'cerchio' && e.cat === 'oro')) keep.delete(e);
   }
+  c1KeepShopBits(keep); // bancomat, lampioni e bacheche dei lavori dei negozi
   ents = ents.filter(e => keep.has(e));
   for (const k of [...TRAF.keys()]) TRAF.delete(k); TRAF_ONE = null;
   rebuildSolids();
@@ -17310,11 +17312,9 @@ const ONE_MOB = ['letto:0', 'comodino', 'armadio', 'scrivania:0', 'divano:0', 't
   'frigo', 'cucina', 'lavello', 'tavolo', 'sedia', 'wc', 'lavandino', 'doccia', 'lavatrice', 'pianoforte', 'acquario', 'biliardo', 'statua', 'pianta', 'cassaforte'];
 if (NOMON) { $('teamBtn').style.display = 'none'; for (let i = WEB.length - 1; i >= 0; i--) if (WEB[i][0] === 'mostrilli') WEB.splice(i, 1); SHOP_ST.super = SHOP_ST.super.filter(r => r[0] !== 'sx_sfere'); }
 if (ONE1) {
-  const wa = WEB.find(w => w[0] === 'auto'); if (wa) wa[3] = `<ul><li>Per ora in città c'è <b>un solo concessionario</b> con <b>un solo modello</b>: la Supercar (125.000 monete). Poi ne aggiungiamo altri, uno alla volta.</li><li>In strada gira <b>una sola macchina</b>: puoi anche rubarla… ma la reputazione scende.</li><li>Parcheggia nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina.</li></ul>`;
-  WEB.unshift(['una', 'Novità: una cosa per tipo', 'novita novità una cosa per tipo pulizia vuota città dove sono tutti',
-    `<p>Per lavorare meglio, in città è rimasta <b>una cosa sola per tipo</b>: una casa da comprare (una villa con piscina), un supermercato, un'armeria, un arredamento, una gioielleria, una banca, una questura, un ospedale, un grattacielo, un concessionario con una macchina, un albero per tipo, un passante, un ladro e una macchina che gira.</p><p>Nei negozi c'è un oggetto per funzione: un fucile, una spada, un anello, una collana, un cibo, l'acqua... Le cose che avevi già sono rimaste tue.</p>`]);
-  for (const [k, keep] of Object.entries(ONE_SHOP)) if (SHOPS[k]) SHOPS[k] = SHOPS[k].map(([t, L]) => { const seen = new Set(); return [t, L.filter(it => keep.includes(it[0]) && !seen.has(it[0]) && seen.add(it[0]))]; }).filter(([, L]) => L.length);
-  for (let i = MOB_CAT.length - 1; i >= 0; i--) { const L = MOB_CAT[i][3].filter(it => ONE_MOB.includes(it[0])); if (L.length) MOB_CAT[i][3] = L; else MOB_CAT.splice(i, 1); }
+  const wa = WEB.find(w => w[0] === 'auto'); if (wa) wa[3] = `<ul><li>In città ci sono <b>vari concessionari</b>: ognuno ha in vetrina modelli diversi. Avvicinati a una macchina in vetrina per comprarla.</li><li>Parcheggia nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina.</li><li>Puoi anche rubare una macchina per strada… ma la reputazione scende.</li></ul>`;
+  WEB.unshift(['una', 'Novità: i negozi sono tornati', 'novita novità una cosa per tipo pulizia vuota città dove sono tutti negozi tornati armi collane anelli',
+    `<p>In città c'è ancora <b>una cosa sola per tipo</b> (una banca, una questura, un ospedale, un grattacielo, un albero per tipo...), ma <b>i negozi sono tornati tutti</b>: tanti supermercati, armerie, arredamenti, gioiellerie e concessionari, dove prima c'erano alcuni palazzi.</p><p>Dentro trovi di nuovo <b>tutto</b>: tutte le armi (pistola, fucili, mitra, minigun, spade, lancia, motosega, trivella), tutte le armature, tutte le collane e tutti gli anelli, tutti i mobili e anche il reparto <b>d'oro</b> dell'arredamento.</p>`]);
 }
 // ════════════════════════════════════════════════════════════════════════════
 //  IL MONDO IN 3D VERO (WebGL): terreno, edifici, persone, macchine, alberi e
@@ -17972,16 +17972,18 @@ const G3_HIP = 10.9;
 function g3MkChar(s, jn, jr) { return g3Body(s, jn, jr); }
 const G3_CHAR = new Map();
 function g3CharModel(s, jn, jr) {
-  const k = s + '|' + (jn ? 1 : 0) + '|' + (jr ? 1 : 0);
+  const k = s + '|' + (jn || '') + '|' + (jr || '');
   let m = G3_CHAR.get(k);
   if (!m) { m = g3MkChar(s, jn, jr); G3_CHAR.set(k, m); }
   return g3Clone(m);
 }
 // la cosa in mano (pistola, fucile, spada...) in 3D
 function g3HeldModel(k) {
-  const key = 'held' + k;
+  const key = 'held' + k + (typeof G3_GUN !== 'undefined' && G3_GUN[k] ? a3ModKey(k) : '');
   let m = G3.models.get(key);
   if (m) return m.clone();
+  m = typeof g3ArmModel === 'function' ? g3ArmModel(k) : null; // le armi fatte una per una (g3_arms.js)
+  if (m) { m = g3MergeByMat(m); G3.models.set(key, m); return m.clone(); }
   m = new THREE.Group();
   const d = ITEMS[k] || {}, metal = g3Pho('#3a3e46', 70), wood = g3Lam('#7a4a26'), steel = g3Pho('#c8ced6', 120);
   if (d.k === 'gun') {
@@ -18209,7 +18211,7 @@ function g3Body(s, jn, jr) {
   const M = g3bMat(), gold = g3Pho('#e8c040', 90, { specular: 0xffe8a0 });
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const parts = new Map(), add = (grp, g) => { let a = parts.get(grp); if (!a) parts.set(grp, a = []); a.push(g); };
-  const golds = []; const addG = (grp, geo, x, y, z) => golds.push([grp, geo, x, y, z]);
+  const golds = []; const addG = (grp, geo, x, y, z) => golds.push([grp, geo, x, y, z]); let ringAt = null;
   // ── bacino (pantaloni) e busto (maglia) ──
   add(body, g3bLoft(G3B_PEL, { n: 16, p: 2.3, c: PA }));
   const fab = jacket ? .06 : hood ? .07 : .03; // spessore della stoffa
@@ -18297,7 +18299,7 @@ function g3Body(s, jn, jr) {
     const fx = [.34, .12, -.1, -.3], fl = [.72, .82, .76, .6];
     for (let i = 0; i < 4; i++) { const x0 = .06 + fx[i], z0 = hz - 1.2; add(el, g3bTube(x0, inw * .02, z0, x0 + .14 + i * .02, inw * .07, z0 - fl[i], .1, .085, i % 2 ? SK : SKl, 6)); }
     add(el, g3bTube(.36, inw * .1, hz - .35, .62, inw * .2, hz - 1.05, .13, .1, SK, 6));
-    if (sY < 0 && jr) addG(el, new THREE.TorusGeometry(.13, .045, 5, 10), .18, inw * .07, hz - 1.62);
+    if (sY < 0 && jr) ringAt = [el, .18, inw * .07, hz - 1.62]; // l'anello (si mette dopo, coi suoi colori)
     if (sY > 0) { hand = new THREE.Group(); hand.position.set(.05, 0, -4.25); el.add(hand); } // la mano che tiene le cose
   }
   // ── testa ──
@@ -18400,12 +18402,14 @@ function g3Body(s, jn, jr) {
     for (const sY of [1, -1]) { const cg = new THREE.CylinderGeometry(.34, .34, .22, 12); g3bPaint(cg, DK); add(head, g3bXf(cg, -.08, sY * 1.03, 1.5)); const cu = new THREE.CylinderGeometry(.24, .24, .05, 10); g3bPaint(cu, K('#e8343a')); add(head, g3bXf(cu, -.08, sY * 1.15, 1.5)); }
   }
   if (ac === 6) for (const sY of [1, -1]) addG(head, new THREE.SphereGeometry(.07, 6, 5), -.06, sY * .98, 1.12);
-  if (ac === 4 || jn) { const tg = new THREE.TorusGeometry(.72, .05, 5, 20); tg.scale(1.05, 1.15, 1); tg.rotateY(.35); addG(body, tg, .02, 0, 18.45); addG(body, new THREE.SphereGeometry(.1, 6, 5), .82, 0, 18.0); }
-  if (jn) add(body, g3bBox(.12, .26, .26, K('#f0f4ff'), .9, 0, 17.75, [.78, 0, 0]));
+  if (ac === 4 && !jn) { const tg = new THREE.TorusGeometry(.72, .05, 5, 20); tg.scale(1.05, 1.15, 1); tg.rotateY(.35); addG(body, tg, .02, 0, 18.45); addG(body, new THREE.SphereGeometry(.1, 6, 5), .82, 0, 18.0); }
   // ── unisco i pezzi: una forma per ogni parte che si muove ──
   let torso = null;
   for (const [grp, L2] of parts) { const m = new THREE.Mesh(g3bMerge(L2), M); m.castShadow = true; m.receiveShadow = true; grp.add(m); if (grp === body) torso = m; }
   for (const [grp, geo, x, y, z] of golds) { const m = new THREE.Mesh(geo, gold); m.position.set(x, y, z); m.castShadow = false; grp.add(m); }
+  // i gioielli veri: ogni collana e ogni anello con la sua forma (g3_jewel.js)
+  if (jn) { root.userData = { body, head, torso }; const nk = g3MergeByMat(g3NeckModel(jn, g3NeckFit(root))); nk.traverse(o => { if (o.isMesh) o.castShadow = false; }); body.add(nk); }
+  if (ringAt && jr) { const r = g3RingModel(jr); r.position.set(ringAt[1], ringAt[2], ringAt[3]); r.rotation.z = Math.PI; ringAt[0].add(r); }
   root.userData = { body, legs, arms, head, hand, torso, knees, elbows };
   return root;
 }
@@ -18799,6 +18803,7 @@ function g3FurnModel(e) {
   if (k === 'tappeto' || FLAT_FURN.has(k)) return s ? ['frug' + g3BBKey(s), g3Make('frug' + g3BBKey(s), () => { const m = new THREE.Group(), q = new THREE.Mesh(new THREE.PlaneGeometry(s.width, s.height), new THREE.MeshLambertMaterial({ map: g3CanvasTex(s), alphaTest: .5 })); q.receiveShadow = true; m.add(q); return m; })] : null;
   if (WALL_FURN.has(k)) return s ? ['fwall' + k + v + (gold ? 'g' : ''), g3Make('fwall' + k + v + (gold ? 'g' : ''), () => g3WallItem(k, s, gold))] : null;
   const key = 'fu' + k + v + (gold ? 'g' : '') + (e.off ? 'o' : '') + (e.open ? 'O' : '');
+  if (s && typeof G3_SHELF !== 'undefined' && G3_SHELF[k]) { const kk = 'fsx' + k + s.width; return [kk, g3Make(kk, () => { return g3MergeByMat(G3_SHELF[k](s.width, e)); })]; } // armeria e gioielleria: scaffali veri con dentro le armi e i gioielli 3D
   if (G3_FD[k]) return [key, g3Make(key, () => { const m = g3MkFurn(k, v, gold, s ? s.width : 16, e); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return m; })];
   return s ? ['fsb' + g3BBKey(s), g3Make('fsb' + g3BBKey(s), () => g3SpriteBox(s, k))] : null;
 }
@@ -20913,6 +20918,621 @@ function mtnTilt(r, x, y, a) {
 function mtnFlat(x, y) { if (!(MW > 380)) return false; if (x >= 300) return true; const M = mtnGeo(); return !!(M && M.road[y * MW + x]); }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  I negozi di prima: la città resta com'è (una cosa per tipo), ma tornano
+//  tutti i negozi, i concessionari con le macchine e le bacheche dei lavori.
+//  Stanno dove stavano prima: al loro posto spariscono i palazzi di contorno.
+// ════════════════════════════════════════════════════════════════════════════
+const c1Blk = (x, y) => Math.floor((x / TS - 20) / 18) + ',' + Math.floor((y / TS - 30) / 12);
+const C1_SHOPT = new Set(['shop', 'dealer']);
+// una bacheca dei lavori va bene se sta per strada (non dentro un isolato coi palazzi) o in un isolato dei negozi
+function c1JobOK(e, S) {
+  const I = Math.floor((e.x / TS - 20) / 18), J = Math.floor((e.y / TS - 30) / 12), lx = e.x / TS - (20 + 18 * I), ly = e.y / TS - (30 + 12 * J);
+  return lx > 14 || ly > 8 || lx < 0 || ly < 0 || S.has(I + ',' + J);
+}
+// i pezzi che vanno con i negozi: bancomat e lampioni dello stesso isolato, e le bacheche dei lavori
+function c1KeepShopBits(keep) {
+  const S = new Set();
+  for (const e of keep) if (C1_SHOPT.has(e.t)) S.add(c1Blk(e.x, e.y));
+  for (const e of ents) if ((e.t === 'atm' || e.t === 'lamp') && S.has(c1Blk(e.x, e.y))) keep.add(e);
+  for (const e of ents) if (e.t === 'jobs' && c1JobOK(e, S)) keep.add(e);
+}
+// il reparto d'oro dell'arredamento (wc d'oro, vasca d'oro, trono...)
+if (SHOP_ST.mobili && !SHOP_ST.mobili.some(r => r[0] === 'sx_oro')) SHOP_ST.mobili.splice(5, 0, ['sx_oro', 'oro', 'f', 1]);
+// i reparti che mancano dentro un negozio (salvataggi vecchi)
+function c1FixShopRoom(h) {
+  if (h.hid === undefined || !h.gi) return 0;
+  const rm = roomOf(h.hid >= 100 ? 1000 + h.hid : h.hid); if (!rm) return 0;
+  const inRm = ents.filter(e => e.t === 'furn' && e.x >= rm.ox && e.x < rm.ox + rm.w && e.y >= rm.oy - 40 && e.y < rm.oy + 220);
+  let n = 0;
+  for (const [k, cat, row, slot] of SHOP_ST[h.k] || []) {
+    if (inRm.some(e => e.k === k)) continue;
+    const x = rm.ox + (row === 'b' ? SHOP_BX : SHOP_FX)[slot], y = rm.oy + (row === 'b' ? 50 : 112);
+    ents.push({ t: 'furn', k, x: Math.round(x), y: Math.round(y), v: 0, cat });
+    if (k !== 'sx_frigo') ents.push({ t: 'furn', k: 'cerchio', x: Math.round(x), y: Math.round(y + 15), v: 0, cat });
+    n++;
+  }
+  return n;
+}
+// salvataggi "una cosa per tipo": si rifà la città da capo (uguale, stesso seme) e si prendono solo i negozi
+function c1AddShops() {
+  if (LAY !== 3) return { shops: 0 };
+  const old = ents; let fresh = [];
+  try { genEnts(); fresh = ents; } catch (err) { console.warn('negozi di prima', err); fresh = []; } finally { ents = old; }
+  // dove non si tocca niente: gli isolati con le case delle foto e quelli dove c'è già qualcosa di grosso
+  const busy = new Set();
+  for (const e of old) {
+    if (e.x < 0 || e.mtn) continue;
+    if (e.t === 'house' || e.t === 'shop' || e.t === 'dealer' || e.t === 'landmark' || e.t === 'clinic' || e.t === 'site' || e.t === 'garage' || e.t === 'pool' || e.t === 'vwall') busy.add(c1Blk(e.x, e.y));
+  }
+  const add = [], blocks = new Set();
+  for (const e of fresh) if (C1_SHOPT.has(e.t) && e.x > 0) {
+    const b = c1Blk(e.x, e.y);
+    if (busy.has(b)) continue;
+    blocks.add(b);
+  }
+  const near = (e, r) => old.some(o => o.t === e.t && Math.abs(o.x - e.x) < r && Math.abs(o.y - e.y) < r);
+  for (const e of fresh) {
+    if (e.x < 0) continue;
+    const b = c1Blk(e.x, e.y);
+    if (C1_SHOPT.has(e.t) || e.t === 'atm' || e.t === 'lamp') { if (blocks.has(b) && !near(e, 8)) add.push(e); continue; }
+    // le macchine in vetrina dei concessionari (anche in quello che c'era già)
+    if (e.t === 'car' && e.sale && !e.pol) {
+      const dealerHere = blocks.has(b) || old.some(o => o.t === 'dealer' && c1Blk(o.x, o.y) === b);
+      if (dealerHere && !old.some(o => o.t === 'car' && Math.hypot(o.x - e.x, o.y - e.y) < 24)) add.push(e);
+      continue;
+    }
+    // le bacheche dei lavori, ma solo per strada (non dentro un isolato con i palazzi)
+    if (e.t === 'jobs' && !old.some(o => o.t === 'jobs' && Math.hypot(o.x - e.x, o.y - e.y) < 200) && c1JobOK(e, blocks)) add.push(e);
+  }
+  for (const e of add) { delete e.hid; delete e.gi; }
+  ents.push(...add);
+  const shops = add.filter(e => e.t === 'shop');
+  if (shops.length) genInteriors(shops);
+  let fixed = 0; for (const h of old) if (h.t === 'shop') fixed += c1FixShopRoom(h);
+  rebuildSolids(); resetRoomCaches();
+  return { shops: shops.length, dealers: add.filter(e => e.t === 'dealer').length, cars: add.filter(e => e.t === 'car').length, jobs: add.filter(e => e.t === 'jobs').length, fixed };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Le armi in 3D, una per una: pistole, mitra, fucili, cecchini, minigun,
+//  lanciagranate, lanciarazzi, spade, lancia, motosega, trivella e canna.
+//  Davanti = +x (la canna), su = +z, il punto (0,0,0) è dove la mano stringe.
+//  I pezzi aggiunti in armeria (silenziatore, mirino, laser, impugnatura,
+//  caricatore lungo, colore) si vedono anche sul modello.
+// ════════════════════════════════════════════════════════════════════════════
+const G3_GUN = {
+  pistola: { t: 'pistol', L: 6.4, c: 'blk' },
+  pistola_auto: { t: 'pistol', L: 7, c: 'blk', mag: 1, comp: 1 },
+  revolver: { t: 'revolver', c: 'gold' },
+  fucile: { t: 'shotgun', L: 15, c: 'blk', wood: 1 },
+  mitraglietta: { t: 'smg', L: 8.5, c: 'blk' },
+  carabina: { t: 'rifle', L: 15, c: 'blk', wood: 1, box: 1 },
+  fucile_caccia: { t: 'rifle', L: 17, c: 'blk', wood: 1, scope: 1 },
+  pompa_carica: { t: 'shotgun', L: 15, c: 'red' },
+  mitra: { t: 'smg', L: 11, c: 'grey', long: 1, wood: 1 },
+  assalto: { t: 'ar', L: 15, c: 'blk' },
+  pistola_silenziata: { t: 'pistol', L: 6.4, c: 'grey', sil: 1 },
+  fucile_tattico: { t: 'shotgun', L: 14, c: 'tan', tac: 1 },
+  mitra_tamburo: { t: 'smg', L: 11, c: 'blk', drum: 1, wood: 1 },
+  fucile_mirino: { t: 'rifle', L: 17, c: 'olive', scope: 1, box: 1 },
+  mitragliatrice: { t: 'lmg', L: 17, c: 'blk' },
+  pistolone: { t: 'pistol', L: 8, c: 'steel', big: 1, comp: 1 },
+  assalto_pesante: { t: 'ar', L: 17, c: 'olive', scope: 1, heavy: 1 },
+  fucile_precisione: { t: 'sniper', L: 20, c: 'blk' },
+  minigun: { t: 'minigun' },
+  lanciagranate: { t: 'gl' },
+  cecchino_pesante: { t: 'sniper', L: 23, c: 'tan', heavy: 1 },
+  lanciarazzi: { t: 'rpg' },
+};
+const G3_GCOL = { blk: '#2a2d33', grey: '#4c525a', steel: '#9aa2ac', tan: '#b49a6c', olive: '#5a6640', red: '#a82a2a', gold: '#d8a830' };
+function a3CylX(m, r1, r2, len, x, y, z, mat, seg = 10) { // cilindro lungo x: da x a x+len, raggio r1 all'inizio e r2 alla fine, asse all'altezza z
+  const g = new THREE.CylinderGeometry(r2, r1, len, seg); g.rotateZ(-Math.PI / 2);
+  const o = new THREE.Mesh(g, mat); o.position.set(x + len / 2, y, z); m.add(o); return o;
+}
+function a3CylY(m, r, len, x, y, z, mat, seg = 12) { const g = new THREE.CylinderGeometry(r, r, len, seg); const o = new THREE.Mesh(g, mat); o.position.set(x, y, z); m.add(o); return o; }
+function a3CylZ(m, r1, r2, len, x, y, z, mat, seg = 8) { const g = new THREE.CylinderGeometry(r2, r1, len, seg); g.rotateX(Math.PI / 2); const o = new THREE.Mesh(g, mat); o.position.set(x, y, z + len / 2); m.add(o); return o; }
+function a3Tilt(o, ry) { o.rotation.y = ry; return o; }
+// l'impugnatura a pistola (inclinata all'indietro)
+function a3Grip(m, x, mat, len = 3, w = 1.1, ang = .28) {
+  const g = new THREE.Group(); g.position.set(x, 0, 0); g.rotation.y = ang; m.add(g);
+  g3Box(g, 1.25, w, len, 0, 0, -len, mat);
+  for (let i = 0; i < 4; i++) g3Box(g, .08, w + .04, len * .7, .66, 0, -len * .85 + i * .02, g3Lam('#15171a')); // le scanalature davanti
+  g3Box(g, 1.35, w + .1, .25, 0, 0, -len - .2, mat); // il fondello
+  return g;
+}
+function a3Trigger(m, x, z, met) {
+  g3Box(m, 1.9, .28, .22, x + .6, 0, z - .95, met); // la guardia
+  g3Box(m, .22, .28, .9, x + 1.5, 0, z - .95, met);
+  g3Box(m, .2, .18, .6, x + .5, 0, z - .7, g3Pho('#1a1c20', 40)); // il grilletto
+}
+function a3Scope(m, x, len, z, r, mat, glass) {
+  a3CylX(m, r, r, len, x, 0, z, mat, 14);
+  a3CylX(m, r * 1.35, r, 1.3, x - .2, 0, z, mat, 14); // oculare
+  a3CylX(m, r, r * 1.45, 1.6, x + len - 1.4, 0, z, mat, 14); // obiettivo
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(r * 1.3, 14), glass); lens.rotation.y = Math.PI / 2; lens.position.set(x + len + .21, 0, z); m.add(lens);
+  a3CylZ(m, .3, .3, .7, x + len * .45, 0, z + r - .1, mat, 8); // le manopole
+  a3CylY(m, .3, r * 2 + .5, x + len * .45, 0, z, mat, 8);
+  for (const k of [.25, .7]) g3Box(m, .7, .9, z - r - .9, x + len * k, 0, .9, mat); // gli attacchi
+}
+function a3Flash(m, mx, z, s = 1) {
+  const fl = new THREE.Group(); fl.name = 'flash'; fl.visible = false; fl.position.set(mx, 0, z); m.add(fl);
+  const fm = g3Mat('muzzle', () => new THREE.MeshBasicMaterial({ map: g3MuzzleTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+  for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(8 * s, 4.6 * s), fm); q.position.x = 3.4 * s; q.rotation.x = i * Math.PI / 3; fl.add(q); }
+  const sm = new THREE.Mesh(new THREE.PlaneGeometry(4 * s, 4 * s), fm); sm.rotation.y = Math.PI / 2; sm.position.x = .3; fl.add(sm);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.9 * s, 8, 6), g3Mat('muzzleC', () => new THREE.MeshBasicMaterial({ color: 0xfff6c0 }))); core.position.x = .6; fl.add(core);
+}
+const a3Mods = k => { try { return gmods(k) || {}; } catch (err) { return {}; } };
+const a3ModKey = k => { const m = a3Mods(k); return ['sil', 'mag', 'sight', 'laser', 'grip'].map(i => m[i] === 1 ? 1 : 0).join('') + (m.skin || ''); };
+function g3GunModel(k, mods = {}) {
+  const S = G3_GUN[k]; if (!S) return null;
+  const m = new THREE.Group();
+  const tint = mods.skin && SKINS[mods.skin] && SKINS[mods.skin][2];
+  const bodyCol = tint || G3_GCOL[S.c] || G3_GCOL.blk, gold = S.c === 'gold' || mods.skin === 'oro', dia = mods.skin === 'diamante';
+  const met = g3Pho(bodyCol, gold || dia ? 150 : 60, gold || dia ? { specular: 0xfff0c0 } : {});
+  const dark = g3Pho('#1c1e22', 50), steel = g3Pho('#b8c0c8', 120, { specular: 0xffffff }), poly = g3Lam(tint || (S.c === 'tan' || S.c === 'olive' ? bodyCol : '#25282d'));
+  const wood = g3Lam('#7a4622'), woodD = g3Lam('#5a3216'), glass = g3Mat('scopeGlass', () => new THREE.MeshPhongMaterial({ color: 0x3a7ab0, shininess: 200, specular: 0xffffff, emissive: 0x0a1a30 }));
+  const red = g3Mat('laserRed', () => new THREE.MeshBasicMaterial({ color: 0xff2a2a }));
+  let mx = 6, mz = .7; // la bocca della canna
+  const sil = S.sil || mods.sil === 1, longMag = S.mag || mods.mag === 1;
+  if (S.t === 'pistol') {
+    const L = S.L, sc = S.big ? 1.18 : 1;
+    g3Box(m, L, 1.15 * sc, 1.05 * sc, L / 2 - 1.3, 0, .45, met); // il carrello
+    for (let i = 0; i < 4; i++) g3Box(m, .1, 1.2 * sc, .8 * sc, -1.1 + i * .3, 0, .55, dark); // le zigrinature dietro
+    g3Box(m, 1.4, .1, .5, L * .55 - 1.3, .58 * sc, .9, steel); // la finestra di espulsione
+    g3Box(m, L * .82, 1.05 * sc, .62, L * .41 - 1.3, 0, -.15, poly); // il fusto
+    g3Box(m, L * .35, .9, .25, L * .62 - 1.3, 0, -.3, dark); // la slitta sotto
+    a3CylX(m, .3 * sc, .3 * sc, .5, L - 1.3, 0, .95, dark); // la bocca
+    g3Box(m, .25, .3, .3, L - 1.6, 0, 1.5 * sc, dark); g3Box(m, .3, .9, .3, -1.05, 0, 1.45 * sc, dark); // mirini
+    g3Box(m, .4, .5, .5, -1.5, 0, .9, dark); // il cane
+    a3Trigger(m, 0, .1, poly);
+    a3Grip(m, -.4, poly, 3 * sc, 1.12 * sc, .22);
+    if (longMag) g3Box(m, .9, .8, 2.4, -.4 - Math.sin(.22) * 3.2 * sc, 0, -3.2 * sc - 2.1, dark);
+    if (S.comp) { g3Box(m, 1.4, 1.2 * sc, 1.05 * sc, L - .65, 0, .45, met); for (let i = 0; i < 3; i++) g3Box(m, .2, .5, .3, L - 1 + i * .45, 0, 1.4 * sc, dark); }
+    mx = L - .5 + (S.comp ? 1.4 : 0); mz = .95;
+  } else if (S.t === 'revolver') {
+    const gl = g3Pho('#e8b830', 160, { specular: 0xfff0b0 }), ivory = g3Lam('#f0e6cc');
+    a3CylX(m, .42, .38, 4.6, 1.3, 0, .9, gl, 12); // la canna
+    g3Box(m, 4.4, .45, .35, 3.5, 0, 1.25, gl); // la costola sopra
+    g3Box(m, .25, .3, .45, 5.6, 0, 1.4, gl);
+    const cyl = a3CylX(m, .95, .95, 1.8, -.4, 0, .6, gl, 12); // il tamburo
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, b = g3Box(m, 1.5, .2, .22, .5, Math.cos(a) * .9, .5 + Math.sin(a) * .9, g3Pho('#a07818', 120)); b.rotation.x = a; }
+    g3Box(m, 3.2, .8, 1.9, .2, 0, -.3, gl); // il telaio
+    g3Box(m, .6, .5, .7, -1.8, 0, .9, gl); g3Box(m, .5, .3, .5, -2.1, 0, 1.4, gl); // il cane
+    a3Trigger(m, -.6, -.2, gl);
+    const g = a3Grip(m, -1.3, ivory, 2.9, 1.2, .42); g3Box(g, 1.3, 1.25, .35, 0, 0, -.6, gl);
+    mx = 5.9; mz = .9; cyl.name = 'cyl';
+  } else if (S.t === 'smg') {
+    const L = S.L;
+    g3Box(m, L * .55, 1.25, 1.5, L * .2, 0, -.15, met); // il corpo
+    g3Box(m, L * .5, .6, .35, L * .2, 0, 1.35, dark); // la slitta per il mirino
+    a3CylX(m, .5, .5, L * .32, L * .47, 0, .6, dark, 12); // la camicia della canna
+    for (let i = 0; i < 5; i++) g3Box(m, .35, 1.05, .35, L * .5 + i * L * .055, 0, .45, g3Lam('#0e0f12'));
+    a3CylX(m, .22, .22, 1.4, L * .79, 0, .6, steel);
+    g3Box(m, .25, .3, .7, L * .76, 0, 1.0, dark); // mirino davanti
+    a3Trigger(m, -.2, -.1, poly);
+    a3Grip(m, -.4, S.wood ? wood : poly, 2.9, 1.1, .2);
+    if (S.drum) { a3CylY(m, 2, 1.3, L * .22, 0, -2.3, met, 18); a3CylY(m, .7, 1.5, L * .22, 0, -2.3, dark, 10); g3Box(m, .8, .8, 1, L * .22, 0, -1.2, dark); }
+    else { const ml = (S.long ? 4.6 : 3.4) + (longMag ? 1.4 : 0), mg = g3Box(m, 1, .75, ml, L * .24, 0, -ml - .1, dark); mg.rotation.y = S.long ? .12 : 0; }
+    if (S.wood) { g3Box(m, 4.4, .95, 1.5, -2.8, 0, -.9, wood); g3Box(m, .5, 1.05, 2.1, -5.1, 0, -1.3, woodD); }
+    else { for (const z of [.35, -.85]) g3Box(m, 4.2, .2, .22, -2.5, 0, z, dark); g3Box(m, .35, .9, 1.6, -4.6, 0, -1, dark); } // il calcio pieghevole di filo
+    mx = L * .79 + 1.4; mz = .6;
+  } else if (S.t === 'ar' || S.t === 'lmg') {
+    const L = S.L, hv = S.heavy || S.t === 'lmg';
+    g3Box(m, 6, 1.3, 1.3, 1, 0, .45, met); // la parte sopra
+    g3Box(m, 4.2, 1.2, 1.1, .6, 0, -.6, met); // la parte sotto
+    g3Box(m, 5.2, .65, .3, 1.4, 0, 1.75, dark); // la slitta
+    for (let i = 0; i < 9; i++) g3Box(m, .22, .75, .2, -1 + i * .6, 0, 2.05, dark);
+    const hl = L * .36;
+    g3Box(m, hl, hv ? 1.6 : 1.4, hv ? 1.6 : 1.4, 4 + hl / 2, 0, -.05, poly); // il paramano
+    for (let i = 0; i < 5; i++) g3Box(m, .5, hv ? 1.66 : 1.46, .3, 4.6 + i * hl / 5.5, 0, .5, g3Lam('#101114'));
+    const bx = 4 + hl; a3CylX(m, .27, .25, L - bx - 1.6, bx, 0, .7, steel);
+    a3CylX(m, .42, .42, 1.1, L - 1.8, 0, .7, dark, 8); // lo spegnifiamma
+    g3Box(m, .3, .35, 1.3, L - 2.8, 0, .9, dark); // il mirino davanti
+    a3Trigger(m, -.3, -.4, poly);
+    a3Grip(m, -.4, poly, 2.8, 1.1, .3);
+    if (S.t === 'lmg') { // scatola dei colpi sul lato e bipiede aperto
+      g3Box(m, 2.6, 2.2, 2.4, 2, -1.4, -2.6, g3Lam('#4a5236')); g3Box(m, 2.7, 2.3, .3, 2, -1.4, -.4, dark);
+      for (let i = 0; i < 4; i++) g3Box(m, .3, .3, .5, 1.2 + i * .5, -.4, -.4, g3Pho('#c8a040', 90));
+      g3Box(m, 3.2, .4, .5, 1.4, 0, 2.2, dark); g3Box(m, .4, .4, .7, .1, 0, 1.6, dark); g3Box(m, .4, .4, .7, 2.7, 0, 1.6, dark); // la maniglia
+      for (const s of [-1, 1]) { const lg = g3Box(m, .25, .25, 4, L - 3.4, s * .6, -3.8, dark); lg.rotation.x = s * .35; }
+    } else { // caricatore curvo
+      const ml = longMag ? 1.3 : 1;
+      [[2.3, -1.9, 0], [2.6, -3.1, .2], [3.05, -4.2, .38]].forEach(([x, z, r]) => { const b = g3Box(m, 1.05, .8, 1.35 * ml, x + (ml - 1) * -z * .3, 0, z * ml, dark); b.rotation.y = -r; });
+    }
+    g3Box(m, 4.6, .95, 1.5, -3.4, 0, -.3, poly); // il calcio
+    g3Box(m, 2, .95, 1, -2.4, 0, -1.1, poly);
+    g3Box(m, .55, 1.05, 2.4, -5.9, 0, -1.1, g3Lam('#141518')); // il calciolo
+    if (S.scope) a3Scope(m, -1.2, 6, 3.2, .55, dark, glass);
+    mx = L - .7; mz = .7;
+  } else if (S.t === 'shotgun') {
+    const L = S.L, wd = S.wood ? wood : poly;
+    g3Box(m, 4.2, 1.3, 1.7, 1.3, 0, -.4, met); // il corpo
+    a3CylX(m, .36, .36, L - 3.4, 3.4, 0, .85, met, 12); // la canna
+    a3CylX(m, .3, .3, L - 6, 3.4, 0, .05, dark, 10); // il serbatoio sotto
+    g3Box(m, 3.4, 1.35, 1.15, 5 + 1.7 + (L - 15) * .3, 0, -.45, wd); // la pompa
+    for (let i = 0; i < 4; i++) g3Box(m, .2, 1.4, 1.2, 5.6 + i * .7 + (L - 15) * .3, 0, -.5, S.wood ? woodD : g3Lam('#111214'));
+    const bead = new THREE.Mesh(new THREE.SphereGeometry(.18, 6, 4), steel); bead.position.set(L - .3, 0, 1.3); m.add(bead);
+    a3Trigger(m, -.2, -.3, dark);
+    if (S.tac) { // tattico: impugnatura a pistola, calcio a scheletro, slitta e torcia
+      a3Grip(m, -.5, poly, 2.8, 1.1, .3);
+      for (const z of [.6, -1.2]) g3Box(m, 4.4, .3, .35, -3, 0, z, poly); g3Box(m, .5, 1, 2.6, -5.3, 0, -1.3, g3Lam('#141518'));
+      g3Box(m, 3.4, .6, .3, 1.3, 0, 1.3, dark); a3CylX(m, .38, .45, 1.8, L - 5, .8, .1, dark, 10);
+      const ln = new THREE.Mesh(new THREE.CircleGeometry(.4, 10), g3Mat('torch', () => new THREE.MeshBasicMaterial({ color: 0xfff6d0 }))); ln.rotation.y = Math.PI / 2; ln.position.set(L - 3.19, .8, .1); m.add(ln);
+    } else { // calcio intero
+      const st = new THREE.Group(); st.position.set(-.8, 0, -.1); st.rotation.y = .12; m.add(st);
+      g3Box(st, 5.6, 1.1, 1.3, -2.8, 0, -.5, wd); g3Box(st, 2.2, 1.1, 1, -4.2, 0, -1.4, wd); g3Box(st, .45, 1.2, 2.4, -5.8, 0, -1.4, g3Lam('#18191c'));
+    }
+    mx = L; mz = .85;
+  } else if (S.t === 'rifle' || S.t === 'sniper') {
+    const L = S.L, sn = S.t === 'sniper', hv = S.heavy;
+    if (sn) { // cecchino: calcio con il buco per il pollice e appoggio per la guancia
+      g3Box(m, 9, 1.2, 1.3, 2.5, 0, -.6, poly); g3Box(m, 5.4, 1.1, 1.2, -3.8, 0, -.4, poly); g3Box(m, 3.2, 1.15, .9, -4.2, 0, .7, poly);
+      g3Box(m, 1.6, 1.1, 2.8, -1.6, 0, -2.4, poly); g3Box(m, .6, 1.25, 3.2, -6.6, 0, -1.5, g3Lam('#141518'));
+      for (const s of [-1, 1]) { const lg = g3Box(m, .28, .28, 4.4, 6.2, s * .55, -4.4, dark); lg.rotation.x = s * .3; lg.rotation.y = -.25; }
+    } else { // fucile di legno
+      const st = new THREE.Group(); m.add(st);
+      g3Box(st, 9.5, 1.1, 1.2, 3.2, 0, -.7, wood); g3Box(st, 5.6, 1.1, 1.3, -3, 0, -.6, wood); g3Box(st, 2.2, 1.1, 1, -4.6, 0, -1.6, wood);
+      g3Box(st, .45, 1.2, 2.5, -6.1, 0, -1.6, woodD); g3Box(st, 2, 1.12, .7, -.6, 0, -1.4, woodD);
+      for (let i = 0; i < 5; i++) g3Box(st, .12, 1.14, .9, 5 + i * .4, 0, -.6, woodD);
+    }
+    g3Box(m, 5, 1, 1.1, 1.2, 0, .1, met); // la culatta
+    a3CylX(m, hv ? .4 : .3, hv ? .36 : .26, L - 3.7, 3.7, 0, .7, met, 12);
+    a3CylY(m, .14, 1.4, .2, .9, .7, steel, 6); const kn = new THREE.Mesh(new THREE.SphereGeometry(.3, 8, 6), steel); kn.position.set(.2, 1.6, .7); m.add(kn); // l'otturatore
+    a3Trigger(m, -.6, -.5, dark);
+    if (S.box) g3Box(m, 1.3, .8, 1.2, 1.6, 0, -1.9, dark);
+    if (sn) { g3Box(m, 1.8, 1, 1, L - 1.2, 0, .2, dark); for (let i = 0; i < 3; i++) g3Box(m, .25, 1.05, .5, L - 1.8 + i * .55, 0, .45, g3Lam('#0c0c0e')); }
+    if (S.scope || sn) a3Scope(m, -1.2, sn ? 8 : 6.5, 2.6, sn ? .72 : .55, dark, glass);
+    mx = L + (sn ? .6 : 0); mz = .7;
+  } else if (S.t === 'minigun') {
+    const spin = new THREE.Group(); spin.name = 'spin'; spin.position.set(2, 0, .6); m.add(spin);
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; a3CylX(spin, .24, .24, 12, 0, Math.cos(a) * .72, Math.sin(a) * .72, steel, 8); }
+    for (const x of [1, 6, 11.4]) a3CylX(spin, 1.1, 1.1, .45, x, 0, 0, dark, 14);
+    a3CylX(m, .5, .5, 12.6, 2, 0, .6, dark, 8);
+    g3Box(m, 5.2, 2.8, 2.6, -.4, 0, -.7, met); // il motore
+    for (let i = 0; i < 4; i++) g3Box(m, .25, 2.9, 2.4, -2 + i * .9, 0, -.6, g3Lam('#141518'));
+    g3Box(m, 3.4, 2.4, 2.4, -.2, -2.4, -2.4, g3Lam('#4a5236')); // la cassetta dei colpi
+    for (let i = 0; i < 6; i++) g3Box(m, .35, .9, .35, -1.5 + i * .5, -1.2, -.2, g3Pho('#d0a040', 90));
+    g3Box(m, 4.6, .5, .5, -.4, 0, 3.2, dark); g3Box(m, .5, .5, 1.4, -2.4, 0, 1.9, dark); g3Box(m, .5, .5, 1.4, 1.6, 0, 1.9, dark); // la maniglia
+    g3Box(m, .9, .9, 2.6, 2.6, 0, -3.2, poly); // l'impugnatura davanti
+    a3Grip(m, -2.6, poly, 2.4, 1.1, .1);
+    mx = 14.2; mz = .6;
+  } else if (S.t === 'gl') { // lanciagranate a tamburo
+    const ol = g3Lam('#56603c');
+    a3CylX(m, 1.9, 1.9, 3.2, .6, 0, .2, ol, 18); // il tamburo
+    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; a3CylX(m, .55, .55, .12, 3.75, Math.cos(a) * 1.15, .2 + Math.sin(a) * 1.15, dark, 10); }
+    a3CylX(m, .75, .75, 4.6, 3.8, 0, 1.1, dark, 14); // la canna
+    a3CylX(m, .9, .9, .5, 7.9, 0, 1.1, ol, 14);
+    g3Box(m, 6.4, .5, .5, 3.6, 0, 2.6, dark); g3Box(m, .5, .8, 1.4, 6.6, 0, 2.8, dark); g3Box(m, .5, .8, 1.4, 1.2, 0, 2.8, dark); // il mirino a cornice
+    a3Grip(m, -.3, poly, 2.7, 1.1, .25); g3Box(m, .9, .9, 2.4, 5.4, 0, -2.2, poly);
+    for (const z of [.4, -1]) g3Box(m, 4.4, .22, .28, -2.6, 0, z, dark); g3Box(m, .5, 1.1, 2.2, -4.8, 0, -1.2, g3Lam('#141518'));
+    mx = 8.4; mz = 1.1;
+  } else if (S.t === 'rpg') { // lanciarazzi
+    const ol = g3Lam('#4e5a36'), wh = g3Lam('#6a7a46');
+    a3CylX(m, .85, .85, 15, -6, 0, 1.6, ol, 16); // il tubo
+    a3CylX(m, 1.25, .85, 2.2, -8.2, 0, 1.6, dark, 16); // la svasatura dietro
+    for (const x of [-3.5, 3, 7.5]) a3CylX(m, .95, .95, .5, x, 0, 1.6, dark, 16);
+    a3CylX(m, .5, .5, 1.4, 9, 0, 1.6, dark, 10); a3CylX(m, .95, 1.15, 1.2, 10.4, 0, 1.6, wh, 14); // il razzo
+    a3CylX(m, 1.15, .1, 3.4, 11.6, 0, 1.6, wh, 14);
+    for (let i = 0; i < 4; i++) { const fg = new THREE.Group(); fg.position.set(9.7, 0, 1.6); fg.rotation.x = i * Math.PI / 2 + Math.PI / 4; g3Box(fg, 1.2, .1, 1, 0, 0, .4, dark); m.add(fg); }
+    a3Grip(m, 0, poly, 2.6, 1.1, .1); g3Box(m, .9, .9, 2.4, 3.6, 0, -1.6, poly);
+    g3Box(m, 2.4, .9, 1.2, 1.4, -1.3, 2.2, dark); a3CylX(m, .4, .4, .3, 2.6, -1.3, 2.8, glass); // il mirino di lato
+    mx = 15; mz = 1.6;
+  }
+  // i pezzi aggiunti in armeria
+  if (sil && S.t !== 'minigun' && S.t !== 'gl' && S.t !== 'rpg') { a3CylX(m, .5, .5, S.t === 'pistol' ? 3.4 : 4.2, mx, 0, mz, g3Pho('#2e3136', 70), 12); mx += S.t === 'pistol' ? 3.4 : 4.2; }
+  if (mods.sight === 1 && !S.scope && S.t !== 'sniper' && S.t !== 'rpg') { g3Box(m, 1.6, .9, 1.1, S.t === 'pistol' ? 1 : 1.6, 0, S.t === 'pistol' ? 1.5 : 2, dark); const gl2 = new THREE.Mesh(new THREE.PlaneGeometry(.7, .6), g3Mat('rdot', () => new THREE.MeshPhongMaterial({ color: 0x6ab0e0, emissive: 0x401010, shininess: 200 }))); gl2.rotation.y = Math.PI / 2; gl2.position.set((S.t === 'pistol' ? 1 : 1.6) + .81, 0, (S.t === 'pistol' ? 1.5 : 2) + .55); m.add(gl2); }
+  if (mods.laser === 1) { g3Box(m, 1.4, .7, .7, Math.min(mx - 2, 4), 0, -.5, dark); const d = new THREE.Mesh(new THREE.SphereGeometry(.2, 6, 4), red); d.position.set(Math.min(mx - 2, 4) + .72, 0, -.15); m.add(d); }
+  if (mods.grip === 1 && S.t !== 'pistol' && S.t !== 'revolver') g3Box(m, .8, .8, 2.2, Math.min(mx - 3, 6), 0, -2.6, poly);
+  a3Flash(m, mx, mz, S.t === 'pistol' || S.t === 'revolver' ? .9 : 1.15);
+  return m;
+}
+// le armi bianche e gli attrezzi
+function g3ToolModel(k) {
+  const m = new THREE.Group();
+  if (/^spada/.test(k)) {
+    const dia = k === 'spada_diamante', ag = k === 'spada_argento';
+    const bl = dia ? g3Pho('#8aeef8', 220, { specular: 0xffffff, emissive: 0x0e4a52 }) : ag ? g3Pho('#eef2f6', 200, { specular: 0xffffff }) : g3Pho('#b4bcc4', 140, { specular: 0xffffff });
+    const gu = dia ? g3Pho('#e8b830', 160, { specular: 0xfff0b0 }) : ag ? g3Pho('#c8d0d8', 160) : g3Pho('#6a5030', 60), hi = g3Lam(dia ? '#2a6a8a' : ag ? '#2a3a6a' : '#3a2414');
+    const pm = new THREE.Mesh(new THREE.SphereGeometry(.5, 10, 8), gu); pm.position.set(-1.5, 0, 0); m.add(pm);
+    a3CylX(m, .33, .36, 2.4, -1.2, 0, 0, hi, 10);
+    for (let i = 0; i < 4; i++) a3CylX(m, .38, .38, .12, -.9 + i * .55, 0, 0, gu, 10);
+    g3Box(m, .55, 3.6, .55, 1.4, 0, -.28, gu); // la guardia
+    for (const s of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.38, 8, 6), gu); b.position.set(1.4, s * 1.85, 0); m.add(b); }
+    if (dia || ag) { const gem = new THREE.Mesh(new THREE.OctahedronGeometry(.42), g3Pho(dia ? '#ff3a5a' : '#3a7aff', 200, { specular: 0xffffff, emissive: dia ? 0x400010 : 0x0a1a50 })); gem.position.set(1.4, 0, .3); m.add(gem); }
+    const L = 10.5;
+    g3Box(m, L, .22, 1.15, 1.7 + L / 2, 0, -.58, bl); // la lama
+    g3Box(m, L - 1.2, .26, .24, 1.7 + (L - 1.2) / 2, 0, -.12, g3Pho(dia ? '#5ac8d8' : '#8a929a', 120)); // la scanalatura
+    const tg = new THREE.ConeGeometry(.58, 2, 4); tg.rotateZ(-Math.PI / 2); tg.scale(1, .19, 1);
+    const tip = new THREE.Mesh(tg, bl); tip.position.set(1.7 + L + 1, 0, 0); m.add(tip);
+    return m;
+  }
+  if (k === 'lancia') {
+    a3CylX(m, .28, .26, 22, -7, 0, 0, g3Lam('#8a5a30'), 8);
+    for (const x of [-1.2, 1.4]) a3CylX(m, .32, .32, 1, x, 0, 0, g3Lam('#4a2a14'), 8);
+    a3CylX(m, .36, .3, 1.4, 15, 0, 0, g3Pho('#6a6e74', 80), 8);
+    const bg = new THREE.ConeGeometry(.9, 4.2, 4); bg.rotateZ(-Math.PI / 2); bg.scale(1, .28, 1);
+    const bl = new THREE.Mesh(bg, g3Pho('#c8d0d8', 160, { specular: 0xffffff })); bl.position.set(18.5, 0, 0); m.add(bl);
+    return m;
+  }
+  if (k === 'motosega') {
+    const or = g3Lam('#e8742a'), bk = g3Lam('#1e2024'), st = g3Pho('#c8ced6', 120);
+    g3Box(m, 5.2, 2.6, 3, 1.2, 0, -1.4, or); g3Box(m, 3, 2.7, 1, .4, 0, 1, bk); // il motore
+    for (let i = 0; i < 5; i++) g3Box(m, .2, 2.75, 1.6, -.6 + i * .5, 0, -.8, bk);
+    g3Box(m, .5, .9, 2.8, -2, 0, -1.6, bk); g3Box(m, 2.6, .9, .5, -1, 0, -1.8, bk); g3Box(m, 2.6, .9, .5, -1, 0, 1, bk); // la maniglia dietro
+    g3Box(m, .5, 3.6, .5, 2.5, 0, 2.2, bk); g3Box(m, .5, .5, 2, 2.5, 1.6, .4, bk); g3Box(m, .5, .5, 2, 2.5, -1.6, .4, bk); // la maniglia sopra
+    g3Box(m, 10, .35, 1.8, 8.6, 0, -1.1, st); // la barra
+    a3CylY(m, .9, .36, 13.6, 0, -.2, st, 12);
+    for (const z of [.72, -1.12]) g3Box(m, 10, .42, .18, 8.6, 0, z, g3Lam('#2a2c30'));
+    for (let i = 0; i < 12; i++) g3Box(m, .25, .44, .25, 4 + i * .8, 0, .85, g3Lam('#3a3c40'));
+    return m;
+  }
+  if (k === 'trivella') {
+    const ye = g3Lam('#e8c030'), bk = g3Lam('#1e2024'), st = g3Pho('#c8ced6', 140, { specular: 0xffffff });
+    g3Box(m, 5, 1.8, 2.2, 1, 0, -.2, ye); g3Box(m, 2.4, 1.85, 2.3, -.6, 0, -.25, bk);
+    for (let i = 0; i < 4; i++) g3Box(m, .15, 1.9, 1.4, -1.4 + i * .4, 0, .1, g3Lam('#3a3c40'));
+    const g = a3Grip(m, -.4, bk, 3, 1.3, .15); g3Box(g, 2.6, 2, 1.2, .4, 0, -4.2, ye); g3Box(g, 2.6, 2.05, .3, .4, 0, -3.2, bk); // la batteria
+    a3CylX(m, .7, .55, 1.4, 3.5, 0, .9, bk, 12);
+    a3CylX(m, .2, .14, 4.4, 4.9, 0, .9, st, 8);
+    for (let i = 0; i < 7; i++) { const b = g3Box(m, .35, .55, .1, 5.3 + i * .55, 0, .85, st); b.rotation.x = i * .9; }
+    return m;
+  }
+  if (k === 'canna') {
+    const cork = g3Lam('#c89a60'), bk = g3Lam('#22252a');
+    a3CylX(m, .42, .38, 3.6, -2.4, 0, 0, cork, 10);
+    a3CylX(m, .3, .06, 22, 1.2, 0, 0, g3Lam('#6a3a20'), 8);
+    a3CylY(m, .95, .7, .4, 0, -1.1, g3Pho('#9aa2ac', 100), 14); g3Box(m, .5, .4, 1, .4, 0, -1, bk); // il mulinello
+    for (const x of [5, 10, 15, 20]) { const r = new THREE.Mesh(new THREE.TorusGeometry(.25, .05, 4, 8), g3Pho('#c8ced6', 100)); r.position.set(x, 0, -.32); r.rotation.y = Math.PI / 2; m.add(r); }
+    return m;
+  }
+  return null;
+}
+function g3ArmModel(k) {
+  try {
+    if (G3_GUN[k]) return g3GunModel(k, a3Mods(k));
+    return g3ToolModel(k);
+  } catch (err) { console.warn('arma 3D', k, err); return null; }
+}
+// tanti pezzi con lo stesso materiale diventano un pezzo solo (il telefono disegna molto più in fretta)
+function g3MergeByMat(root, keep = ['flash', 'spin']) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), groups = new Map(), out = new THREE.Group(), kept = [];
+  root.traverse(o => { if (o !== root && keep.includes(o.name)) kept.push(o); });
+  const under = o => { for (let p = o; p && p !== root; p = p.parent) if (kept.includes(p)) return true; return false; };
+  root.traverse(o => {
+    if (!o.isMesh || under(o) || Array.isArray(o.material) || o.geometry.attributes.uv && o.material.map) { if (o.isMesh && !under(o)) kept.push(o); return; }
+    let a = groups.get(o.material); if (!a) groups.set(o.material, a = []);
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
+    g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv, o.matrixWorld)); a.push(g);
+  });
+  for (const [mat, L] of groups) {
+    let n = 0; for (const g of L) n += g.attributes.position.count;
+    const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let k = 0;
+    for (const g of L) { pos.set(g.attributes.position.array, k * 3); if (g.attributes.normal) nor.set(g.attributes.normal.array, k * 3); k += g.attributes.position.count; g.dispose(); }
+    const G = new THREE.BufferGeometry(); G.setAttribute('position', new THREE.BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); G.computeBoundingSphere();
+    const m = new THREE.Mesh(G, mat); m.castShadow = !mat.transparent; m.receiveShadow = true; if (mat.transparent) m.renderOrder = 2; out.add(m);
+  }
+  for (const c of kept) { if (under(c.parent)) continue; const mt = new THREE.Matrix4().multiplyMatrices(inv, c.matrixWorld); c.parent.remove(c); mt.decompose(c.position, c.quaternion, c.scale); out.add(c); }
+  return out;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I gioielli in 3D: ogni collana e ogni anello ha la sua forma e i suoi
+//  colori (catenina d'argento, perle, cuore, catena grossa, diamanti...).
+//  Si vedono addosso al personaggio e nelle vetrine della gioielleria.
+// ════════════════════════════════════════════════════════════════════════════
+function g3JwMet(hex, sh = 130) { return g3Pho(hex, sh, { specular: 0xffffff }); }
+function g3JwGem(J, big) {
+  const c = J.g ? J.g[1] : '#eafcff';
+  return g3Mat('gem' + c + (big ? 'b' : ''), () => new THREE.MeshPhongMaterial({ color: c, shininess: 220, specular: 0xffffff, emissive: new THREE.Color(J.g ? J.g[0] : '#6aa8d0').multiplyScalar(.35) }));
+}
+// i punti della collana intorno al collo: un ovale inclinato, più giù davanti
+function g3NeckPts(n, rx = .76, ry = .84, tilt = .35, droop = .16) {
+  const P = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / n * Math.PI * 2, x = Math.cos(t) * rx, y = Math.sin(t) * ry;
+    P.push(new THREE.Vector3(x * Math.cos(tilt), y, -x * Math.sin(tilt) - Math.max(0, Math.cos(t)) ** 2 * droop));
+  }
+  return P;
+}
+// la collana addosso: segue la forma vera del collo e del petto (raggi contro il busto)
+function g3NeckFit(root, n = 40) {
+  const u = root.userData, rc = new THREE.Raycaster(), meshes = [];
+  root.updateMatrixWorld(true);
+  if (u.torso) meshes.push(u.torso);
+  if (u.head) u.head.traverse(o => { if (o.isMesh) meshes.push(o); });
+  const R = [], Z = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / n * Math.PI * 2, c = Math.cos(t), s = Math.sin(t), z = 18.36 + (c < 0 ? -c * .2 : -Math.pow(c, 1.6) * .5);
+    rc.set(new THREE.Vector3(c * 4, s * 4, z), new THREE.Vector3(-c, -s, 0));
+    const h = meshes.length ? rc.intersectObjects(meshes, false)[0] : null;
+    R.push(h ? Math.hypot(h.point.x, h.point.y) : (c > 0 ? 1.03 : .66)); Z.push(z);
+  }
+  return R.map((r, i) => { const t = i / n * Math.PI * 2, rr = (R[(i + n - 1) % n] + r * 2 + R[(i + 1) % n]) / 4 + .05; return new THREE.Vector3(Math.cos(t) * rr, Math.sin(t) * rr, Z[i]); });
+}
+function g3NeckChain(g, rad, mat, P, seg = 40) {
+  const curve = new THREE.CatmullRomCurve3(P, true);
+  g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, seg * 2, rad, 5, true), mat)); return curve;
+}
+// la collana (centro = il collo, oppure i punti P già messi sul busto)
+function g3NeckModel(k, P0) {
+  const J = JW[k] || JW.catena_oro, g = new THREE.Group(), met = g3JwMet(J.m[1]), st = J.st || 't';
+  const P = P0 || g3NeckPts(40), curve = new THREE.CatmullRomCurve3(P, true), pts = n => curve.getSpacedPoints(n).slice(0, n);
+  const f = P[0], front = new THREE.Vector3(f.x, f.y, f.z), out = new THREE.Vector3(1, 0, 0);
+  const at = (dx, dz) => front.clone().add(out.clone().multiplyScalar(dx)).add(new THREE.Vector3(0, 0, dz));
+  if (st === 'v') { // catenina sottile d'argento con una gocciolina
+    g3NeckChain(g, .03, met, P);
+    const d = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), met); d.position.copy(at(.06, -.12)); g.add(d);
+  } else if (st === 'p') { // perle una dopo l'altra
+    const pm = g3Mat('pearl', () => new THREE.MeshPhongMaterial({ color: 0xf6f1e8, shininess: 160, specular: 0xffffff, emissive: 0x1a1814 }));
+    const geo = new THREE.SphereGeometry(.085, 8, 6), n = Math.max(24, Math.round(curve.getLength() / .17));
+    for (const p of pts(n)) { const sp = new THREE.Mesh(geo, pm); sp.position.copy(p); g.add(sp); }
+  } else if (st === 'h') { // catenina d'oro con il cuore rosso
+    g3NeckChain(g, .03, met, P);
+    const hm = g3JwGem(J), hg = new THREE.Group(); hg.position.copy(at(.1, -.26));
+    for (const s2 of [-1, 1]) { const b = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), hm); b.scale.set(.55, 1, 1); b.position.set(0, s2 * .08, .05); hg.add(b); }
+    const cg = new THREE.ConeGeometry(.17, .26, 12); cg.rotateX(Math.PI); cg.scale(.55, 1.05, 1); const c = new THREE.Mesh(cg, hm); c.position.set(0, 0, -.1); hg.add(c);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(.045, .015, 4, 8), met); ring.position.set(0, 0, .17); ring.rotation.y = Math.PI / 2; hg.add(ring);
+    g.add(hg);
+  } else if (st === 't') { // catena grossa a maglie
+    g3NeckChain(g, .045, met, P);
+    const lg = new THREE.TorusGeometry(.075, .028, 4, 8), n = 28;
+    for (let i = 0; i < n; i++) { const p = curve.getPointAt(i / n), tn = curve.getTangentAt(i / n), l = new THREE.Mesh(lg, met); l.position.copy(p); l.lookAt(p.clone().add(tn)); l.rotateZ(i % 2 ? 0 : Math.PI / 2); g.add(l); }
+  } else { // diamanti: catenina d'oro bianco, una fila di brillanti davanti e quello grande in mezzo
+    g3NeckChain(g, .028, met, P);
+    const gm = g3JwGem(J), Q = pts(36);
+    for (let i = -5; i <= 5; i++) { const p = Q[(i + 36) % 36], d = new THREE.Mesh(new THREE.OctahedronGeometry(i === 0 ? .1 : .055), gm); d.position.copy(p).add(new THREE.Vector3(Math.cos(i / 36 * Math.PI * 2) * .03, Math.sin(i / 36 * Math.PI * 2) * .03, -.03)); g.add(d); }
+    const big = new THREE.Mesh(new THREE.OctahedronGeometry(.13), gm); big.scale.set(.8, .8, 1.25); big.position.copy(at(.1, -.28)); g.add(big);
+  }
+  g.traverse(o => { if (o.isMesh) o.castShadow = false; });
+  return g;
+}
+// l'anello da solo (centro = il dito)
+function g3RingModel(k, r = .13, tube = .045) {
+  const J = JW[k] || JW.anello_oro, g = new THREE.Group(), met = g3JwMet(J.m[1], 150);
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(r, tube, 6, 16), met));
+  if (J.g) {
+    const set = new THREE.Mesh(new THREE.CylinderGeometry(tube * 1.4, tube * .9, tube * 1.6, 8), met); set.position.set(0, r + tube * .6, 0); g.add(set);
+    const gem = new THREE.Mesh(new THREE.OctahedronGeometry(tube * 1.7), g3JwGem(J)); gem.position.set(0, r + tube * 2.1, 0); gem.scale.set(1, .8, 1); g.add(gem);
+  }
+  return g;
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  Gli scaffali dell'armeria e della gioielleria in 3D, con dentro le armi e i
+//  gioielli veri (gli stessi modelli che tieni in mano o indossi).
+//  Davanti = y 0 (sud), dietro = y d; larghi come il loro disegno (w).
+// ════════════════════════════════════════════════════════════════════════════
+function g3DispPut(par, obj, x, y, z, s, ry = 0, rz = 0, rx = 0) { // mette un modello centrato in (x, y, z)
+  obj.scale.setScalar(s); obj.rotation.set(rx, ry, rz); obj.updateMatrixWorld(true);
+  const bb = new THREE.Box3(); obj.traverse(o => { if (o.isMesh && o.visible && o.parent && o.parent.visible !== false && o.parent.name !== 'flash' && !(o.parent.parent && o.parent.parent.name === 'flash')) { o.geometry.computeBoundingBox(); bb.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld)); } });
+  const c = bb.isEmpty() ? new THREE.Vector3() : bb.getCenter(new THREE.Vector3());
+  obj.position.set(x - c.x, y - c.y, z - c.z); par.add(obj); return obj;
+}
+const g3DispGun = k => { const m = g3ArmModel(k); if (m) { const f = m.getObjectByName('flash'); if (f) m.remove(f); } return m; };
+const G3_SHELF = {
+  // le armi da fuoco appese al pannello forato
+  sx_pistole(w) {
+    const m = new THREE.Group(), d = 12, wd = g3Lam('#5a3a26'), pb = g3Lam('#3a3e44'), hole = g3Lam('#22252a');
+    g3Box(m, w, d, 7, 0, d / 2, 0, wd); g3Box(m, w + 1, d + 1, .8, 0, d / 2, 7, g3Lam('#6a4630')); // il bancone sotto
+    g3Box(m, w, 1, 25, 0, d - .5, 7.8, pb); // il pannello
+    for (let i = 0; i < 9; i++) for (let j = 0; j < 7; j++) g3Box(m, .5, .2, .5, -w / 2 + 3 + i * (w - 6) / 8, d - 1.05, 9.2 + j * 3.4, hole, false);
+    g3Box(m, w + 2, 2, 1.4, 0, d - 1, 32.6, wd); for (const s of [-1, 1]) g3Box(m, 1.4, 2, 26, s * (w / 2 + .3), d - 1, 7.4, wd);
+    const yb = d - 2.4;
+    [['fucile_precisione', 0, 29, .55], ['assalto', -w * .24, 24.5, .55], ['mitragliatrice', w * .24, 24.5, .5], ['fucile_tattico', -w * .24, 19.6, .55], ['minigun', w * .24, 19.2, .5],
+      ['mitra_tamburo', -w * .28, 14.6, .55], ['lanciagranate', w * .02, 14.4, .5], ['revolver', w * .28, 14.8, .7], ['pistola', -w * .3, 10.4, .75], ['pistolone', 0, 10.4, .7], ['pistola_silenziata', w * .3, 10.4, .7]]
+      .forEach(([k, x, z, s]) => { const g = g3DispGun(k); if (g) g3DispPut(m, g, x, yb, z, s); });
+    // sul bancone: due pistole sotto il vetro
+    const gl = g3Mat('dispGlass', () => new THREE.MeshPhongMaterial({ color: 0xcfe8f4, transparent: true, opacity: .22, shininess: 200, specular: 0xffffff, depthWrite: false }));
+    g3Box(m, w - 4, d - 4, 3.4, 0, d / 2 - .5, 7.8, gl, false);
+    [['pistola_auto', -w * .2], ['mitraglietta', w * .2]].forEach(([k, x]) => { const g = g3DispGun(k); if (g) g3DispPut(m, g, x, d / 2 - .5, 8.9, .6, 0, 0, -Math.PI / 2); });
+    return m;
+  },
+  // le armi bianche in piedi nella rastrelliera
+  sx_spade(w) {
+    const m = new THREE.Group(), d = 10, wd = g3Lam('#6a4226'), wd2 = g3Lam('#4a2c18');
+    g3Box(m, w, d, 2.4, 0, d / 2, 0, wd2); g3Box(m, w, 1, 28, 0, d - .5, 0, g3Lam('#7a5a3e'));
+    g3Box(m, w - 2, 3, 1.2, 0, d - 2.5, 6, wd); g3Box(m, w - 2, 3, 1.2, 0, d - 2.5, 20, wd);
+    for (let i = 0; i < 8; i++) g3Box(m, .5, 3.2, 1.4, -w / 2 + 4 + i * (w - 8) / 7, d - 2.5, 20, wd2);
+    [['lancia', -w * .38, .95], ['spada', -w * .16, 1.35], ['spada_argento', w * .06, 1.35], ['spada_diamante', w * .28, 1.35], ['lancia', w * .44, .95]].forEach(([k, x, s]) => {
+      const g = g3ArmModel(k); if (!g) return; g.scale.setScalar(s); g.rotation.set(0, -Math.PI / 2, 0); const box = new THREE.Box3().setFromObject(g); g.position.set(x, d - 3.6, 2.4 - box.min.z); m.add(g);
+    });
+    return m;
+  },
+  // il banco degli attrezzi con la motosega e la trivella
+  sx_attrezzi(w) {
+    const m = new THREE.Group(), d = 12, top = g3Lam('#8a6a44'), leg = g3Lam('#3a3e44');
+    for (const sx of [-1, 1]) for (const sy of [0, 1]) g3Box(m, 1.4, 1.4, 9, sx * (w / 2 - 2), 1.5 + sy * (d - 3), 0, leg);
+    g3Box(m, w, d, 1.4, 0, d / 2, 9, top); g3Box(m, w - 4, d - 3, .8, 0, d / 2, 3, leg);
+    g3Box(m, w, 1, 16, 0, d - .5, 10.4, g3Lam('#4a4e56'));
+    const mo = g3ArmModel('motosega'); if (mo) g3DispPut(m, mo, -w * .2, d / 2 - 1, 12.6, .95);
+    const tr = g3ArmModel('trivella'); if (tr) g3DispPut(m, tr, w * .26, d / 2 - 1, 13.6, 1.05);
+    const box = g3Box(m, 7, 4, 3, w * .3, d - 3, 10.4, g3Lam('#c83a2a')); g3Box(m, 7.2, 4.2, .6, w * .3, d - 3, 13.4, g3Lam('#a82a1a')); // la cassetta
+    for (let i = 0; i < 5; i++) g3Box(m, .6, .4, 4, -w / 2 + 6 + i * 3, d - 1.3, 18 + (i % 2), g3Pho('#b8c0c8', 100)); // chiavi appese
+    return m;
+  },
+  // i manichini con le armature
+  sx_armature(w) {
+    const m = new THREE.Group(), d = 10, base = g3Lam('#2e3036'), mq = g3Lam('#e8e2d6');
+    g3Box(m, w, d, 2, 0, d / 2, 0, base);
+    const A = [['#7a4a26', 'giubbotto'], ['#9aa2ac', 'maglia'], ['#4e5a36', 'militare'], ['#7ae8f4', 'diamante']];
+    A.forEach(([col, k], i) => {
+      const x = -w / 2 + w / 8 + i * w / 4, c = k === 'diamante' ? g3Pho(col, 200, { specular: 0xffffff, emissive: 0x0a3a40 }) : k === 'maglia' ? g3Pho(col, 90) : g3Lam(col);
+      g3Box(m, 1, 1, 8, x, d / 2, 2, base);
+      g3Box(m, 8.4, 4.6, 10.5, x, d / 2, 10, c); g3Box(m, 6.4, 4, 2.4, x, d / 2, 7.8, c); // il busto
+      for (const s of [-1, 1]) g3Box(m, 2.4, 4.4, 4, x + s * 5.2, d / 2, 16, c); // le spalle
+      g3Box(m, 2.2, 2.6, 1.6, x, d / 2, 20.4, mq);
+      const hd = new THREE.Mesh(new THREE.SphereGeometry(2.4, 12, 10), mq); hd.position.set(x, d / 2, 24); m.add(hd);
+      if (k === 'militare') { const hm = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), c); hm.position.set(x, d / 2, 24.3); m.add(hm); for (let j = 0; j < 3; j++) g3Box(m, 2, .8, 2.2, x - 2.6 + j * 2.6, d / 2 - 2.6, 9.6, g3Lam('#3a4428')); }
+      if (k === 'maglia') for (let j = 0; j < 5; j++) g3Box(m, 8.5, 4.7, .3, x, d / 2, 11 + j * 1.9, g3Lam('#6a727c'));
+      if (k === 'giubbotto') { g3Box(m, .4, .2, 10, x, d / 2 - 2.35, 10.2, g3Pho('#c8c0a8', 90)); g3Box(m, 8.6, 4.8, 1, x, d / 2, 9.6, g3Lam('#5a3418')); }
+      if (k === 'diamante') { const hm = new THREE.Mesh(new THREE.SphereGeometry(2.8, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), c); hm.position.set(x, d / 2, 24.3); m.add(hm); }
+    });
+    return m;
+  },
+  // le scatole di munizioni
+  sx_munizioni(w) {
+    const m = new THREE.Group(), d = 10, fr = g3Lam('#3a3e44'), sh = g3Lam('#5a5e66');
+    for (const s of [-1, 1]) g3Box(m, 1.2, d, 27, s * (w / 2 - .6), d / 2, 0, fr);
+    g3Box(m, w, 1, 27, 0, d - .5, 0, fr);
+    const cols = ['#4e5a36', '#6a3a2a', '#2a4a6a', '#5a5a30'], br = g3Pho('#d8a840', 110, { specular: 0xfff0c0 }), tip = g3Pho('#b87a3a', 90);
+    for (let r = 0; r < 4; r++) {
+      const z = 1 + r * 6.6; g3Box(m, w - 2, d - 1, .8, 0, d / 2, z, sh);
+      for (let i = 0; i < 5; i++) {
+        const x = -w / 2 + 5.5 + i * (w - 11) / 4;
+        if ((i + r) % 3 === 2) { for (let a = 0; a < 3; a++) for (let b2 = 0; b2 < 2; b2++) { a3CylZ(m, .45, .45, 2.4, x - 1.2 + a * 1.2, 2.5 + b2 * 1.2, z + .8, br, 6); a3CylZ(m, .45, .05, 1, x - 1.2 + a * 1.2, 2.5 + b2 * 1.2, z + 3.2, tip, 6); } continue; }
+        g3Box(m, 5.6, d - 3, 3.6, x, d / 2, z + .8, g3Lam(cols[(i * 3 + r) % 4])); g3Box(m, 3, .2, 1.4, x, 1.4, z + 2, g3Lam('#e8e0c0'));
+      }
+    }
+    return m;
+  },
+  // le vetrine dei gioielli: anelli sui cuscinetti di velluto
+  sx_anelli(w) { return g3JwCase(w, 'r', ['anello_argento', 'anello_oro', 'anello_rubino', 'anello_smeraldo', 'anello_diamante'], '#6a1a2e'); },
+  sx_brillanti(w) { return g3JwCase(w, 'r', ['anello_diamante', 'anello_rubino', 'anello_diamante', 'anello_smeraldo', 'anello_diamante'], '#1a2a5a'); },
+  sx_perle(w) { return g3JwCase(w, 'n', ['collana_perle', 'collana_argento', 'collana_perle'], '#2a1a3a'); },
+  sx_collane(w) { return g3JwCase(w, 'n', ['catena_oro', 'collana_cuore', 'collana_diamante'], '#1a1418'); },
+  sx_vetro_a(w) { return g3JwCounter(w, 'r', ['anello_oro', 'anello_rubino', 'anello_smeraldo', 'anello_diamante']); },
+  sx_vetro_c(w) { return g3JwCounter(w, 'n', ['collana_cuore', 'collana_diamante']); },
+};
+// una vetrina alta: mobile scuro con i bordi d'oro e il vetro
+function g3JwCase(w, kind, ks, velv) {
+  const m = new THREE.Group(), d = 11, wd = g3Lam('#2a1a14'), au = g3Pho('#d8a830', 140, { specular: 0xfff0c0 }), vv = g3Lam(velv);
+  const gl = g3Mat('dispGlass', () => new THREE.MeshPhongMaterial({ color: 0xcfe8f4, transparent: true, opacity: .22, shininess: 200, specular: 0xffffff, depthWrite: false }));
+  g3Box(m, w, d, 12, 0, d / 2, 0, wd); g3Box(m, w + .6, d + .6, .6, 0, d / 2, 12, au); g3Box(m, w + .6, .4, .6, 0, 0, 4, au);
+  g3Box(m, w - 2, d - 2, .5, 0, d / 2, 12.6, vv); g3Box(m, w, 1, 18, 0, d - .5, 12.6, vv); // il fondo di velluto
+  g3Box(m, w, d, 14, 0, d / 2, 12.6, gl, false); g3Box(m, w + .6, d + .6, .6, 0, d / 2, 26.6, au);
+  for (const s of [-1, 1]) for (const t of [0, 1]) g3Box(m, .5, .5, 14, s * (w / 2 - .25), t * d, 12.6, au, false);
+  const n = ks.length;
+  ks.forEach((k, i) => {
+    const x = -w / 2 + w / (n * 2) + i * w / n;
+    if (kind === 'r') { // cuscinetto con l'anello in piedi
+      g3Box(m, 6, 4, 2.4, x, d / 2, 13, g3Lam(pgShade(velv, .12)));
+      const r = g3RingModel(k, 1.1, .32); r.rotation.x = Math.PI / 2; r.position.set(x, d / 2 - .2, 16.6); m.add(r);
+      const r2 = g3RingModel(k, .9, .26); r2.position.set(x + (i % 2 ? 1.6 : -1.6), d / 2 - 1.2, 15.5); r2.rotation.set(Math.PI / 2.6, 0, .4); m.add(r2);
+    } else { // il busto di velluto con la collana
+      const bx = x, by = d / 2 + 1.4;
+      g3Box(m, 7, 4, 5, bx, by, 12.6, vv); g3Box(m, 5, 3.4, 2, bx, by, 17.6, vv);
+      const nk = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.7, 5, 12), vv); nk.rotation.x = Math.PI / 2; nk.position.set(bx, by, 21.6); m.add(nk);
+      const nl = g3NeckModel(k); nl.scale.setScalar(2.6); nl.rotation.z = -Math.PI / 2; nl.position.set(bx, by - .2, 21); m.add(nl);
+    }
+  });
+  m.traverse(o => { if (o.isMesh && o.material === gl) o.renderOrder = 2; });
+  return m;
+}
+// il bancone basso col vetro sopra (fila davanti)
+function g3JwCounter(w, kind, ks) {
+  const m = new THREE.Group(), d = 10, wd = g3Lam('#2a1a14'), au = g3Pho('#d8a830', 140, { specular: 0xfff0c0 }), vv = g3Lam('#5a1424');
+  const gl = g3Mat('dispGlass', () => new THREE.MeshPhongMaterial({ color: 0xcfe8f4, transparent: true, opacity: .22, shininess: 200, specular: 0xffffff, depthWrite: false }));
+  g3Box(m, w, d, 9, 0, d / 2, 0, wd); g3Box(m, w + .4, d + .4, .4, 0, d / 2, 9, au); g3Box(m, w - 1, d - 1, .3, 0, d / 2, 9.4, vv);
+  g3Box(m, w, d, 4, 0, d / 2, 9.4, gl, false).renderOrder = 2; g3Box(m, w + .4, d + .4, .4, 0, d / 2, 13.4, au);
+  const n = ks.length;
+  ks.forEach((k, i) => {
+    const x = -w / 2 + w / (n * 2) + i * w / n;
+    if (kind === 'r') { const r = g3RingModel(k, 1, .3); r.position.set(x, d / 2, 10.2); r.rotation.x = .2; m.add(r); }
+    else { const nl = g3NeckModel(k); nl.scale.setScalar(3.2); nl.rotation.set(0, -.35, -Math.PI / 2); nl.position.set(x, d / 2, 10.3); m.add(nl); }
+  });
+  return m;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Il mondo 3D nel gioco: ogni fotogramma si mettono a posto i modelli (case,
 //  persone, macchine, alberi...), si gira la telecamera e si disegna tutto.
 // ════════════════════════════════════════════════════════════════════════════
@@ -21006,14 +21626,14 @@ function g3Face(r, e, mv, def) { // dove guarda: verso dove cammina
 }
 function g3SetHeld(r, k) {
   const u = r.o.userData; if (!u.hand) return;
-  const it = k && ITEMS[k] && (ITEMS[k].k === 'gun' || ITEMS[k].k === 'tool') ? k : null;
-  if (r.held === it) return;
+  const it = k && ITEMS[k] && (ITEMS[k].k === 'gun' || ITEMS[k].k === 'tool') ? k : null, id = it && G3_GUN[it] ? it + a3ModKey(it) : it;
+  if (r.held === id) return;
   if (r.hm) u.hand.remove(r.hm);
-  r.held = it; r.hm = it ? g3HeldModel(it) : null;
+  r.held = id; r.hm = it ? g3HeldModel(it) : null;
   if (r.hm) { r.hm.scale.setScalar(.72); u.hand.add(r.hm); } // le persone ora sono più snelle: le cose in mano un po' più piccole
 }
 function g3CharRec(o, key, look, jn, jr, extra) {
-  return [key || 'ch' + look + (jn ? 'n' : '') + (jr ? 'r' : '') + (extra || ''), () => { const m = g3CharModel(look, jn, jr); if (extra === 'boss') g3BossHat(m.userData.head); return m; }];
+  return [key || 'ch' + look + (jn ? 'n' + jn : '') + (jr ? 'r' + jr : '') + (extra || ''), () => { const m = g3CharModel(look, jn, jr); if (extra === 'boss') g3BossHat(m.userData.head); return m; }];
 }
 // ── mettere a posto un oggetto della scena ──
 const G3_PS = .56; // persone fuori: alte come una persona vera vicino a una porta o a una macchina
@@ -21153,6 +21773,8 @@ function g3PutPlayer(id, o) {
     r.hm.rotation.y = gun ? Math.PI / 2 : .4;
     if (r.flM !== r.hm) { r.flM = r.hm; r.fl = r.hm.getObjectByName('flash') || null; }
     if (r.fl) { r.fl.visible = !!o.flash; if (o.flash) { r.fl.rotation.x = Math.random() * Math.PI; r.fl.scale.setScalar(.75 + Math.random() * .6); } }
+    if (r.spM !== r.hm) { r.spM = r.hm; r.sp = r.hm.getObjectByName('spin') || null; }
+    if (r.sp) { r.spV = Math.max(o.flash ? 28 : 0, (r.spV || 0) - G3.dt * 20); r.sp.rotation.x += r.spV * G3.dt; } // le canne della minigun girano
   }
 }
 // ── ogni fotogramma in città ──

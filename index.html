@@ -3566,6 +3566,7 @@ function action() {
   const door = nearDoor();
   if (door) { enterHouse(door); P.cd = .3; return; }
   if (atmNear()) { openBankAcc(true); P.cd = .3; return; }
+  { const dl = dealerNear(); if (dl) { openCatalog(dl); P.cd = .3; return; } } // catalogo del concessionario
   const gar = garageNear(); if (gar && gar.car) { takeCar(gar); return; }
   const tc = trafficNear(); if (tc) { P.swing = 0; stealCar(tc); return; }
   if (P.inside) { const sf = findTarget(); if (sf && sf.t === 'furn' && SPECIAL_FURN.has(sf.k)) { useSpecial(sf); return; } }
@@ -9490,7 +9491,7 @@ function takeCar(g) {
 function openBuyCar(e) {
   if (state !== 'play') return; BUY = e; state = 'buy'; holdA = false; keys.clear();
   const M = CAR_MODELS[e.m] || CAR_MODELS.sport, money = cash(), ok = P.creative || money >= e.sale;
-  const pic = car3d(e.c, 1.37, e.m, '', true), cv = C(pic.width * 3, pic.height * 3), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pic, 0, 0, cv.width, cv.height);
+  const cv = (typeof g3CarPic === 'function' && g3CarPic(e.c, e.m)) || (() => { const pic = car3d(e.c, 1.37, e.m, '', true), cv = C(pic.width * 3, pic.height * 3), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(pic, 0, 0, cv.width, cv.height); return cv; })();
   const bar = v => '■'.repeat(Math.round(v * 4)) + '□'.repeat(Math.max(0, 7 - Math.round(v * 4)));
   $('buyBody').innerHTML = `<img class="bpic" src="${cv.toDataURL()}" alt="">
     <h2>${M.n}</h2><p class="bplace">Concessionario · ${M.d}</p>
@@ -9619,7 +9620,7 @@ function updateTraffic(dt) {
         let c = TRAF.get(key);
         if (!c) {
           const h = hash(ci * 31 + i, j * 17 + k, seed + 77), h2 = hash(i + 9, j + 3 * k, seed + 78);
-          c = { t: 'car', npc: 1, key, x: 0, y: 0, dir: 2, c: Math.floor(h2 * 10) % CAR_COLS.length, m: h2 > .78 ? LUX2[Math.floor(h * 120) % LUX2.length] : null, ph: h + k * .5, lag: 0, gone: 0 };
+          c = { t: 'car', npc: 1, key, x: 0, y: 0, dir: 2, c: Math.floor(h2 * 10) % CAR_COLS.length, m: h2 > .78 ? LUX2[Math.floor(h * 120) % LUX2.length] : h2 > .3 ? C3_CITY[Math.floor(h * 97) % C3_CITY.length] : null, ph: h + k * .5, lag: 0, gone: 0 };
           TRAF.set(key, c);
         }
         if (c.gone > time) continue;
@@ -11717,7 +11718,7 @@ function renderCraft() {
 }
 function openCraft(tab) { openBag(); return; if (state !== 'play') return; UI.tab = 'inv'; state = 'craft'; holdA = false; keys.clear(); renderCraft(); $('craft').classList.remove('hidden'); }
 function updateLabels() {
-  const a = NET.role && !P.dead && deadFriendNear() ? 'Rianima' : P.car ? (bossNear() && canSellCar() ? 'Vendi auto' : garageNear() ? 'Parcheggia' : bodyNear() ? 'Carrozzeria' : 'Scendi') : P.boat && P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : P.swim || P.boat ? 'Bevi' : nearDoor() ? (nearDoor().sale && !nearDoor().mine ? 'Compra' : 'Entra') : atmNear() ? 'Bancomat' : garageNear()?.car ? 'Prendi auto' : trafficNear() ? 'Ruba auto' : P.inside && (homeLabel() || specialLabel()) ? (homeLabel() || specialLabel()) : !P.inside && bossNear() ? 'Parla' : !P.inside && pedLabel() ? pedLabel() : P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : ITEMS[P.sel]?.k === 'gun' ? 'Spara' : (() => {
+  const a = NET.role && !P.dead && deadFriendNear() ? 'Rianima' : P.car ? (bossNear() && canSellCar() ? 'Vendi auto' : garageNear() ? 'Parcheggia' : bodyNear() ? 'Carrozzeria' : 'Scendi') : P.boat && P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : P.swim || P.boat ? 'Bevi' : nearDoor() ? (nearDoor().sale && !nearDoor().mine ? 'Compra' : 'Entra') : atmNear() ? 'Bancomat' : dealerNear() ? 'Catalogo auto' : garageNear()?.car ? 'Prendi auto' : trafficNear() ? 'Ruba auto' : P.inside && (homeLabel() || specialLabel()) ? (homeLabel() || specialLabel()) : !P.inside && bossNear() ? 'Parla' : !P.inside && pedLabel() ? pedLabel() : P.sel === 'canna' ? (P.fish ? 'Tira!' : 'Pesca') : ITEMS[P.sel]?.k === 'gun' ? 'Spara' : (() => {
     const e = findTarget();
     if (e && e.t === 'animal') return e.k === 'pecora' && e.wool ? 'Tosa' : 'Caccia';
     if (e && e.t === 'egg') return 'Raccogli';
@@ -17312,7 +17313,7 @@ const ONE_MOB = ['letto:0', 'comodino', 'armadio', 'scrivania:0', 'divano:0', 't
   'frigo', 'cucina', 'lavello', 'tavolo', 'sedia', 'wc', 'lavandino', 'doccia', 'lavatrice', 'pianoforte', 'acquario', 'biliardo', 'statua', 'pianta', 'cassaforte'];
 if (NOMON) { $('teamBtn').style.display = 'none'; for (let i = WEB.length - 1; i >= 0; i--) if (WEB[i][0] === 'mostrilli') WEB.splice(i, 1); SHOP_ST.super = SHOP_ST.super.filter(r => r[0] !== 'sx_sfere'); }
 if (ONE1) {
-  const wa = WEB.find(w => w[0] === 'auto'); if (wa) wa[3] = `<ul><li>In città ci sono <b>vari concessionari</b>: ognuno ha in vetrina modelli diversi. Avvicinati a una macchina in vetrina per comprarla.</li><li>Parcheggia nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina.</li><li>Puoi anche rubare una macchina per strada… ma la reputazione scende.</li></ul>`;
+  const wa = WEB.find(w => w[0] === 'auto'); if (wa) wa[3] = `<ul><li>In città ci sono <b>vari concessionari</b>: ognuno ha in vetrina modelli diversi. Avvicinati a una macchina in vetrina per comprarla.</li><li>Davanti alla porta del concessionario tocca <b>Catalogo auto</b>: puoi comprare <b>tutte le 22 macchine</b>, anche le 10 nuove (Pulce, Placida, Viandante, Carovana, Mulo, Gabbiano, Bisonte, Ramarro, Brace e Calabrone). Appena la compri ci sali e parti.</li><li>Parcheggia nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina.</li><li>Puoi anche rubare una macchina per strada… ma la reputazione scende.</li></ul>`;
   WEB.unshift(['una', 'Novità: i negozi sono tornati', 'novita novità una cosa per tipo pulizia vuota città dove sono tutti negozi tornati armi collane anelli',
     `<p>In città c'è ancora <b>una cosa sola per tipo</b> (una banca, una questura, un ospedale, un grattacielo, un albero per tipo...), ma <b>i negozi sono tornati tutti</b>: tanti supermercati, armerie, arredamenti, gioiellerie e concessionari, dove prima c'erano alcuni palazzi.</p><p>Dentro trovi di nuovo <b>tutto</b>: tutte le armi (pistola, fucili, mitra, minigun, spade, lancia, motosega, trivella), tutte le armature, tutte le collane e tutti gli anelli, tutti i mobili e anche il reparto <b>d'oro</b> dell'arredamento.</p>`]);
 }
@@ -21533,6 +21534,621 @@ function g3JwCounter(w, kind, ks) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  Dieci macchine nuove, fatte in 3D vero: carrozzeria tonda con i parafanghi
+//  e i passaruota, finestrini e montanti, ruote con i cerchi a raggi e le pinze
+//  dei freni, fari che si accendono, specchietti, maniglie, targhe, scarichi,
+//  alettoni... Nomi e forme inventati: nessuna marca vera.
+// ════════════════════════════════════════════════════════════════════════════
+CAR_COLS.push(['#b8bcc4', '#eceef2', '#ffffff'], ['#3e0e16', '#6a1a26', '#94303e'], ['#0e2250', '#1c3a78', '#3a5aa0'], ['#c89800', '#ffcc10', '#fff070']); // 10 bianco perla, 11 bordeaux, 12 blu notte, 13 giallo vivo
+Object.assign(CAR_MODELS, {
+  pulce: { n: 'Pulce', sp: 1.05, off: .9, price: 9000, d: 'Piccola utilitaria a cinque porte: si parcheggia dappertutto.', col: 1 },
+  placida: { n: 'Placida', sp: 1.1, off: 1, price: 16000, d: 'Berlina da famiglia comoda e tranquilla, col bagagliaio grande.', col: 4 },
+  viandante: { n: 'Viandante', sp: 1.1, off: 1.1, price: 19000, d: 'Station wagon lunga con le barre sul tetto: ci sta tutto.', col: 12 },
+  carovana: { n: 'Carovana', sp: 1, off: 1.1, price: 24000, d: 'Monovolume per tutta la famiglia, con la porta scorrevole.', col: 11 },
+  mulo: { n: 'Mulo', sp: 1.1, off: 1.8, price: 26000, d: 'Pick-up robusto col cassone dietro: va dappertutto, anche nei boschi.', col: 0 },
+  gabbiano: { n: 'Gabbiano', sp: 1.1, off: 1.6, price: 28000, d: 'SUV da città, alto e squadrato, col tetto nero.', col: 10 },
+  bisonte: { n: 'Bisonte', sp: 1.45, off: .95, price: 62000, d: 'Muscle car nera col cofano lungo, la presa d\'aria e le strisce.', col: 6 },
+  ramarro: { n: 'Ramarro', sp: 1.4, off: .9, price: 85000, d: 'Coupé sportiva tonda coi fari rotondi sui parafanghi.', col: 3 },
+  brace: { n: 'Brace', sp: 1.55, off: .85, price: 230000, d: 'Supercar rossa con le prese d\'aria sui fianchi e l\'alettone alto.', col: 0 },
+  calabrone: { n: 'Calabrone', sp: 1.65, off: .85, price: 340000, d: 'Supercar gialla e nera a cuneo, bassissima: punge come un calabrone!', col: 13 },
+});
+Object.assign(CAR_PERF, { pulce: [165, 105], placida: [175, 105], viandante: [180, 110], carovana: [160, 95], mulo: [180, 115], gabbiano: [175, 105], bisonte: [240, 170], ramarro: [235, 150], brace: [265, 180], calabrone: [285, 200] });
+const C3_NEW = ['pulce', 'placida', 'viandante', 'carovana', 'mulo', 'gabbiano', 'bisonte', 'ramarro', 'brace', 'calabrone'];
+const C3_CITY = ['pulce', 'placida', 'viandante', 'carovana', 'mulo', 'gabbiano']; // quelle che si vedono nel traffico
+CAR_MI.push(...C3_NEW);
+// per i disegni piatti (vecchia visuale): la forma classica più simile
+Object.assign(CAR_BASE, { pulce: 'sport', placida: 'sport', viandante: 'sport', carovana: 'suv', mulo: 'suv', gabbiano: 'suv', bisonte: 'sport', ramarro: 'sport', brace: 'super', calabrone: 'super' });
+Object.assign(CAR_GEO, {
+  pulce: Object.assign({}, CAR_GEO.base, { body: [[-13.5, 3], [-13.5, 8.4], [-12.8, 9], [8, 8], [13.5, 5.8], [13.5, 3]], cab: [[-13, 9], [-12, 13.4], [1.6, 13.6], [6.4, 8.4]], wx: [-8.9, 8.9] }),
+  placida: Object.assign({}, CAR_GEO.base, { chrome: 1 }),
+  viandante: Object.assign({}, CAR_GEO.base, { cab: [[-14.8, 7.5], [-14, 12.3], [3, 12.3], [7.8, 7.35]], rails: 1, pil: [[-1.6, -.6], [-8.6, -7.8]] }),
+  carovana: Object.assign({}, CAR_GEO.suv, { cab: [[-14.8, 9.85], [-14.2, 16.4], [5.4, 16.6], [11.6, 9.6]] }),
+  mulo: Object.assign({}, CAR_GEO.suv, { cab: [[-4.4, 9.85], [-4, 15.2], [2.6, 15.2], [7, 9.7]] }),
+  gabbiano: Object.assign({}, CAR_GEO.suv, { two: 'dark' }),
+  bisonte: Object.assign({}, CAR_GEO.gt, { stripe: '#e8e8ea' }),
+  ramarro: Object.assign({}, CAR_GEO.retro, { two: undefined }),
+  brace: Object.assign({}, CAR_GEO.super, { wing: 2, rim: '#d8dce2' }),
+  calabrone: Object.assign({}, CAR_GEO.cuneo, { rim: '#1e1e24' }),
+});
+
+// ── le forme: profilo laterale (top/bot), larghezza (plan), abitacolo (cab) ──
+const C3_SPEC = {
+  calabrone: {
+    L: [-16.5, 16.4], W: 8.3, wr: 3.4, wx: [-10.2, 10.4], tw: 2.9,
+    top: [[-16.5, 6.3], [-15.6, 6.9], [-10, 7.2], [-4, 7.25], [3, 6.4], [8, 5.4], [13, 4.3], [16.4, 3.1]],
+    bot: [[-16.5, 2.7], [-15, 1.7], [14.5, 1.6], [16.4, 2.1]],
+    plan: [[-16.5, .9], [-15.6, .98], [-12, 1], [9, 1], [13.5, .93], [16.4, .8]],
+    rs: 1.3, rb: .5, sb: .2, tk: .45, crown: .15,
+    cab: [[-9.2, 7.2], [-5, 9.8], [-1, 9.85], [6.8, 5.6]], ck: .8, ct: .6, cr: .8,
+    pil: [[-5.3, .45]], pilc: '#141418', roof: '#141418',
+    seams: [-5.7, 4.4], hx: [-4.9],
+    hl: { t: 'slim' }, tl: { t: 'slim', z: 5.4 }, gr: { t: 'intake', z0: 2.1, z1: 3.1, w: 10 },
+    rim: { t: 'spoke5', c: '#1c1c20' }, cal: '#f0c030', ex: { n: 4, t: 'center', r: .36, z: 2.7 },
+    louvre: [-14.6, -10.2], intake: [-9.4, -6.3], spoiler: 'low', splitter: 1, diffuser: 1,
+  },
+  pulce: {
+    L: [-13.6, 13.6], W: 7.7, wr: 3.05, wx: [-8.9, 8.9], tw: 2.4,
+    top: [[-13.6, 8.4], [-13.1, 9.2], [-9, 9.3], [2, 9], [6, 8.4], [10.5, 7.2], [13.6, 5.8]],
+    bot: [[-13.6, 3.4], [-12.4, 2.3], [12.4, 2.3], [13.6, 3.3]],
+    plan: [[-13.6, .9], [-12.8, .98], [-10, 1], [10, 1], [12.8, .94], [13.6, .82]],
+    rs: .9, rb: .5, sb: .15, tk: .4, crown: .2,
+    cab: [[-13.2, 9.2], [-12, 13.6], [1.4, 13.8], [6.4, 8.5]], ck: .86, ct: .68, cr: .8,
+    pil: [[-1.6, .45], [-10.6, 1.1]], pilc: '#141418',
+    seams: [-1.9, 6], hx: [-2.7],
+    hl: { t: 'rect', z: 6.3, h: 1, w: 2.5, y: .9 }, tl: { t: 'vert', z0: 6.4, z1: 8.8 }, gr: { t: 'slot', z0: 4.6, z1: 5.6, w: 4.4 },
+    rim: { t: 'steel', c: '#c8ccd4' }, ex: { n: 1, t: 'left', r: .32, z: 3 }, spoiler: 'roof', wiper: 1,
+  },
+  brace: {
+    L: [-16.3, 16.5], W: 8.6, wr: 3.4, wx: [-10.4, 10.4], tw: 3,
+    top: [[-16.3, 7], [-15.5, 7.5], [-6, 7.65], [0, 7.4], [5, 6.4], [10, 5.4], [14, 4.4], [16.5, 3.3]],
+    bot: [[-16.3, 2.8], [-14.5, 1.8], [14.5, 1.8], [16.5, 2.3]],
+    plan: [[-16.3, .95], [-15.4, 1], [9, 1], [13.5, .93], [16.5, .8]],
+    rs: 1.2, rb: .5, sb: .15, tk: .5, crown: .12,
+    cab: [[-8, 7.6], [-4.4, 10.1], [.2, 10.1], [7, 6.2]], ck: .78, ct: .58, cr: .75,
+    pil: [[-4.6, .5]],
+    seams: [-5, 4.6], hx: [-4.2],
+    hl: { t: 'slim' }, tl: { t: 'round2', z: 5.7 }, gr: { t: 'intake', z0: 2.3, z1: 3.5, w: 11 },
+    rim: { t: 'spoke5', c: '#d8dce2' }, cal: '#ffd000', ex: { n: 2, t: 'center', r: .42, z: 2.9 },
+    intake: [-9.6, -5.4], spoiler: 'wing', rgrille: 1, splitter: 1,
+  },
+  placida: {
+    L: [-16, 16], W: 8, wr: 3.1, wx: [-10.2, 10], tw: 2.5,
+    top: [[-16, 7.4], [-15.3, 8.2], [-10, 8.4], [-5, 8.35], [5, 8.1], [10.5, 7.6], [14.6, 6.9], [16, 5.8]],
+    bot: [[-16, 3.2], [-14.6, 2.3], [14.6, 2.3], [16, 3.2]],
+    plan: [[-16, .9], [-15.2, .98], [-12, 1], [12, 1], [15, .94], [16, .84]],
+    rs: .9, rb: .5, sb: .2, tk: .35, crown: .2,
+    cab: [[-11.6, 8.4], [-7, 12.7], [2, 12.75], [7.4, 8.1]], ck: .86, ct: .7, cr: .9,
+    pil: [[-2.2, .45], [-7, .8]], trim: '#c8ccd4',
+    seams: [-8, -2.4, 4.8], hx: [-3.4, -8.8], trunk: -11.9,
+    hl: { t: 'rect', z: 6.1, h: 1.1, w: 2.8, y: .9 }, tl: { t: 'wrap', z: 6.3, h: 1, w: 2.8 }, gr: { t: 'bars', z0: 4.4, z1: 6.2, w: 5.4 },
+    rim: { t: 'spoke10', c: '#c8ccd4' }, ex: { n: 2, t: 'sides', r: .32, z: 3 }, antenna: 1, wiper: 1,
+  },
+  ramarro: {
+    L: [-14.8, 14.6], W: 8, wr: 3.2, wx: [-9.4, 9.2], tw: 2.7,
+    top: [[-14.8, 5.6], [-14, 6.6], [-11, 7.5], [-6, 8], [0, 7.7], [5, 7], [10, 6.2], [13.5, 5], [14.6, 4]],
+    bot: [[-14.8, 2.7], [-13.4, 2], [13.2, 2], [14.6, 2.6]],
+    plan: [[-14.8, .84], [-13.6, .95], [-10.5, 1.03], [-7, 1], [5, .96], [9, 1], [12.5, .93], [14.6, .76]],
+    rs: 1.4, rb: .6, sb: .25, tk: .55, crown: .3,
+    cab: [[-12.8, 7.4], [-6.4, 11.3], [-.8, 11.35], [5.2, 7]], ck: .8, ct: .58, cr: 1,
+    pil: [[-5.4, .5]], trim: '#c8ccd4',
+    seams: [-5.8, 4.2], hx: [-5],
+    hl: { t: 'round' }, tl: { t: 'bar', z: 5.4, h: .45 }, gr: { t: 'slot', z0: 2.9, z1: 3.6, w: 6 },
+    rim: { t: 'spoke5', c: '#d8dce2' }, ex: { n: 2, t: 'sides', r: .34, z: 2.8 }, spoiler: 'duck', bump: 'thin', wiper: 1,
+  },
+  gabbiano: {
+    L: [-15.4, 15.4], W: 8.5, wr: 3.75, wx: [-9.8, 9.8], tw: 2.9,
+    top: [[-15.4, 9.4], [-14.9, 10.4], [7.5, 10.5], [11.5, 10], [14.4, 9.2], [15.4, 8.2]],
+    bot: [[-15.4, 4.4], [-14.2, 3.4], [14.2, 3.4], [15.4, 4.4]],
+    plan: [[-15.4, .93], [-14.6, 1], [13.8, 1], [15.4, .92]],
+    rs: .9, rb: .6, sb: .15, tk: .3, crown: .25,
+    cab: [[-15, 10.3], [-14.2, 15.9], [3, 16], [7.8, 10.45]], ck: .9, ct: .76, cr: .9,
+    pil: [[-2.2, .5], [-8.6, .55], [-13.4, .8]], pilc: '#141418', roof: '#1a1a1e',
+    seams: [-8.9, -2.4, 5.2], hx: [-3.4, -9.8],
+    clad: '#2a2c30', cladH: 1.1, rails: 1, skid: 1,
+    hl: { t: 'rect', z: 8.1, h: 1, w: 3, y: .8 }, tl: { t: 'vert', z0: 7, z1: 9.9 }, gr: { t: 'big', z0: 5.8, z1: 8, w: 6.4 },
+    rim: { t: 'spoke10', c: '#9aa0a8' }, ex: { n: 2, t: 'sides', r: .34, z: 4 }, wiper: 1,
+  },
+  bisonte: {
+    L: [-17, 17], W: 8.5, wr: 3.45, wx: [-11.2, 10.8], tw: 3.1,
+    top: [[-17, 7.8], [-16.3, 8.5], [-10, 8.6], [-4, 8.6], [4, 8.7], [15.6, 8.4], [17, 7.7]],
+    bot: [[-17, 3.2], [-15.6, 2.3], [15.6, 2.3], [17, 3.2]],
+    plan: [[-17, .95], [-16.2, 1], [16.2, 1], [17, .96]],
+    rs: .8, rb: .5, sb: .1, tk: .25, crown: .15,
+    cab: [[-10.6, 8.6], [-6.6, 12.1], [-.4, 12.15], [4.4, 8.65]], ck: .82, ct: .66, cr: .8,
+    pil: [[-6.4, .7]], trim: '#c8ccd4',
+    seams: [-6.2, 3.6], hx: [-5.4], stripe: '#e8e8ea',
+    hl: { t: 'quad' }, tl: { t: 'bar', z: 6.3, h: .9 }, gr: { t: 'muscle', z0: 4.6, z1: 7.4 },
+    rim: { t: 'spoke5', c: '#e8eaee' }, cal: '#c02020', ex: { n: 2, t: 'sides', r: .48, z: 2.9 }, spoiler: 'duck', bump: 'chrome', scoop: 1, wiper: 1,
+  },
+  viandante: {
+    L: [-16, 16], W: 8, wr: 3.1, wx: [-10.4, 10.2], tw: 2.5,
+    top: [[-16, 8.6], [-15.5, 9.2], [5, 8.8], [10.5, 8], [14.6, 7], [16, 5.9]],
+    bot: [[-16, 3.2], [-14.6, 2.3], [14.6, 2.3], [16, 3.2]],
+    plan: [[-16, .91], [-15.2, .98], [-12, 1], [12, 1], [15, .94], [16, .84]],
+    rs: .9, rb: .5, sb: .2, tk: .35, crown: .2,
+    cab: [[-15.6, 9.1], [-14.6, 13.1], [2.2, 13.15], [6.8, 8.8]], ck: .86, ct: .72, cr: .9,
+    pil: [[-2, .45], [-8.4, .5], [-13.6, .8]], trim: '#c8ccd4',
+    seams: [-8.6, -2.2, 4.8], hx: [-3.2, -9.6], rails: 1,
+    hl: { t: 'rect', z: 6.4, h: 1, w: 2.8, y: .9 }, tl: { t: 'vert', z0: 6.4, z1: 8.9 }, gr: { t: 'bars', z0: 4.6, z1: 6.4, w: 5 },
+    rim: { t: 'spoke10', c: '#c8ccd4' }, ex: { n: 1, t: 'left', r: .32, z: 3 }, wiper: 1,
+  },
+  mulo: {
+    L: [-17, 17], W: 8.7, wr: 3.9, wx: [-10.8, 10.3], tw: 3.1,
+    top: [[-17, 5.8], [-4.7, 5.8], [-4.5, 10], [12, 9.9], [15.6, 9.4], [17, 8.4]],
+    bot: [[-17, 4.2], [-15.6, 3.6], [15.6, 3.6], [17, 4.4]],
+    plan: [[-17, .92], [-4.7, .92], [-4.5, 1], [15.4, 1], [17, .92]],
+    rs: .7, rb: .5, sb: .1, tk: .2, crown: .25,
+    cab: [[-4.5, 10], [-4, 15.3], [2.6, 15.35], [7, 10]], ck: .9, ct: .78, cr: .8,
+    pil: [[-1, .5]],
+    seams: [-1.2, 5.4], hx: [-.6], bed: [-16.9, -4.7, 10],
+    clad: '#2a2c30', cladH: 0,
+    hl: { t: 'rect', z: 8.3, h: 1.4, w: 2.6, y: .8 }, tl: { t: 'bed' }, gr: { t: 'big', z0: 5.4, z1: 8.7, w: 7.6 },
+    rim: { t: 'steel', c: '#3a3e46' }, ex: { n: 1, t: 'left', r: .36, z: 4 }, bump: 'chrome', steps: 1, wiper: 1,
+  },
+  carovana: {
+    L: [-16.2, 16.2], W: 8.5, wr: 3.35, wx: [-10.6, 10.6], tw: 2.7,
+    top: [[-16.2, 9], [-15.6, 9.9], [9, 9.9], [13, 8.9], [15.4, 7.9], [16.2, 6.8]],
+    bot: [[-16.2, 3.4], [-15, 2.5], [15, 2.5], [16.2, 3.4]],
+    plan: [[-16.2, .93], [-15.4, 1], [14, 1], [16.2, .9]],
+    rs: .9, rb: .5, sb: .15, tk: .3, crown: .25,
+    cab: [[-15.9, 9.8], [-15.2, 16.6], [5.6, 16.8], [11.8, 9.6]], ck: .9, ct: .8, cr: 1.1,
+    pil: [[3.4, .45], [-4.6, .5], [-11.8, .6]], pilc: '#141418',
+    seams: [-4.4, 3.6, 10.2], hx: [2.6, -3.6], rails: 1, slider: [-11.4, -4.6],
+    hl: { t: 'rect', z: 7.7, h: 1.2, w: 3, y: .7 }, tl: { t: 'vert', z0: 6.6, z1: 9.6 }, gr: { t: 'bars', z0: 5.6, z1: 7.3, w: 5 },
+    rim: { t: 'hubcap', c: '#c4c8ce' }, ex: { n: 1, t: 'left', r: .32, z: 3.1 }, wiper: 1,
+  },
+};
+
+// ── attrezzi ──
+const C3_TAB = (T, x) => { if (x <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (x <= T[i][0]) { const [x0, a] = T[i - 1], [x1, b] = T[i]; return a + (b - a) * (x - x0) / ((x1 - x0) || 1); } return T[T.length - 1][1]; };
+const C3_SM = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+const C3_PAINT = '#ff00fe'; // segnaposto della vernice: poi si ricolora per ogni colore
+function c3New(burnt) { return { P: [[], [], []], N: [[], [], []], C: [[], [], []], F: [[], [], []], burnt, cc: new Map() }; }
+function c3Col(B, hex) {
+  let v = B.cc.get(hex); if (v) return v;
+  const c = new THREE.Color(hex); if (B.burnt) c.lerp(new THREE.Color(0x1e1612), .8);
+  v = [c.r, c.g, c.b]; B.cc.set(hex, v); return v;
+}
+function c3Push(B, g, p, n, col) { // un triangolo: 9 numeri di posizione, 9 di normale
+  if (B.burnt && g === 2) g = 1; // bruciata: i fari sono spenti
+  const c = c3Col(B, col), P = B.P[g], N = B.N[g], C = B.C[g];
+  for (let k = 0; k < 9; k++) { P.push(p[k]); N.push(n[k]); }
+  C.push(c[0], c[1], c[2], c[0], c[1], c[2], c[0], c[1], c[2]);
+  const f = col === C3_PAINT ? 1 : 0; B.F[g].push(f, f, f);
+}
+function c3Geo(B, geo, col, g = 0, mx = null) {
+  const gg = geo.index ? geo.toNonIndexed() : geo;
+  if (!gg.attributes.normal) gg.computeVertexNormals();
+  if (mx) gg.applyMatrix4(mx);
+  const p = gg.attributes.position.array, n = gg.attributes.normal.array;
+  for (let i = 0; i + 8 < p.length; i += 9) c3Push(B, g, p.subarray(i, i + 9), n.subarray(i, i + 9), col);
+  geo.dispose(); if (gg !== geo) gg.dispose();
+}
+let C3_T = null; // vettori di lavoro (creati quando THREE c'è)
+const c3M = (x, y, z, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) => { const T = C3_T || (C3_T = { V: new THREE.Vector3(), Q: new THREE.Quaternion(), E: new THREE.Euler(), S: new THREE.Vector3() }); return new THREE.Matrix4().compose(T.V.set(x, y, z), T.Q.setFromEuler(T.E.set(rx, ry, rz, 'ZYX')), T.S.set(sx, sy, sz)); };
+// scatola: dimensioni lungo x (avanti), y (di lato), z (su), col centro in x,y,z
+const c3Box = (B, sx, sy, sz, x, y, z, col, g = 0, rx = 0, ry = 0, rz = 0) => c3Geo(B, new THREE.BoxGeometry(sx, sy, sz), col, g, c3M(x, y, z, rx, ry, rz));
+// cilindro con l'asse lungo x, y o z
+const c3Cyl = (B, ax, r, len, x, y, z, col, g = 0, seg = 12, r2 = r) => c3Geo(B, new THREE.CylinderGeometry(r2, r, len, seg), col, g, c3M(x, y, z, ax === 'z' ? Math.PI / 2 : 0, 0, ax === 'x' ? -Math.PI / 2 : 0));
+
+// ── la sezione della carrozzeria a una certa x ──
+function c3Sec(S, x) {
+  const zb = C3_TAB(S.bot, x), zt = C3_TAB(S.top, x), ys = S.W * C3_TAB(S.plan, x);
+  let za = zb, fb = 0;
+  for (const wx of S.wx) {
+    const R = S.wr + .75, d = Math.abs(x - wx);
+    if (d < R) za = Math.max(za, S.wr + Math.sqrt(R * R - d * d) * .95);
+    const need = S.wr * 2 + 1 - C3_TAB(S.top, wx); // il parafango deve stare sopra la gomma
+    if (need > 0 && d < R + 2.4) fb = Math.max(fb, need * (d < R ? 1 : .5 + .5 * Math.cos(Math.PI * (d - R) / 2.4)));
+  }
+  const zs = Math.max(zt + fb, za + .9);
+  return { zb, zt, za: Math.min(za, zs - .8), zs, ys, yi: Math.max(.6, ys - S.tw - .55) };
+}
+// mezzo anello (da sotto al centro, per il fianco sinistro +y, fino in cima al centro) con le etichette dei pezzi
+function c3Half(S, s) {
+  const H = [], L = [], p = (y, z, l) => { H.push([y, z]); L.push(l); };
+  const { zb, za, zs, zt, ys, yi } = s, rb = Math.min(S.rb, (zs - za) * .3), rs = Math.min(S.rs, (zs - za) * .45), tk = S.tk;
+  p(0, zb, 'u'); p(yi, zb, 'w'); p(yi, za, 'f'); p(ys - rb, za, 'r');
+  for (const a of [.33, .66]) { const t = a * Math.PI / 2; p(ys - rb + Math.sin(t) * rb, za + rb - Math.cos(t) * rb, 'r'); }
+  const z1 = zs - rs, yt = ys - tk;
+  p(ys, za + rb, 's');
+  for (const a of [.25, .5, .75]) p(ys + (yt - ys) * a * a + S.sb * Math.sin(Math.PI * a), za + rb + (z1 - za - rb) * a, 's');
+  p(yt, z1, 'h');
+  for (const a of [.33, .66]) { const t = a * Math.PI / 2; p(yt - rs + Math.cos(t) * rs, z1 + Math.sin(t) * rs, 'h'); }
+  const y0 = yt - rs;
+  p(y0, zs, 't');
+  for (const a of [.2, .4, .6, .8]) { const u = 1 - a; p(y0 * u, zt + (zs - zt) * C3_SM(.35, 1, u) + S.crown * (1 - u * u), 't'); }
+  p(0, zt + S.crown, 't');
+  return [H, L];
+}
+const c3EndK = (S, x) => { const d = Math.min(x - S.L[0], S.L[1] - x); return d >= .9 ? 1 : 1 - .2 * (1 - Math.max(0, d) / .9) ** 2; };
+function c3Ring(S, x) {
+  const s = c3Sec(S, x), [H, L] = c3Half(S, s), k = c3EndK(S, x), zc = (s.zb + s.zs) / 2;
+  const sh = ([y, z]) => [y * k, zc + (z - zc) * k];
+  const R = H.map(sh).concat(H.slice(1, -1).reverse().map(([y, z]) => sh([-y, z])));
+  const n = H.length - 1;
+  return { R, s, lab: i => i < n ? L[i] : L[2 * n - 1 - i] };
+}
+// dove sta la superficie: fianco (y) a una certa x e altezza z; muso o coda (x) a una certa y e z; sopra (z)
+function c3SideY(S, x, z) {
+  const { R } = c3Ring(S, x), n = (R.length + 2) / 2 - 1; let best = 0;
+  for (let i = 0; i < n; i++) { const [y1, z1] = R[i], [y2, z2] = R[i + 1]; if ((z1 - z) * (z2 - z) <= 0 && z1 !== z2) { const y = y1 + (y2 - y1) * (z - z1) / (z2 - z1); if (y > best) best = y; } }
+  return best;
+}
+function c3TopZ(S, x, y) {
+  const { R } = c3Ring(S, x), n = (R.length + 2) / 2 - 1; let best = -1; y = Math.abs(y);
+  for (let i = 0; i < n; i++) { const [y1, z1] = R[i], [y2, z2] = R[i + 1]; if ((y1 - y) * (y2 - y) <= 0 && y1 !== y2) { const z = z1 + (z2 - z1) * (y - y1) / (y2 - y1); if (z > best) best = z; } }
+  return best < 0 ? C3_TAB(S.top, x) : best;
+}
+function c3In(R, y, z) { let c = false; for (let i = 0, j = R.length - 1; i < R.length; j = i++) { const [yi, zi] = R[i], [yj, zj] = R[j]; if ((zi > z) !== (zj > z) && y < (yj - yi) * (z - zi) / (zj - zi) + yi) c = !c; } return c; }
+function c3EndX(S, y, z, front) {
+  const [a, b] = S.L;
+  for (let k = 0; k <= 100; k++) { const x = front ? b - k * .06 : a + k * .06; if (c3In(c3Ring(S, x).R, y, z)) return x; }
+  return front ? b - 6 : a + 6;
+}
+
+// ── tubo che segue le sezioni (carrozzeria e abitacolo): normali morbide, colori a pezzi ──
+function c3Loft(B, xs, ringAt, colOf) {
+  const rings = xs.map(ringAt), N = rings[0].R.length, pos = [], idx = [];
+  for (let j = 0; j < xs.length; j++) for (const [y, z] of rings[j].R) pos.push(xs[j], y, z);
+  for (let j = 0; j < xs.length - 1; j++) for (let i = 0; i < N; i++) { const a = j * N + i, b = j * N + (i + 1) % N, c = (j + 1) * N + (i + 1) % N, d = (j + 1) * N + i; idx.push(a, b, c, a, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+  const nr = g.attributes.normal.array;
+  const tri = (gr, col, a, b, c) => c3Push(B, gr, [pos[a * 3], pos[a * 3 + 1], pos[a * 3 + 2], pos[b * 3], pos[b * 3 + 1], pos[b * 3 + 2], pos[c * 3], pos[c * 3 + 1], pos[c * 3 + 2]], [nr[a * 3], nr[a * 3 + 1], nr[a * 3 + 2], nr[b * 3], nr[b * 3 + 1], nr[b * 3 + 2], nr[c * 3], nr[c * 3 + 1], nr[c * 3 + 2]], col);
+  for (let j = 0; j < xs.length - 1; j++) for (let i = 0; i < N; i++) {
+    const a = j * N + i, b = j * N + (i + 1) % N, c = (j + 1) * N + (i + 1) % N, d = (j + 1) * N + i;
+    const xm = (xs[j] + xs[j + 1]) / 2, ym = (pos[a * 3 + 1] + pos[b * 3 + 1] + pos[c * 3 + 1] + pos[d * 3 + 1]) / 4, zm = (pos[a * 3 + 2] + pos[b * 3 + 2] + pos[c * 3 + 2] + pos[d * 3 + 2]) / 4;
+    const [col, gr] = colOf(xm, ym, zm, rings[j].lab(i), rings[j].s, nr[a * 3 + 2]);
+    tri(gr, col, a, b, c); tri(gr, col, a, c, d);
+  }
+  // tappi davanti e dietro (piatti)
+  for (const [j, sgn] of [[0, -1], [xs.length - 1, 1]]) {
+    const R = rings[j].R, x = xs[j], cy = 0, cz = R.reduce((s, q) => s + q[1], 0) / R.length, [col, gr] = colOf(x, 0, cz, 'cap', rings[j].s, 0);
+    for (let i = 0; i < N; i++) {
+      const p1 = R[i], p2 = R[(i + 1) % N], A = [x, cy, cz], P1 = [x, p1[0], p1[1]], P2 = [x, p2[0], p2[1]];
+      const [Q1, Q2] = sgn > 0 ? [P1, P2] : [P2, P1];
+      c3Push(B, gr, [...A, ...Q1, ...Q2], [sgn, 0, 0, sgn, 0, 0, sgn, 0, 0], col);
+    }
+  }
+  g.dispose();
+}
+// le x delle sezioni: fitte, più quelle dove cambia qualcosa (giunture, montanti, ruote)
+function c3Xs(a, b, step, keys) {
+  const s = new Set([a, b]); for (let x = a; x < b; x += step) s.add(+x.toFixed(3));
+  for (const k of keys) if (k > a && k < b) s.add(+k.toFixed(3));
+  return [...s].sort((p, q) => p - q).filter((x, i, A) => i === 0 || x - A[i - 1] > .015);
+}
+
+// ── la carrozzeria ──
+function c3Body(B, S, paint) {
+  const [xr, xf] = S.L, keys = [xr + .15, xr + .45, xr + .9, xf - .15, xf - .45, xf - .9];
+  for (const wx of S.wx) { const R = S.wr + .75; for (let k = -4; k <= 4; k++) keys.push(wx + R * k / 4); for (const d of [1.2, 2.4]) keys.push(wx - R - d, wx + R + d); }
+  for (const sx of S.seams || []) keys.push(sx - .09, sx + .09);
+  if (S.trunk != null) keys.push(S.trunk - .09, S.trunk + .09);
+  if (S.louvre) for (let x = S.louvre[0]; x <= S.louvre[1]; x += .35) keys.push(x);
+  if (S.intake) keys.push(...S.intake);
+  for (const [x] of S.top) keys.push(x - .02, x + .02);
+  const xs = c3Xs(xr, xf, .95, keys), DK = '#0e0e12', LIN = '#16161a', clad = S.clad;
+  c3Loft(B, xs, x => c3Ring(S, x), (x, y, z, lab, s, nz) => {
+    const ay = Math.abs(y);
+    if (lab === 'u') return [DK, 1];
+    if (lab === 'w' || lab === 'f') return [LIN, 1];
+    if (lab === 'r') return clad ? [clad, 1] : [paint, 0];
+    if (S.bed && x < S.bed[1] && lab === 't') return ['#2a2a2e', 1]; // fondo del cassone
+    if (lab === 's') {
+      if (clad && (z < s.za + (S.cladH || 0) || z < s.za + .5 && s.za > s.zb + .3)) return [clad, 1];
+      if ((S.seams || []).some(sx => Math.abs(x - sx) < .09) && z > s.za + .25 && z < s.zs - .35) return [DK, 1];
+      if (S.intake && x > S.intake[0] && x < S.intake[1] && z > s.za + .5 + (S.intake[1] - x) * .25 && z < s.zs - .5) return [DK, 1];
+      return [paint, 0];
+    }
+    if (lab === 't' || lab === 'h') {
+      if (S.stripe && lab === 't' && ay > .55 && ay < 1.75) return [S.stripe, 0];
+      if (S.louvre && lab === 't' && x > S.louvre[0] && x < S.louvre[1] && ay < 3.4 && ((x - S.louvre[0]) / .7) % 1 < .5) return [DK, 1];
+      if (S.trunk != null && Math.abs(x - S.trunk) < .09 && lab === 't') return [DK, 1];
+      if ((S.seams || []).some(sx => Math.abs(x - sx) < .09) && lab === 'h') return [DK, 1];
+      return [paint, 0];
+    }
+    if (lab === 'cap') return [paint, 0];
+    return [paint, 0];
+  });
+}
+// ── l'abitacolo: finestrini, parabrezza, montanti, tetto ──
+function c3Cab(B, S, paint) {
+  const C = S.cab, xa = C[0][0], xd = C[3][0], roof = S.roof || paint, pilc = S.pilc || roof, GL = '#18263a', GW = '#1e3248';
+  const keys = [C[1][0] - .2, C[1][0] + .2, C[2][0] - .2, C[2][0] + .2, xa + .45, xd - .35];
+  for (const [px, pw] of S.pil || []) keys.push(px - pw, px + pw);
+  const xs = c3Xs(xa, xd, .45, keys);
+  const ring = x => {
+    const z0 = C3_TAB(S.top, x) - .35, zt = Math.max(z0 + .4, C3_TAB(C, x)), ys = S.W * C3_TAB(S.plan, x), wb = ys * S.ck, wt = ys * S.ct, r = Math.min(S.cr, (zt - z0) * .4);
+    const H = [], L = [], p = (y, z, l) => { H.push([y, z]); L.push(l); };
+    p(0, z0, 'b'); p(wb, z0, 'b'); p(wb - .03, z0 + .62, '0'); p((wb + wt) / 2 + .1, (z0 + .62 + zt - r) / 2, 's'); p(wt, zt - r, 's');
+    for (const a of [.33, .66]) { const t = a * Math.PI / 2; p(wt - r + Math.cos(t) * r, zt - r + Math.sin(t) * r, 'c'); }
+    p(wt - r, zt, 'c'); p((wt - r) * .66, zt + .12, 't'); p((wt - r) * .33, zt + .2, 't'); p(0, zt + .22, 't');
+    const n = H.length - 1, LL = ['b', '0', 's', 's', 'c', 'c', 'c', 't', 't', 't'];
+    return { R: H.concat(H.slice(1, -1).reverse().map(([y, z]) => [-y, z])), s: { z0, zt }, lab: i => i < n ? LL[i] : LL[2 * n - 1 - i] };
+  };
+  c3Loft(B, xs, ring, (x, y, z, lab, s) => {
+    if (lab === 'b') return ['#101014', 1];
+    if (lab === '0') return S.trim ? [S.trim, 0] : [paint, 0];
+    if (lab === 'c') return [roof, 0];
+    const pil = (S.pil || []).some(([px, pw]) => Math.abs(x - px) < pw);
+    if (lab === 's') { if (pil || x < xa + .45 || x > xd - .35) return [pilc, 0]; return [GL, 0]; }
+    if (lab === 't') {
+      if (x > C[2][0] || x < C[1][0]) return [GW, 0];
+      if (S.stripe && Math.abs(y) > .55 && Math.abs(y) < 1.75) return [S.stripe, 0];
+      return [roof, 0];
+    }
+    if (lab === 'cap') return [pilc, 0];
+    return [roof, 0];
+  });
+}
+// ── le ruote: gomma tonda, cerchio coi raggi, disco e pinza del freno ──
+function c3Wheel(B, S, x, s) {
+  const r = S.wr, tw = S.tw, ri = r * .66, ys = S.W * C3_TAB(S.plan, x), yc = s * (ys - tw / 2 - .12);
+  const M0 = new THREE.Matrix4().makeTranslation(x, yc, r).multiply(new THREE.Matrix4().makeRotationZ(s > 0 ? 0 : Math.PI));
+  const put = (geo, col, g, mx) => c3Geo(B, geo, col, g, mx ? M0.clone().multiply(mx) : M0);
+  const h = tw / 2, prof = [[ri, -h], [r - .45, -h], [r - .12, -h + .16], [r, -h + .5], [r, h - .5], [r - .12, h - .16], [r - .45, h], [ri, h]].map(([a, b]) => new THREE.Vector2(a, b));
+  put(new THREE.LatheGeometry(prof, 16), '#141416', 1);
+  const rc = S.rim.c, ty = h - .1;
+  put(new THREE.CylinderGeometry(ri, ri, .3, 16), '#1e1e22', 1, new THREE.Matrix4().makeTranslation(0, h - .55, 0)); // fondo del cerchio
+  put(new THREE.CylinderGeometry(ri * .74, ri * .74, .16, 12), '#7a7e86', 1, new THREE.Matrix4().makeTranslation(0, h - .42, 0)); // disco del freno
+  if (S.cal) put(new THREE.BoxGeometry(.9, .36, 1.15), S.cal, 0, new THREE.Matrix4().makeTranslation(-ri * .52, h - .32, ri * .3));
+  put(new THREE.TorusGeometry(ri - .06, .13, 4, 16), rc, 0, new THREE.Matrix4().makeTranslation(0, ty, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+  const t = S.rim.t;
+  if (t === 'spoke5' || t === 'spoke10') {
+    const n = t === 'spoke5' ? 5 : 10, wd = t === 'spoke5' ? ri * .3 : ri * .14;
+    for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2 + .3; put(new THREE.BoxGeometry(ri * .92, .2, wd), rc, 0, new THREE.Matrix4().makeRotationY(a).multiply(new THREE.Matrix4().makeTranslation(ri * .47, ty - .05, 0))); }
+    put(new THREE.CylinderGeometry(ri * .24, ri * .27, .3, 10), rc, 0, new THREE.Matrix4().makeTranslation(0, ty, 0));
+    put(new THREE.CylinderGeometry(ri * .1, ri * .1, .34, 8), '#2a2a30', 0, new THREE.Matrix4().makeTranslation(0, ty + .02, 0));
+  } else if (t === 'steel') {
+    put(new THREE.CylinderGeometry(ri * .96, ri * .96, .18, 18), rc, 0, new THREE.Matrix4().makeTranslation(0, ty - .08, 0));
+    for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; put(new THREE.CylinderGeometry(ri * .13, ri * .13, .22, 8), '#202024', 1, new THREE.Matrix4().makeTranslation(Math.cos(a) * ri * .58, ty - .06, Math.sin(a) * ri * .58)); }
+    put(new THREE.CylinderGeometry(ri * .3, ri * .34, .34, 10), '#d8dce2', 0, new THREE.Matrix4().makeTranslation(0, ty, 0));
+  } else { // copricerchio liscio
+    put(new THREE.CylinderGeometry(ri * .98, ri * .98, .2, 20), rc, 0, new THREE.Matrix4().makeTranslation(0, ty - .06, 0));
+    put(new THREE.TorusGeometry(ri * .62, .07, 5, 20), '#8a8e96', 0, new THREE.Matrix4().makeTranslation(0, ty + .04, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+    put(new THREE.CylinderGeometry(ri * .22, ri * .22, .3, 10), '#e8eaee', 0, new THREE.Matrix4().makeTranslation(0, ty, 0));
+  }
+}
+// una fila di scatoline che segue il muso o la coda (fari, paraurti, griglie)
+function c3Strip(B, S, y0, y1, z, h, dx, col, g, front, n = 4, out = .12) {
+  for (let i = 0; i < n; i++) {
+    const ya = y0 + (y1 - y0) * i / n, yb = y0 + (y1 - y0) * (i + 1) / n, xa = c3EndX(S, Math.abs(ya), z, front), xb = c3EndX(S, Math.abs(yb), z, front);
+    const sg = front ? 1 : -1, dxx = xb - xa, dyy = yb - ya, len = Math.hypot(dxx, dyy) + .04, rz = Math.atan2(-dxx, dyy);
+    c3Box(B, dx, len, h, (xa + xb) / 2 + sg * (out - dx / 2), (ya + yb) / 2, z, col, g, 0, 0, rz);
+  }
+}
+// ── fari, fanali, griglie, paraurti, specchietti, maniglie, targhe, scarichi ──
+function c3Details(B, S, paint) {
+  const [xr, xf] = S.L, DK = '#0e0e12', CHR = '#d8dce2', HL = '#fff6dc', TL = '#ff2a30', ysF = S.W * C3_TAB(S.plan, xf - 1.2), ysR = S.W * C3_TAB(S.plan, xr + 1.2);
+  const zbF = C3_TAB(S.bot, xf - .6), zbR = C3_TAB(S.bot, xr + .6), C = S.cab;
+  const hl = S.hl, tl = S.tl;
+  // fari davanti
+  if (hl.t === 'rect') for (const s of [-1, 1]) {
+    const yo = ysF - hl.y, yi = yo - hl.w;
+    c3Strip(B, S, s * yi - s * .15, s * yo + s * .15, hl.z, hl.h + .3, .5, '#16161a', 1, true, 3, .1);
+    c3Strip(B, S, s * yi, s * yo, hl.z + .05, hl.h * .62, .4, HL, 2, true, 3, .16);
+    c3Strip(B, S, s * yi, s * yo, hl.z - hl.h * .42, .16, .4, '#ffffff', 2, true, 3, .17); // luce diurna
+  } else if (hl.t === 'slim') for (const s of [-1, 1]) {
+    const x0 = xf - 3.4, x1 = xf - .9, y = s * (ysF - 2.2), z0 = c3TopZ(S, x0, y), z1 = c3TopZ(S, x1, y), ang = Math.atan2(z0 - z1, x1 - x0);
+    c3Box(B, x1 - x0, 1.9, .34, (x0 + x1) / 2, y, (z0 + z1) / 2 + .06, '#16161a', 1, 0, ang, s * .18);
+    c3Box(B, (x1 - x0) * .8, .7, .3, (x0 + x1) / 2 + .1, y - s * .35, (z0 + z1) / 2 + .14, HL, 2, 0, ang, s * .18);
+    c3Box(B, (x1 - x0) * .9, .16, .3, (x0 + x1) / 2, y + s * .55, (z0 + z1) / 2 + .14, '#ffffff', 2, 0, ang, s * .18);
+  } else if (hl.t === 'round') for (const s of [-1, 1]) {
+    const y = s * (ysF - 1.9), sec = c3Sec(S, xf - 2.2), z = Math.max(sec.zt, sec.zs - .95), x = c3EndX(S, Math.abs(y), z, true);
+    c3Cyl(B, 'x', .95, .5, x - .1, y, z, '#c8ccd4', 0, 14); c3Cyl(B, 'x', .78, .5, x + .02, y, z, HL, 2, 14);
+  } else if (hl.t === 'quad') for (const s of [-1, 1]) for (const k of [1.6, 3.4]) {
+    const y = s * (ysF - k), z = (S.gr.z0 + S.gr.z1) / 2, x = c3EndX(S, Math.abs(y), z, true);
+    c3Cyl(B, 'x', .78, .5, x + .05, y, z, '#c8ccd4', 0, 12); c3Cyl(B, 'x', .62, .5, x + .14, y, z, HL, 2, 12);
+  }
+  // griglie e prese d'aria davanti
+  const gr = S.gr;
+  if (gr.t === 'muscle') {
+    const z = (gr.z0 + gr.z1) / 2; c3Strip(B, S, -(ysF - .7), ysF - .7, z, gr.z1 - gr.z0, .5, '#121216', 1, true, 6, .08);
+    c3Strip(B, S, -(ysF - .7), ysF - .7, gr.z1 + .05, .2, .4, CHR, 0, true, 6, .14);
+    c3Box(B, .3, 1.2, .8, c3EndX(S, 0, z, true) + .12, 0, z, CHR, 0);
+  } else if (gr.t) {
+    const z = (gr.z0 + gr.z1) / 2, w = gr.w / 2, dark = gr.t === 'intake' ? '#0c0c10' : '#15151a';
+    c3Strip(B, S, -w, w, z, gr.z1 - gr.z0, .6, dark, 1, true, 4, .06);
+    if (gr.t === 'bars' || gr.t === 'big') {
+      const nb = gr.t === 'big' ? 4 : 3; for (let k = 1; k <= nb; k++) c3Strip(B, S, -w + .2, w - .2, gr.z0 + (gr.z1 - gr.z0) * k / (nb + 1), .16, .3, CHR, 0, true, 4, .12);
+      c3Strip(B, S, -w - .2, w + .2, gr.z1 + .08, .22, .36, CHR, 0, true, 4, .12); c3Strip(B, S, -w - .2, w + .2, gr.z0 - .08, .22, .36, CHR, 0, true, 4, .12);
+      c3Box(B, .3, 1, .7, c3EndX(S, 0, z, true) + .1, 0, z, CHR, 0);
+    }
+    if (gr.t === 'intake') for (const k of [-1, 1]) c3Strip(B, S, k * (w + .6), k * (w + 2.8), z + .1, gr.z1 - gr.z0 - .2, .5, '#0c0c10', 1, true, 2, .06);
+  }
+  if (S.splitter) c3Box(B, 2.2, 2 * ysF * .9, .18, xf - 1.6, 0, C3_TAB(S.bot, xf - 1) - .05, '#141418', 1);
+  if (S.skid) { c3Strip(B, S, -3.4, 3.4, zbF + .7, .5, .4, '#b8bcc4', 0, true, 3, .1); c3Strip(B, S, -3.4, 3.4, zbR + .7, .5, .4, '#b8bcc4', 0, false, 3, .1); }
+  // paraurti
+  if (S.bump === 'chrome') for (const f of [true, false]) { const ysb = f ? ysF : ysR, zb = f ? zbF : zbR; c3Strip(B, S, -(ysb - .3), ysb - .3, zb + .9, .7, .5, CHR, 0, f, 6, .3); }
+  if (S.bump === 'thin') for (const f of [true, false]) { const ysb = f ? ysF : ysR, zb = f ? zbF : zbR; c3Strip(B, S, -(ysb - .8), ysb - .8, zb + .9, .28, .3, CHR, 0, f, 6, .22); }
+  // targhe
+  for (const f of [true, false]) {
+    const zb = f ? zbF : zbR, z = f ? zb + 1.5 : S.bed ? zb + 1 : Math.max(zb + 1.7, (tl.z || tl.z0 || 6) - 1.6), x = c3EndX(S, 0, z, f), sg = f ? 1 : -1;
+    c3Box(B, .16, 3.6, 1.05, x + sg * .12, 0, z, '#f2f2ee', 1);
+    c3Box(B, .18, .5, 1.05, x + sg * .13, (f ? -1 : 1) * 1.55, z, '#2a4ab0', 1);
+    for (let k = 0; k < 4; k++) c3Box(B, .18, .32, .5, x + sg * .14, (f ? 1 : -1) * (-.9 + k * .62), z, '#1a1a20', 1);
+  }
+  // fanali dietro
+  if (tl.t === 'slim' || tl.t === 'wrap') for (const s of [-1, 1]) {
+    const w = tl.t === 'slim' ? 3.6 : tl.w, yo = ysR - (tl.t === 'slim' ? .5 : .3), yi = yo - w, h = tl.t === 'slim' ? .55 : tl.h;
+    c3Strip(B, S, s * (yi - .15), s * (yo + .15), tl.z, h + .25, .5, '#16161a', 1, false, 3, .1);
+    c3Strip(B, S, s * yi, s * yo, tl.z, h, .4, TL, 2, false, 3, .16);
+  } else if (tl.t === 'bar') {
+    c3Strip(B, S, -(ysR - .5), ysR - .5, tl.z, tl.h + .25, .5, '#16161a', 1, false, 8, .1);
+    c3Strip(B, S, -(ysR - .6), ysR - .6, tl.z, tl.h, .4, TL, 2, false, 8, .16);
+    if (S.gr.t === 'muscle') c3Box(B, .5, 1.6, tl.h + .3, c3EndX(S, 0, tl.z, false) - .18, 0, tl.z, '#16161a', 1);
+  } else if (tl.t === 'round2') for (const s of [-1, 1]) for (const k of [1.5, 3.3]) {
+    const y = s * (ysR - k), x = c3EndX(S, Math.abs(y), tl.z, false);
+    c3Cyl(B, 'x', .82, .5, x - .02, y, tl.z, '#16161a', 1, 14); c3Cyl(B, 'x', .66, .5, x - .14, y, tl.z, TL, 2, 14);
+  } else if (tl.t === 'vert') for (const s of [-1, 1]) {
+    const y = s * (ysR - .75), zm = (tl.z0 + tl.z1) / 2, x = c3EndX(S, Math.abs(y) + .4, zm, false), h = tl.z1 - tl.z0;
+    c3Box(B, .5, 1.5, h + .3, x + .1, y, zm, '#16161a', 1); c3Box(B, .4, 1.2, h, x - .04, y, zm, TL, 2); c3Box(B, .42, 1.22, .3, x - .05, y, tl.z0 + h * .3, '#f4f4f0', 2);
+  }
+  if (S.rgrille) { const z = (S.tl.z || 5.6); c3Strip(B, S, -3.6, 3.6, z, 1.5, .5, '#0e0e12', 1, false, 4, .1); }
+  if (S.diffuser) { c3Box(B, 1.6, 2 * ysR * .75, .6, xr + .9, 0, C3_TAB(S.bot, xr + 1) + .1, '#141418', 1); for (let k = -2; k <= 2; k++) c3Box(B, 1.6, .14, .9, xr + .8, k * 1.6, C3_TAB(S.bot, xr + 1) + .2, '#202024', 1); }
+  // scarichi
+  const ex = S.ex;
+  if (ex) {
+    const ys = ex.t === 'center' ? (ex.n === 4 ? [-1.5, -.6, .6, 1.5] : [-.7, .7]) : ex.t === 'sides' ? [-(ysR - 2), ysR - 2] : [ysR - 2.2];
+    for (const y of ys) { const x = c3EndX(S, Math.abs(y), ex.z, false); c3Cyl(B, 'x', ex.r, 1.2, x - .25, y, ex.z, '#c8ccd4', 0, 10); c3Cyl(B, 'x', ex.r * .7, 1.22, x - .26, y, ex.z, '#1a1a1e', 1, 8); }
+  }
+  // specchietti
+  for (const s of [-1, 1]) {
+    const x = C[3][0] - 1.3, z = C3_TAB(S.top, x) + .75, y = s * (c3SideY(S, x, z - .7) + .1);
+    c3Box(B, .4, .7, .25, x, y + s * .25, z - .1, '#16161a', 1);
+    c3Box(B, .8, 1.1, .75, x - .1, y + s * .8, z + .25, S.roof && S.pilc ? S.roof : paint, 0);
+    c3Box(B, .12, .9, .55, x - .52, y + s * .82, z + .25, '#2a3a4e', 0);
+  }
+  // maniglie
+  for (const hx of S.hx || []) for (const s of [-1, 1]) { const sec = c3Sec(S, hx), z = sec.zs - 1.05, y = s * c3SideY(S, hx, z); c3Box(B, 1, .2, .28, hx, y + s * .06, z, S.trim || '#26262c', S.trim ? 0 : 1); }
+  // tergicristalli
+  if (S.wiper) for (const k of [-1.9, 1.3]) { const x = C[3][0] - 1, z = C3_TAB(S.top, x) + .5; c3Box(B, .2, 3.2, .16, x, k, z, '#141418', 1, 0, 0, .25); }
+  // tappo del serbatoio
+  { const x = S.wx[0] + S.wr + 1.6, sec = c3Sec(S, x), z = sec.zs - 1.4, y = c3SideY(S, x, z); if (y > 1 && !S.bed) c3Cyl(B, 'y', .45, .12, x, -(y + .02), z, paint, 0, 12); }
+  // antenna
+  if (S.antenna) c3Cyl(B, 'z', .06, 2.6, C[1][0] + .6, 0, C3_TAB(C, C[1][0] + .6) + 1.3, '#141418', 1, 5);
+  // barre sul tetto
+  if (S.rails) for (const s of [-1, 1]) {
+    const x0 = C[1][0] + .6, x1 = C[2][0] - .4, ysr = S.W * S.ct - S.cr * .7;
+    c3Box(B, x1 - x0, .36, .3, (x0 + x1) / 2, s * ysr, C3_TAB(C, (x0 + x1) / 2) + .65, '#1c1c20', 1);
+    for (const x of [x0 + .4, x1 - .4]) c3Box(B, .6, .4, .5, x, s * ysr, C3_TAB(C, x) + .35, '#1c1c20', 1);
+  }
+  // alettoni
+  if (S.spoiler === 'wing' || S.spoiler === 'low') {
+    const hgt = S.spoiler === 'wing' ? 2.4 : 1.1, x = xr + 2, zt = C3_TAB(S.top, x);
+    for (const s of [-1, 1]) c3Box(B, .9, .35, hgt + .3, x + .2, s * 3, zt + hgt / 2, '#141418', 1);
+    c3Box(B, 2.6, 2 * ysR - .6, .32, x - .1, 0, zt + hgt + .1, S.spoiler === 'wing' ? '#141418' : S.roof || paint, S.spoiler === 'wing' || S.roof ? 1 : 0, 0, -.08, 0);
+    for (const s of [-1, 1]) c3Box(B, 2.8, .2, 1, x - .1, s * (ysR - .3), zt + hgt, '#141418', 1);
+  } else if (S.spoiler === 'duck') { const x = xr + 1, zt = C3_TAB(S.top, x); c3Box(B, 1.5, 2 * ysR - 1.4, .35, x, 0, zt + .2, paint, 0, 0, -.25, 0); }
+  else if (S.spoiler === 'roof') { const x = C[1][0] + .1, zt = C3_TAB(C, C[1][0] + .4); c3Box(B, 1.4, 2 * S.W * S.ct - .6, .3, x, 0, zt + .08, S.pilc || paint, S.pilc ? 1 : 0, 0, .12, 0); }
+  // presa d'aria sul cofano
+  if (S.scoop) { const x = 8.6, zt = C3_TAB(S.top, x) + S.crown; c3Box(B, 4, 3, .7, x, 0, zt + .3, paint, 0); c3Box(B, .2, 2.4, .45, x + 2.02, 0, zt + .32, '#0e0e12', 1); }
+  // gradini laterali
+  if (S.steps) for (const s of [-1, 1]) { const x0 = S.wx[0] + S.wr + 1.2, x1 = S.wx[1] - S.wr - 1.2, z = C3_TAB(S.bot, 0) + .2; c3Box(B, x1 - x0, 1.1, .28, (x0 + x1) / 2, s * (S.W - .2), z, '#1a1a1e', 1); }
+  // binario della porta scorrevole
+  if (S.slider) for (const s of [-1, 1]) { const [x0, x1] = S.slider, x = (x0 + x1) / 2, z = C3_TAB(S.top, x) + .2, y = c3SideY(S, x, z - .3); c3Box(B, x1 - x0, .14, .16, x, s * (y + .04), z - .25, '#141418', 1); }
+}
+// ── il cassone del pick-up ──
+function c3Bed(B, S, paint) {
+  const [x0, x1, ztop] = S.bed, W = S.W, wx = S.wx[0], R = S.wr + .75, zb = C3_TAB(S.bot, (x0 + x1) / 2) + .4;
+  const sh = new THREE.Shape(); sh.moveTo(x0, zb); sh.lineTo(wx - R, zb); sh.lineTo(wx - R, S.wr); sh.absarc(wx, S.wr, R, Math.PI, 0, true); sh.lineTo(wx + R, zb); sh.lineTo(x1, zb); sh.lineTo(x1, ztop); sh.lineTo(x0, ztop); sh.lineTo(x0, zb);
+  for (const s of [-1, 1]) {
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .7, bevelEnabled: false, curveSegments: 10 });
+    c3Geo(B, g, paint, 0, new THREE.Matrix4().makeTranslation(0, s > 0 ? W : -W + .7, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+    c3Box(B, x1 - x0, .8, .22, (x0 + x1) / 2, s * (W - .35), ztop + .1, '#1a1a1e', 1); // bordo
+    c3Box(B, x1 - x0 - .4, .06, ztop - 5.9, (x0 + x1) / 2, s * (W - .74), (ztop + 5.9) / 2, '#2a2a2e', 1); // dentro
+    c3Box(B, .2, .6, 2.4, x0 - .02, s * (W - .35), ztop - 1.6, '#ff2a30', 2); // fanale
+    c3Box(B, .24, .7, 2.6, x0 + .02, s * (W - .35), ztop - 1.6, '#16161a', 1);
+    // arco sopra la gomma (parafango nero)
+    c3Geo(B, new THREE.TorusGeometry(R + .1, .32, 5, 14, Math.PI), S.clad || '#1a1a1e', 1, new THREE.Matrix4().makeTranslation(wx, s * (W + .02), S.wr).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+  }
+  c3Box(B, .6, 2 * W - 1.4, ztop - zb - .4, x0 + .3, 0, (ztop + zb + .4) / 2, paint, 0); // sponda
+  c3Box(B, .2, 2, .4, x0 - .02, 0, ztop - 1, '#16161a', 1); // maniglia
+  // roll-bar dietro la cabina
+  const xb = x1 - .6;
+  for (const s of [-1, 1]) c3Cyl(B, 'z', .22, 2.9, xb, s * (W - 1.2), ztop + 1.45, '#18181c', 1, 8);
+  c3Cyl(B, 'y', .22, 2 * W - 2.4, xb, 0, ztop + 2.9, '#18181c', 1, 8);
+  for (const s of [-1, 1]) c3Box(B, .5, 1.1, .5, xb, s * 2.2, ztop + 3.2, '#ffb020', 2); // fari da lavoro
+  // gancio di traino
+  c3Box(B, 1.4, .6, .6, S.L[0] - .5, 0, C3_TAB(S.bot, S.L[0] + 1) + .4, '#26262a', 1); c3Geo(B, new THREE.SphereGeometry(.36, 8, 6), '#c8ccd4', 0, new THREE.Matrix4().makeTranslation(S.L[0] - 1.2, 0, C3_TAB(S.bot, S.L[0] + 1) + .9));
+  // parafanghi neri davanti
+  for (const s of [-1, 1]) c3Geo(B, new THREE.TorusGeometry(R + .1, .32, 5, 14, Math.PI), S.clad || '#1a1a1e', 1, new THREE.Matrix4().makeTranslation(S.wx[1], s * (c3SideY(S, S.wx[1], S.wr + R - .2) + .05), S.wr).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+}
+// ── tutta la macchina: la forma si costruisce una volta per modello, poi si vernicia ──
+const C3_BASE = new Map();
+function c3Base(m, burnt) {
+  const k = m + (burnt ? 'b' : ''); let base = C3_BASE.get(k); if (base) return base;
+  const S = C3_SPEC[m], B = c3New(burnt), paint = C3_PAINT;
+  c3Body(B, S, paint); c3Cab(B, S, paint);
+  for (const x of S.wx) for (const s of [-1, 1]) c3Wheel(B, S, x, s);
+  c3Details(B, S, paint);
+  if (S.bed) c3Bed(B, S, paint);
+  base = [0, 1, 2].map(g => B.P[g].length ? { P: new THREE.Float32BufferAttribute(B.P[g], 3), N: new THREE.Float32BufferAttribute(B.N[g], 3), C: new Float32Array(B.C[g]), F: Uint8Array.from(B.F[g]) } : null);
+  C3_BASE.set(k, base); return base;
+}
+function c3Car(c, m, burnt) {
+  const base = c3Base(m, burnt), ci = (c | 0) % CAR_COLS.length, pc = new THREE.Color(ci === 6 ? '#202028' : CAR_COLS[ci][1]);
+  if (burnt) pc.lerp(new THREE.Color(0x1e1612), .8);
+  const grp = new THREE.Group(), mats = [
+    g3Mat('car3s', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x7a7a7a })),
+    g3Mat('car3m', () => new THREE.MeshLambertMaterial({ vertexColors: true })),
+    g3Mat('car3g', () => new THREE.MeshBasicMaterial({ vertexColors: true })),
+  ];
+  base.forEach((b, g) => {
+    if (!b) return;
+    const col = new Float32Array(b.C); for (let i = 0; i < b.F.length; i++) if (b.F[i]) { col[i * 3] = pc.r; col[i * 3 + 1] = pc.g; col[i * 3 + 2] = pc.b; }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', b.P); geo.setAttribute('normal', b.N); geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    geo.computeBoundingSphere();
+    const me = new THREE.Mesh(geo, mats[g]); me.castShadow = g < 2; me.receiveShadow = g < 2; grp.add(me);
+  });
+  grp.userData.pl = [];
+  return grp;
+}
+// ── la foto della macchina (catalogo e vetrina) ──
+const C3_PICS = new Map();
+function g3CarPic(c, m, view) {
+  const k = (c | 0) + (m || '') + (view || ''); if (C3_PICS.has(k)) return C3_PICS.get(k);
+  if (!window.THREE || !G3.R) return null;
+  let out = null;
+  try {
+    const R = G3.R, Wd = 480, Ht = 270, rt = new THREE.WebGLRenderTarget(Wd, Ht, { samples: 4 });
+    rt.texture.colorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0xd4dae2);
+    const hemi = new THREE.HemisphereLight(0xeef4ff, 0x6a6458, 1); hemi.up.set(0, 0, 1); sc.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff4e4, 1.35); sun.position.set(60, -80, 120); sc.add(sun);
+    const fill = new THREE.DirectionalLight(0xc8d8ff, .45); fill.position.set(-80, 60, 40); sc.add(fill);
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(90, 40), new THREE.MeshBasicMaterial({ color: 0xbac0ca })); sc.add(fl);
+    const shd = new THREE.Mesh(new THREE.CircleGeometry(1, 30), new THREE.MeshBasicMaterial({ color: 0x5a5e66, transparent: true, opacity: .55 })); shd.scale.set(18, 9.5, 1); shd.position.z = .05; sc.add(shd);
+    const [, mk] = g3CarMake(c | 0, m); const car = mk(); sc.add(car);
+    const cam = new THREE.PerspectiveCamera(30, Wd / Ht, 2, 1000); cam.up.set(0, 0, 1);
+    const V = { r: [-33, -38, 21], s: [0, -60, 10], t: [-5, -16, 64], f0: [52, -6, 9] }[view] || [33, -38, 21]; cam.position.set(...V); cam.lookAt(0, 0, view === 't' ? 0 : 4.6);
+    const old = R.getRenderTarget(); R.setRenderTarget(rt); R.clear(); R.render(sc, cam);
+    const buf = new Uint8Array(Wd * Ht * 4); R.readRenderTargetPixels(rt, 0, 0, Wd, Ht, buf); R.setRenderTarget(old); rt.dispose();
+    fl.geometry.dispose(); shd.geometry.dispose();
+    const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Ht; const g = cv.getContext('2d'), im = g.createImageData(Wd, Ht);
+    for (let y = 0; y < Ht; y++) im.data.set(buf.subarray((Ht - 1 - y) * Wd * 4, (Ht - y) * Wd * 4), y * Wd * 4);
+    g.putImageData(im, 0, 0); out = cv;
+  } catch (err) { console.warn('foto macchina', err); }
+  C3_PICS.set(k, out);
+  return out;
+}
+// ── il catalogo del concessionario: tutte le macchine, una per volta ──
+const C3_CAT = () => Object.keys(CAR_MODELS).sort((a, b) => CAR_MODELS[a].price - CAR_MODELS[b].price);
+let C3_DL = { t: -9, list: [] };
+function dealerNear() {
+  if (P.car || P.inside || P.dead || P.swim || P.boat) return null;
+  if (time - C3_DL.t > 1 || C3_DL.ents !== ents) C3_DL = { t: time, ents, list: ents.filter(e => e.t === 'dealer') };
+  for (const e of C3_DL.list) if (Math.abs(P.x - e.x) < 56 && P.y > e.y - 6 && P.y < e.y + 24) return e;
+  return null;
+}
+function openCatalog(d, i) {
+  if (state !== 'play' && state !== 'buy') return;
+  const L = C3_CAT(); i = ((i ?? (openCatalog.last || 0)) % L.length + L.length) % L.length; openCatalog.last = i;
+  const m = L[i], M = CAR_MODELS[m], c = M.col ?? (6 + i % 4), money = cash(), ok = P.creative || money >= M.price;
+  BUY = d; state = 'buy'; holdA = false; keys.clear();
+  const pic = g3CarPic(c, m) || (() => { const p = car3d(c, 1.37, m, '', true), cv = C(p.width * 3, p.height * 3), g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(p, 0, 0, cv.width, cv.height); return cv; })();
+  const bar = v => '■'.repeat(Math.round(v * 4)) + '□'.repeat(Math.max(0, 7 - Math.round(v * 4)));
+  $('buyBody').innerHTML = `<img class="bpic" src="${pic.toDataURL()}" alt="">
+    <h2>${M.n} ${C3_NEW.includes(m) ? '<small style="font-size:11px;color:#9ae89a">NUOVA</small>' : ''}</h2><p class="bplace">Catalogo del concessionario · ${i + 1} di ${L.length}</p><p class="bplace">${M.d}</p>
+    <ul class="bfeat"><li>🏎️ Velocità su strada: ${bar(M.sp)}</li><li>🏜️ Fuori strada: ${bar(M.off)}</li><li>🔑 Appena la compri ci sali e parti</li></ul>
+    <p class="bprice"><img src="${iconUrl('monete')}" alt=""> Prezzo: <b>${fmtN(M.price)}</b> monete · tu ne hai <b>${P.creative ? '∞' : fmtN(money)}</b></p>
+    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(M.price - money)} monete: fai i lavori della bacheca in piazza!</p>`}
+    <div class="bbtns"><button class="mk alt" id="catPrev">◀</button><button class="mk" id="buyYes" ${ok ? '' : 'disabled'}>Compra</button><button class="mk alt" id="catNext">▶</button><button class="mk alt" id="buyNo">Chiudi</button></div>`;
+  $('buyBox').classList.remove('hidden');
+  $('catPrev').onclick = () => openCatalog(d, i - 1);
+  $('catNext').onclick = () => openCatalog(d, i + 1);
+  $('buyYes').onclick = () => {
+    if (!(P.creative || has('monete', M.price))) return;
+    if (!P.creative) take('monete', M.price);
+    closeBuy(true); sfx('fanfare'); emit(P.x, P.y - 12, ['#ffe27a', '#ffffff'], 24, 60);
+    const e = { t: 'car', x: Math.round(P.x), y: Math.round(P.y), c, m, dir: 1, ang: 0, mine: 1 }; ents.push(e); rebuildSolids();
+    enterCar(e); toast(`Hai comprato la ${M.n}! Sei già al volante: buon viaggio`);
+  };
+  $('buyNo').onclick = () => closeBuy(true);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Il mondo 3D nel gioco: ogni fotogramma si mettono a posto i modelli (case,
 //  persone, macchine, alberi...), si gira la telecamera e si disegna tutto.
 // ════════════════════════════════════════════════════════════════════════════
@@ -21584,6 +22200,7 @@ function g3CarGeo(c, m, opt, burnt) {
 }
 function g3CarMake(c, m, burnt) {
   const pol = m === 'pol', key = 'car' + (c | 0) + (m || '') + (burnt ? 'b' : '');
+  if (typeof C3_SPEC !== 'undefined' && C3_SPEC[m]) return [key, g3Make(key, () => c3Car(c | 0, m, burnt))]; // le 10 macchine nuove (g3_cars.js)
   return [key, g3Make(key, () => {
     const grp = new THREE.Group(), mat = g3Mat('carPaint', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x6a6a6a }));
     const opts = pol ? ['p0', 'p1', 'p2'] : [''];

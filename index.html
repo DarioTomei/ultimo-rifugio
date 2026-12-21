@@ -163,6 +163,7 @@ body.touch #touch{display:block}
 .tb{position:fixed;border-radius:50%;border:3px solid var(--dark);font-weight:700;display:grid;place-items:center;padding:0;line-height:1;text-shadow:1px 1px 0 #0008;touch-action:none}
 #btnA{right:calc(16px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:86px;height:86px;background:#d8663a;box-shadow:inset 0 -5px 0 #93381c,inset 0 3px 0 #f8a070;font-size:15px}
 #btnRun{--st:100%;right:calc(118px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:24px;background:radial-gradient(circle,#2f7a3c 0 58%,transparent 59%),conic-gradient(#ffd23b var(--st),#0006 0);box-shadow:0 2px 0 #0006}
+#btnMira{right:calc(92px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:27px;background:#5a3a6a;box-shadow:inset 0 -4px 0 #38204a}#btnMira.on2{background:#c83a3a;box-shadow:inset 0 -4px 0 #7a1c1c,0 0 0 3px #fff6}body.driving #btnMira{display:none!important}
 #btnRun.on2{background:radial-gradient(circle,#e8892a 0 58%,transparent 59%),conic-gradient(#ffd23b var(--st),#0006 0);transform:scale(1.06)}#btnRun.tired{filter:grayscale(.8) brightness(.8)}body.driving #btnRun{display:none}
 #stamBar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));width:140px;height:8px;margin-left:-70px;border-radius:5px;background:#0008;border:2px solid #000a;overflow:hidden;pointer-events:none;z-index:3}#stamBar i{display:block;height:100%;width:100%;background:linear-gradient(#ffe27a,#e8a82a);border-radius:3px}#stamBar.tired i{background:linear-gradient(#d8d0c0,#8a8478)}
 #btnB{right:calc(112px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:62px;height:62px;background:#3f86b5;box-shadow:inset 0 -4px 0 #24577d,inset 0 3px 0 #7fbfe6;font-size:14px}
@@ -302,6 +303,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   .toast{font-size:13px;padding:4px 10px}
   #btnA{width:74px;height:74px;font-size:13px;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
   #btnB{width:54px;height:54px;font-size:12px;right:calc(98px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #btnMira{width:50px;height:50px;font-size:22px;right:calc(84px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom))}
   #btnRun{width:46px;height:46px;font-size:21px;right:calc(102px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}#stamBar{bottom:calc(70px + env(safe-area-inset-bottom))}
   #stickHint{left:calc(22px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:84px;height:84px}
   #stick{width:100px;height:100px;margin:-50px 0 0 -50px}
@@ -422,6 +424,7 @@ body.nv #nvOv{display:block}
   <div id="stick"><div id="knob"></div></div>
   <button class="tb" id="btnB">Usa</button>
   <button class="tb" id="btnA">Colpisci</button>
+  <button class="tb" id="btnMira" aria-label="Mira" style="display:none">🎯</button>
   <button class="tb" id="btnRun" aria-label="Scatta">🏃</button>
   <button class="tb" id="btnWheel" aria-label="Ruota delle armi">🔫</button>
   <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button><button class="dv" id="dvHorn" aria-label="Clacson">📯</button><button class="dv air" id="dvUp" aria-label="Sali">▲<small>SALI</small></button><button class="dv air" id="dvDn" aria-label="Scendi">▼<small>GIÙ</small></button></div>
@@ -499,7 +502,7 @@ body.nv #nvOv{display:block}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Tasto destro tenuto premuto: gira la visuale (anche mentre spari)<br>E o un clic destro: usa / indossa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>Rotella, 1-8 o Q: scegli l'oggetto nella barra<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>In elicottero e aereo: Shift sali, Ctrl (o C) scendi<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Ctrl + rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Tasto destro tenuto premuto: gira la visuale; con un'arma in mano MIRA 🎯<br>E o un clic destro: usa / indossa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>Rotella, 1-8 o Q: scegli l'oggetto nella barra<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>In elicottero e aereo: Shift sali, Ctrl (o C) scendi<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Ctrl + rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -3389,7 +3392,7 @@ function newGame(creative) {
   P = { seen: '', x: vx, y: vy + 46, hp: 100, food: 100, water: 100, dir: 0, anim: 0, cd: 0, swing: 0, sel: null, goal: 0, moving: false, kills: 0, creative: !!creative, skin: chosen };
   inv = {};
   P.g2 = 1;
-  if (creative) { for (const k in ITEMS) if (!CONV[k] && !GONE[k] && !ITEMS[k].bill && k !== 'contanti') inv[k] = ITEMS[k].k === 'res' ? 99999 : 99; P.sel = 'spada'; }
+  if (creative) { for (const k in ITEMS) if (!CONV[k] && !GONE[k] && !ITEMS[k].bill && k !== 'contanti') inv[k] = ITEMS[k].k === 'res' ? 99999 : 99; }
   else { inv.monete = 50; inv.b200 = 1; inv.b50 = 1; inv.benda = 1; }
   time = DAY * .03;
   parts = []; texts = []; bullets = []; acid = []; PEOPLE = []; ebullets = []; PLANE.t = -1; FP.on = false; FP.key = ''; FP.gl = null;
@@ -3520,7 +3523,7 @@ function give(k, n = 1, quiet) {
   if (P.slots) syncSlots();
   if (!quiet) sfx('pickup');
   if (!quiet) texts.push({ x: P.x + (rnd() - .5) * 6, y: P.y - 22, txt: `+${n} ${ITEMS[k].n}`, life: 1.1, col: '#fff4df' });
-  if (!P.sel && BAR_ORDER.includes(k)) P.sel = k;
+  if (!P.sel && !P.creative && BAR_ORDER.includes(k)) P.sel = k;
   hudDirty = true;
 }
 function take(k, n = 1) { if (P.creative) return; if (k === 'monete' && (inv.monete || 0) < n) { payCash(n); hudDirty = true; return; } inv[k] = (inv[k] || 0) - n; if (inv[k] <= 0) { delete inv[k]; if (P.sel === k) P.sel = barItems()[0] || null; } hudDirty = true; }
@@ -3758,7 +3761,7 @@ function killReward(k, boss) {
 }
 function shoot() {
   if (P.rl > 0) return; // sta ricaricando
-  const g = gunStat(P.sel), need = g.ammo || 1;
+  const g = aimSpread(gunStat(P.sel)), need = g.ammo || 1;
   if (!has('munizioni', need)) { toast(need > 1 ? `Servono ${need} munizioni per sparare: comprale all'Armeria` : 'Niente munizioni: comprale all\'Armeria in città'); P.cd = .4; return; }
   if (clipOf(P.sel) <= 0) { startReload(true); return; }
   take('munizioni', need); P.clip[P.sel]--; hudDirty = true;
@@ -3901,7 +3904,7 @@ function update(dt) {
   P.moving = len > .15; sprintTick(dt, len, bg);
   if (P.car) { P.mvV = 0; driveCar(dt, bg || P.dead); }
   else if (P.moving) {
-    const s = (P.boat || P.swim || P.car ? Math.min(1, len) * 64 : len > .72 ? runSpd() : len * 50) * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
+    const s = (P.boat || P.swim || P.car ? Math.min(1, len) * 64 : AIM.on ? len * 30 : len > .72 ? runSpd() : len * 50) * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
     mx /= len; my /= len;
     if (P.swing <= 0) P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     if (G3.on && !FP.on) { // 3D vera: su sullo schermo = dove guarda la telecamera (che giri tu)
@@ -3948,7 +3951,7 @@ function update(dt) {
   if (P.inside) { const rm = roomOf(P.inside - 1); if (!rm || P.y > rm.oy + rm.hh - 6) exitHouse(); }
   P.cd -= dt; P.swing -= dt;
   if (holdA && !bg) action();
-  msTick();
+  aimTick(dt); msTick();
   if (ITEMS[P.sel]?.k === 'gun' && !P.car && !FP.on && (aimHold.id !== null || time < mouseAimT)) { if (P.aimPt) P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); if (P.swing <= 0 || aimHold.id !== null) faceTo(Math.cos(P.aim), Math.sin(P.aim)); }
   if (aimHold.id !== null && !bg && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat) action();
 
@@ -8522,7 +8525,7 @@ $('jobsClose').onclick = closeJobs;
 // ════════════════════════════════════════════════════════════════════════════
 // tutto quello che prima si raccoglieva ora si trasforma subito in monete
 const CONV = { oro: 10, legno: 1, pietra: 1, fibra: 1, ferro: 3, carbone: 2, rame: 3, argento: 6, oro_grezzo: 8, ametista: 15, rubino: 25, smeraldo: 25, zaffiro: 30, diamante: 40 };
-const GONE = { ascia: 15, piccone: 15, piccone_ferro: 40, piccone_diamante: 120 }; // attrezzi che non esistono più: ti ridanno i soldi
+const GONE = { spada: 600, spada_argento: 2400, spada_diamante: 9000, spadone: 3000, ascia: 15, piccone: 15, piccone_ferro: 40, piccone_diamante: 120 }; // attrezzi che non esistono più: ti ridanno i soldi
 RES_ORDER.splice(0, RES_ORDER.length, 'munizioni', 'monete');
 for (const k of Object.keys(GONE)) { const i = BAR_ORDER.indexOf(k); if (i >= 0) BAR_ORDER.splice(i, 1); }
 Object.assign(ITEMS, {
@@ -8587,7 +8590,7 @@ const SHOPS = {
   armi: [
     ['Armi da fuoco', [['pistola', 1800], ['fucile', 6500], ['fucile_tattico', 12000], ['assalto', 18000], ['mitra', 15000], ['minigun', 70000]]],
     ['Munizioni', [['munizioni', 240, 20], ['munizioni', 1000, 100], ['munizioni', 4500, 500]]],
-    ['Armi da mischia', [['lancia', 300], ['spada', 600], ['spada_argento', 2400], ['spada_diamante', 9000]]],
+    ['Armi da mischia', [['lancia', 300]]],
     ['Attrezzi', [['motosega', 3500], ['trivella', 5000]]],
     ['Campeggio', [['falo', 100]]],
     ['Armature', [['antiproiettile_l', 1500], ['antiproiettile', 3000], ['casco_nv', 8000], ['giubbotto', 900], ['maglia', 1800], ['armatura_rame', 2200], ['tuta', 2500], ['militare', 6000], ['armatura_diamante', 22000]]],
@@ -8686,8 +8689,9 @@ function renderShop() {
   $('shopBody').innerHTML = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : fmtN(money)}</b> monete <span class="jx">Guadagnale con i lavori della bacheca in piazza</span></div>`
     + (part ? '<p class="small">Gli altri prodotti sono sugli altri scaffali: cammina sugli altri cerchietti. Alla cassa trovi tutto.</p>' : '')
     + (e.k === 'armi' && (all || SHOPCAT === 'fuoco') ? '<button class="mk ofbtn" data-officina="1">🔧 Officina armi: silenziatore, caricatori, mirino, colori</button>' : '')
+    + (e.k !== 'super' && SHOP_BUYS[e.k] ? sellHtml(e.k) : '')
     + SHOPS[e.k].map(([title, list], gi) => part && !shopGroupIn(SHOPCAT, title) ? '' : `<h3>${title}</h3>` + list.map((it, ii) => row(it, gi, ii)).join('')).join('')
-    + (e.k === 'super' && all ? `<h3>Vendi <small>(il supermercato compra pesce, carne e frutta)</small></h3>` + (sell.length ? sell.map(([k, p]) => `<div class="job"><img class="sic" src="${iconUrl(k)}" alt=""><div style="flex:1"><b>${ITEMS[k].n}</b> <span class="pay">${p}</span><p>Ne hai ${inv[k]}</p></div><div class="jbtn"><button class="mk" data-sell="${k}">Vendi 1</button><button class="mk alt" data-sellall="${k}">Tutti</button></div></div>`).join('') : '<p class="small">Non hai niente da vendere. Pesca o raccogli frutta!</p>') : '');
+    + (e.k === 'super' && all ? sellHtml('super') : '');
 }
 function spawnCarNear() {
   if (P.inside) { toast('La macchina ti aspetta fuori: esci e ricompra'); return false; }
@@ -8716,7 +8720,7 @@ $('shopBody').addEventListener('click', ev => {
   if (t.dataset.officina) { closeShop(); if (!P.inside) P.y -= 6; openOfficina(); return; }
   const ref = t.dataset.buy || t.dataset.buy5;
   if (ref) { const [gi, ii] = ref.split(':').map(Number), [k, price, q] = SHOPS[SHOP.k][gi][1][ii]; buyItem(k, price, q, t.dataset.buy5 ? 5 : 1); }
-  else if (t.dataset.sell || t.dataset.sellall) { const k = t.dataset.sell || t.dataset.sellall, n = t.dataset.sellall ? inv[k] || 0 : 1; if (n > 0 && has(k, n)) { take(k, n); inv.monete = (inv.monete || 0) + SELL[k] * n; sfx('pickup'); toast(`Venduto: +${SELL[k] * n} monete`); } }
+  else if (t.dataset.sell || t.dataset.sellall) { const k = t.dataset.sell || t.dataset.sellall, n = t.dataset.sellall ? inv[k] || 0 : 1; if (n > 0 && has(k, n)) { take(k, n); inv.monete = (inv.monete || 0) + SELL[k] * n; sfx('pickup'); toast(`Venduto: ${ITEMS[k].n} +${fmtN(SELL[k] * n)} monete`); lootSold(k); } }
   renderShop(); hudDirty = true;
 });
 $('shopClose').onclick = closeShop;
@@ -10421,7 +10425,7 @@ SOUNDS.saw = () => tone('sawtooth', 280, 520, .12, .03);
 SND_GAP.saw = .22; SND_GAP.silenced = .05;
 // sparare in città senza silenziatore fa arrivare la polizia
 function gunNoise() {
-  if (P.inside || P.creative || P.wanted || !TRAFFIC.length || P.career === 'pol') return;
+  if (P.inside || P.creative || P.wanted || !TRAFFIC.length || P.career === 'pol' || bandNear()) return; // contro le bande nessuno chiama la polizia
   WANT.noise = (WANT.noise || 0) + 1; WANT.noiseT = 5;
   if (WANT.noise >= 3) { WANT.noise = 0; setWanted(1, 'Hai sparato in città: hanno chiamato la polizia! ★ Col silenziatore nessuno ti sente'); }
 }
@@ -10914,7 +10918,7 @@ function gta4Tick(dt) {
 // disegni sopra al mondo: linea laser, guardia della prigione, barre
 function drawGTA4() {
   if (state !== 'play' || P.dead) return;
-  if (P.sel && ITEMS[P.sel]?.k === 'gun' && modOn(P.sel, 'laser') && !P.car && !P.boat && !P.swim) {
+  if (P.sel && ITEMS[P.sel]?.k === 'gun' && modOn(P.sel, 'laser') && !P.car && !P.boat && !P.swim && !G3V) {
     const a = P.aim != null ? P.aim : Math.atan2(DIRV[P.dir][1], DIRV[P.dir][0]), x0 = SX(P.x, P.y), y0 = SY(P.x, P.y) - (ISOV ? 9 : 8);
     const x1 = SX(P.x + Math.cos(a) * 110, P.y + Math.sin(a) * 110), y1 = SY(P.x + Math.cos(a) * 110, P.y + Math.sin(a) * 110) - (ISOV ? 9 : 8);
     ctx.strokeStyle = 'rgba(255,40,40,.55)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
@@ -11365,7 +11369,7 @@ const furnLbl = (e) => { const L = FURN_USE[e.k][0]; return typeof L === 'functi
 //  finché hai fiato (la barra gialla); poi riprendi fiato e puoi riscattare.
 // ════════════════════════════════════════════════════════════════════════════
 const SPRT = { on: false, still: 0, rest: 0, ui: -1 };
-function sprintOk() { return !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !(typeof SEAT !== 'undefined' && SEAT) && !ARR.on && !(typeof JAIL !== 'undefined' && JAIL.on); }
+function sprintOk() { return !AIM.on && !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !(typeof SEAT !== 'undefined' && SEAT) && !ARR.on && !(typeof JAIL !== 'undefined' && JAIL.on); }
 function sprintTick(dt, len, bg) {
   if (P.stam == null) P.stam = 1;
   const want = !bg && (keys.has('shift') || SPRT.on) && sprintOk();
@@ -11632,6 +11636,7 @@ function mapPins() { // un segno per ogni posto (quelli uguali e vicini diventan
     if (out.some(o => o.c === c && Math.abs(o.x - e.x) < near && Math.abs(o.y - e.y) < near)) continue;
     out.push({ c, x: e.x, y: e.y, e });
   }
+  bandPins(out);
   return out;
 }
 function openWorldMap() {
@@ -12080,7 +12085,7 @@ function itemCat(k) {
   return 'altro';
 }
 const INV_CATS = [['tutto', 'Tutto', 'monete'], ['armi', 'Armi', 'pistola'], ['attrezzi', 'Attrezzi', 'motosega'], ['armature', 'Armature', 'maglia'], ['cibo', 'Cibo e cure', 'mela'], ['altro', 'Altro', 'sfera']];
-const CRAFT_CATS = [['tutto', 'Tutto', 'oro'], ['attrezzi', 'Attrezzi', 'piccone'], ['armi', 'Armi', 'spada'], ['armature', 'Armature', 'maglia'], ['costruire', 'Costruire', 'barca'], ['oggetti', 'Oggetti', 'sfera'], ['fondere', 'Fondi e vendi', 'oro']];
+const CRAFT_CATS = [['tutto', 'Tutto', 'oro'], ['attrezzi', 'Attrezzi', 'piccone'], ['armi', 'Armi', 'lancia'], ['armature', 'Armature', 'maglia'], ['costruire', 'Costruire', 'barca'], ['oggetti', 'Oggetti', 'sfera'], ['fondere', 'Fondi e vendi', 'oro']];
 function recipeCat(r) {
   const [k, , cost] = r, c = itemCat(k);
   if (k === 'oro') return 'fondere';
@@ -12200,6 +12205,7 @@ function drawMini() {
   m.globalAlpha = .8;
   if (sn !== null) for (let cy = Math.floor(my / 8); cy < Math.min(NY, (my + (big ? WIN : MH)) / 8 + 1); cy++) for (let cx = Math.floor(mx / 8); cx < Math.min(N, (mx + (big ? WIN : MW)) / 8 + 1); cx++) if (sn[cy * N + cx] !== '1') px(m, cx * 8, cy * 8, '#14202c', 8, 8);
   m.globalAlpha = 1;
+  bandMini(m);
   if (NET.role) netMini(m);
   gpsMini(m, mx, my, big ? WIN : MW);
   const x = Math.round(pox / TS), y = Math.round(poy / TS);
@@ -12249,7 +12255,7 @@ addEventListener('keydown', e => {
     else if (k === 'b' && myRoom()) { if (ARR.on) arrStop(); else arrStart(); ARR.key = ''; }
     else if (k === 'escape' || k === 'p') pauseGame();
     else if (/^[1-8]$/.test(k)) { const it = (P.slots || [])[+k - 1]; if (it) { P.sel = it; hudDirty = true; } }
-    else if (k === 'q') { const it = barItems(); if (it.length) { P.sel = it[(it.indexOf(P.sel) + 1) % it.length]; hudDirty = true; } }
+    else if (k === 'q') { const it = P.creative ? (P.slots || []).slice(0, BAR_N).filter(Boolean) : barItems(); if (it.length) { P.sel = it[(it.indexOf(P.sel) + 1) % it.length]; hudDirty = true; } }
     keys.add(k);
   } else if (state === 'craft' && (k === 'c' || k === 'escape')) closeCraft();
   else if (state === 'pause' && (k === 'escape' || k === 'p')) resume();
@@ -13639,15 +13645,16 @@ function drawBullet(b) {
 // ════════════════════════════════════════════════════════════════════════════
 const COUNTERS = new Set(['monete', 'munizioni', ...BILLS.map(bk)]);
 const BAG_N = 24, BAR_N = 8;
-const bagCap = () => P.creative ? Math.max(BAG_N, Math.ceil(Object.keys(inv).filter(k => !COUNTERS.has(k) && ITEMS[k]).length / 8) * 8) : BAG_N;
+const bagCap = () => P.creative ? BAR_N + Math.max(BAG_N, Math.ceil(Object.keys(inv).filter(k => !COUNTERS.has(k) && ITEMS[k]).length / 8) * 8) : BAG_N;
 let GROUND = [];
 function syncSlots(dropExtra) {
-  const S = P.slots || (P.slots = []), cap = bagCap();
+  const S = P.slots || (P.slots = []), cap = bagCap(), i0 = P.creative ? BAR_N : 0; // in creativa le cose nuove vanno nello zaino, mai nella barra
+  if (P.creative && !P.barV) { P.barV = 1; for (let i = 0; i < BAR_N; i++) S[i] = null; P.sel = null; } // anche le partite creative vecchie: barra svuotata una volta sola
   for (let i = 0; i < S.length; i++) if (S[i] && !(inv[S[i]] > 0)) S[i] = null;
   while (S.length < cap) S.push(null);
   for (const k of new Set([...BAR_ORDER, ...Object.keys(inv)])) {
     if (!(inv[k] > 0) || COUNTERS.has(k) || !ITEMS[k] || S.includes(k)) continue;
-    const i = S.indexOf(null);
+    const i = S.indexOf(null, i0);
     if (i >= 0 && i < cap) S[i] = k;
     else if (dropExtra) { dropItem(k, inv[k]); delete inv[k]; }
   }
@@ -13755,6 +13762,7 @@ function actionsFor(k) {
   if (wearLbl(d.k)) A.push(['use', wearLbl(d.k)], ['hand', P.sel === k ? 'In mano ✓' : 'Prendi in mano']);
   if (d.k === 'place') A.push(['place', 'Metti davanti a te']);
   if (d.k === 'gun' || d.k === 'tool' || d.k === 'place' || d.k === 'food' || d.k === 'heal') A.push(['hand', P.sel === k ? 'In mano ✓' : 'Prendi in mano']);
+  if (P.creative) { const i = P.slots.indexOf(k); if (i >= 0 && i < BAR_N) A.push(['unbar', 'Togli dalla barra']); else if (!A.some(a => a[0] === 'hand')) A.push(['hand', 'Metti nella barra']); }
   A.push(['specs', 'Caratteristiche']);
   const fr = NET.role && !P.creative ? friendNear(56) : null;
   if (fr) A.push(['gift', 'Regala a ' + cleanName(fr.st.n).slice(0, 10)]);
@@ -13779,6 +13787,7 @@ function bagAction(a) {
   if (a === 'giftcoins') { netGift('monete', 10); renderBag(); renderHUD(); return; }
   const S = P.slots, k = S[BAG.sel]; if (!k) return;
   if (a === 'specs') { showSpecs(k); return; }
+  if (a === 'unbar') { const j = S.indexOf(null, BAR_N); if (j >= 0) { S[j] = k; S[BAG.sel] = null; BAG.sel = -1; if (P.sel === k) P.sel = null; sfx('swing'); } hudDirty = true; renderBag(); renderHUD(); return; }
   if (a === 'hand') {
     if (BAG.sel >= BAR_N) { let j = S.slice(0, BAR_N).indexOf(null); if (j < 0) j = Math.max(0, S.indexOf(P.sel)); if (j >= BAR_N) j = BAR_N - 1; [S[j], S[BAG.sel]] = [S[BAG.sel], S[j]]; BAG.sel = j; }
     P.sel = k; sfx('pickup'); toast('In mano: ' + ITEMS[k].n);
@@ -14904,6 +14913,7 @@ function spawnPed(kind, dmin = 170, dmax = 390) {
 function updatePeople(dt) {
   if (!P || !isC1() || NET.role === 'client' && false) { if (PEOPLE.length) PEOPLE = []; return; }
   if (P.inside || P.dead || state === 'won') { ebullets.length = 0; return; }
+  bandTick();
   PED.t -= dt;
   if (PED.t <= 0) { PED.t = .35; if (ONE1) { for (const k of ['cit', 'crim']) if (!PEOPLE.some(e => e.k === k && e.st !== 'dead')) { spawnPed(k); break; } } else if (PEOPLE.filter(e => e.st !== 'dead').length < 26) spawnPed(); }
   for (const e of PEOPLE) pedTick(e, dt);
@@ -15049,6 +15059,7 @@ function copLook(e, dP) {
 }
 function gangLook(e, dP) {
   if (e.st === 'fight' || e.st === 'cuffed') return;
+  if (e.band != null && !P.inside && !P.dead && dP < 135) { gangAggro(e, 'P', 'Questa è zona nostra!'); return; }
   const hostile = !P.inside && !P.dead && !P.creative && P.career !== 'crim' && (P.career === 'pol' || (P.rep || 0) >= 35);
   if (hostile && dP < 95) { gangAggro(e, 'P', P.career === 'pol' ? 'È uno sbirro! Prendetelo!' : 'Ecco l\'eroe… prendiamolo!'); return; }
   for (const c of PEOPLE) if (c.k === 'cop' && c.st !== 'dead' && c.st !== 'escort' && Math.hypot(c.x - e.x, c.y - e.y) < 110) { gangAggro(e, c, 'Gli sbirri!'); if (c.st !== 'chase') { c.st = 'chase'; c.tg = e; c.fast = 1; } return; }
@@ -15078,8 +15089,8 @@ function robPed(e) {
 }
 // ── spari: chi colpisci può morire ──
 function pedShoot(e, tx, ty) {
-  const a = Math.atan2(ty - e.y, tx - e.x) + (rnd() - .5) * .24;
-  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.k === 'gang' ? 5 : 4 });
+  const a = Math.atan2(ty - e.y, tx - e.x) + (rnd() - .5) * (e.band != null ? .5 : .24);
+  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.band != null ? 3 : e.k === 'gang' ? 5 : 4 });
   setPedDir(e, tx - e.x, ty - e.y);
   if (Math.hypot(P.x - e.x, P.y - e.y) < 320) sfx('pistola');
   emit(e.x + Math.cos(a) * 9, e.y - 9 + Math.sin(a) * 6, ['#ffe27a', '#ffb02e'], 3, 25, 0);
@@ -15136,6 +15147,7 @@ function killPed(e, me, active) {
   if (e.k === 'cit') { addRep(-15, 'Hai ucciso un passante innocente! 😢'); setWanted(Math.max(2, (P.wanted || 0) + 1)); }
   else if (e.k === 'cop') { addRep(-25, 'Hai ucciso un poliziotto!'); setWanted(Math.max(3, (P.wanted || 0) + 1)); if (P.career === 'pol') { P.career = null; repHUD(); setTimeout(() => toast('Sei stato cacciato dalla polizia!'), 1500); } }
   else if (e.k === 'crim') { if (active) { addRep(4, 'Hai fermato un ladro'); copBonus(700); } else { addRep(-10, 'Hai ucciso una persona!'); setWanted(Math.max(1, P.wanted || 0)); } }
+  else if (e.band != null) bandLoot(e);
   else if (e.k === 'gang') {
     if (active || P.career === 'pol') { addRep(3); copBonus(1000); } else { addRep(-6); setWanted(Math.max(1, P.wanted || 0)); }
     if (rnd() < .6) dropItem('munizioni', 4 + Math.floor(rnd() * 8), e.x, e.y);
@@ -15258,7 +15270,7 @@ const GAME_FACTS = `
 - Soldi: lavori della bacheca in piazza (consegne, muratore, giardiniere, medico) e il Centro per l'impiego (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro.
 - Case in vendita: per ora ce n'è una sola, una villa con piscina e garage. Ogni casa comprata dà il 4% del prezzo di affitto ogni mattina.
 - Macchine: per ora c'è un solo concessionario con un solo modello, la Supercar (125.000 monete). Le macchine si possono anche rubare (ma la reputazione scende).
-- Armeria: per ora un oggetto per tipo: il fucile (6.500 monete), le munizioni, la spada, il giubbotto antiproiettile, la motosega e la trivella.
+- Armeria: per ora un oggetto per tipo: il fucile (6.500 monete), le munizioni, la lancia, il giubbotto antiproiettile, la motosega e la trivella.
 - Reputazione: da -100 a +100. Sale fermando i ladri, arrestando i criminali, facendo lavori onesti. Scende rubando, rapinando, sparando o uccidendo persone.
 - Poliziotto: si diventa allo sportello della questura con reputazione almeno +20 e nessuna stella. Stipendio 3.000 al giorno, 1.500 per ogni arresto, chiamate radio con i ladri da prendere.
 - Criminale: si entra nella banda del porto parlando con il Barone, vicino al cantiere navale. Stipendio 2.000 al giorno, si vendono a lui le macchine rubate, si possono rapinare i passanti con un'arma.
@@ -16173,7 +16185,7 @@ Object.assign(JAIL_FURN, {
   sx_spade() {
     const W = 48, H = 34, c = C(W, H), g = c.getContext('2d');
     px(g, 0, 26, '#5a3a20', W, 8); px(g, 0, 26, '#8a5a32', W, 2); px(g, 2, 4, '#5a3a20', 3, 24); px(g, W - 5, 4, '#5a3a20', 3, 24); px(g, 0, 4, '#7a5030', W, 3);
-    ico(g, 'spada', 2, 8); ico(g, 'spada_argento', 12, 7); ico(g, 'spada_diamante', 22, 8); ico(g, 'lancia', 31, 6);
+    ico(g, 'lancia', 2, 8); ico(g, 'lancia', 12, 7); ico(g, 'lancia', 22, 8); ico(g, 'lancia', 31, 6);
     return outline(c);
   },
   sx_armature() {
@@ -17784,7 +17796,7 @@ setInterval(lookHintTick, 250);
 // ════════════════════════════════════════════════════════════════════════════
 const ONE_SHOP = {
   super: ['panino', 'acqua', 'benda', 'antidoto', 'canna', 'barca'],
-  armi: ['fucile', 'munizioni', 'spada', 'motosega', 'trivella', 'falo', 'giubbotto'],
+  armi: ['fucile', 'munizioni', 'lancia', 'motosega', 'trivella', 'falo', 'giubbotto'],
   gioielli: ['anello_oro', 'collana_cuore'],
 };
 const ONE_MOB = ['letto:0', 'comodino', 'armadio', 'scrivania:0', 'divano:0', 'tv', 'lampada', 'tappeto:0', 'quadro:0', 'specchio', 'scaffale', 'camino', 'orologio',
@@ -18380,6 +18392,7 @@ function g3SetCam() {
     const kk = G3.rK;
     cam.position.set(px - f[0] * ch * kk, -(py - f[1] * ch * kk), clamp(Math.max(pz + Math.sin(cp) * D, kk < .7 ? pz + 3 : 6), 6, G3_RH - 2.5)); // schiacciata contro il muro: resta sopra la testa
     cam.lookAt(px + f[0] * G3_RC.look, -(py + f[1] * G3_RC.look), pz - 2 + upR);
+    aimCam(cam, px, py, 0, f);
     cam.near = 1; cam.far = 900;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     G3.T = [px, py, pz]; G3.D = D; G3.SC = null;
@@ -18399,6 +18412,7 @@ function g3SetCam() {
     { const gz = zAt(cam.position.x, -cam.position.y) + 4; if (cam.position.z < gz) cam.position.z = gz; } // in salita la telecamera non va sotto terra
     const la = G3_CH.look * G3.cz;
     cam.lookAt(px + f[0] * la, -(py + f[1] * la), pz + 2 + up3);
+    if (!car) aimCam(cam, px, py, z, f);
     cam.near = 1.5; cam.far = 2400;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     G3.T = [px, py, pz]; G3.D = D;
@@ -24364,7 +24378,7 @@ const G3_SHELF = {
     g3Box(m, w, d, 2.4, 0, d / 2, 0, wd2); g3Box(m, w, 1, 28, 0, d - .5, 0, g3Lam('#7a5a3e'));
     g3Box(m, w - 2, 3, 1.2, 0, d - 2.5, 6, wd); g3Box(m, w - 2, 3, 1.2, 0, d - 2.5, 20, wd);
     for (let i = 0; i < 8; i++) g3Box(m, .5, 3.2, 1.4, -w / 2 + 4 + i * (w - 8) / 7, d - 2.5, 20, wd2);
-    [['lancia', -w * .38, .95], ['spada', -w * .16, 1.35], ['spada_argento', w * .06, 1.35], ['spada_diamante', w * .28, 1.35], ['lancia', w * .44, .95]].forEach(([k, x, s]) => {
+    [['lancia', -w * .36, .95], ['lancia', -w * .18, .95], ['lancia', 0, .95], ['lancia', w * .18, .95], ['lancia', w * .36, .95]].forEach(([k, x, s]) => {
       const g = g3ArmModel(k); if (!g) return; g.scale.setScalar(s); g.rotation.set(0, -Math.PI / 2, 0); const box = new THREE.Box3().setFromObject(g); g.position.set(x, d - 3.6, 2.4 - box.min.z); m.add(g);
     });
     return m;
@@ -26905,7 +26919,7 @@ function g3PutSign(h) {
 }
 function g3SyncPlayers() {
   P._iz = G3.inR ? 0 : isoZ(P, P.x, P.y, G3.dt);
-  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: nvLook(P.skin || LOOK_DEF), jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
+  if (!(G3.fp && !P.car) && !(aimSc() && !G3.fp)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: nvLook(P.skin || LOOK_DEF), jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: AIM.on || (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
   if (NET.role) for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
@@ -26924,6 +26938,7 @@ function g3Sweep() { // via quello che non c'è più
 function g3Rot(d) { G3.yaw = (G3.yaw + d) % (Math.PI * 2); if (G3.yaw < 0) G3.yaw += Math.PI * 2; }
 // la visuale su e giù: trascini verso il basso = la telecamera sale e guarda giù; verso l'alto = scende e guarda in su (il cielo, i palazzi)
 function g3Tilt(d) {
+  if (AIM.on) { AIM.p = clamp(AIM.p - d, -.75, .65); return; }
   if (g3Chase()) G3.cp = clamp(G3.cp + d, -.52, 1.3); else if (G3.inR) G3.rp = clamp(G3.rp + d, -.18, .95); else G3.pitch = clamp(G3.pitch + d * 1.25, .45, 1.4);
 }
 function g3Zoom(f) { if (g3Chase()) G3.cz = clamp(G3.cz * f, .7, 1.6); else if (G3.inR) G3.rz = clamp(G3.rz * f, .6, 1.4); else G3.zoom = clamp(G3.zoom * f, .45, 2.6); }
@@ -26977,7 +26992,7 @@ function g3Render() {
   if (fp) {
     cam = G3.fpCam; cam.aspect = VW / VH;
     const RW = VW, RH = VH, f = .5 * Math.max(RW, RH * .8);
-    cam.fov = 2 * Math.atan((RH / 2) / f) * 180 / Math.PI;
+    cam.fov = 2 * Math.atan((RH / 2) / f) * 180 / Math.PI * (1 - AIM.k * (1 - Math.min(.74, aimZoom()))); // mirando in prima persona: la vista si avvicina
     const ez = (room ? 0 : (P._iz ?? zAt(P.x, P.y))) + (room ? FP_EYE : 12) + (P.moving ? Math.sin(P.anim * 1.1) * .35 : 0), pt = Math.atan(2 * (FP.p || 0) * RH / Math.max(RW, RH * .8));
     const SQ = room && typeof SEAT !== 'undefined' && SEAT ? SEAT : null, ex = SQ ? SQ.hx : P.x, ey = SQ ? SQ.hy : P.y, ez2 = SQ ? SQ.ez : ez; // seduto o sdraiato: gli occhi più in basso
     cam.position.set(ex, -ey, ez2);
@@ -27004,7 +27019,7 @@ function g3Render() {
     g3SyncCity();
   } else g3SyncRoom(room);
   g3Sweep();
-  g3ShotSync(cam, fp); // i colpi: scie in 3D dalla canna
+  laserSync(cam, fp); g3ShotSync(cam, fp); // i colpi: scie in 3D dalla canna
   if (cock) g3CockCam(dt, true); // il cruscotto segue la macchina appena spostata
   if (G3.T) g3cTick(G3.T[0], G3.T[1], room);
   if (!room && !fp && !cock) g3Fade(cam);
@@ -27016,7 +27031,7 @@ function g3Render() {
   g3Sky(room, cam);
   // disegna (e misura quanto ci mette: se va piano, meno pixel)
   gpsG3(); G3.R.render(G3.scene, cam);
-  if (fp && typeof vm3Render === 'function') vm3Render(cam); // le mani e la cosa in mano, sopra a tutto
+  if (fp && !aimSc() && typeof vm3Render === 'function') vm3Render(cam); // le mani e la cosa in mano, sopra a tutto
   G3.vp = (G3.vpM || (G3.vpM = new THREE.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   G3.vpe = G3.vp.elements; G3.vpw = true; G3.cam3 = cam;
   G3.ms = G3.ms ? G3.ms * .9 + dt * 1000 * .1 : 16;
@@ -27033,7 +27048,7 @@ function g3Render() {
 function g3Over(room) {
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, VW, VH); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   ISOV = true;
-  if (G3.fp) { g3FPOver(); return; }
+  if (G3.fp) { g3FPOver(); if (aimSc()) aimCross(); return; }
   fpHide(); // le mani della prima persona non servono dall'alto
   const vis = [{ t: 'player', x: P.x, y: P.y }];
   if (NET.role) for (const r of NET.peers.values()) if (r.slot != null && r.st && (r.st.p[5] || 0) === (P.inside || 0)) vis.push({ t: 'rplayer', x: r.x, y: r.y, r });
@@ -27052,7 +27067,7 @@ function g3Over(room) {
   }
   drawFishing();
   // (i colpi ora sono in 3D vero: g3_shot.js)
-  if (g3AimOn()) g3AimDot(); else drawCrosshair();
+  if (!AIM.on && g3AimOn()) g3AimDot(); else drawCrosshair();
   for (const p of parts) { const X = Math.round(SX(p.x, p.y + 8)), Y = Math.round(SY(p.x, p.y + 8) - 8 - p.z); if (p.pf) { const q = Math.min(1, p.life * 2); ctx.globalAlpha = q; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(X, Y, 1.5 + (1 - q) * 3.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } else if (p.st) { const r = p.life > .35 ? 2 : 1; px(ctx, X - r, Y, p.col, r * 2 + 1, 1); px(ctx, X, Y - r, p.col, 1, r * 2 + 1); } else px(ctx, X, Y, p.col, p.fl ? 1 : 2, p.fl ? 1 : 2); }
   ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
   for (const t of texts) { ctx.globalAlpha = Math.min(1, t.life * 2); if (t.y0 == null) t.y0 = t.y; const x = Math.round(SX(t.x, t.y0 + 24)), y = Math.round(SY(t.x, t.y0 + 24) - 24 - (t.y0 - t.y)); ctx.strokeText(t.txt, x, y); ctx.fillStyle = t.col; ctx.fillText(t.txt, x, y); }
@@ -27169,7 +27184,7 @@ function g3Input() {
       return;
     }
     const t = G3.tdrag;
-    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.mv += Math.abs(dx) + Math.abs(e.clientY - t.y); const dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY; g3Rot(dx * .011 * (G3.sens || 1)); g3Tilt(dy * .0055 * (G3.sens || 1)); G3.manT = performance.now(); } // il dito a destra gira la visuale: destra e sinistra, su e giù // dito a destra = la visuale gira a destra (niente zoom)
+    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.mv += Math.abs(dx) + Math.abs(e.clientY - t.y); const dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY; g3Rot(dx * .011 * aimSens() * (G3.sens || 1)); g3Tilt(dy * .0055 * aimSens() * (G3.sens || 1)); G3.manT = performance.now(); } // il dito a destra gira la visuale: destra e sinistra, su e giù // dito a destra = la visuale gira a destra (niente zoom)
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
     const d = G3.drag;
@@ -27405,7 +27420,7 @@ addEventListener('visibilitychange', () => { if (!document.hidden && AU.ctx && A
 function wearLbl(t) { return t === 'nvg' ? (P.nv === 1 ? 'Alza il visore' : P.nv === 2 ? 'Togli' : 'Indossa') : t === 'kevlar' ? 'Indossa' : ''; }
 const MB = { id: null, b: 0, x: 0, y: 0, mv: 0 };
 const mbOk = () => P && state === 'play' && (G3.on || FP.on);
-function mbAim(e) { if (FP.on) { P.aimPt = null; P.aim = FP.a; } else { MS.x = e.clientX; MS.y = e.clientY; MS.on = true; msPoint(); P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); } mouseAimT = time + 4; }
+function mbAim(e) { if (FP.on) { P.aimPt = null; P.aim = FP.a; } else { MS.x = e.clientX; MS.y = e.clientY; MS.on = true; if (AIM.on) msPoint(...aimCenter()); else msPoint(); P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); } mouseAimT = time + 4; }
 function mbLeft(e, on) {
   if (!on) { if (aimHold.id === e.pointerId) aimHold.id = null; if (!keys.has(' ') && !keys.has('j')) holdA = false; return; }
   if (P.car) return;
@@ -27434,7 +27449,7 @@ addEventListener('pointermove', e => {
   if (e.buttons !== MB.b) mbSet(e);
   if (!(e.buttons & 6) || !mbOk() || (!dx && !dy)) return;
   MB.mv += Math.abs(dx) + Math.abs(dy);
-  if (FP.on) fpLookMove(dx, dy); else { g3Rot(dx * .0085 * (G3.sens || 1)); g3Tilt(dy * .004); G3.manT = performance.now(); }
+  const q = aimSens(); if (FP.on) fpLookMove(dx * q, dy * q); else { g3Rot(dx * .0085 * q * (G3.sens || 1)); g3Tilt(dy * (AIM.on ? .0065 * q : .004)); G3.manT = performance.now(); }
 }, true);
 const mbEnd = e => { if (e.pointerId !== MB.id) return; if (e.type === 'pointercancel') MB.mv = 99; mbSet({ pointerId: e.pointerId, buttons: 0, clientX: e.clientX, clientY: e.clientY }); MB.id = null; };
 addEventListener('pointerup', mbEnd, true); addEventListener('pointercancel', mbEnd, true);
@@ -27456,11 +27471,12 @@ const MS = { x: 0, y: 0, on: false };
 addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { MS.x = e.clientX; MS.y = e.clientY; MS.on = e.target === cv || MB.id !== null; } }, true);
 addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { MS.on = false; P && (P.aimZ = null); } }, true);
 const msGun = () => MS.on && G3.on && !FP.on && !!G3.cam3 && state === 'play' && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat && !P.dead;
-function msPoint() {
-  const r = cv.getBoundingClientRect(), mx = (MS.x - r.left) / r.width * VW, my = (MS.y - r.top) / r.height * VH, S = G3.inR ? 1 : G3_PS, z0 = G3.inR ? 0 : P._iz ?? zAt(P.x, P.y), pin = P.inside || 0, cam = G3.cam.position;
-  const w = g3Unproject(MS.x, MS.y, z0 + .5); let x = w[0], y = w[1], z = z0 + .5, far = Math.hypot(x - cam.x, -y - cam.y);
+function msPoint(cx, cy) {
+  const X0 = cx ?? MS.x, Y0 = cy ?? MS.y; AIM.hot = null;
+  const r = cv.getBoundingClientRect(), mx = (X0 - r.left) / r.width * VW, my = (Y0 - r.top) / r.height * VH, S = G3.inR ? 1 : G3_PS, z0 = G3.inR ? 0 : P._iz ?? zAt(P.x, P.y), pin = P.inside || 0, cam = G3.cam.position;
+  const w = g3Unproject(X0, Y0, z0 + .5); let x = w[0], y = w[1], z = z0 + .5, far = Math.hypot(x - cam.x, -y - cam.y);
   if (!G3.inR) { // un palazzo davanti al punto: si mira al muro
-    const v = new THREE.Vector3((MS.x - r.left) / r.width * 2 - 1, 1 - (MS.y - r.top) / r.height * 2, 1).unproject(G3.cam).sub(cam), h = Math.hypot(v.x, v.y) || 1, k = far / h;
+    const v = new THREE.Vector3((X0 - r.left) / r.width * 2 - 1, 1 - (Y0 - r.top) / r.height * 2, 1).unproject(G3.cam).sub(cam), h = Math.hypot(v.x, v.y) || 1, k = far / h;
     const bx = cam.x + v.x * k, by = -(cam.y + v.y * k), bz = cam.z + v.z * k, t = fillRay(cam.x, -cam.y, cam.z, bx, by, bz);
     x = bx; y = by; z = bz; if (t > .02 && t < 1) { x = cam.x + (bx - cam.x) * t; y = -cam.y + (by + cam.y) * t; z = cam.z + (bz - cam.z) * t; far *= t; }
   }
@@ -27470,22 +27486,207 @@ function msPoint() {
     if ((e.inside || 0) !== pin || Math.abs(e.x - P.x) > 420 || Math.abs(e.y - P.y) > 420) return;
     const g = G3.inR ? 0 : zAt(e.x, e.y), a = g3prj(e.x, e.y, g), b = g3prj(e.x, e.y, g + H * S), hh = a[1] - b[1]; if (a[0] < -900 || hh < 1) return;
     if (Math.abs(mx - a[0]) > hh * .24 + 2 || my < b[1] - 2 || my > a[1] + 2) return;
-    const d = Math.hypot(e.x - cam.x, -e.y - cam.y); if (d < bd) { bd = d; x = e.x; y = e.y; z = g + H * S * clamp((a[1] - my) / hh, .1, .95); }
+    const d = Math.hypot(e.x - cam.x, -e.y - cam.y); if (d < bd) { bd = d; AIM.hot = e; x = e.x; y = e.y; z = g + H * S * clamp((a[1] - my) / hh, .1, .95); }
   };
   for (const e of PEOPLE) if (e.st !== 'dead') look(e, 24);
   for (const u of POLICE) if (u.t === 'cop') look(u, 24);
   for (const e of ents) if (e.t === 'zombie') look(e, 24); else if (e.t === 'animal') look(e, 12);
   P.aimPt = [x, y - 9]; P.aimZ = z;
 }
-function msTick() { if (msGun() && (aimHold.id !== null || time < mouseAimT)) msPoint(); } // anche se ti muovi o giri la visuale il mirino resta giusto
+function msTick() { if (AIM.on && G3.on && !FP.on) { msPoint(...aimCenter()); mouseAimT = time + .25; return; } if (msGun() && (aimHold.id !== null || time < mouseAimT)) msPoint(); } // anche se ti muovi o giri la visuale il mirino resta giusto
 function msCross() {
-  const on = msGun(), c = on ? 'none' : ''; if (cv.style.cursor !== c) cv.style.cursor = c;
+  const on = msGun() || AIM.on, c = on ? 'none' : ''; if (cv.style.cursor !== c) cv.style.cursor = c;
   if (!on) return false;
+  if (AIM.k > .3 && AIM.on) { aimCross(); return true; }
   const r = cv.getBoundingClientRect(), x = Math.round((MS.x - r.left) / r.width * VW), y = Math.round((MS.y - r.top) / r.height * VH);
   for (const [c2, o] of [['#1a110a', 1], ['#ffffff', 0]]) { px(ctx, x - 6 + o, y + o, c2, 4, 1); px(ctx, x + 3 + o, y + o, c2, 4, 1); px(ctx, x + o, y - 6 + o, c2, 1, 4); px(ctx, x + o, y + 3 + o, c2, 1, 4); }
   px(ctx, x, y, '#ff3a3a', 1, 1);
   return true;
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Mirare: tasto destro tenuto premuto (computer) o pulsante 🎯 (telefono).
+//  La telecamera va dietro la spalla, l'arma si alza, i colpi sono più precisi.
+//  I fucili col cannocchiale guardano dentro la lente. E il laser vero in 3D.
+// ════════════════════════════════════════════════════════════════════════════
+const AIM = { want: false, on: false, k: 0, p: 0, da: 0, scoped: false, hot: null, L: null };
+const aimCan = () => !!(P && state === 'play' && G3.want && !G3.fail && (G3.on || G3.fp || FP.on) && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !ARR.on && !(curRoom() && curRoom().dun));
+const aimScope = k => { const g = typeof G3_GUN !== 'undefined' && G3_GUN[k]; return !!(g && (g.scope || g.t === 'sniper')); };
+const aimSc = () => AIM.scoped && AIM.k > .7; // stai guardando nel cannocchiale
+const aimZoom = () => AIM.scoped ? .3 : modOn(P.sel, 'sight') ? .72 : 1;
+const aimSens = () => AIM.on ? (AIM.scoped ? .28 : .6) : 1;
+function aimCenter() { const r = cv.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function aimTick(dt) {
+  const on = aimCan() && (AIM.want || (MB.b & 2) > 0);
+  if (AIM.want && P && ITEMS[P.sel]?.k !== 'gun') AIM.want = false;
+  if (on && !AIM.on) {
+    AIM.scoped = aimScope(P.sel); AIM.da = 0; AIM.p = -.04;
+    if (MS.on && G3.on && !FP.on) { // si parte da dove puntava il mouse
+      msPoint(); const S = G3.inR ? 1 : G3_PS, z = G3.inR ? 0 : P._iz ?? zAt(P.x, P.y), dx = P.aimPt[0] - P.x, dy = P.aimPt[1] + 9 - P.y, d = Math.max(20, Math.hypot(dx, dy));
+      let a = Math.atan2(dy, dx) - Math.atan((AIM.scoped ? 0 : 7 * S) / d) + Math.PI - G3.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+      AIM.da = a; AIM.p = clamp(Math.atan2(P.aimZ - (z + 25 * S), d), -.7, .6);
+    }
+    if (!P.aimT1) { P.aimT1 = 1; toast('MIRA 🎯 Muovi la visuale e metti il puntino sul bersaglio: i colpi sono molto più precisi'); }
+  }
+  AIM.on = on; AIM.k = clamp(AIM.k + (on ? dt : -dt) * 6.5, 0, 1); if (!on && AIM.k <= 0) AIM.scoped = false;
+  if (on && AIM.da) { const s = AIM.da * Math.min(1, dt * 14); G3.yaw += s; AIM.da -= s; if (Math.abs(AIM.da) < .004) AIM.da = 0; }
+  const b = $('btnMira'); if (b) { const show = aimCan() || AIM.on; if (b._s !== show) { b._s = show; b.style.display = show ? '' : 'none'; } if (b._o !== on) { b._o = on; b.classList.toggle('on2', on); } }
+}
+// la telecamera dietro la spalla destra (o nell'occhio, col cannocchiale)
+function aimCam(cam, px, py, z, f) {
+  const k0 = AIM.k; if (k0 <= .002) return; const k = k0 * k0 * (3 - 2 * k0), S = G3.inR ? 1 : G3_PS, r = g3Right(), sc = AIM.scoped, D = (sc ? 0 : 27) * S, sd = (sc ? 1 : 7) * S, cp = Math.cos(AIM.p), sp = Math.sin(AIM.p), H = z + (sc ? 21.5 : 25) * S;
+  let x = px + r[0] * sd - f[0] * cp * D, y = py + r[1] * sd - f[1] * cp * D, zz = H - sp * D;
+  if (G3.inR) { const rm = curRoom(); if (rm) { x = clamp(x, rm.ox + 14, rm.ox + rm.w - 14); y = clamp(y, rm.oy + 34, rm.oy + rm.hh - 6); zz = clamp(zz, 5, G3_RH - 3); } }
+  else { const t = fillRay(px, py, H, x, y, zz); if (t < 1) { const q = Math.max(.12, t - .12); x = px + (x - px) * q; y = py + (y - py) * q; zz = H + (zz - H) * q; } zz = Math.max(zz, zAt(x, y) + 3); }
+  const d0 = cam.getWorldDirection(new THREE.Vector3()), d1 = new THREE.Vector3(f[0] * cp, -f[1] * cp, sp), T = d0.lerp(d1, k).normalize().multiplyScalar(80);
+  cam.position.lerp(new THREE.Vector3(x, -y, zz), k); cam.lookAt(T.add(cam.position));
+  const zf = aimZoom(); if (zf < 1) cam.fov = cam.fov * (1 - k + k * zf);
+}
+function aimSpread(g) { return AIM.on ? { ...g, spread: g.spread * (g.pellets > 1 ? .6 : .3) } : g; }
+// il mirino al centro mentre miri; rosso quando c'è qualcuno
+function aimCross() {
+  const x = VW >> 1, y = VH >> 1, c = AIM.hot ? '#ff3a3a' : '#ffffff', g = 3 + Math.round((1 - AIM.k) * 6);
+  if (aimSc()) { // dentro al cannocchiale: tondo, bordo nero e croce sottile
+    const R = Math.min(VW, VH) * .43; ctx.fillStyle = '#050607'; ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.moveTo(x + R, y); ctx.arc(x, y, R, 0, Math.PI * 2, true); ctx.closePath(); ctx.fill('evenodd');
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
+    ctx.fillStyle = 'rgba(0,0,0,.85)'; ctx.fillRect(x - R, y, R - 4, 1); ctx.fillRect(x + 5, y, R - 4, 1); ctx.fillRect(x, y - R, 1, R - 4); ctx.fillRect(x, y + 5, 1, R - 4);
+    for (let i = 1; i < 5; i++) { ctx.fillRect(x - 2, y + Math.round(i * R / 5), 5, 1); ctx.fillRect(x - Math.round(i * R / 5), y - 2, 1, 5); ctx.fillRect(x + Math.round(i * R / 5), y - 2, 1, 5); }
+    px(ctx, x, y, '#ff2a2a', 1, 1); return;
+  }
+  for (const [q, o] of [['#1a110a', 1], [c, 0]]) { px(ctx, x - g - 4 + o, y + o, q, 4, 1); px(ctx, x + g + 1 + o, y + o, q, 4, 1); px(ctx, x + o, y - g - 4 + o, q, 1, 4); px(ctx, x + o, y + g + 1 + o, q, 1, 4); }
+  px(ctx, x, y, '#ff3a3a', 1, 1);
+}
+// ── il laser: esce dalla canna e finisce sul bersaglio, sul muro o per terra ──
+function laserSync(cam, fp) {
+  const on = !!(P && state !== 'menu' && ITEMS[P.sel]?.k === 'gun' && modOn(P.sel, 'laser') && !P.car && !P.boat && !P.swim && !P.dead && !P.roll && !(P.rl > 0) && !aimSc());
+  let L = AIM.L;
+  if (!on) { if (L) L.g.visible = false; return; }
+  if (!L) {
+    const mk = (c, o) => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, fog: false, toneMapped: false, blending: THREE.AdditiveBlending });
+    const g = new THREE.Group(), geo = new THREE.CylinderGeometry(1, 1, 1, 6, 1, true); geo.rotateZ(-Math.PI / 2); geo.translate(.5, 0, 0);
+    const a = new THREE.Mesh(geo, mk(0xff2020, .95)), h = new THREE.Mesh(geo, mk(0xff1010, .28)), d = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mk(0xff5040, 1)), e = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), mk(0xff1010, .35));
+    g.add(a, h, d, e); g.traverse(o => { o.frustumCulled = false; o.renderOrder = 29; }); G3.scene.add(g); L = AIM.L = { g, a, h, d, e, M: new THREE.Vector3(), D: new THREE.Vector3(), T: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0) };
+  }
+  const { M, D, T } = L; let far = 220, hit = false;
+  if (fp) {
+    if (!(typeof VM3 !== 'undefined' && VM3.fl && VM3.cam)) { L.g.visible = false; return; }
+    M.setFromMatrixPosition(VM3.fl.matrixWorld).project(VM3.cam); M.z = .5; M.unproject(cam).sub(cam.position).normalize().multiplyScalar(7).add(cam.position);
+    cam.getWorldDirection(D); T.copy(cam.position).addScaledVector(D, laserLen(cam.position, D, 260)); D.copy(T).sub(M); far = D.length(); D.divideScalar(far || 1); hit = true;
+  } else {
+    const rec = G3.objs.get(P); if (!g3sMuzzle(rec, M)) { L.g.visible = false; return; }
+    D.set(1, 0, 0).transformDirection(rec.fl.matrixWorld);
+    const gk = rec.gk || 0;
+    if (gk > .02) {
+      if ((AIM.on || MS.on) && P.aimPt && P.aimZ != null) { T.set(P.aimPt[0], -(P.aimPt[1] + 9), P.aimZ).sub(M); const l = T.length(); if (gk > .9) { far = Math.min(far, l); hit = l <= 220; } T.divideScalar(l || 1); }
+      else T.set(Math.cos(P.aim || 0), -Math.sin(P.aim || 0), 0);
+      D.lerp(T, Math.min(1, gk * 1.1)).normalize();
+    }
+    if (!hit) far = laserLen(M, D, far);
+  }
+  const s = Math.max(.05, cam.position.distanceTo(M) * .0011); L.g.visible = true;
+  for (const [m, w] of [[L.a, s], [L.h, s * 3.2]]) { m.position.copy(M); m.quaternion.setFromUnitVectors(L.X, D); m.scale.set(far, w, w); }
+  T.copy(M).addScaledVector(D, far); const q = Math.max(.16, cam.position.distanceTo(T) * .0035); L.d.position.copy(T); L.d.scale.setScalar(q); L.e.position.copy(T); L.e.scale.setScalar(q * 2.4);
+}
+function laserLen(M, D, far) { // fin dove arriva: muro della stanza, palazzo o terra
+  if (G3.inR) { const rm = curRoom(); if (rm) { const lim = (p, d, a, b) => d > 1e-4 ? (b - p) / d : d < -1e-4 ? (a - p) / d : 1e9; far = Math.min(far, lim(M.x, D.x, rm.ox + 12, rm.ox + rm.w - 12), lim(-M.y, -D.y, rm.oy + 32, rm.oy + rm.hh - 4), lim(M.z, D.z, 0, G3_RH)); } return Math.max(1, far); }
+  far *= Math.min(1, fillRay(M.x, -M.y, M.z, M.x + D.x * far, -(M.y + D.y * far), M.z + D.z * far));
+  for (let t = 3; t < far; t += 4) if (M.z + D.z * t < zAt(M.x + D.x * t, -(M.y + D.y * t))) return t;
+  return Math.max(1, far);
+}
+$('btnMira').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (state !== 'play') return; if (!aimCan()) { toast('Prendi in mano un\'arma da fuoco per mirare'); return; } AIM.want = !AIM.want; sfx('swing'); });
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Le bande di criminali: sei covi in giro per la città (💀 sulla mappa), ognuno
+//  coi suoi uomini e un capo. Se li batti lasciano soldi, armi, gioielli e refurtiva,
+//  che poi vendi: armi all'Armeria, gioielli in Gioielleria, il resto al Supermercato.
+// ════════════════════════════════════════════════════════════════════════════
+const BANDE = [['I Corvi', 4, 1], ['Le Vipere', 4, 3], ['I Teschi', 5, 2], ['I Lupi Grigi', 5, 1], ['Le Ombre', 6, 1], ['Gli Scorpioni', 6, 3]]; // nome, quanti, colore dei vestiti
+ITEMS.orologio = { n: 'Orologio d\'oro', k: 'loot', d: 'Un orologio pesante trovato addosso a un bandito. Lo compra la Gioielleria.' };
+ITEMS.lingotto = { n: 'Lingotto d\'oro', k: 'loot', d: 'Oro vero! Lo compra la Gioielleria a un ottimo prezzo.' };
+ITEMS.telefono_rubato = { n: 'Telefono rubato', k: 'loot', d: 'Refurtiva di una banda. Lo compra il Supermercato.' };
+ITEMS.radio_banda = { n: 'Radio della banda', k: 'loot', d: 'La ricetrasmittente dei banditi. La compra il Supermercato.' };
+KIND_NAME.loot = 'Bottino';
+ICON_FN.orologio = g => { px(g, 6, 1, '#8a5a10', 4, 14); px(g, 6, 1, '#c8901c', 2, 14); px(g, 4, 4, '#a87a18', 8, 8); px(g, 5, 4, '#f0c030', 6, 8); px(g, 4, 5, '#f0c030', 8, 6); px(g, 6, 6, '#fbf6e6', 4, 4); px(g, 8, 6, '#1a1a1e', 1, 2); px(g, 8, 8, '#1a1a1e', 2, 1); px(g, 5, 4, '#fff0a0', 2, 1); };
+ICON_FN.lingotto = g => { px(g, 4, 5, '#fff0a0', 9, 3); px(g, 3, 8, '#f0c030', 10, 4); px(g, 2, 10, '#d8a020', 11, 3); px(g, 13, 6, '#a87a18', 1, 6); px(g, 5, 9, '#a87a18', 5, 1); px(g, 5, 5, '#ffffff', 3, 1); };
+ICON_FN.telefono_rubato = g => { px(g, 5, 1, '#1a1c22', 7, 14); px(g, 6, 3, '#4aa0e8', 5, 9); px(g, 6, 3, '#9ad6ff', 2, 5); px(g, 8, 13, '#5a5e68', 1, 1); };
+ICON_FN.radio_banda = g => { px(g, 5, 0, '#1a1c20', 1, 5); px(g, 4, 5, '#2e3238', 8, 10); px(g, 4, 5, '#4a5058', 2, 10); px(g, 6, 6, '#7ac070', 5, 3); for (const y of [10, 12]) px(g, 6, y, '#14161a', 5, 1); px(g, 10, 4, '#e8343a', 1, 1); };
+// quanto ti danno (sempre meno di quanto costano nuovi)
+const LOOT_GUN = { pistola: 900, pistola_auto: 1300, revolver: 1700, mitraglietta: 1900, fucile: 2400, mitra: 2600, carabina: 2900, pompa_carica: 3000, fucile_caccia: 3200, pistola_silenziata: 2600, fucile_tattico: 3900, mitra_tamburo: 4200, assalto: 4800, fucile_mirino: 5200, mitragliatrice: 6500, pistolone: 4500, assalto_pesante: 7500, fucile_precisione: 9000, minigun: 14000, lanciagranate: 11000, cecchino_pesante: 13000, lanciarazzi: 15000 };
+const LOOT_X = { orologio: ['gioielli', 1800], lingotto: ['gioielli', 6000], telefono_rubato: ['super', 350], radio_banda: ['super', 220] };
+const SHOP_BUYS = { armi: 'l\'Armeria compra le armi da fuoco', gioielli: 'la Gioielleria compra gioielli, orologi e oro', super: 'il supermercato compra cibo, telefoni e radio' };
+{
+  const cost = {}; for (const L of [SHOPS.armi, SHOPS.gioielli]) for (const [, l] of L) for (const [k, p, q] of l) if (!q) cost[k] = p;
+  for (const [k, p] of Object.entries(LOOT_GUN)) if (ITEMS[k]) { SELL[k] = cost[k] ? Math.min(p, Math.floor(cost[k] * .6)) : p; LOOT_X[k] = ['armi', SELL[k]]; }
+  const base = { anello_argento: 1500, anello_oro: 4800, anello_rubino: 16000, anello_smeraldo: 19000, anello_diamante: 65000, collana_argento: 2200, collana_cuore: 7000, collana_perle: 9500, catena_oro: 26000, collana_diamante: 90000, bracciale_argento: 2500, bracciale_oro: 8500, bracciale_perle: 11000, bracciale_rubini: 24000, bracciale_diamanti: 75000 };
+  for (const k in JW) { SELL[k] = Math.round((cost[k] || base[k] || 1000) * .5 / 10) * 10; LOOT_X[k] = ['gioielli', SELL[k]]; }
+  for (const k of ['orologio', 'lingotto', 'telefono_rubato', 'radio_banda']) SELL[k] = LOOT_X[k][1];
+}
+const sellShop = k => LOOT_X[k] ? LOOT_X[k][0] : 'super';
+function lootSold(k) { if (JW[k] && !(inv[k] > 0) && jwWorn(k)) { for (const f of ['jn', 'jr', 'jb']) if (P[f] === k) P[f] = null; jwApply(); } }
+function sellHtml(shop) {
+  const L = Object.keys(SELL).filter(k => sellShop(k) === shop && inv[k] > 0 && ITEMS[k]);
+  return `<h3>Vendi <small>(${SHOP_BUYS[shop]})</small></h3>` + (L.length ? L.map(k => `<div class="job"><img class="sic" src="${iconUrl(k)}" alt=""><div style="flex:1"><b>${ITEMS[k].n}</b> <span class="pay">+${fmtN(SELL[k])}</span><p>Ne hai ${inv[k]}${JW[k] && jwWorn(k) ? ' · lo stai indossando' : P.sel === k ? ' · ce l\'hai in mano' : ''}</p></div><div class="jbtn"><button class="mk" data-sell="${k}">Vendi 1</button>${inv[k] > 1 ? `<button class="mk alt" data-sellall="${k}">Tutti</button>` : ''}</div></div>`).join('') : '<p class="small">Non hai niente da vendere qui. Le bande (💀 sulla mappa) lasciano armi, gioielli e soldi.</p>');
+}
+// ── dove stanno ──
+function bandSpots() {
+  if (P.bande && P.bande.s && P.bande.s.length) return P.bande.s;
+  const C = [], pl = ents.filter(e => e.t === 'landmark' && e.k === 'questura' || e.t === 'jobs' || e.t === 'clinic' || e.t === 'shop');
+  for (let ty = 4; ty < MH - 4; ty += 2) for (let tx = 4; tx < MW - 4; tx += 2) {
+    if (tiles[ty * MW + tx] !== PLAZA) continue; const x = tx * TS + 8, y = ty * TS + 8; if (!pedOK(x, y) || blocked(x, y, 5, null)) continue;
+    let n = 0; for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, u = x + Math.cos(a) * 26, v = y + Math.sin(a) * 26; if (pedOK(u, v) && !blocked(u, v, 4, null)) n++; }
+    if (n >= 4 && !pl.some(e => Math.hypot(e.x - x, e.y - y) < 130)) C.push([x, y, n]);
+  }
+  if (C.length < BANDE.length) return [];
+  const S = [], st = [P.x, P.y];
+  for (let b = 0; b < BANDE.length; b++) { // sparsi: ogni covo il più lontano possibile dagli altri
+    let best = null, bd = -1; for (const c of C) { let d = Math.min(Math.hypot(c[0] - st[0], c[1] - st[1]) - 260, 900); if (d < 0) continue; for (const s of S) d = Math.min(d, Math.hypot(c[0] - s[0], c[1] - s[1])); d = Math.min(d, 700) + c[2] * 9 + hash(c[0], c[1], 77) * 40; if (d > bd) { bd = d; best = c; } }
+    if (!best) break; S.push([best[0], best[1]]);
+  }
+  P.bande = { s: S, k: {}, t: {} }; return S;
+}
+const bandOut = i => (P.bande.t[i] || 0) > time; // battuta da poco: il covo è vuoto
+function bandTick() {
+  if (!P || LAY !== 3 || P.inside) return;
+  const S = bandSpots(), B = P.bande; if (!B) return;
+  for (const e of PEOPLE) if (e.band != null) {
+    if (e.st === 'dead') { if (!e.bk) { e.bk = 1; B.k[e.band] = (B.k[e.band] || 0) + 1; if (B.k[e.band] >= BANDE[e.band][1]) { B.k[e.band] = 0; B.t[e.band] = time + DAY; const n = BANDE[e.band][0]; setTimeout(() => { toast(`🏆 Hai battuto ${n}! Raccogli il bottino. Domani torneranno`); sfx('fanfare'); }, 900); } } }
+    else if (e.st === 'walk') { if (Math.hypot(e.x - e.hx, e.y - e.hy) > 34) e.hd = Math.abs(e.hx - e.x) > Math.abs(e.hy - e.y) ? [Math.sign(e.hx - e.x), 0] : [0, Math.sign(e.hy - e.y)]; }
+  }
+  for (let i = 0; i < S.length; i++) {
+    const [x, y] = S[i], d = Math.hypot(P.x - x, P.y - y);
+    if (d < 230 && !bandOut(i) && BND.near !== i) { BND.near = i; toast(`⚠️ Zona de${/^I /.test(BANDE[i][0]) ? 'i ' + BANDE[i][0].slice(2) : /^Le /.test(BANDE[i][0]) ? 'lle ' + BANDE[i][0].slice(3) : 'gli ' + BANDE[i][0].slice(4)} 💀 Appena ti vedono sparano: tieni pronta un'arma`); }
+    else if (d > 420 && BND.near === i) BND.near = -1;
+    if (d > 520 || d < 90 || bandOut(i) || PEOPLE.some(e => e.band === i && e.st !== 'dead')) continue;
+    const left = BANDE[i][1] - (B.k[i] || 0);
+    for (let n = 0, t = 0; n < left && t < 60; t++) {
+      const a = rnd() * Math.PI * 2, r = 8 + rnd() * 30, u = Math.round(x + Math.cos(a) * r), v = Math.round(y + Math.sin(a) * r); if (!pedOK(u, v) || blocked(u, v, 4, null)) continue;
+      const e = newPed('gang', u, v), L = lookOf(e.look); L.mc = BANDE[i][2]; e.boss = n === left - 1 ? 1 : 0; if (e.boss) { L.ac = 1; L.ba = 1; L.ma = 5; }
+      e.look = lookStr(L); e.band = i; e.hx = x; e.hy = y; e.hp = e.mh = e.boss ? 60 : 24; PEOPLE.push(e); n++;
+    }
+  }
+}
+const BND = { near: -1 };
+const bandNear = () => !!P && PEOPLE.some(e => e.band != null && e.st !== 'dead' && Math.hypot(e.x - P.x, e.y - P.y) < 300);
+function bandLoot(e) { // quello che lascia per terra
+  const pick = L => L[Math.floor(rnd() * L.length)], D = (k, n = 1) => { if (ITEMS[k]) dropItem(k, n, e.x, e.y); };
+  addRep(2);
+  if (e.boss) {
+    D('monete', 2500 + Math.floor(rnd() * 26) * 100); D(pick(['assalto', 'carabina', 'fucile_tattico', 'mitra_tamburo', 'fucile_caccia', 'pistolone', 'fucile_mirino', 'mitragliatrice'])); D(pick(['anello_rubino', 'anello_smeraldo', 'catena_oro', 'collana_perle', 'bracciale_oro']));
+    D('munizioni', 30); if (rnd() < .6) D('lingotto'); if (rnd() < .5) D('orologio'); return;
+  }
+  D('monete', 200 + Math.floor(rnd() * 9) * 100);
+  if (rnd() < .75) D('munizioni', 8 + Math.floor(rnd() * 12));
+  if (rnd() < .45) D(pick(['pistola', 'pistola', 'pistola_auto', 'mitraglietta', 'revolver', 'fucile', 'mitra']));
+  if (rnd() < .4) D(pick(['anello_argento', 'anello_argento', 'anello_oro', 'collana_argento', 'bracciale_argento']));
+  if (rnd() < .5) D(pick(['telefono_rubato', 'telefono_rubato', 'radio_banda', 'orologio']));
+}
+MAP_CAT.unshift(['bande', '💀', 'Bande di criminali', e => e.t === 'band']);
+function bandPins(out) { if (LAY !== 3) return; const c = MAP_CAT.find(c => c[0] === 'bande'); bandSpots().forEach(([x, y], i) => { if (!bandOut(i)) out.push({ c, x, y, e: { t: 'band', x, y } }); }); }
+function bandMini(m) { if (LAY !== 3 || !P.bande) return; P.bande.s.forEach(([x, y], i) => { if (bandOut(i)) return; const a = Math.round(x / TS), b = Math.round(y / TS); px(m, a - 2, b - 2, '#1a110a', 5, 5); px(m, a - 1, b - 1, '#ffffff', 3, 2); px(m, a - 1, b + 1, '#e8202a', 3, 1); }); }
+WEB.push(['bande', 'Le bande di criminali e il bottino', 'banda bande criminali banditi covo sparare bottino vendere armi anelli soldi oro orologio rubato refurtiva capo',
+  `<p>In città ci sono <b>sei bande</b>: sulla mappa hanno il teschio 💀. Appena ti avvicini ti sparano: porta un'arma, munizioni e il giubbotto antiproiettile.</p><ul><li>Quando li batti lasciano per terra <b>soldi, munizioni, armi, anelli, collane, orologi e telefoni</b>: cammina sopra per raccoglierli.</li><li>Il <b>capo</b> è più resistente ma lascia le cose migliori.</li><li><b>Dove si vende</b>: le armi all'<b>Armeria</b>, i gioielli, gli orologi e l'oro in <b>Gioielleria</b>, telefoni e radio al <b>Supermercato</b>.</li><li>Una banda battuta torna il giorno dopo.</li></ul>`]);
+WEB.push(['mirare', 'Come si mira con le armi', 'mira mirare mirino cannocchiale laser puntare sparare preciso precisione arma spalla',
+  `<p><b>Computer</b>: con l'arma in mano tieni premuto il <b>tasto destro</b> e muovi il mouse; spari col <b>sinistro</b>.</p><p><b>Telefono</b>: tocca il pulsante <b>🎯</b> per mirare, trascina il dito a destra per spostare il mirino, poi Spara. Ritocca 🎯 per smettere.</p><ul><li>Mentre miri cammini più piano ma i colpi sono molto più precisi.</li><li>Il mirino diventa <b>rosso</b> quando c'è qualcuno sotto.</li><li>I fucili col <b>cannocchiale</b> ti fanno guardare dentro la lente.</li><li>Il <b>laser</b> (Officina armi) esce dalla canna e ti mostra dove va il colpo.</li></ul>`]);
 
 // ═════════════════════════════════════════════════════════════════
 //  GPS: tocchi un punto (o un segno) sulla mappa e una linea viola ti porta lì per le strade.

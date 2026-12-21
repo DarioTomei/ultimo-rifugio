@@ -499,7 +499,7 @@ body.nv #nvOv{display:block}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Tasto destro tenuto premuto: gira la visuale (anche mentre spari)<br>E o un clic destro: usa / indossa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>Rotella, 1-8 o Q: scegli l'oggetto nella barra<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>In elicottero e aereo: Shift sali, Ctrl (o C) scendi<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Ctrl + rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -3575,7 +3575,7 @@ const INTERACT = new Set(['shop', 'wire', 'jobs', 'ore', 'mon', 'trainer', 'clin
 function facing() { return FP.on ? [Math.cos(FP.a), Math.sin(FP.a)] : isoView() && P.fx != null ? [P.fx, P.fy] : DIRV[P.dir]; }
 const facingN = () => FP.on ? Math.sin(FP.a) < -.55 : isoView() ? P.fy != null && P.fy < -.55 : P.dir === 3;
 const scrAng = a => Math.atan2((Math.cos(a) + Math.sin(a)) / 2, Math.cos(a) - Math.sin(a));
-function faceTo(dx, dy) { const l = Math.hypot(dx, dy) || 1; P.fx = dx / l; P.fy = dy / l; const a = Math.atan2(dy, dx); P.dir = dirOfAngle(isoView() ? scrAng(a) : a); }
+function faceTo(dx, dy) { if (P.roll) return; /* durante la capriola si guarda dove si rotola */ const l = Math.hypot(dx, dy) || 1; P.fx = dx / l; P.fy = dy / l; const a = Math.atan2(dy, dx); P.dir = dirOfAngle(isoView() ? scrAng(a) : a); }
 function frontPoint(dist) { const f = facing(); return [P.x + f[0] * dist, P.y - 3 + f[1] * dist]; }
 function findTarget() {
   const reach = (ITEMS[P.sel]?.reach || 0) + 12;
@@ -3948,6 +3948,7 @@ function update(dt) {
   if (P.inside) { const rm = roomOf(P.inside - 1); if (!rm || P.y > rm.oy + rm.hh - 6) exitHouse(); }
   P.cd -= dt; P.swing -= dt;
   if (holdA && !bg) action();
+  msTick();
   if (ITEMS[P.sel]?.k === 'gun' && !P.car && !FP.on && (aimHold.id !== null || time < mouseAimT)) { if (P.aimPt) P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); if (P.swing <= 0 || aimHold.id !== null) faceTo(Math.cos(P.aim), Math.sin(P.aim)); }
   if (aimHold.id !== null && !bg && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat) action();
 
@@ -8676,7 +8677,7 @@ function renderShop() {
   if (e.k === 'vestiti') { const sb = $('shopBox').querySelector('.tcard'), st = sb.scrollTop; $('shopBody').innerHTML = vesRender(part); sb.scrollTop = st; vesPaint(); return; }
   if (e.k === 'mobili') { const sb = $('shopBox').querySelector('.tcard'), st = sb.scrollTop; $('shopBody').innerHTML = renderMobili(part); sb.scrollTop = st; return; }
   const row = ([k, price, q], gi, ii) => {
-    const d = ITEMS[k], ok = inf || money >= price, owned = inv[k] || 0, once = ['gun', 'tool', 'armor', 'boat', 'jewel'].includes(d.k) && k !== 'munizioni';
+    const d = ITEMS[k], ok = inf || money >= price, owned = inv[k] || 0, once = ['gun', 'tool', 'armor', 'boat', 'jewel', 'nvg'].includes(d.k) && k !== 'munizioni';
     const stats = d.k === 'gun' ? ` · danno ${d.dmg}${d.pellets > 1 ? '×' + d.pellets : ''} · ${Math.round(1 / d.cd * 10) / 10} colpi al secondo` : d.k === 'tool' && d.dmg ? ` · danno ${d.dmg}` : ARMOR[k] ? ` · -${Math.round(ARMOR[k] * 100)}% danni` : '';
     return `<div class="job${d.rar ? ' rar' : ''}" style="${d.rar ? '--rar:' + RARITY[d.rar][1] : ''}"><img class="sic" src="${iconUrl(k)}" alt=""><div style="flex:1"><b>${d.n}${q ? ' ×' + q : ''}</b>${d.rar ? ` <span class="rtag">${RARITY[d.rar][0]}</span>` : ''} <span class="pay ${ok ? '' : 'no'}">${fmtN(price)}</span><p>${d.d || ''}<small>${stats}${owned ? ` · ne hai ${owned}` : ''}</small></p></div>
       <div class="jbtn"><button class="mk" data-buy="${gi}:${ii}" ${ok && !(once && owned && !inf) ? '' : 'disabled'}>${once && owned ? 'Già tuo' : 'Compra'}</button>${!once && !q ? `<button class="mk alt" data-buy5="${gi}:${ii}" ${inf || money >= price * 5 ? '' : 'disabled'}>×5</button>` : ''}</div></div>`;
@@ -8701,7 +8702,7 @@ function buyItem(k, price, q, times) {
   if (k === 'auto') { if (!spawnCarNear()) return; take('monete', total); sfx('fanfare'); toast('Ecco la tua macchina: è qui fuori!'); return; }
   take('monete', total);
   give(k, (q || 1) * times, true); sfx('craft');
-  if (['gun', 'tool', 'armor'].includes(ITEMS[k].k) && k !== 'munizioni') P.sel = k;
+  if (['gun', 'tool', 'armor', 'nvg', 'kevlar'].includes(ITEMS[k].k) && k !== 'munizioni') P.sel = k;
   if (ITEMS[k].k === 'gun' && !has('munizioni', 10)) toast(`Hai comprato: ${ITEMS[k].n}. Ricordati le munizioni!`);
   else toast(`Hai comprato: ${ITEMS[k].n}${(q || 1) * times > 1 ? ' ×' + (q || 1) * times : ''}`);
   if (k === 'barca') setTimeout(() => toast('Entra in acqua e salirai sulla barca'), 1200);
@@ -9271,7 +9272,7 @@ function enterCar(e) {
   if (isAir(e.m)) {
     P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), z: 0, v: 0, rpm: 0 }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
     removeEnt(e); sfx('door'); setTimeout(() => sfx('carstart'), 150); hudDirty = true;
-    toast(e.m === 'heli' ? 'Elicottero Libellula 🚁 SALI (▲ / Shift) per alzarti, GAS per andare avanti, ◀ ▶ per girare' : 'Aereo Rondine ✈️ GAS per correre sulla pista, poi SALI (▲ / Shift) per decollare');
+    toast(e.m === 'heli' ? 'Elicottero Libellula 🚁 SALI (▲ / Shift) e SCENDI (▼ / Ctrl), GAS (W) per andare avanti, ◀ ▶ (A D) per girare' : 'Aereo Rondine ✈️ GAS per correre sulla pista, poi SALI (▲ / Shift) per decollare');
     return;
   }
   if (e.m && !P.drove2) { P.drove2 = 1; setTimeout(() => toast(`${carName(e.m)}: ${CAR_MODELS[e.m].d} Parcheggiala in un garage per tenerla al sicuro`), 600); }
@@ -10851,7 +10852,7 @@ function lev1(a, b) { // le parole uguali o con un solo errore di battitura
 WEB.push(['antiproiettile', 'Giubbotto antiproiettile e tenuta tattica', 'giubbotto antiproiettile armatura barra blu protezione colpi casco tattico tenuta tattica gilet passamontagna mimetici berretto camicia fiori',
     `<p>All'<b>Armeria</b> (reparto Armature) trovi il <b>giubbotto antiproiettile</b>: <b>leggero</b> (1.500 monete, riempie metà barra) e <b>pesante</b> (3.000 monete, barra piena).</p><ul><li>Sceglilo nella barra in basso e premi <b>E</b> (o il pulsante usa): si accende la <b>barra grigio-azzurra</b> sotto la salute.</li><li>Quando ti colpiscono, i colpi tolgono prima la barra del giubbotto e poi la salute.</li><li>Quando la barra finisce il giubbotto è consumato: ne serve un altro. Gli amici online te lo vedono addosso.</li></ul><p>Al <b>Negozio di vestiti</b> c'è anche la <b>tenuta tattica</b>: il gilet coi guanti (Giacche), i pantaloni tattici con le ginocchiere e i mimetici (Pantaloni), il casco con gli occhiali e il berretto di lana (Caschi e berretti). Sono solo vestiti: per la protezione serve il giubbotto antiproiettile.</p>`]);
 WEB.push(['volare', 'Elicottero e aereo: come si vola', 'elicottero aereo volare volo pilota decollare atterrare aeroporto pista sali scendi altezza cielo',
-    `<p>All'<b>aeroporto a nord</b> della città ci sono sempre l'<b>Elicottero Libellula</b> (sul piazzale) e l'<b>Aereo Rondine</b> (all'inizio della pista). Avvicinati e premi <b>Spazio</b> (o il pulsante azione) per salire.</p><ul><li><b>Elicottero</b>: tieni <b>SALI</b> (▲ sul telefono, <b>Shift</b> o <b>R</b> sul computer) per alzarti, poi <b>GAS</b> per andare avanti e ◀ ▶ per girare. <b>SCENDI</b> (▼, <b>C</b> o <b>X</b>) per atterrare. In aria sta fermo da solo.</li><li><b>Aereo</b>: tieni <b>GAS</b> sulla pista finché vai veloce (sopra 160 km/h), poi <b>SALI</b> per decollare. In aria non può fermarsi: per atterrare <b>SCENDI</b> piano piano e poi <b>FRENO</b>.</li><li>Il tachimetro ti dice la velocità e l'<b>altezza in metri</b>.</li><li>Si scende solo quando sei a terra e fermo. Se lo lasci in giro, il giorno dopo torna all'aeroporto.</li><li>Volando basso sbatti contro i palazzi: stai in alto!</li></ul>`]);
+    `<p>All'<b>aeroporto a nord</b> della città ci sono sempre l'<b>Elicottero Libellula</b> (sul piazzale) e l'<b>Aereo Rondine</b> (all'inizio della pista). Avvicinati e premi <b>Spazio</b> (o il pulsante azione) per salire.</p><ul><li><b>Elicottero</b>: tieni <b>SALI</b> (▲ sul telefono, <b>Shift</b> o <b>R</b> sul computer) per alzarti, poi <b>GAS</b> per andare avanti e ◀ ▶ per girare. <b>SCENDI</b> (▼, <b>Ctrl</b> o <b>C</b>) per atterrare. In aria sta fermo da solo.</li><li><b>Aereo</b>: tieni <b>GAS</b> sulla pista finché vai veloce (sopra 160 km/h), poi <b>SALI</b> per decollare. In aria non può fermarsi: per atterrare <b>SCENDI</b> piano piano e poi <b>FRENO</b>.</li><li>Il tachimetro ti dice la velocità e l'<b>altezza in metri</b>.</li><li>Si scende solo quando sei a terra e fermo. Se lo lasci in giro, il giorno dopo torna all'aeroporto.</li><li>Volando basso sbatti contro i palazzi: stai in alto!</li></ul>`]);
 WEB.push(['ruota', 'La ruota delle armi', 'ruota armi arma cambiare scegliere pistola fucile mitra mischia pesanti inventario tab selezionare mani rallentatore',
     `<p>Con la <b>ruota delle armi</b> scegli subito l'arma che vuoi, come nei giochi di città moderni.</p><ul><li><b>Computer</b>: tieni premuto <b>Tab</b>, muovi il mouse sullo spicchio e lascia Tab. La <b>rotella</b> (o Q ed E) cambia arma dello stesso tipo. I tasti <b>1-8</b> scelgono uno spicchio al volo.</li><li><b>Telefono</b>: tocca il pulsante <b>🔫</b> e poi lo spicchio. Con <b>‹ ›</b> cambi arma dello stesso tipo.</li><li>Gli spicchi sono 8: corpo a corpo, pistole, mitragliette, fucili a pompa, fucili d'assalto, precisione, armi pesanti e «altro» (cibo, cure e attrezzi). In mezzo c'è <b>✋ Mani</b> per mettere via le armi.</li><li>Quando sei da solo, con la ruota aperta il gioco va <b>al rallentatore</b>.</li></ul>`]);
 WEB.push(['bagagliaio', 'Il bagagliaio delle macchine', 'bagagliaio baule macchina auto inventario lasciare mettere oggetti armi garage zaino pieno spazio',
@@ -12074,7 +12075,7 @@ function itemCat(k) {
   if (WEAPONS.has(k) || d.k === 'gun') return 'armi';
   if (d.k === 'res') return 'materiali';
   if (d.k === 'tool') return 'attrezzi';
-  if (d.k === 'armor') return 'armature';
+  if (d.k === 'armor' || wearLbl(d.k)) return 'armature';
   if (d.k === 'food' || d.k === 'heal' || d.k === 'cure') return 'cibo';
   return 'altro';
 }
@@ -12119,10 +12120,10 @@ function renderCraft() {
     $('inv').innerHTML = list.length ? list.map(k => `<button class="islot${k === UI.sel ? ' on' : ''}${k === P.sel ? ' held' : ''}${k === P.armor || jwWorn(k) ? ' worn' : ''} c-${itemCat(k)}" data-k="${k}" title="${ITEMS[k].n}"><img src="${iconUrl(k)}" alt="${ITEMS[k].n}"><b>${P.creative ? '∞' : inv[k]}</b></button>`).join('') : '<p class="small">Lo zaino è vuoto: colpisci alberi, rocce e cespugli.</p>';
     const k = UI.sel;
     if (k) {
-      const d = ITEMS[k], inBar = BAR_ORDER.includes(k), usable = ['food', 'heal', 'cure', 'armor', 'jewel'].includes(d.k);
+      const d = ITEMS[k], inBar = BAR_ORDER.includes(k), usable = ['food', 'heal', 'cure', 'armor', 'jewel', 'nvg', 'kevlar'].includes(d.k);
       $('invInfo').innerHTML = `<div class="ihead"><img src="${iconUrl(k)}" alt=""><div><b>${d.n}</b><small>${catName(itemCat(k))} · ne hai ${P.creative ? '∞' : inv[k]}</small></div></div>
         ${d.d ? `<p>${d.d}</p>` : ''}${statLine(k) ? `<p class="stat">${statLine(k)}</p>` : ''}
-        <div class="iact">${inBar ? `<button class="mk" data-hold="${k}">${P.sel === k ? 'In mano ✓' : 'Prendi in mano'}</button>` : ''}${usable ? `<button class="mk" data-use="${k}">${d.k === 'armor' ? (P.armor === k ? 'Togli' : 'Indossa') : d.k === 'jewel' ? (jwWorn(k) ? 'Togli' : 'Indossa') : d.k === 'food' ? 'Mangia' : 'Curati'}</button>` : ''}</div>`;
+        <div class="iact">${inBar ? `<button class="mk" data-hold="${k}">${P.sel === k ? 'In mano ✓' : 'Prendi in mano'}</button>` : ''}${usable ? `<button class="mk" data-use="${k}">${wearLbl(d.k) || ''}${wearLbl(d.k) ? '' : d.k === 'armor' ? (P.armor === k ? 'Togli' : 'Indossa') : d.k === 'jewel' ? (jwWorn(k) ? 'Togli' : 'Indossa') : d.k === 'food' ? 'Mangia' : 'Curati'}</button>` : ''}</div>`;
     } else $('invInfo').innerHTML = '';
     const tot = keys.reduce((a, k) => a + (inv[k] || 0), 0);
     $('invSum').textContent = P.creative ? 'Creativa: hai tutto' : `${keys.length} tipi di oggetti · ${tot} in tutto`;
@@ -12160,7 +12161,7 @@ function updateLabels() {
     return waterFront() ? 'Bevi' : 'Colpisci';
   })();
   const d = ITEMS[P.sel];
-  const b = !d ? 'Usa' : d.k === 'food' ? ((P.sel === 'carne' || P.sel === 'pesce') && nearFire(P.x, P.y, 44) ? 'Cuoci' : 'Mangia') : d.k === 'heal' || d.k === 'cure' ? 'Curati' : d.k === 'armor' ? (P.armor === P.sel ? 'Togli' : 'Indossa') : d.k === 'place' ? 'Piazza' : d.k === 'gun' ? 'Spara' : 'Usa';
+  const b = !d ? 'Usa' : wearLbl(d.k) ? wearLbl(d.k) : d.k === 'food' ? ((P.sel === 'carne' || P.sel === 'pesce') && nearFire(P.x, P.y, 44) ? 'Cuoci' : 'Mangia') : d.k === 'heal' || d.k === 'cure' ? 'Curati' : d.k === 'armor' ? (P.armor === P.sel ? 'Togli' : 'Indossa') : d.k === 'place' ? 'Piazza' : d.k === 'gun' ? 'Spara' : 'Usa';
   const key = a + '|' + b;
   if (key === lastLabels) return;
   lastLabels = key;
@@ -13274,6 +13275,7 @@ function aimAngle() {
   return best ?? a;
 }
 function drawCrosshair() {
+  if (msCross()) return; // col mouse nel 3D: il mirino è sul puntatore
   if (ITEMS[P.sel]?.k !== 'gun' || P.car || P.swim || P.boat || state !== 'play') return;
   const a = P.aim ?? Math.atan2(facing()[1], facing()[0]);
   const far = (aimHold.id !== null || time < mouseAimT) && P.aimPt ? Math.min(150, Math.hypot(P.aimPt[0] - P.x, P.aimPt[1] - (P.y - 9))) : 40;
@@ -13290,7 +13292,7 @@ function screenToWorld(cx, cy) {
   return [camX + (cx - r.left) / scale, camY + (cy - r.top) / scale];
 }
 cv.addEventListener('pointerdown', e => {
-  if (state !== 'play' || ITEMS[P.sel]?.k !== 'gun' || P.car) return;
+  if (state !== 'play' || ITEMS[P.sel]?.k !== 'gun' || P.car || (e.pointerType === 'mouse' && e.button !== 0)) return;
   if (e.pointerType === 'touch' && e.clientX <= innerWidth * .6) return; // a sinistra c'è la levetta
   if ((FP.on || G3.on) && e.pointerType === 'touch') return; // in prima persona e nel 3D il dito a destra gira la visuale (spari col tasto A)
   if (FP.on) { P.aimPt = null; P.aim = FP.a; aimHold.id = e.pointerId; if (e.pointerType === 'mouse') mouseAimT = time + 4; action(); return; }
@@ -13312,7 +13314,7 @@ cv.addEventListener('pointerdown', e => {
   action(); holdA = true;
 });
 addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && e.button === 0 && !keys.has(' ') && !keys.has('j')) holdA = false; });
-cv.addEventListener('contextmenu', e => { e.preventDefault(); if (state === 'play' && !G3.on) useItem(); }); // in 3D: tasto destro senza trascinare (vedi g3Input)
+cv.addEventListener('contextmenu', e => { e.preventDefault(); if (state === 'play' && !G3.on && !FP.on && ITEMS[P.sel]?.k !== 'gun') useItem(); }); // in 3D: tasto destro senza trascinare (vedi g3Input)
 let wheelT = 0;
 cv.addEventListener('wheel', e => { e.preventDefault(); if (state !== 'play' || performance.now() - wheelT < 140) return; wheelT = performance.now(); setZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
 function endStick(e) { if (e.pointerId !== stick.id) return; stick.id = null; stick.dx = stick.dy = 0; $('stick').style.display = 'none'; }
@@ -13334,7 +13336,7 @@ $('creaCats').addEventListener('click', e => { const b = e.target.closest('[data
 $('creaCats').addEventListener('change', e => { if (e.target.id === 'canOnly') { UI.can = e.target.checked; renderCraft(); } });
 $('inv').addEventListener('click', e => { const b = e.target.closest('.islot'); if (b) { UI.sel = b.dataset.k; renderCraft(); } });
 $('equip').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || !b.dataset.use) return; const k = b.dataset.use, old = P.sel; P.sel = k; P.cd = 0; useItem(); if (old && old !== k && inv[old] > 0) P.sel = old; hudDirty = true; renderCraft(); });
-$('invInfo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hold) { P.sel = b.dataset.hold; hudDirty = true; sfx('pickup'); } else if (b.dataset.use) { const k = b.dataset.use; if (ITEMS[k] && ITEMS[k].k === 'jewel') wearJewel(k); else { if (BAR_ORDER.includes(k)) P.sel = k; useItem(); } } renderCraft(); });
+$('invInfo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.hold) { P.sel = b.dataset.hold; hudDirty = true; sfx('pickup'); } else if (b.dataset.use) { const k = b.dataset.use; if (ITEMS[k] && ITEMS[k].k === 'jewel') wearJewel(k); else { if (BAR_ORDER.includes(k) || wearLbl(ITEMS[k]?.k)) P.sel = k; useItem(); } } renderCraft(); });
 function closeCraft() { state = 'play'; $('craft').classList.add('hidden'); hudDirty = true; }
 function pauseGame() { if (state !== 'play') return; state = 'pause'; holdA = false; keys.clear(); save(); $('pause').classList.remove('hidden'); $('keysHelp').classList.add('hidden'); setRender(); }
 function resume() { state = 'play'; $('pause').classList.add('hidden'); }
@@ -13750,6 +13752,7 @@ function actionsFor(k) {
   if (d.k === 'heal' || d.k === 'cure') A.push(['use', 'Curati']);
   if (d.k === 'armor') A.push(['use', P.armor === k ? 'Togli' : 'Indossa']);
   if (d.k === 'jewel') A.push(['use', jwWorn(k) ? 'Togli' : 'Indossa']);
+  if (wearLbl(d.k)) A.push(['use', wearLbl(d.k)], ['hand', P.sel === k ? 'In mano ✓' : 'Prendi in mano']);
   if (d.k === 'place') A.push(['place', 'Metti davanti a te']);
   if (d.k === 'gun' || d.k === 'tool' || d.k === 'place' || d.k === 'food' || d.k === 'heal') A.push(['hand', P.sel === k ? 'In mano ✓' : 'Prendi in mano']);
   A.push(['specs', 'Caratteristiche']);
@@ -24184,6 +24187,7 @@ function g3sBorn(b, cam, fp) {
     ok = g3sMuzzle(rec, M);
     v.zg = rec && rec.o ? rec.o.position.z : G3.inR ? 0 : zAt(x0, y0);
     v.z0 = ok ? M.z : v.zg + 13.4 * S;
+    if (mine && b.fx !== 'grenade' && MS.on && P.aimPt && P.aimZ != null) v.dz = clamp((P.aimZ - v.z0) / Math.max(12, Math.hypot(P.aimPt[0] - x0, P.aimPt[1] + 9 - y0)), -.6, .6); // la scia va proprio dove punta il mouse
   }
   if (ok) { v.ox = M.x - x0; v.oy = M.y + y0; v.oz = M.z - v.z0; if (v.ox * v.ox + v.oy * v.oy + v.oz * v.oz > 900) v.ox = v.oy = v.oz = 0; }
   return v;
@@ -25644,7 +25648,7 @@ function openCatalog(d, i) {
 // ════════════════════════════════════════════════════════════════════════════
 //  Elicottero e aereo da guidare (modelli e nomi inventati)
 //  Si prendono all'aeroporto a nord. Si guidano come la macchina (stessi tasti e pulsanti),
-//  più SALI (Shift o R) e SCENDI (C o X); sul telefono i pulsanti ▲ e ▼.
+//  più SALI (Shift o R) e SCENDI (Ctrl, C o X); sul telefono i pulsanti ▲ e ▼.
 // ════════════════════════════════════════════════════════════════════════════
 const AIR = {
   heli: { n: 'Elicottero Libellula', d: 'Sale dritto in alto, sta fermo in aria e atterra dove vuoi.', vmax: 230, acc: 95, climb: 70, top: 620 },
@@ -25666,7 +25670,7 @@ function flyAir(dt, off) {
     if (keys.has('d') || keys.has('arrowright') || DRV.r) st += 1;
     if (stick.id !== null) { st += clamp(stick.dx * 1.5, -1, 1); if (stick.dy < -.35) fw = 1; else if (stick.dy > .35) fw = -1; }
     if (keys.has('shift') || keys.has('r') || AIRC.up) up += 1;
-    if (keys.has('c') || keys.has('x') || AIRC.dn) up -= 1;
+    if (keys.has('control') || keys.has('c') || keys.has('x') || AIRC.dn) up -= 1;
   }
   st = clamp(st, -1, 1); fw = clamp(fw, -1, 1);
   let v = C.v || 0, z = C.z || 0, vz = C.vz || 0;
@@ -25868,6 +25872,14 @@ function g3AirPose(r, C, iz, moving) {
   else u.rot.rotation.x = r.spin;
   if (u.disc) u.disc.visible = rpm > .75;
 }
+
+// Ctrl = scendi: nel browser Ctrl con un'altra lettera fa cose sue (salva, cerca...): in volo le fermo.
+// Ctrl+W chiuderebbe la scheda e non si può fermare: a schermo intero lo blocco dove si può, se no il browser chiede conferma.
+const airFly = () => !!(P && state === 'play' && P.car && isAir(P.car.m));
+addEventListener('keydown', e => { if (airFly() && (e.ctrlKey || e.key === 'Control')) e.preventDefault(); }, true);
+addEventListener('beforeunload', e => { if (airFly() && keys.has('control')) { try { save(); } catch (err) { /* niente */ } keys.delete('control'); e.preventDefault(); e.returnValue = 'volo'; return 'volo'; } });
+document.addEventListener('fullscreenchange', () => { try { const K = navigator.keyboard; if (!K || !K.lock) return; if (document.fullscreenElement) K.lock(['KeyW', 'ControlLeft', 'ControlRight']).catch(() => { }); else K.unlock(); } catch (err) { /* niente */ } });
+addEventListener('blur', () => { keys.delete('control'); keys.delete('shift'); });
 
 // ═════════════════════════════════════════════════════════════════
 //  Inventario stile città moderna:
@@ -26836,9 +26848,9 @@ function g3PutPlayer(id, o) {
   const gun = o.sel && ITEMS[o.sel]?.k === 'gun';
   const def = o.fx != null ? Math.atan2(o.fy, o.fx) : Math.atan2(DIRV[(o.dir | 0) & 3][1], DIRV[(o.dir | 0) & 3][0]);
   let a = g3Face(r, o, o.moving, def);
-  if (o.useDir) { r.a = g3AngTo(r.a, def, Math.min(1, G3.dt * 16)); a = r.a; }
+  if (o.useDir) { r.a = g3AngTo(r.a, def, Math.min(1, G3.dt * (o.roll != null ? 45 : 16))); a = r.a; }
   if (gun && o.aim != null && !o.moving) { r.a = g3AngTo(r.a, o.aim, Math.min(1, G3.dt * 20)); a = r.a; }
-  if (gun && o.aim != null && o.flash) { r.a = o.aim; a = r.a; } // quando spari guardi subito dove miri: il colpo esce dritto dalla canna
+  if (gun && o.aim != null && o.flash && o.roll == null) { r.a = o.aim; a = r.a; } // quando spari guardi subito dove miri: il colpo esce dritto dalla canna
   r.o.rotation.z = -a;
   g3SetHeld(r, o.swim || o.boat ? null : o.sel);
   const gg = g3Gait(r, o.x, o.y, o.moving && o.roll == null, G3.inR ? 1 : G3_PS, o.spr);
@@ -27116,8 +27128,13 @@ function g3FPOver() {
 // ── la capriola: doppio tocco a destra (telefono) o un colpetto su Maiuscole (computer) ──
 function g3RollStart() {
   if (P.roll || P.car || P.swim || P.boat || P.dead || state !== 'play' || FP.on || G3.fp) return false;
-  let dx = P.fx, dy = P.fy;
-  if (!P.moving || dx == null || !(Math.hypot(dx, dy) > .1)) { if (G3.on) [dx, dy] = g3Fwd(); else { dx = P.fx ?? 0; dy = P.fy ?? 1; } }
+  let dx = P.fx, dy = P.fy, kx = 0, ky = 0;
+  // la capriola va dove stai andando: tasti o levetta premuti adesso, rispetto alla visuale (anche se miri da un'altra parte)
+  if (keys.has('a') || keys.has('arrowleft')) kx--; if (keys.has('d') || keys.has('arrowright')) kx++;
+  if (keys.has('w') || keys.has('arrowup')) ky--; if (keys.has('s') || keys.has('arrowdown')) ky++;
+  if (stick.id !== null) { kx += stick.dx; ky += stick.dy; }
+  if (G3.on && Math.hypot(kx, ky) > .15) { const f = g3Fwd(), r = g3Right(); dx = r[0] * kx - f[0] * ky; dy = r[1] * kx - f[1] * ky; }
+  else if (!P.moving || dx == null || !(Math.hypot(dx, dy) > .1)) { if (G3.on) [dx, dy] = g3Fwd(); else { dx = P.fx ?? 0; dy = P.fy ?? 1; } }
   const l = Math.hypot(dx, dy) || 1;
   P.roll = { t: 0, d: .62, dx: dx / l, dy: dy / l };
   sfx('swing');
@@ -27136,8 +27153,8 @@ function g3RollTick(dt) {
 // ── comandi per girare la visuale ──
 function g3Input() {
   // Maiuscole: premuto e lasciato subito = capriola; tenuto premuto = scatto
-  addEventListener('keydown', e => { if (e.key === 'Shift' && !e.repeat) G3.shT = performance.now(); });
-  addEventListener('keyup', e => { if (e.key === 'Shift' && G3.shT && performance.now() - G3.shT < 220 && state === 'play' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) g3RollStart(); if (e.key === 'Shift') G3.shT = 0; });
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !e.repeat) G3.shT = e.timeStamp || performance.now(); });
+  addEventListener('keyup', e => { if (e.key === 'Shift' && G3.shT && (e.timeStamp || performance.now()) - G3.shT < 260 && state === 'play' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) g3RollStart(); if (e.key === 'Shift') G3.shT = 0; });
   // mouse: tasto destro (o rotella premuta) trascinato = gira; tasto destro senza trascinare = usa l'oggetto
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || (e.button !== 2 && e.button !== 1) || !G3.on) return;
@@ -27383,6 +27400,92 @@ function audioUnlock() {
 }
 for (const ev of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'click', 'keydown']) addEventListener(ev, audioUnlock, true);
 addEventListener('visibilitychange', () => { if (!document.hidden && AU.ctx && AU.ctx.state !== 'running') { try { AU.ctx.resume(); } catch (err) { /* niente */ } } });
+
+// ── mouse da computer: destro tenuto premuto = gira la visuale, sinistro = spara o colpisce (anche insieme), rotella = barra 1-8 ──
+function wearLbl(t) { return t === 'nvg' ? (P.nv === 1 ? 'Alza il visore' : P.nv === 2 ? 'Togli' : 'Indossa') : t === 'kevlar' ? 'Indossa' : ''; }
+const MB = { id: null, b: 0, x: 0, y: 0, mv: 0 };
+const mbOk = () => P && state === 'play' && (G3.on || FP.on);
+function mbAim(e) { if (FP.on) { P.aimPt = null; P.aim = FP.a; } else { MS.x = e.clientX; MS.y = e.clientY; MS.on = true; msPoint(); P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); } mouseAimT = time + 4; }
+function mbLeft(e, on) {
+  if (!on) { if (aimHold.id === e.pointerId) aimHold.id = null; if (!keys.has(' ') && !keys.has('j')) holdA = false; return; }
+  if (P.car) return;
+  if (ITEMS[P.sel]?.k === 'gun') { mbAim(e); aimHold.id = e.pointerId; action(); }
+  else { if (!FP.on) { const [wx, wy] = screenToWorld(e.clientX, e.clientY); faceTo(wx - P.x, wy - (P.y - 6)); } action(); holdA = true; }
+}
+// con due tasti insieme il browser manda "move" e non "down": guardo sempre quali tasti sono premuti
+function mbSet(e) {
+  const n = e.buttons, o = MB.b; MB.b = n;
+  if ((n & 1) !== (o & 1)) mbLeft(e, !!(n & 1));
+  if ((n & 2) && !(o & 2)) MB.mv = 0;
+  if (!(n & 2) && (o & 2) && MB.mv < 6 && mbOk() && ITEMS[P.sel]?.k !== 'gun') useItem();
+}
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'mouse' || e.target !== cv || !mbOk()) return;
+  e.stopImmediatePropagation(); if (e.button === 1) e.preventDefault();
+  audioInit(); audioUnlock();
+  if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+  MB.id = e.pointerId; MB.b = 0; MB.x = e.clientX; MB.y = e.clientY;
+  try { cv.setPointerCapture(e.pointerId); } catch (err) { /* niente */ }
+  mbSet(e);
+}, true);
+addEventListener('pointermove', e => {
+  if (e.pointerId !== MB.id) return;
+  const dx = e.clientX - MB.x, dy = e.clientY - MB.y; MB.x = e.clientX; MB.y = e.clientY;
+  if (e.buttons !== MB.b) mbSet(e);
+  if (!(e.buttons & 6) || !mbOk() || (!dx && !dy)) return;
+  MB.mv += Math.abs(dx) + Math.abs(dy);
+  if (FP.on) fpLookMove(dx, dy); else { g3Rot(dx * .0085 * (G3.sens || 1)); g3Tilt(dy * .004); G3.manT = performance.now(); }
+}, true);
+const mbEnd = e => { if (e.pointerId !== MB.id) return; if (e.type === 'pointercancel') MB.mv = 99; mbSet({ pointerId: e.pointerId, buttons: 0, clientX: e.clientX, clientY: e.clientY }); MB.id = null; };
+addEventListener('pointerup', mbEnd, true); addEventListener('pointercancel', mbEnd, true);
+addEventListener('blur', () => { if (MB.id !== null) { if (aimHold.id === MB.id) aimHold.id = null; holdA = false; MB.id = null; MB.b = 0; } });
+// la rotella scorre gli oggetti nei posti da 1 a 8 (in macchina, arredando o con Ctrl: zoom come prima)
+let mbW = 0, mbWT = 0;
+addEventListener('wheel', e => {
+  if (!P || state !== 'play' || P.car || ARR.on || e.ctrlKey || (e.target !== cv && !e.target.closest?.('#hotbar'))) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  const now = performance.now(); if (now - mbWT > 250) mbW = 0; mbWT = now;
+  mbW += e.deltaMode ? e.deltaY * 40 : e.deltaY; if (Math.abs(mbW) < 40) return;
+  const dir = mbW > 0 ? 1 : -1; mbW = 0;
+  const S = (P.slots || []).slice(0, 8); let i = S.indexOf(P.sel); if (i < 0) i = dir > 0 ? -1 : 8;
+  for (let n = 0; n < 8; n++) { i = (i + dir + 8) % 8; if (S[i] && inv[S[i]] > 0) { if (P.sel !== S[i]) { P.sel = S[i]; hudDirty = true; sfx('swing'); } return; } }
+}, { passive: false, capture: true });
+
+// ── il mirino sta esattamente sul mouse e il colpo va lì: persona, muro o punto per terra ──
+const MS = { x: 0, y: 0, on: false };
+addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { MS.x = e.clientX; MS.y = e.clientY; MS.on = e.target === cv || MB.id !== null; } }, true);
+addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') { MS.on = false; P && (P.aimZ = null); } }, true);
+const msGun = () => MS.on && G3.on && !FP.on && !!G3.cam3 && state === 'play' && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat && !P.dead;
+function msPoint() {
+  const r = cv.getBoundingClientRect(), mx = (MS.x - r.left) / r.width * VW, my = (MS.y - r.top) / r.height * VH, S = G3.inR ? 1 : G3_PS, z0 = G3.inR ? 0 : P._iz ?? zAt(P.x, P.y), pin = P.inside || 0, cam = G3.cam.position;
+  const w = g3Unproject(MS.x, MS.y, z0 + .5); let x = w[0], y = w[1], z = z0 + .5, far = Math.hypot(x - cam.x, -y - cam.y);
+  if (!G3.inR) { // un palazzo davanti al punto: si mira al muro
+    const v = new THREE.Vector3((MS.x - r.left) / r.width * 2 - 1, 1 - (MS.y - r.top) / r.height * 2, 1).unproject(G3.cam).sub(cam), h = Math.hypot(v.x, v.y) || 1, k = far / h;
+    const bx = cam.x + v.x * k, by = -(cam.y + v.y * k), bz = cam.z + v.z * k, t = fillRay(cam.x, -cam.y, cam.z, bx, by, bz);
+    x = bx; y = by; z = bz; if (t > .02 && t < 1) { x = cam.x + (bx - cam.x) * t; y = -cam.y + (by + cam.y) * t; z = cam.z + (bz - cam.z) * t; far *= t; }
+  }
+  // sotto al mirino c'è qualcuno: il colpo va a lui
+  let bd = far + 14;
+  const look = (e, H) => {
+    if ((e.inside || 0) !== pin || Math.abs(e.x - P.x) > 420 || Math.abs(e.y - P.y) > 420) return;
+    const g = G3.inR ? 0 : zAt(e.x, e.y), a = g3prj(e.x, e.y, g), b = g3prj(e.x, e.y, g + H * S), hh = a[1] - b[1]; if (a[0] < -900 || hh < 1) return;
+    if (Math.abs(mx - a[0]) > hh * .24 + 2 || my < b[1] - 2 || my > a[1] + 2) return;
+    const d = Math.hypot(e.x - cam.x, -e.y - cam.y); if (d < bd) { bd = d; x = e.x; y = e.y; z = g + H * S * clamp((a[1] - my) / hh, .1, .95); }
+  };
+  for (const e of PEOPLE) if (e.st !== 'dead') look(e, 24);
+  for (const u of POLICE) if (u.t === 'cop') look(u, 24);
+  for (const e of ents) if (e.t === 'zombie') look(e, 24); else if (e.t === 'animal') look(e, 12);
+  P.aimPt = [x, y - 9]; P.aimZ = z;
+}
+function msTick() { if (msGun() && (aimHold.id !== null || time < mouseAimT)) msPoint(); } // anche se ti muovi o giri la visuale il mirino resta giusto
+function msCross() {
+  const on = msGun(), c = on ? 'none' : ''; if (cv.style.cursor !== c) cv.style.cursor = c;
+  if (!on) return false;
+  const r = cv.getBoundingClientRect(), x = Math.round((MS.x - r.left) / r.width * VW), y = Math.round((MS.y - r.top) / r.height * VH);
+  for (const [c2, o] of [['#1a110a', 1], ['#ffffff', 0]]) { px(ctx, x - 6 + o, y + o, c2, 4, 1); px(ctx, x + 3 + o, y + o, c2, 4, 1); px(ctx, x + o, y - 6 + o, c2, 1, 4); px(ctx, x + o, y + 3 + o, c2, 1, 4); }
+  px(ctx, x, y, '#ff3a3a', 1, 1);
+  return true;
+}
 
 // ═════════════════════════════════════════════════════════════════
 //  GPS: tocchi un punto (o un segno) sulla mappa e una linea viola ti porta lì per le strade.

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Testa 3D – anteprima</title>
+<style>
+  body{margin:0;font:14px system-ui,sans-serif;background:#20242c;color:#e8e8ee;display:flex;flex-wrap:wrap;min-height:100vh}
+  #vista{flex:1 1 420px;min-height:60vh;position:relative}#vista canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  #pan{flex:0 0 300px;padding:12px;box-sizing:border-box;max-height:100vh;overflow:auto}
+  h1{font-size:17px;margin:0 0 8px}label{display:block;margin:8px 0 2px;color:#aab}select,button{width:100%;padding:6px;font:inherit;background:#2e3440;color:#fff;border:1px solid #4a5160;border-radius:6px}
+  .col{display:flex;flex-wrap:wrap;gap:4px}.col button{width:26px;height:26px;padding:0;border-radius:50%}.col button.on{outline:2px solid #fff}
+  p{color:#99a;font-size:12px}
+</style></head><body>
+<div id="vista"></div>
+<div id="pan"><h1>Testa 3D (Blender)</h1><p>Trascina per girare, rotella per avvicinare. Tutte le scelte del creatore del personaggio.</p><div id="ctl"></div>
+<button id="rand" style="margin-top:12px">A caso</button></div>
+<script>
+// tabelle copiate dal gioco (index.html): colori e nomi delle scelte
+const PG_SKIN = [['Chiarissima', '#ffe3cf'], ['Chiara', '#f6cfaa'], ['Rosata', '#eebf94'], ['Dorata', '#dca277'], ['Olivastra', '#c3875c'], ['Ambrata', '#a46b44'], ['Bruna', '#82502f'], ['Scura', '#603a22'], ['Molto scura', '#432818']];
+const PG_HAIR = [['Neri', '#231c1e'], ['Castano scuro', '#3e2714'], ['Castani', '#6e4424'], ['Ramati', '#a8582a'], ['Biondi', '#e0b860'], ['Platino', '#f2e2b0'], ['Rossi', '#c0402a'], ['Bianchi', '#e4e4ea'], ['Grigi', '#8a8a94'], ['Blu', '#2e5ae0'], ['Rosa', '#f07ab8'], ['Verdi', '#3f9a4e'], ['Viola', '#8a4ad0']];
+const PG_EYES = [['Marroni', '#5a3a22'], ['Neri', '#241c2c'], ['Azzurri', '#3a8ad8'], ['Verdi', '#2a9a5a'], ['Grigi', '#7a8a9a'], ['Nocciola', '#a8703a'], ['Viola', '#8a4ad0'], ['Rossi', '#d83a3a']];
+const PG_COL = [['Bianco', '#f0f0f2'], ['Nero', '#2a2a32'], ['Grigio', '#7a7e88'], ['Rosso', '#c8343a'], ['Arancione', '#e87a2a'], ['Giallo', '#e8c030'], ['Verde', '#3f9a4e'], ['Militare', '#5a6a34'], ['Azzurro', '#4ab0e8'], ['Blu', '#2e5ae0'], ['Blu notte', '#25325e'], ['Viola', '#8a4ad0'], ['Rosa', '#f07ab8'], ['Marrone', '#7a4e2c'], ['Beige', '#d8c09a'], ['Oro', '#e0b030'], ['Jeans', '#4a6a9e']];
+const PG_OPT = {
+  ca: ['Corti', 'Spettinati', 'Lunghi', 'Coda', 'Chignon', 'Ricci', 'Rasati', 'Cresta', 'Caschetto', 'Calvo'],
+  oo: ['Normali', 'Ciglia lunghe', 'Grandi'],
+  ba: ['Niente', 'Barba', 'Baffi', 'Pizzetto'],
+  ac: ['Niente', 'Occhiali da sole', 'Occhiali', 'Cappellino', 'Collana d\'oro', 'Cuffie', 'Orecchini', 'Casco tattico', 'Berretto di lana'],
+};
+function pgShade(hex, t) { const n = parseInt(hex.slice(1), 16), f = c => Math.max(0, Math.min(255, Math.round(t < 0 ? c * (1 + t) : c + (255 - c) * t))); return '#' + ((1 << 24) | (f(n >> 16) << 16) | (f((n >> 8) & 255) << 8) | f(n & 255)).toString(16).slice(1); }
+const carica = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
+async function three() { // il motore 3D: quello dentro il gioco (index.html), se no da internet
+  if (window.THREE) return;
+  try { const h = await (await fetch('../../index.html')).text(), a = h.indexOf('<script>/* Three.js'), b = h.indexOf('<\/script>', a); if (a < 0) throw 0; const s = document.createElement('script'); s.textContent = h.slice(a + 8, b); document.head.appendChild(s); } catch (e) { }
+  if (!window.THREE) await carica('https://unpkg.com/three@0.160.0/build/three.min.js');
+}
+const L0 = { pe: 2, ca: 1, cc: 2, oc: 0, oo: 0, ba: 0, ac: 0, mc: 6 };
+let R, S, cam, attuale = null, stato = Object.assign({}, L0), giro = { a: .5, e: .12, r: 11 }, hatX = '';
+function scena() {
+  const s = new THREE.Scene(); s.background = new THREE.Color('#8a96a4');
+  s.add(new THREE.HemisphereLight(0xffffff, 0x8a8070, 1.15)); const d = new THREE.DirectionalLight(0xfff4e0, 1.7); d.position.set(6, 4, 10); s.add(d); return s;
+}
+function testa(L, hat) { const T = g3blTesta(L, { noCollo: true, hat: hat || undefined }); return T.testa; }
+function mostra() { if (attuale) S.remove(attuale); attuale = testa(stato, hatX); S.add(attuale); disegna(); }
+function metti(c, g, t) { c.up.set(0, 0, 1); c.position.set(t[0] + Math.cos(g.a) * Math.cos(g.e) * g.r, t[1] + Math.sin(g.a) * Math.cos(g.e) * g.r, t[2] + Math.sin(g.e) * g.r); c.lookAt(t[0], t[1], t[2]); }
+let fermo = false;
+function disegna() { if (fermo) return; const el = R.domElement.parentNode, w = el.clientWidth, h = el.clientHeight; R.setScissorTest(false); R.setSize(w, h, false); R.setViewport(0, 0, w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); metti(cam, giro, [.7, 0, 1.8]); R.render(S, cam); }
+// per le foto: una griglia di teste, ognuna col suo aspetto e la sua vista
+window.foto = (celle, w = 300, h = 340, cols = 4) => {
+  fermo = true; document.getElementById('pan').style.display = 'none'; document.getElementById('vista').style.flex = 'none';
+  const rows = Math.ceil(celle.length / cols); R.setPixelRatio(1); R.setSize(cols * w, rows * h, false); R.domElement.style.width = cols * w + 'px'; R.domElement.style.height = rows * h + 'px'; R.setScissorTest(true);
+  const c = new THREE.PerspectiveCamera(22, w / h, .1, 200);
+  celle.forEach((q, i) => { const s = scena(), m = testa(Object.assign({}, L0, q.L), q.hat); s.add(m); metti(c, { a: q.a || 0, e: q.e || 0, r: q.r || 11 }, q.t || [.7, 0, 1.75]); const x = (i % cols) * w, y = (rows - 1 - Math.floor(i / cols)) * h; R.setViewport(x, y, w, h); R.setScissor(x, y, w, h); R.render(s, c); });
+};
+(async () => {
+  await three(); await carica('testa3d.js');
+  R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); document.getElementById('vista').appendChild(R.domElement);
+  S = scena(); cam = new THREE.PerspectiveCamera(24, 1, .1, 200);
+  const ctl = document.getElementById('ctl');
+  const sel = (nome, k, opts) => { const l = document.createElement('label'); l.textContent = nome; const s = document.createElement('select'); opts.forEach((o, i) => { const e = document.createElement('option'); e.value = i; e.textContent = o; s.appendChild(e); }); s.value = stato[k]; s.onchange = () => { stato[k] = +s.value; mostra(); }; ctl.append(l, s); return s; };
+  const col = (nome, k, tab) => { const l = document.createElement('label'); l.textContent = nome; const d = document.createElement('div'); d.className = 'col'; tab.forEach((o, i) => { const b = document.createElement('button'); b.style.background = o[1]; b.title = o[0]; b.onclick = () => { stato[k] = i; mostra(); }; d.appendChild(b); }); ctl.append(l, d); };
+  col('Pelle', 'pe', PG_SKIN); sel('Capelli', 'ca', PG_OPT.ca); col('Colore dei capelli', 'cc', PG_HAIR); col('Occhi', 'oc', PG_EYES); sel('Forma degli occhi', 'oo', PG_OPT.oo); sel('Barba', 'ba', PG_OPT.ba); sel('Accessorio', 'ac', PG_OPT.ac); col('Colore del cappello (maglia)', 'mc', PG_COL);
+  const l = document.createElement('label'); l.textContent = 'Cappelli speciali'; const hs = document.createElement('select'); [['', 'Nessuno'], ['pol', 'Poliziotto'], ['boss', 'Barone']].forEach(o => { const e = document.createElement('option'); e.value = o[0]; e.textContent = o[1]; hs.appendChild(e); }); hs.onchange = () => { hatX = hs.value; mostra(); }; ctl.append(l, hs);
+  document.getElementById('rand').onclick = () => { stato = { pe: Math.random() * 9 | 0, ca: Math.random() * 10 | 0, cc: Math.random() * 13 | 0, oc: Math.random() * 8 | 0, oo: Math.random() * 3 | 0, ba: Math.random() < .5 ? 0 : Math.random() * 4 | 0, ac: Math.random() < .4 ? 0 : Math.random() * 9 | 0, mc: Math.random() * 17 | 0 }; mostra(); };
+  let giu = null; const cv = R.domElement;
+  cv.onpointerdown = e => { giu = [e.clientX, e.clientY]; cv.setPointerCapture(e.pointerId); };
+  cv.onpointermove = e => { if (!giu) return; giro.a -= (e.clientX - giu[0]) * .01; giro.e = Math.max(-1.4, Math.min(1.4, giro.e + (e.clientY - giu[1]) * .01)); giu = [e.clientX, e.clientY]; disegna(); };
+  cv.onpointerup = () => giu = null; cv.onwheel = e => { e.preventDefault(); giro.r = Math.max(4, Math.min(30, giro.r * (e.deltaY > 0 ? 1.1 : .9))); disegna(); };
+  addEventListener('resize', disegna);
+  mostra(); window.pronto = true;
+})();
+</script></body></html>

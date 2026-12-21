@@ -265,7 +265,7 @@ def k5(a, t):
     return .5 + .32 * math.sin(ar * 9 + t * 3) * math.sin(t * 17 + ar * 2)
 ATT_R = [(0, 2.95), (30, 2.9), (48, 2.65), (60, 2.3), (70, 2.1), (118, 2.0), (128, 1.4), (145, 1.0), (180, .95)]
 p5 = [guscio(lambda a, t: .17 + .05 * smooth(1, .5, t), att=ATT_R, na=30, nt=9, bordo=.16, solchi=.0)]
-NR = 84
+NR = 46
 for i in range(NR):                                   # i boccoli: palline sparse su tutta la chioma
     zz = 1 - (i + .5) / NR * 1.55; rr = math.sqrt(max(0, 1 - zz * zz)); ph = i * 2.39996
     d = np.array([rr * math.cos(ph), rr * math.sin(ph), zz])
@@ -273,8 +273,8 @@ for i in range(NR):                                   # i boccoli: palline spars
     if p is None: continue
     aa = abs(math.degrees(math.atan2(d[1], d[0])))
     if p[2] < interp(ATT_R, aa) + .12: continue
-    r = rnd.uniform(.27, .36)
-    p5.append(palla(p + n * (.05 + rnd.uniform(0, .08)), r, sub=1, k=rnd.uniform(.15, .85)))
+    r = rnd.uniform(.3, .4)
+    p5.append(palla(p + n * (.03 + rnd.uniform(0, .1)), r, sub=2, bozzi=.12, k=rnd.uniform(.15, .85)))
 TAGLI[5] = p5
 
 # 6 Rasati: un velo sottile (nel gioco prende un colore a metà tra capelli e pelle)

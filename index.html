@@ -3699,13 +3699,13 @@ function shoot() {
   const base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
   P.aim = base; faceTo(Math.cos(base), Math.sin(base));
   if (NET.role) netShot(base);
-  if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare' : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
+  if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? (G3.on ? 'Per mirare gira la visuale col dito a destra: spari verso il mirino col tasto Spara' : 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare') : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
   for (let i = 0; i < g.pellets; i++) {
     const a = base + (g.pellets > 1 ? (i / (g.pellets - 1) - .5) * g.spread * 2 : (rnd() - .5) * g.spread * 2);
     const lf = g.life * (g.boom ? 1 : .85 + rnd() * .3);
     bullets.push({ x: P.x + f[0] * 8, y: P.y + f[1] * 6, vx: Math.cos(a) * g.spd, vy: Math.sin(a) * g.spd, life: lf, l0: lf, t: 0, dmg: g.dmg, pierce: g.pierce || 0, boom: g.boom || 0, fx: g.fx });
   }
-  P.cd = g.cd; P.swing = .1; fpvKick(); shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
+  P.cd = g.cd; P.swing = .1; P.flashT = time; fpvKick(); shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
   emit(P.x + f[0] * 12, P.y - 9 + f[1] * 8, ['#ffe27a', '#ffb02e'], 4, 30, 0);
 }
 function useItem() {
@@ -3819,11 +3819,12 @@ function update(dt) {
     const ca = Math.cos(FP.a), sa = Math.sin(FP.a);
     mx = ca * fw - sa * st * .85; my = sa * fw + ca * st * .85; // di lato si va un po' più piano
   }
-  const len = bg || P.dead || P.car ? 0 : Math.hypot(mx, my);
+  if (P.roll) g3RollTick(dt);
+  const len = bg || P.dead || P.car || P.roll ? 0 : Math.hypot(mx, my);
   P.moving = len > .15;
   if (P.car) driveCar(dt, bg || P.dead);
   else if (P.moving) {
-    const s = Math.min(1, len) * 64 * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
+    const s = (P.boat || P.swim || P.car ? Math.min(1, len) * 64 : len > .72 ? 70 : len * 50) * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
     mx /= len; my /= len;
     if (P.swing <= 0) P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     if (G3.on && !FP.on) { // 3D vera: su sullo schermo = dove guarda la telecamera (che giri tu)
@@ -3841,9 +3842,10 @@ function update(dt) {
     if (!(aimHold.id !== null || time < mouseAimT)) P.aim = Math.atan2(my, mx); // si mira nella direzione in cui ti muovi (anche in diagonale)
     if (canGo(P.x + mx * s, P.y)) P.x += mx * s; // il giocatore può entrare in acqua e nuotare
     if (canGo(P.x, P.y + my * s)) P.y += my * s;
-    P.anim += dt * (P.swim ? 5 : 9);
+    P.run = !P.swim && !P.boat && len > .72; P.anim += dt * (P.swim ? 5 : P.run ? 11 : 8);
   }
   if (FP.on) { P.aim = FP.a; P.dir = dirOfAngle(FP.a); P.fx = Math.cos(FP.a); P.fy = Math.sin(FP.a); }
+  else g3AimTick();
   updateSwim(dt);
   updateCar(dt);
   updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); shopCircleTick();
@@ -12847,7 +12849,7 @@ function screenToWorld(cx, cy) {
 cv.addEventListener('pointerdown', e => {
   if (state !== 'play' || ITEMS[P.sel]?.k !== 'gun' || P.car) return;
   if (e.pointerType === 'touch' && e.clientX <= innerWidth * .6) return; // a sinistra c'è la levetta
-  if (FP.on && e.pointerType === 'touch') return; // in prima persona il dito a destra gira la visuale (spari col tasto A)
+  if ((FP.on || G3.on) && e.pointerType === 'touch') return; // in prima persona e nel 3D il dito a destra gira la visuale (spari col tasto A)
   if (FP.on) { P.aimPt = null; P.aim = FP.a; aimHold.id = e.pointerId; if (e.pointerType === 'mouse') mouseAimT = time + 4; action(); return; }
   P.aimPt = screenToWorld(e.clientX, e.clientY); P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x);
   aimHold.id = e.pointerId; if (e.pointerType === 'mouse') mouseAimT = time + 4;
@@ -13961,6 +13963,7 @@ function netShotsIn(r, sh) {
     const x = sh[i + 1], y = sh[i + 2], base = sh[i + 3] / 100, k = GUNS[sh[i + 4]], g = ITEMS[k];
     if (!g || Math.abs(x - P.x) + Math.abs(y - P.y) > 700) continue;
     if (Math.hypot(x - P.x, y - P.y) < 320) sfx(k);
+    r.flashT = time;
     const n = Math.min(6, g.pellets || 1);
     for (let j = 0; j < n; j++) {
       const a = base + (n > 1 ? (j / (n - 1) - .5) * g.spread * 2 : 0), lf = g.life;
@@ -17847,6 +17850,8 @@ function g3Lights(room) {
       else if (k > .2 && (e.t === 'dealer' || (e.t === 'landmark' && (e.k === 'banca' || e.k === 'questura')))) add(e.x, e.y + 14, 30, 0xfff0d0, .9 * k, 200);
     }
   }
+  // il lampo dello sparo illumina intorno
+  if (P.flashT != null && time - P.flashT < .07 && !P.car) { const a = P.aim || 0; add(P.x + Math.cos(a) * 9, P.y + Math.sin(a) * 9, room ? 15 : 8, 0xffb04a, .9, room ? 120 : 80); }
   Lc.sort((a, b) => a[6] - b[6]);
   G3.pl.forEach((l, i) => {
     const q = Lc[i];
@@ -17908,44 +17913,103 @@ function g3LookOf(s) {
   if (typeof s === 'string' && s.startsWith('zombie')) return Object.assign(lookOf(LOOK_DEF), { zombie: 1, mc: 7, pc: 13 });
   return lookOf(isLook(s) ? s : LOOK_OLD[s] ? lookStr(Object.assign({}, PG_DEF, LOOK_OLD[s])) : LOOK_DEF);
 }
-// costruisce il personaggio (una volta per aspetto) e poi lo si copia
+// ── pezzi rotondi per le persone (si costruiscono una volta e si riusano) ──
+const G3_PG = new Map();
+function g3PGeo(k, mk) { let g = G3_PG.get(k); if (!g) { g = mk(); G3_PG.set(k, g); } return g; }
+// tubo che si stringe (braccia, gambe, busto): parte da z = 0 e scende fino a -h; sx schiaccia davanti-dietro
+function g3TubeGeo(r0, r1, h, sx = 1, seg = 8) {
+  return g3PGeo(['t', r0, r1, h, sx, seg].join(), () => { const g = new THREE.CylinderGeometry(r0, r1, h, seg, 1); g.rotateX(Math.PI / 2); g.translate(0, 0, -h / 2); g.scale(sx, 1, 1); return g; });
+}
+function g3EllGeo(rx, ry, rz) { return g3PGeo(['e', rx, ry, rz].join(), () => { const g = new THREE.SphereGeometry(1, 8, 6); g.scale(rx, ry, rz); return g; }); }
+// scatola con gli spigoli arrotondati (k = quanto è tonda), con la base in basso come g3BoxGeo
+function g3RBoxGeo(w, d, h, k = .35) {
+  return g3PGeo(['r', w, d, h, k].join(), () => {
+    const g = new THREE.BoxGeometry(w, d, h, 3, 3, 3), P = g.attributes.position, hx = w / 2, hy = d / 2, hz = h / 2;
+    for (let i = 0; i < P.count; i++) {
+      const qx = P.getX(i) / hx, qy = P.getY(i) / hy, qz = P.getZ(i) / hz, l = Math.hypot(qx, qy, qz) || 1;
+      P.setXYZ(i, (qx + (qx / l * 1.22 - qx) * k) * hx, (qy + (qy / l * 1.22 - qy) * k) * hy, (qz + (qz / l * 1.22 - qz) * k) * hz);
+    }
+    g.computeVertexNormals(); g.translate(0, 0, h / 2); return g;
+  });
+}
+// materiale a pixel per le persone: quadretti di colore un po' diversi, cuciture e facce piatte (stile pixel)
+function g3PixMat(hex, kind = 'cloth') {
+  return g3Mat('PX' + hex + kind, () => {
+    const N = 8, c = C(N, N), g = c.getContext('2d'), col = new THREE.Color(hex), q = new THREE.Color();
+    const amp = kind === 'skin' ? .035 : kind === 'hair' ? .12 : .07;
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const h = Math.sin((x * 12.9898 + y * 78.233 + hex.length * 3.1) * 43758.5453) % 1, r = Math.abs(h);
+      let k = (r - .5) * 2 * amp;
+      if (kind === 'cloth' && (x === 0 || y === N - 1)) k -= .1; // cucitura e orlo
+      if (kind === 'cloth' && y === 0) k += .05;
+      if (kind === 'hair' && (x % 3 === 1)) k -= .08; // ciocche
+      if (kind === 'shoe' && y >= N - 2) k -= .18;
+      q.copy(col).offsetHSL(0, 0, k);
+      g.fillStyle = '#' + q.getHexString(); g.fillRect(x, y, 1, 1);
+    }
+    return new THREE.MeshLambertMaterial({ map: g3CanvasTex(c), flatShading: true });
+  });
+}
+function g3PM(par, geo, mat, x = 0, y = 0, z = 0, sh = true) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = sh; m.receiveShadow = true; par.add(m); return m; }
+// costruisce il personaggio (una volta per aspetto) e poi lo si copia.
+// Proporzioni vere (testa più piccola, busto che si stringe in vita, braccia e gambe tonde con gomiti e ginocchia)
+const G3_HIP = 10.4, G3_SH = 16.7, G3_NECK = 17.5, G3_HS = .56;
 function g3MkChar(s, jn, jr) {
   const L = g3LookOf(s), zom = L.zombie;
   const SKc = zom ? '#7aa86a' : (PG_SKIN[L.pe] || PG_SKIN[2])[1], HAc = (PG_HAIR[L.cc] || PG_HAIR[0])[1], Tc = (PG_COL[L.mc] || PG_COL[0])[1], PAc = (PG_COL[L.pc] || PG_COL[0])[1], SHc = pgShade((PG_COL[L.sc] || PG_COL[0])[1], -.15);
-  const sk = g3Lam(SKc), ha = g3Lam(HAc), sh = g3Lam(Tc), pa = g3Lam(PAc), so = g3Lam(SHc), wh = g3Lam('#f4f4f6'), dk = g3Lam('#1e1e24'), gold = g3Pho('#e8c040', 90, { specular: 0xffe8a0 });
+  const sk = g3PixMat(SKc, 'skin'), ha = g3PixMat(HAc, 'hair'), sh = g3PixMat(Tc), pa = g3PixMat(PAc), so = g3PixMat(SHc, 'shoe'), wh = g3PixMat('#f4f4f6'), dk = g3PixMat('#1e1e24'), gold = g3Pho('#e8c040', 90, { specular: 0xffe8a0 });
+  const sole = g3PixMat(pgShade(SHc, -.35), 'skin'), shD = g3PixMat(pgShade(Tc, -.14)), paD = g3PixMat(pgShade(PAc, -.12));
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const tank = L.ma === 4, shortS = L.ma === 0 || tank, jacket = L.ma === 3 || L.ma === 5, hood = L.ma === 1;
-  // gambe (si muovono dall'anca)
-  const legs = [];
+  const shorts = L.pa === 1, skirt = L.pa === 2, track = L.pa === 3;
+  // gambe: coscia dall'anca, ginocchio, stinco e scarpa
+  const legs = [], knees = [];
   for (const sY of [1, -1]) {
-    const lg = new THREE.Group(); lg.position.set(0, sY * 1.5, 7); body.add(lg); legs.push(lg);
-    const bare = L.pa === 1 || L.pa === 2;
-    g3Box(lg, 2.6, 2.5, bare ? 4.6 : 6, 0, 0, -6 + (bare ? 0 : 0), bare ? sk : pa);
-    if (bare) g3Box(lg, 2.7, 2.6, 2.4, 0, 0, -2.4, L.pa === 1 ? pa : sk);
-    g3Box(lg, 3.2, 2.7, 1.3, .3, 0, -7, so); // scarpa
-    if (L.pa === 3) g3Box(lg, .5, .3, 5.6, 0, sY * 1.3, -5.6, wh, false); // riga della tuta
+    const lg = new THREE.Group(); lg.position.set(0, sY * 1.18, G3_HIP); body.add(lg); legs.push(lg);
+    const thighM = skirt ? sk : pa, shinM = skirt || shorts ? sk : pa;
+    g3PM(lg, g3TubeGeo(1.22, .98, 4.8, .92), thighM);
+    if (shorts) g3PM(lg, g3TubeGeo(1.3, 1.16, 3.2, .95), pa);
+    const kn = new THREE.Group(); kn.position.set(0, 0, -4.8); lg.add(kn); knees.push(kn);
+    g3PM(kn, g3EllGeo(.95, .95, .95), shinM, 0, 0, 0, false);
+    g3PM(kn, g3TubeGeo(.96, .7, 4.6, .95), shinM);
+    if (!skirt && !shorts) g3PM(kn, g3TubeGeo(.82, .8, .7, .95), paD, 0, 0, -3.9, false); // orlo dei pantaloni
+    g3PM(kn, g3RBoxGeo(3, 1.45, 1.05, .45), so, .5, 0, -5.6); // scarpa
+    g3PM(kn, g3RBoxGeo(3.1, 1.5, .3, .2), sole, .5, 0, -5.65, false); // suola
+    if (track) { g3Box(lg, .18, .25, 4.6, 0, sY * 1.05, -4.7, wh, false); g3Box(kn, .18, .25, 4.2, 0, sY * .82, -4.3, wh, false); } // riga della tuta
   }
-  if (L.pa === 2) { const sk2 = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.6, 3.2, 8), pa); sk2.rotation.x = Math.PI / 2; sk2.position.set(0, 0, 5.4); sk2.castShadow = true; body.add(sk2); }
-  // corpo
-  const torso = g3Box(body, 3.8, 6.4, 7, 0, 0, 7, tank ? sh : sh);
-  if (!tank && !jacket) g3Box(body, 3.9, 6.5, .8, 0, 0, 7, L.pa === 3 ? pa : g3Lam('#3a2a1e'), false); // cintura
-  if (jacket) { g3Box(body, .3, 2.2, 6.2, 1.95, 0, 7.6, L.ma === 3 ? wh : g3Lam('#e8e8ec'), false); if (L.ma === 3) g3Box(body, .4, .8, 4.6, 2.05, 0, 9, g3Lam('#c8343a'), false); }
-  if (L.ma === 2) { g3Box(body, .3, .5, 6, 1.95, 0, 7.4, g3Lam(pgShade(Tc, -.25)), false); g3Box(body, 1.4, 4, .8, 1.4, 0, 13.4, wh, false); }
-  if (hood) g3Box(body, 1.6, 5, 2.4, -2.4, 0, 12.4, g3Lam(pgShade(Tc, -.15)));
-  if (tank) { g3Box(body, 3.82, 1.2, 1.4, 0, 2.6, 12.6, sk, false); g3Box(body, 3.82, 1.2, 1.4, 0, -2.6, 12.6, sk, false); }
-  // braccia (dalla spalla)
-  const arms = [];
+  // bacino e gonna
+  g3PM(body, g3RBoxGeo(2.7, 4.1, 2.4, .5), skirt ? pa : pa, 0, 0, G3_HIP - 1.3);
+  if (skirt) g3PM(body, g3TubeGeo(2.25, 3.1, 4, .78, 10), pa, 0, 0, G3_HIP + .9);
+  // busto: si stringe in vita, spalle tonde
+  const torso = g3PM(body, g3TubeGeo(2.45, 2.0, 5.8, .62, 10), sh, 0, 0, G3_SH);
+  g3PM(body, g3EllGeo(1.5, 2.45, 1.05), sh, 0, 0, G3_SH - .15);
+  if (!tank && !jacket) g3PM(body, g3TubeGeo(2.08, 2.06, .55, .64, 10), track ? pa : g3Lam('#3a2a1e'), 0, 0, G3_HIP + 1.45, false); // cintura
+  if (jacket) { g3Box(body, .25, 1.5, 5.2, 1.32, 0, G3_HIP + 1.2, L.ma === 3 ? wh : g3Lam('#e8e8ec'), false); if (L.ma === 3) g3Box(body, .3, .55, 3.8, 1.4, 0, G3_HIP + 2.2, g3Lam('#c8343a'), false); for (const sY of [1, -1]) g3Box(body, .35, .5, 5.4, 1.28, sY * .95, G3_HIP + 1.1, shD, false); }
+  if (L.ma === 2) { g3Box(body, .25, .35, 5.2, 1.36, 0, G3_HIP + 1.2, g3Lam(pgShade(Tc, -.25)), false); g3PM(body, g3TubeGeo(1.05, 1.15, .6, 1), wh, 0, 0, G3_NECK - .4, false); }
+  if (hood) g3PM(body, g3RBoxGeo(1.4, 3.4, 1.9, .5), shD, -1.55, 0, G3_SH - 1.4);
+  // collo
+  g3PM(body, g3TubeGeo(.72, .78, 1.6, 1), sk, 0, 0, G3_NECK + .3, false);
+  // braccia: spalla, gomito, avambraccio, mano
+  const arms = [], elbows = [];
+  let hand = null;
   for (const sY of [1, -1]) {
-    const ag = new THREE.Group(); ag.position.set(0, sY * 4.3, 13.6); body.add(ag); arms.push(ag);
-    if (tank) g3Box(ag, 2.2, 2.2, 6, 0, 0, -6, sk);
-    else if (shortS) { g3Box(ag, 2.5, 2.5, 2.6, 0, 0, -2.6, sh); g3Box(ag, 2.1, 2.1, 3.6, 0, 0, -6, sk); }
-    else { g3Box(ag, 2.4, 2.4, 5.6, 0, 0, -5.6, sh); g3Box(ag, 2.1, 2.1, 1, 0, 0, -6.4, sk); }
-    if (sY < 0 && jr) g3Box(ag, 1, 2.3, .5, .4, 0, -6.2, gold, false); // l'anello
+    const ag = new THREE.Group(); ag.position.set(0, sY * 2.72, G3_SH - .35); body.add(ag); arms.push(ag);
+    const upM = tank ? sk : sh, loM = shortS ? sk : sh;
+    g3PM(ag, g3EllGeo(1.05, 1.0, 1.0), tank ? sk : sh, 0, 0, 0);
+    g3PM(ag, g3TubeGeo(.8, .68, 4.2, 1), upM);
+    if (shortS && !tank) g3PM(ag, g3TubeGeo(.92, .84, 2.2, 1), sh);
+    const el = new THREE.Group(); el.position.set(0, 0, -4.2); ag.add(el); elbows.push(el);
+    g3PM(el, g3EllGeo(.68, .68, .68), upM, 0, 0, 0, false);
+    g3PM(el, g3TubeGeo(.66, .52, 3.7, 1), loM);
+    if (!shortS) g3PM(el, g3TubeGeo(.62, .62, .5, 1), shD, 0, 0, -3.3, false); // polsino
+    g3PM(el, g3RBoxGeo(.95, 1.15, 1.55, .5), sk, .05, 0, -5.15); // mano
+    if (sY < 0 && jr) g3PM(el, g3TubeGeo(.6, .6, .3, 1), gold, .1, 0, -4.4, false); // l'anello
+    if (sY > 0) { hand = new THREE.Group(); hand.position.set(0, 0, -4.6); el.add(hand); } // la mano destra tiene le cose
   }
-  // testa
-  const head = new THREE.Group(); head.position.set(0, 0, 14.1); body.add(head);
-  const hm = new THREE.Mesh(g3BoxGeo(6, 6.6, 6.4), [g3FaceTex(L, zom ? 'zombie' : ''), sk, sk, sk, sk, sk]); hm.castShadow = true; head.add(hm);
-  g3Box(head, 1, .8, 1.6, -.2, 3.6, 2.2, sk, false); g3Box(head, 1, .8, 1.6, -.2, -3.6, 2.2, sk, false); // orecchie
+  // testa (disegnata grande e poi rimpicciolita: capelli e cappelli restano uguali)
+  const head = new THREE.Group(); head.position.set(.1, 0, G3_NECK); head.scale.setScalar(G3_HS); body.add(head);
+  const hm = new THREE.Mesh(g3RBoxGeo(6, 6.6, 6.8, .3), [g3FaceTex(L, zom ? 'zombie' : ''), sk, sk, sk, sk, sk]); hm.castShadow = true; head.add(hm);
+  g3PM(head, g3EllGeo(.6, .45, 1.1), sk, -.3, 3.35, 3.2, false); g3PM(head, g3EllGeo(.6, .45, 1.1), sk, -.3, -3.35, 3.2, false); // orecchie
   // capelli
   const H = (w, d, h, x, y, z) => g3Box(head, w, d, h, x, y, z, ha);
   switch (zom ? 6 : L.ca) {
@@ -17962,13 +18026,11 @@ function g3MkChar(s, jn, jr) {
   }
   // accessori
   if (L.ac === 3 || L.hat === 'pol') { const cm = L.hat === 'pol' ? g3Lam('#1e2a4a') : g3Lam(Tc); g3Box(head, 6.8, 7.2, 2.4, -.2, 0, 6.2, cm); g3Box(head, 3, 6.4, .5, 4, 0, 6.2, cm); if (L.hat === 'pol') g3Box(head, .3, 1.6, 1.2, 3.2, 0, 7, gold, false); }
-  if (L.ac === 4 || jn) g3Box(body, 4.1, 5, .6, .2, 0, 13.2, gold, false);
   if (L.ac === 5) { g3Box(head, 1.2, 7.6, 1, -.2, 0, 6.6, dk); for (const sY of [1, -1]) g3Box(head, 2.6, 1.2, 2.8, -.2, sY * 3.6, 1.6, dk); }
   if (L.ac === 6) for (const sY of [1, -1]) g3Box(head, .7, .7, .9, -.2, sY * 3.7, 1.1, gold, false);
-  if (jn) g3Box(body, .4, 1.2, 1.2, 2, 0, 12, g3Pho('#f0f4ff', 120), false);
-  // la mano destra tiene le cose
-  const hand = new THREE.Group(); hand.position.set(0, 0, -6.6); arms[1].add(hand);
-  root.userData = { body, legs, arms, head, hand, torso };
+  if (L.ac === 4 || jn) { const nk = g3PM(body, g3PGeo('neck', () => new THREE.TorusGeometry(1.05, .16, 6, 16)), gold, .1, 0, G3_NECK - .25, false); nk.scale.set(1, 1.05, 1); g3PM(body, g3EllGeo(.25, .3, .35), gold, 1.15, 0, G3_NECK - .9, false); }
+  if (jn) g3Box(body, .3, .8, .8, 1.5, .9, G3_SH - 2.6, g3Pho('#f0f4ff', 120), false);
+  root.userData = { body, legs, arms, head, hand, torso, knees, elbows };
   return root;
 }
 const G3_CHAR = new Map();
@@ -17990,6 +18052,12 @@ function g3HeldModel(k) {
     g3Box(m, big ? 13 : 6, 1.3, 1.6, big ? 5 : 2, 0, -.2, metal);
     g3Box(m, 1.4, 1.2, 3, 0, 0, -3, big ? wood : metal);
     if (big) g3Box(m, 5, 1.4, 2.2, -3, 0, -1.6, wood);
+    // il lampo dello sparo davanti alla canna (si accende solo quando spari)
+    const fl = new THREE.Group(); fl.name = 'flash'; fl.visible = false; fl.position.set(big ? 11.6 : 5.1, 0, .6); m.add(fl);
+    const fm = g3Mat('muzzle', () => new THREE.MeshBasicMaterial({ map: g3MuzzleTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+    for (let i = 0; i < 3; i++) { const q = new THREE.Mesh(new THREE.PlaneGeometry(big ? 9 : 7, big ? 5 : 4), fm); q.position.x = big ? 4 : 3; q.rotation.x = i * Math.PI / 3; fl.add(q); }
+    const sm = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), fm); sm.rotation.y = Math.PI / 2; sm.position.x = .3; fl.add(sm);
+    const core = new THREE.Mesh(new THREE.SphereGeometry(big ? 1.1 : .8, 8, 6), g3Mat('muzzleC', () => new THREE.MeshBasicMaterial({ color: 0xfff6c0 }))); core.position.x = .6; fl.add(core);
   } else if (/spada|katana|coltello|lama/.test(k)) { g3Box(m, 1.6, 3, .8, 0, 0, -.4, g3Lam('#5a3a20')); g3Box(m, 12, .4, 1.2, 7, 0, -.6, steel); }
   else if (/motosega/.test(k)) { g3Box(m, 5, 2.4, 3.4, 1, 0, -1.7, g3Lam('#e8742a')); g3Box(m, 9, .6, 1.8, 7, 0, -.9, steel); }
   else if (/trivella/.test(k)) { g3Box(m, 5, 2.4, 3, 1, 0, -1.5, g3Lam('#e8c030')); g3Box(m, 6, .8, .8, 6, 0, -.4, steel); }
@@ -18001,20 +18069,47 @@ function g3HeldModel(k) {
   G3.models.set(key, m);
   return m.clone();
 }
-// animazione: cammina, mira, colpisce, mani in alto, seduto
+// la fiammata: stella gialla e arancione che sfuma
+function g3MuzzleTex() {
+  const c = C(64, 32), g = c.getContext('2d');
+  const gr = g.createRadialGradient(10, 16, 1, 10, 16, 30);
+  gr.addColorStop(0, 'rgba(255,255,230,1)'); gr.addColorStop(.25, 'rgba(255,220,110,.95)'); gr.addColorStop(.6, 'rgba(255,140,40,.55)'); gr.addColorStop(1, 'rgba(255,80,20,0)');
+  g.fillStyle = gr; g.beginPath(); g.moveTo(0, 16);
+  for (let i = 0; i <= 8; i++) { const a = -Math.PI / 2 + i / 8 * Math.PI, r = i % 2 ? 13 : 30; g.lineTo(10 + Math.cos(a) * r * 1.8, 16 + Math.sin(a) * r * .55); }
+  g.closePath(); g.fill();
+  return g3CanvasTex(c);
+}
+// animazione: cammina, corre, capriola, mira, colpisce, mani in alto, seduto
 function g3Pose(o, st) {
   const u = o.userData; if (!u.legs) return;
-  const w = st.moving ? Math.sin(st.anim * 1.55) : 0, a = w * .62;
+  const K = u.knees || [], El = u.elbows || [], run = st.moving && st.run;
+  const ph = st.anim * 1.55, w = st.moving ? Math.sin(ph) : 0, a = w * (run ? .95 : .55);
   u.legs[0].rotation.y = a; u.legs[1].rotation.y = -a;
-  u.arms[0].rotation.y = -a * .8; u.arms[1].rotation.y = a * .8;
+  u.arms[0].rotation.y = -a * (run ? .9 : .75); u.arms[1].rotation.y = a * (run ? .9 : .75);
   u.arms[0].rotation.x = 0; u.arms[1].rotation.x = 0;
-  u.body.position.z = st.moving ? Math.abs(Math.cos(st.anim * 1.55)) * .5 : Math.sin(time * 2 + (st.seed || 0)) * .12;
-  u.head.rotation.z = 0;
-  if (st.aim != null) { u.arms[1].rotation.y = -Math.PI / 2; u.arms[0].rotation.y = -Math.PI / 2.4; u.arms[0].rotation.x = -.5; }
-  if (st.swing > 0) u.arms[1].rotation.y = -2.2 + (1 - st.swing / .22) * 2.6;
-  if (st.hands) { u.arms[0].rotation.y = u.arms[1].rotation.y = Math.PI; u.arms[0].rotation.x = .25; u.arms[1].rotation.x = -.25; }
+  // ginocchia: si piegano quando la gamba torna avanti; gomiti piegati di più quando corri
+  const cp = st.moving ? Math.cos(ph) : 0;
+  if (K.length) { K[0].rotation.y = st.moving ? (run ? .25 : .08) + Math.max(0, -cp) * (run ? 1.35 : .55) : 0; K[1].rotation.y = st.moving ? (run ? .25 : .08) + Math.max(0, cp) * (run ? 1.35 : .55) : 0; }
+  if (El.length) { const e0 = run ? -1.25 : st.moving ? -.3 : -.12; El[0].rotation.y = e0; El[1].rotation.y = e0; }
+  u.body.rotation.y = run ? -.2 : 0; u.body.rotation.x = 0; u.body.position.x = 0;
+  u.body.position.z = st.moving ? Math.abs(cp) * (run ? 1.1 : .5) : Math.sin(time * 2 + (st.seed || 0)) * .12;
+  u.head.rotation.z = 0; u.head.rotation.y = run ? .14 : 0;
+  if (st.aim != null) { u.arms[1].rotation.y = -Math.PI / 2; u.arms[0].rotation.y = -Math.PI / 2.4; u.arms[0].rotation.x = -.5; if (El.length) { El[1].rotation.y = 0; El[0].rotation.y = -.35; } }
+  if (st.swing > 0) { u.arms[1].rotation.y = -2.2 + (1 - st.swing / .22) * 2.6; if (El.length) El[1].rotation.y = -.2; }
+  if (st.hands) { u.arms[0].rotation.y = u.arms[1].rotation.y = Math.PI; u.arms[0].rotation.x = .25; u.arms[1].rotation.x = -.25; if (El.length) El[0].rotation.y = El[1].rotation.y = 0; }
   if (st.cuffed) { u.arms[0].rotation.y = u.arms[1].rotation.y = .5; u.arms[0].rotation.x = .5; u.arms[1].rotation.x = -.5; }
-  if (st.sit) { u.legs[0].rotation.y = u.legs[1].rotation.y = -Math.PI / 2; u.body.position.z = -5.5; }
+  if (st.sit) { u.legs[0].rotation.y = u.legs[1].rotation.y = -Math.PI / 2; if (K.length) K[0].rotation.y = K[1].rotation.y = Math.PI / 2; u.body.position.z = -(G3_HIP - 5.9); u.body.rotation.y = 0; }
+  // capriola: tutto raccolto a palla e un giro completo in avanti
+  if (st.roll != null) {
+    const k = clamp(st.roll, 0, 1), e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, tuck = Math.sin(Math.PI * Math.min(1, k * 1.15));
+    u.legs[0].rotation.y = u.legs[1].rotation.y = -1.9 * tuck;
+    if (K.length) K[0].rotation.y = K[1].rotation.y = 2.3 * tuck;
+    u.arms[0].rotation.y = u.arms[1].rotation.y = -1.3 * tuck; u.arms[0].rotation.x = u.arms[1].rotation.x = 0;
+    if (El.length) El[0].rotation.y = El[1].rotation.y = -1.7 * tuck;
+    u.head.rotation.y = .5 * tuck;
+    const th = Math.PI * 2 * e, c = 13; // gira in avanti intorno alla pancia, rotolando per terra
+    u.body.rotation.y = th; u.body.position.x = -c * Math.sin(th) + 3 * tuck; u.body.position.z = c - c * Math.cos(th) - 5 * tuck;
+  }
 }
 // il cane: corpo, testa col muso, orecchie, zampe e coda che scodinzola
 function g3Dog(v) {
@@ -19625,7 +19720,7 @@ function g3SetHeld(r, k) {
   if (r.held === it) return;
   if (r.hm) u.hand.remove(r.hm);
   r.held = it; r.hm = it ? g3HeldModel(it) : null;
-  if (r.hm) u.hand.add(r.hm);
+  if (r.hm) { r.hm.scale.setScalar(.72); u.hand.add(r.hm); } // le persone ora sono più snelle: le cose in mano un po' più piccole
 }
 function g3CharRec(o, key, look, jn, jr, extra) {
   return [key || 'ch' + look + (jn ? 'n' : '') + (jr ? 'r' : '') + (extra || ''), () => { const m = g3CharModel(look, jn, jr); if (extra === 'boss') g3Box(m.userData.head, 7.4, 7.8, 1, -.2, 0, 6.4, g3Lam('#1a1a1a')), g3Box(m.userData.head, 5, 5.4, 4.6, -.2, 0, 7.2, g3Lam('#1a1a1a')), g3Box(m.userData.head, 5.1, 5.5, 1, -.2, 0, 7.6, g3Lam('#c8343a')); return m; }];
@@ -19761,8 +19856,12 @@ function g3PutPlayer(id, o) {
   if (gun && o.aim != null && !o.moving) { r.a = g3AngTo(r.a, o.aim, Math.min(1, G3.dt * 20)); a = r.a; }
   r.o.rotation.z = -a;
   g3SetHeld(r, o.swim || o.boat ? null : o.sel);
-  g3Pose(r.o, { moving: o.moving, anim: o.anim || 0, aim: gun ? o.aim : null, swing: o.swing || 0, sit: o.sit, seed: 1 });
-  if (r.hm) { r.hm.rotation.y = gun ? Math.PI / 2 : .4; }
+  g3Pose(r.o, { moving: o.moving, run: o.run, roll: o.roll, anim: o.anim || 0, aim: gun && o.roll == null ? o.aim : null, swing: o.swing || 0, sit: o.sit, seed: 1 });
+  if (r.hm) {
+    r.hm.rotation.y = gun ? Math.PI / 2 : .4;
+    if (r.flM !== r.hm) { r.flM = r.hm; r.fl = r.hm.getObjectByName('flash') || null; }
+    if (r.fl) { r.fl.visible = !!o.flash; if (o.flash) { r.fl.rotation.x = Math.random() * Math.PI; r.fl.scale.setScalar(.75 + Math.random() * .6); } }
+  }
 }
 // ── ogni fotogramma in città ──
 function g3SyncCity() {
@@ -19795,7 +19894,7 @@ function g3PutSign(h) {
 }
 function g3SyncPlayers() {
   P._iz = G3.inR ? 0 : isoZ(P, P.x, P.y, G3.dt);
-  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: P.skin || LOOK_DEF, jn: P.jn, jr: P.jr, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving, anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit });
+  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: P.skin || LOOK_DEF, jn: P.jn, jr: P.jr, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll, run: P.run, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit });
   if (NET.role) for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
@@ -19803,7 +19902,7 @@ function g3SyncPlayers() {
     r._iz = G3.inR ? 0 : isoZ(r, r.x, r.y, G3.dt);
     const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
-    g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: r.st.jn, jr: r.st.jr, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2] });
+    g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: r.st.jn, jr: r.st.jr, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07 });
   }
 }
 function g3Sweep() { // via quello che non c'è più
@@ -19926,7 +20025,7 @@ function g3Over(room) {
   drawFishing();
   for (const b of bullets) drawBullet(b);
   for (const b of ebullets) drawBullet(b);
-  drawCrosshair();
+  if (g3AimOn()) g3AimDot(); else drawCrosshair();
   for (const p of parts) { const X = Math.round(SX(p.x, p.y + 8)), Y = Math.round(SY(p.x, p.y + 8) - 8 - p.z); if (p.pf) { const q = Math.min(1, p.life * 2); ctx.globalAlpha = q; ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(X, Y, 1.5 + (1 - q) * 3.5, 0, 7); ctx.fill(); ctx.globalAlpha = 1; } else if (p.st) { const r = p.life > .35 ? 2 : 1; px(ctx, X - r, Y, p.col, r * 2 + 1, 1); px(ctx, X, Y - r, p.col, 1, r * 2 + 1); } else px(ctx, X, Y, p.col, p.fl ? 1 : 2, p.fl ? 1 : 2); }
   ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
   for (const t of texts) { ctx.globalAlpha = Math.min(1, t.life * 2); if (t.y0 == null) t.y0 = t.y; const x = Math.round(SX(t.x, t.y0 + 24)), y = Math.round(SY(t.x, t.y0 + 24) - 24 - (t.y0 - t.y)); ctx.strokeText(t.txt, x, y); ctx.fillStyle = t.col; ctx.fillText(t.txt, x, y); }
@@ -19966,6 +20065,21 @@ function g3Over(room) {
   drawVignette();
   if (NET.role) netOverlay();
 }
+// con l'arma, sul telefono: si mira dove guarda la visuale (il dito a destra la gira) e il mirino è il punto davanti
+function g3AimOn() { return G3.on && !G3.fp && !P.car && !P.dead && ITEMS[P.sel]?.k === 'gun' && document.body.classList.contains('touch'); }
+function g3AimTick() {
+  if (!g3AimOn()) return false;
+  const f = g3Fwd(); P.aim = Math.atan2(f[1], f[0]); P.aimPt = null;
+  if (!P.moving || P.swing > 0) faceTo(f[0], f[1]);
+  return true;
+}
+function g3AimDot() {
+  if (!g3AimOn()) return;
+  const x = VW >> 1, y = Math.round(VH * .47); // sempre al centro: il dito a destra lo sposta girando la visuale
+  ctx.lineWidth = 1;
+  for (const [c, r] of [['rgba(26,17,10,.85)', 5], ['#ffffff', 4]]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + .5, y + .5, r, 0, 7); ctx.stroke(); }
+  px(ctx, x - 1, y - 1, '#1a110a', 3, 3); px(ctx, x, y, '#ff3a3a', 1, 1);
+}
 // prima persona in 3D: sopra ci vanno le mani, il mirino e i nomi degli amici
 function g3FPOver() {
   const Q = 2, RW = VW * Q, RH = VH * Q, c = fpCanvas(RW, RH), g = FP.cx;
@@ -19984,8 +20098,29 @@ function g3FPOver() {
   const cx = RW >> 1, cy = RH >> 1, w = 1, L4 = 3 * Q, G4 = 2 * Q;
   for (const [cc, o] of [['rgba(26,17,10,.8)', w], ['#ffffff', 0]]) { g.fillStyle = cc; g.fillRect(cx - G4 - L4 + o, cy + o, L4, w); g.fillRect(cx + G4 + o, cy + o, L4, w); g.fillRect(cx + o, cy - G4 - L4 + o, w, L4); g.fillRect(cx + o, cy + G4 + o, w, L4); }
 }
+// ── la capriola: doppio tocco a destra (telefono) o Maiuscole (computer) ──
+function g3RollStart() {
+  if (P.roll || P.car || P.swim || P.boat || P.dead || state !== 'play' || FP.on || G3.fp) return false;
+  let dx = P.fx, dy = P.fy;
+  if (!P.moving || dx == null || !(Math.hypot(dx, dy) > .1)) { if (G3.on) [dx, dy] = g3Fwd(); else { dx = P.fx ?? 0; dy = P.fy ?? 1; } }
+  const l = Math.hypot(dx, dy) || 1;
+  P.roll = { t: 0, d: .62, dx: dx / l, dy: dy / l };
+  sfx('swing');
+  return true;
+}
+function g3RollTick(dt) {
+  const r = P.roll; if (!r) return;
+  if (P.car || P.dead || P.swim || P.boat) { P.roll = null; return; }
+  r.t += dt; const k = Math.min(1, r.t / r.d), s = (150 - 95 * k) * dt;
+  if (canGo(P.x + r.dx * s, P.y)) P.x += r.dx * s;
+  if (canGo(P.x, P.y + r.dy * s)) P.y += r.dy * s;
+  P.fx = r.dx; P.fy = r.dy; P.dir = Math.abs(r.dx) > Math.abs(r.dy) ? (r.dx < 0 ? 1 : 2) : (r.dy < 0 ? 3 : 0);
+  P.anim += dt * 6;
+  if (r.t >= r.d) P.roll = null;
+}
 // ── comandi per girare la visuale ──
 function g3Input() {
+  addEventListener('keydown', e => { if (e.key === 'Shift' && !e.repeat && state === 'play' && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '')) g3RollStart(); });
   // mouse: tasto destro (o rotella premuta) trascinato = gira; tasto destro senza trascinare = usa l'oggetto
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'mouse' || (e.button !== 2 && e.button !== 1) || !G3.on) return;
@@ -19996,21 +20131,27 @@ function g3Input() {
     const d = G3.drag;
     if (d && e.pointerId === d.id) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
-      g3Rot(-dx * .0085); G3.manT = performance.now(); if (g3Chase()) G3.cp = clamp(G3.cp + dy * .004, .18, .85); else if (G3.inR) G3.rp = clamp(G3.rp + dy * .004, .1, .6); else G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
+      g3Rot(dx * .0085); G3.manT = performance.now(); if (g3Chase()) G3.cp = clamp(G3.cp + dy * .004, .18, .85); else if (G3.inR) G3.rp = clamp(G3.rp + dy * .004, .1, .6); else G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
       return;
     }
     const t = G3.tdrag;
-    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.x = e.clientX; t.y = e.clientY; g3Rot(-dx * .011); G3.manT = performance.now(); } // solo girare: niente zoom
+    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.mv += Math.abs(dx) + Math.abs(e.clientY - t.y); t.x = e.clientX; t.y = e.clientY; g3Rot(dx * .011); G3.manT = performance.now(); } // dito a destra = la visuale gira a destra (niente zoom)
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
     const d = G3.drag;
     if (d && e.pointerId === d.id) { G3.drag = null; if (d.b === 2 && d.moved < 6 && state === 'play' && ev === 'pointerup') useItem(); }
-    if (G3.tdrag && e.pointerId === G3.tdrag.id) G3.tdrag = null;
+    const t = G3.tdrag;
+    if (t && e.pointerId === t.id) {
+      G3.tdrag = null;
+      // doppio tocco veloce a destra = capriola
+      const now = performance.now();
+      if (ev === 'pointerup' && t.mv < 16 && now - t.t0 < 320) { if (now - (G3.tap1 || 0) < 420) { G3.tap1 = 0; g3RollStart(); } else G3.tap1 = now; }
+    }
   });
   // telefono: la levetta a sinistra ti muove; un dito a destra (senza arma) gira la visuale, anche insieme alla levetta. Lo zoom resta fermo
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || !G3.on || state !== 'play') return;
-    if (e.clientX > innerWidth * .6 && ITEMS[P.sel]?.k !== 'gun' && !G3.tdrag) G3.tdrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (e.clientX > innerWidth * .6 && !G3.tdrag) G3.tdrag = { id: e.pointerId, x: e.clientX, y: e.clientY, mv: 0, t0: performance.now() };
   });
   cv.addEventListener('wheel', e => { if (!G3.on) return; e.preventDefault(); e.stopImmediatePropagation(); g3Zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false, capture: true });
 }

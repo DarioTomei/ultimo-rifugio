@@ -1385,6 +1385,7 @@ function buildMini() {
     im.data[i * 4 + 3] = 255;
   }
   mg.putImageData(im, 0, 0);
+  fillMini();
 }
 function renderChunk(cx, cy, iso, size) {
   const S = size || CHK, x0 = cx * S, y0 = cy * S, w = Math.min(S, WPX - x0), h = Math.min(S, WPY - y0);
@@ -1486,6 +1487,7 @@ function renderChunk(cx, cy, iso, size) {
     else if (k === SAVA && r < .12) { line(g, x, y + 3, x - 1, y, '#8a7a2a'); line(g, x + 1, y + 3, x + 2, y, '#a89a3a'); }
   }
   g.restore();
+  if (!size) fillPaint2D(g, x0, y0, w, h); // i tetti dei palazzi di contorno (solo nel disegno vecchio)
   return c;
 }
 function groundChunk(cx, cy) {
@@ -3281,6 +3283,7 @@ function rebuildSolids() {
   }
   NET.plDirty = true;
   for (const e of solids) { const k = sgKey(Math.floor(e.x / 64), Math.floor(e.y / 64)); let a = SG.get(k); if (!a) SG.set(k, a = []); a.push(e); }
+  try { c1FillSync(); } catch (err) { /* la città piena non è ancora pronta */ }
 }
 function blocked(x, y, r, self, ignoreWater) {
   if (x < 0) { if (roomWall(x, y, r)) return true; } // dentro una casa
@@ -3289,6 +3292,7 @@ function blocked(x, y, r, self, ignoreWater) {
     if (!ignoreWater && (isWater(x - r, y) || isWater(x + r, y) || isWater(x, y - r * .6) || isWater(x, y + r * .5))) return true;
     if (cliffNear(x, y, r) || (r >= 14 && !flatArea(x, y, r))) return true;
   }
+  if (x >= 0 && FILL && FILL.length && fillHit(x, y, r)) return true; // i palazzi di contorno
   const gx0 = Math.floor((x - 70) / 64), gx1 = Math.floor((x + 70) / 64), gy0 = Math.floor((y - 40) / 64), gy1 = Math.floor((y + 66) / 64);
   for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) { const cell = SG.get(sgKey(gx, gy)); if (cell) for (const e of cell) {
     if (e === self) continue;
@@ -11234,7 +11238,7 @@ function openWorldMap() {
   $('wmapLeg').innerHTML = `<b class="wlt">Tocca per nascondere</b>` + MAP_CAT.filter(c => cnt[c[0]]).map(c => `<button class="wleg${hid.has(c[0]) ? ' off' : ''}" data-mc="${c[0]}"><i>${c[1]}</i>${c[2]} <small>${cnt[c[0]]}</small></button>`).join('');
   $('wmapBody').classList.toggle('side', side); $('wmapLeg').style.maxHeight = side ? H + 'px' : '';
   box.querySelector('.card').style.width = (W + 28 + (side ? 196 : 0)) + 'px';
-  $('wmapInfo').textContent = C1M ? `Sei a ${placeName(ox, oy)} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length}` : isEarth() ? `Città: ${vis.length} su ${CITIES.length} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length} · Castelli: ${castleList().filter(c => c.found).length} su ${castleList().length}` : `Castelli trovati: ${castleList().filter(c => c.found).length} su ${castleList().length}`;
+  $('wmapInfo').textContent = C1M && NOMON ? `Sei a ${placeName(ox, oy)}` : C1M ? `Sei a ${placeName(ox, oy)} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length}` : isEarth() ? `Città: ${vis.length} su ${CITIES.length} · Mostrilli presi: ${(P.dex || '').split(',').filter(Boolean).length} su ${Object.keys(SPECIES).length} · Castelli: ${castleList().filter(c => c.found).length} su ${castleList().length}` : `Castelli trovati: ${castleList().filter(c => c.found).length} su ${castleList().length}`;
   box.classList.remove('hidden');
   WMAP_PINS = pins;
 }
@@ -17307,7 +17311,7 @@ if (ONE1) {
 //  destra o due dita sul telefono. La rotella (o due dita) avvicina e allontana.
 // ════════════════════════════════════════════════════════════════════════════
 const G3 = {
-  ok: false, tried: false, want: true, yaw: Math.PI / 4, pitch: .96, zoom: 1.15, fr: 0,
+  ok: false, tried: false, want: true, yaw: Math.PI / 4, pitch: .96, zoom: 1.15, cp: .4, cz: 1, rp: .28, rz: 1, manT: 0, fr: 0,
   objs: new Map(), models: new Map(), chunks: new Map(), tex: new Map(), mats: new Map(),
   q: 0, ms: 0, qT: 0, room: null, roomKey: '', drag: null, keyRot: 0, told: false, tw: new Map(), twA: null, twD: 0, bbN: 0, on: false, fp: false, inR: false, dt: 0,
 };
@@ -17725,8 +17729,47 @@ function g3Dist() { const f = G3.cam.fov * Math.PI / 180; return G3.zoom * VH / 
 // avanti (in alto sullo schermo) e destra, nel mondo
 function g3Fwd() { return [-Math.cos(G3.yaw), -Math.sin(G3.yaw)]; }
 function g3Right() { return [Math.sin(G3.yaw), -Math.cos(G3.yaw)]; }
+// in città: come GTA, dietro e un po' sopra di te, che guarda avanti
+const G3_CH = { fov: 55, d: 46, dCar: 72, look: 14, h: 10, hCar: 8 };
+function g3Chase() { return !G3.inR && !G3.fp; }
+// dentro le stanze: dietro le spalle, sotto il soffitto (il muro che copre diventa trasparente)
+const G3_RC = { fov: 62, d: 50, h: 19, look: 16 };
 function g3SetCam() {
   const cam = G3.cam; cam.aspect = VW / VH;
+  if (G3.dbgCam && !G3.inR) { // solo per le foto di prova: telecamera libera
+    const q = G3.dbgCam; cam.fov = q.fov || 50; cam.position.set(q.x, -q.y, q.z); cam.lookAt(q.tx, -q.ty, q.tz); cam.near = 2; cam.far = 6000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    G3.T = [q.tx, q.ty, q.tz]; G3.D = 600; G3.SC = [q.tx, q.ty, q.tz]; return cam;
+  }
+  if (G3.inR && !G3.fp) {
+    const D = G3_RC.d * G3.rz, cp = G3.rp, f = g3Fwd(), px = P.x, py = P.y, pz = G3_RC.h, ch = Math.cos(cp) * D;
+    if (cam.fov !== G3_RC.fov) cam.fov = G3_RC.fov;
+    cam.position.set(px - f[0] * ch, -(py - f[1] * ch), Math.min(G3_RH - 2.5, pz + Math.sin(cp) * D));
+    cam.lookAt(px + f[0] * G3_RC.look, -(py + f[1] * G3_RC.look), pz - 2);
+    cam.near = 1; cam.far = 900;
+    cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    G3.T = [px, py, pz]; G3.D = D; G3.SC = null;
+    return cam;
+  }
+  if (g3Chase()) {
+    const z = P._iz ?? zAt(P.x, P.y), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz, cp = G3.cp, f = g3Fwd();
+    const px = P.x, py = P.y, pz = z + (car ? G3_CH.hCar : G3_CH.h), ch = Math.cos(cp) * D;
+    const sh = shakeT > 0 ? 1.2 : 0, jx = (rnd() - .5) * sh, jy = (rnd() - .5) * sh;
+    if (cam.fov !== G3_CH.fov) cam.fov = G3_CH.fov;
+    // la telecamera non entra nei palazzi: se c'è un muro tra te e lei, si avvicina (e poi torna piano piano)
+    const tr = fillRay(px, py, pz, px - f[0] * ch, py - f[1] * ch, pz + Math.sin(cp) * D), tw = Math.max(.2, tr < 1 ? tr - .05 : 1);
+    G3.camK = G3.camK == null || tw < G3.camK ? tw : G3.camK + (tw - G3.camK) * Math.min(1, (G3.dt || .016) * 3);
+    const kk = G3.camK, up = kk < .6 ? (.6 - kk) / .6 * 12 : 0; // vicino al muro: sale sopra la testa e guarda giù
+    cam.position.set(px - f[0] * ch * kk + jx, -(py - f[1] * ch * kk) + jy, pz + Math.sin(cp) * D * kk + up);
+    const la = G3_CH.look * G3.cz;
+    cam.lookAt(px + f[0] * la, -(py + f[1] * la), pz + 2);
+    cam.near = 1.5; cam.far = 2400;
+    cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    G3.T = [px, py, pz]; G3.D = D;
+    G3.SC = [px + f[0] * 200, py + f[1] * 200, pz]; // le ombre davanti a te, dove guardi
+    return cam;
+  }
+  G3.SC = null;
+  if (cam.fov !== 34) cam.fov = 34;
   const [tx, ty, tz] = g3Target(), D = g3Dist(), ch = Math.cos(G3.pitch) * D;
   const sh = shakeT > 0 ? 2 : 0, jx = (rnd() - .5) * sh, jy = (rnd() - .5) * sh;
   cam.position.set(tx + Math.cos(G3.yaw) * ch + jx, -(ty + Math.sin(G3.yaw) * ch) + jy, tz + Math.sin(G3.pitch) * D);
@@ -17752,14 +17795,19 @@ function g3Unproject(cx, cy, zp) {
   const r = cv.getBoundingClientRect(), nx = ((cx - r.left) / r.width) * 2 - 1, ny = -((cy - r.top) / r.height) * 2 + 1;
   const cam = G3.cam, a = new THREE.Vector3(nx, ny, -1).unproject(cam), b = new THREE.Vector3(nx, ny, 1).unproject(cam);
   const t = (zp - a.z) / ((b.z - a.z) || 1e-6);
-  return [a.x + (b.x - a.x) * t, -(a.y + (b.y - a.y) * t)];
+  const hx = a.x + (b.x - a.x) * t, hy = a.y + (b.y - a.y) * t, cx0 = cam.position.x, cy0 = cam.position.y;
+  if (!(t > 0) || b.z >= a.z || Math.hypot(hx - cx0, hy - cy0) > 420) { // verso il cielo o lontanissimo: un punto davanti, non troppo lontano
+    const dx = b.x - a.x, dy = b.y - a.y, l = Math.hypot(dx, dy) || 1;
+    return [cx0 + dx / l * 420, -(cy0 + dy / l * 420)];
+  }
+  return [hx, -hy];
 }
 // ── giorno, tramonto, notte: sole, cielo, luci ──
 function g3Lights(room) {
   const dk = darkness(), k = clamp(dk / .82, 0, 1), p = phase(), S = G3.scene;
   const t = (p + .07) / .76, sunUp = t > 0 && t < 1, el = sunUp ? Math.sin(Math.PI * t) : 0;
   const dusk = clamp(1 - Math.abs(p - .66) / .07, 0, 1) + clamp(1 - Math.abs(p - .965) / .05, 0, 1) * .6;
-  const [tx, ty, tz] = G3.T, sd = room ? [-.28, .42, 1] : sunUp ? [Math.cos(Math.PI * t), .55, .32 + el * 1.1] : [-.4, .5, .9];
+  const [tx, ty, tz] = (!room && G3.SC) || G3.T, sd = room ? [-.28, .42, 1] : sunUp ? [Math.cos(Math.PI * t), .55, .32 + el * 1.1] : [-.4, .5, .9];
   const L = Math.hypot(...sd);
   G3.sun.position.set(tx + sd[0] / L * 900, -(ty + sd[1] / L * 900), tz + sd[2] / L * 900);
   G3.sun.target.position.set(tx, -ty, tz); G3.sun.target.updateMatrixWorld();
@@ -17773,12 +17821,13 @@ function g3Lights(room) {
   S.background = room ? new THREE.Color(0x120c0a) : sky;
   S.fog.color.copy(sky);
   const D = G3.D || 400;
-  if (room || G3.fp) { S.fog.near = 1e5; S.fog.far = 2e5; } else { S.fog.near = D * 1.5; S.fog.far = D * 4.2; }
+  if (room || G3.fp || G3.dbgCam) { S.fog.near = 1e5; S.fog.far = 2e5; } else if (G3.SC) { S.fog.near = 330; S.fog.far = 960; } else { S.fog.near = D * 1.5; S.fog.far = D * 4.2; }
   // l'ombra copre la zona che si vede
-  const sc = G3.sun.shadow.camera, ext = G3.fp ? 260 : Math.min(900, D * 1.25);
+  const sc = G3.sun.shadow.camera, ext = G3.fp ? 260 : G3.SC && !room ? 340 : Math.min(900, D * 1.25);
   if (sc.right !== ext) { sc.left = -ext; sc.right = ext; sc.top = ext; sc.bottom = -ext; sc.updateProjectionMatrix(); }
   // finestre accese di notte
   if (G3.winMats) for (const m of G3.winMats) m.emissive.setScalar(k * .95);
+  g3cNight(k);
   // luci vicine
   const Lc = [];
   const add = (x, y, z, col, I, d) => Lc.push([x, y, z, col, I, d, (x - tx) ** 2 + (y - ty) ** 2]);
@@ -18207,10 +18256,10 @@ function g3Room(rm) {
     G3.roomGrp = g3BuildRoom(rm, rc); G3.scene.add(G3.roomGrp); G3.roomKey = key;
   }
   const R = G3.roomGrp, u = R.userData; R.visible = true;
-  // i muri verso la telecamera si abbassano (solo vista dall'alto)
-  const cx = Math.cos(G3.yaw), cy = Math.sin(G3.yaw);
-  for (const w of u.walls) { const cut = !G3.fp && w.n[0] * cx + w.n[1] * cy > .25; w.full.visible = !cut; w.low.visible = cut; }
-  for (const o of u.fpOnly) o.visible = G3.fp;
+  // i muri restano interi (quello che ti copre diventa trasparente: g3RoomWalls); il lampadario solo in prima persona
+  for (const w of u.walls) { w.full.visible = true; w.low.visible = false; }
+  for (const o of u.fpOnly) o.visible = true;
+  if (u.lamp) u.lamp.visible = G3.fp;
   if (u.glass) { const d = clamp(darkness() / .7, 0, 1); u.glass.color.setRGB(.81 - .7 * d, .91 - .76 * d, 1 - .72 * d); } // fuori fa buio
 }
 function g3BuildRoom(rm, rc) {
@@ -18251,7 +18300,7 @@ function g3BuildRoom(rm, rc) {
       }
     }
     grp.add(full); grp.add(low); low.visible = false;
-    walls.push({ n, full, low });
+    walls.push({ n, full, low, p: [x0, y0], op: 1 });
   };
   mkWall(xL, yN, xR, yN, [0, -1], backM, backLowM, false); // in fondo (a nord)
   mkWall(xL, yS, xL, yN, [-1, 0], sideM, lowM, true); // a sinistra (ovest)
@@ -18308,9 +18357,21 @@ function g3BuildRoom(rm, rc) {
   g3Cyl(lamp, .2, .2, 9, 0, 0, -9, g3Lam('#2a2420'), 5);
   const shade = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 5.6, 4.4, 16, 1, true), new THREE.MeshLambertMaterial({ color: 0xf4ead0, side: THREE.DoubleSide, emissive: 0x6a5a3a })); shade.rotation.x = Math.PI / 2; shade.position.z = -11; lamp.add(shade);
   const bulb = new THREE.Mesh(new THREE.SphereGeometry(1.3, 10, 8), new THREE.MeshBasicMaterial({ color: 0xfff6d8 })); bulb.position.z = -12.6; lamp.add(bulb);
-  lamp.traverse(o => { o.castShadow = false; }); grp.add(lamp); fpOnly.push(lamp);
-  grp.userData = Object.assign(grp.userData, { walls, fpOnly, glass });
+  lamp.traverse(o => { o.castShadow = false; }); grp.add(lamp);
+  grp.userData = Object.assign(grp.userData, { walls, fpOnly, glass, lamp });
   return grp;
+}
+// il muro tra la telecamera e te diventa trasparente (piano piano)
+function g3RoomWalls(cam) {
+  const R = G3.roomGrp; if (!R) return;
+  const cx = cam.position.x, cy = -cam.position.y, k = Math.min(1, G3.dt * 9);
+  for (const w of R.userData.walls) {
+    const out = !G3.fp && (cx - w.p[0]) * w.n[0] + (cy - w.p[1]) * w.n[1] > -1.5;
+    const want = out ? .16 : 1;
+    if (want === 1 && w.op === 1) continue;
+    w.op += (want - w.op) * k; if (want === 1 && w.op > .97) w.op = 1;
+    g3FadeGrp(w.full, w.op);
+  }
 }
 // le cose dentro la stanza: mobili, tu, gli amici, il cassiere, la guardia
 const G3_NPC = new WeakMap();
@@ -18636,6 +18697,838 @@ function g3MkFurn(k, v, gold, sw, e) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  LA CITTÀ PIENA (come nella foto): negli isolati vuoti ci sono palazzi "di
+//  contorno" dove non si entra — mattoni, pietra, vetro, art déco, intonaco —
+//  con negozi al piano terra (tende e insegne), cornicioni, lesene, balconi,
+//  scale antincendio, tetti con cisterne, pannelli solari e antenne,
+//  grattacieli a gradoni con le punte, giardini e alberi.
+//  Sono solidi (non ci passi attraverso) e la telecamera non ci entra.
+// ════════════════════════════════════════════════════════════════════════════
+const FIL_BW = 16, FIL_FH = 18, FIL_GF = 24; // larghezza di una finestra, altezza di un piano, piano terra
+var FILL = [], FILLG = new Map(), FILL_SIG = null, FILL_VER = 0, FILL_BK = []; // var: esistono già prima che il gioco parta
+const FIL_IGN = new Set(['drop', 'car', 'dog', 'furn', 'player', 'boss', 'mon', 'trainer', 'lamp', 'tlight', 'wire', 'fire', 'zombie', 'bullet']);
+const FIL_SMALL = new Set(['tree', 'pine', 'bush', 'rock', 'log', 'mushroom', 'iron', 'crate', 'barrel', 'grave', 'well', 'stall', 'umbrella', 'flower', 'ore']);
+const FIL_NOB = new Set(['piazza', 'parco', 'riva', 'mare']);
+const FIL_ST = ['brick', 'stone', 'deco', 'glass', 'glassG', 'office', 'stucco', 'resid'];
+const FIL_TINT = {
+  brick: ['#ffffff', '#f2d6c4', '#e6bca4', '#ffe2c4', '#d6c6be', '#c4a898', '#fff0e0'],
+  stone: ['#ffffff', '#f6eedc', '#ece2d0', '#fff6e2', '#ddd5c9', '#e8dccc'],
+  deco: ['#ffffff', '#f2e9d8', '#e4dccf', '#fff2dc'],
+  glass: ['#ffffff', '#dceaff', '#cfdcf2', '#e6f2ff', '#d8d8e8'],
+  glassG: ['#ffffff', '#dcfff2', '#e0f4ff'],
+  office: ['#ffffff', '#f2f2f0', '#e2e6ea', '#f4eee4'],
+  stucco: ['#fff4e0', '#ffe2c8', '#ffdcd2', '#fff2b8', '#e4f0ff', '#eaffe2', '#ffffff', '#f8dcae', '#ffe8f0'],
+  resid: ['#ffffff', '#f6f2ea', '#eaf2f6', '#fff6ec'],
+};
+const FIL_TRIM = { brick: '#d9cfbf', stone: '#efe6d4', deco: '#e8dfcc', glass: '#b9c3cc', glassG: '#b4c8c4', office: '#eceae6', stucco: '#fbf8f2', resid: '#f2f0ec' };
+// come sono i quartieri: quanti grattacieli, che palazzi, quanti piani
+const FIL_D = {
+  centro: { tw: .42, mid: ['stone', 'brick', 'deco', 'brick', 'office', 'stone'], tow: ['deco', 'glass', 'stone', 'glassG', 'deco'], h: [4, 9], t: [12, 22], shop: .85, ad: 1 },
+  affari: { tw: .68, mid: ['office', 'stone', 'glass', 'deco'], tow: ['glass', 'glassG', 'office', 'deco', 'glass'], h: [5, 10], t: [14, 26], shop: .55 },
+  porto: { tw: .05, mid: ['brick', 'brick', 'brick', 'stone'], tow: ['brick'], h: [3, 7], t: [8, 11], shop: .6, tank: .7, fe: .55 },
+  ville: { low: 1, mid: ['stucco'], h: [1, 2], shop: 0 },
+  belvedere: { tw: .14, low: .2, mid: ['resid', 'stone', 'stucco', 'brick'], tow: ['resid', 'glass'], h: [4, 8], t: [10, 16], shop: .4, balc: .3 },
+  pineta: { tw: 0, low: .45, mid: ['brick', 'stone', 'stucco'], h: [2, 5], shop: .3, tank: .4, fe: .3 },
+  borgo: { tw: 0, low: .55, mid: ['stucco'], h: [2, 4], shop: .5 },
+  lungomare: { tw: .35, mid: ['stucco', 'resid'], tow: ['resid', 'glass', 'resid'], h: [4, 8], t: [9, 16], shop: .7, balc: .75 },
+  baia: { tw: .12, low: .3, mid: ['stucco', 'resid'], tow: ['resid'], h: [3, 6], t: [8, 13], shop: .5, balc: .45 },
+};
+// in che quartiere (indice) sta l'isolato I, J
+var FIL_CI = null;
+function fillCI(I, J) {
+  if (!FIL_CI || FIL_CI.seed !== seed) {
+    const m = new Map();
+    CITY_T.forEach((_, ci) => { if (!C1_D[ci]) return; const [a, b] = c1IJ(ci, 0, 0); m.set(Math.floor(a / 5) + ',' + Math.floor(b / 5), ci); });
+    FIL_CI = { seed, m };
+  }
+  return FIL_CI.m.get(Math.floor(I / 5) + ',' + Math.floor(J / 5)) ?? 0;
+}
+// che isolati sono occupati (c'è un edificio vero, o solo piccole cose)
+function fillOcc() {
+  const big = new Set(), small = new Map();
+  for (const e of ents) {
+    if (e.x < 0 || e.hidden) continue;
+    const mine = e.mine || e.my;
+    if (!mine && FIL_IGN.has(e.t)) continue;
+    const I = Math.floor((e.x / TS - 20) / 18), J = Math.floor((e.y / TS - 30) / 12), J2 = Math.floor(((e.y - 26) / TS - 30) / 12);
+    for (const j of J2 !== J ? [J, J2] : [J]) {
+      const k = I + ',' + j;
+      if (!mine && FIL_SMALL.has(e.t)) { let a = small.get(k); if (!a) small.set(k, a = []); a.push(e); }
+      else big.add(k);
+    }
+  }
+  return { big, small };
+}
+// ── il piano di un isolato: che palazzi, dove, quanto alti, e gli alberi ──
+function fillPlan(I, J, ci, R) {
+  const k = C1_D[ci] ? C1_D[ci][3] : 'centro', D = FIL_D[k] || FIL_D.centro;
+  const X0 = (20 + 18 * I) * TS, Y0 = (30 + 12 * J) * TS, ax0 = X0 + 16, ay0 = Y0 + 16, ax1 = X0 + 208, ay1 = Y0 + 112;
+  const dc = Math.hypot(I - 7, J - 7), fk = clamp(1.28 - dc * .075, .62, 1.28);
+  let zmin = 1e9; for (const [x, y] of [[X0 + 112, Y0 + 64], [ax0, ay0], [ax1, ay1], [ax0, ay1], [ax1, ay0]]) zmin = Math.min(zmin, zAt(x, y));
+  const zg = zmin, z0 = zmin - 4, out = { b: [], t: [], ad: [], hg: [], pool: [] };
+  const pick = a => a[Math.floor(R() * a.length)];
+  const nfl = (lo, hi) => Math.max(1, Math.round((lo + R() * (hi - lo + .99) - .5) * fk));
+  const mk = (x0, y0, x1, y1, st, nf, o = {}) => {
+    const b = Object.assign({ x0, y0, x1, y1, z0, zg, st, nf, s: (R() * 1e6) | 0, tint: pick(FIL_TINT[st]), gf: R() < D.shop ? 'shop' : 'res', ex: { S: 1, N: 1, E: 1, W: 1 } }, o);
+    if (b.gf === 'none') b.h = b.zg + b.nf * FIL_FH; else b.h = b.zg + FIL_GF + b.nf * FIL_FH;
+    // il tetto e le cose sopra
+    if (!b.roof) b.roof = 'flat';
+    if (b.roof === 'flat' && !b.crown) {
+      if (st === 'brick' && R() < (D.tank ?? .35)) b.tank = 1 + (R() < .3 ? 1 : 0);
+      if (R() < .3 && b.nf <= 8) b.solar = 1; else if (R() < .18) b.green = 1;
+      b.ac = Math.floor(R() * 4);
+      b.bulk = R() < .8;
+    }
+    if (st === 'brick' && R() < (D.fe ?? .25)) b.fe = R() < .5 ? 'E' : 'W';
+    if ((st === 'resid' || st === 'stucco') && R() < (D.balc ?? .15) && b.nf >= 3) b.balc = 1;
+    if (st === 'office' || (st === 'resid' && !b.balc && R() < .5)) b.bands = 1;
+    if (st === 'deco') b.piers = 1; else if (st === 'stone' && R() < .7) b.piers = 2;
+    out.b.push(b); return b;
+  };
+  const tree = (x, y, s = 1) => out.t.push([x, y, s * (.85 + R() * .35), (R() * 4) | 0]);
+  // grattacieli: tipo, gradoni e punta
+  const tower = (x0, y0, x1, y1, st, nf, o = {}) => {
+    const cr = st === 'deco' ? pick(['spire', 'spire', 'pyr']) : st === 'stone' ? pick(['pyr', 'pyr', 'dome']) : st === 'glass' ? pick(['heli', 'ant', 'slant', 'ant']) : st === 'glassG' ? pick(['ant', 'slant', 'heli']) : 'mech';
+    const b = mk(x0, y0, x1, y1, st, nf, Object.assign({ crown: cr, tower: 1, gf: 'lobby' }, o));
+    if (st === 'deco' || st === 'stone' || (st === 'brick' && nf > 9)) b.tiers = R() < .5 ? [[8, .62], [16, .82]] : [[8, .72]];
+    else if (R() < .25) b.tiers = [[8, .8]];
+    return b;
+  };
+  const row = (y0, y1, sideS) => { // fila di palazzi attaccati
+    let x = ax0, prev = null;
+    while (x < ax1 - 1) {
+      let w = pick([32, 48, 48, 64, 64, 80]); if (ax1 - x - w < 32) w = ax1 - x;
+      let st = pick(D.mid); if (st === prev && R() < .7) st = pick(D.mid); prev = st;
+      const b = mk(x, y0, x + w, y1, st, nfl(D.h[0], D.h[1]));
+      b.ex = { S: sideS ? 1 : 0, N: sideS ? 0 : 1, W: x === ax0 ? 1 : 0, E: x + w >= ax1 ? 1 : 0 };
+      x += w;
+    }
+  };
+  const r = R(), low = D.low && R() < D.low;
+  if (low) { // casette con il giardino, la siepe e gli alberi
+    const n = R() < .5 ? 3 : 2, W = n === 3 ? 48 : 64, gap = (192 - n * W) / (n + 1);
+    for (let i = 0; i < n; i++) {
+      const x0 = ax0 + gap + i * (W + gap), y0 = ay0 + 18 + ((R() * 3) | 0) * 4, d = 48;
+      const b = mk(x0, y0, x0 + W, y0 + d, 'stucco', 1 + (R() < .55 ? 1 : 0), { gf: 'none', roof: R() < .65 ? 'hip' : 'gable', house: 1 });
+      b.ex = { S: 1, N: 1, E: 1, W: 1 };
+      tree(x0 - gap / 2, y0 + 8 + R() * 30, .9);
+      if (R() < .35) out.pool.push([x0 + 6, y0 - 14, x0 + W - 6, y0 - 4]);
+    }
+    tree(ax1 - 6, ay0 + 12 + R() * 50, .9);
+    // siepe lungo il marciapiede, con i cancelletti
+    out.hg.push([ax0, ay1 - 4, ax1, ay1, 'S'], [ax0, ay0, ax1, ay0 + 4, 'N']);
+  } else if (D.tw && r < D.tw) {
+    const st = pick(D.tow), nf = nfl(D.t[0], D.t[1]), kind = R();
+    if (kind < .38) { // podio con i negozi e il grattacielo sopra
+      const pod = mk(ax0, ay0, ax1, ay1, pick(D.mid.filter(s => s !== 'glass')) || 'stone', 1, { gf: 'shop', pod: 1 });
+      pod.ex = { S: 1, N: 1, E: 1, W: 1 }; pod.bulk = false; pod.tank = 0; pod.solar = 0; pod.green = R() < .5 ? 1 : 0; pod.ac = 2;
+      const tw = R() < .5 ? 96 : 112, tx0 = ax0 + Math.round((192 - tw) / 2 / 16) * 16;
+      tower(tx0, ay0 + 16, tx0 + tw, ay1 - 16, st, nf, { zg: pod.h, z0: pod.h - 2, gf: 'none' });
+    } else if (kind < .7) { // due torri con la piazzetta (a volte il ponte in alto tra le due)
+      const a = tower(ax0, ay0 + 8, ax0 + 64, ay1 - 8, st, nf), b = tower(ax1 - 64, ay0 + 8, ax1, ay1 - 8, st, Math.max(4, nf - 2 - ((R() * 4) | 0)));
+      if (R() < .55) { const zb = Math.min(a.h, b.h) * .55; out.b.push({ bridge: 1, x0: ax0 + 64, x1: ax1 - 64, y0: (ay0 + ay1) / 2 - 10, y1: (ay0 + ay1) / 2 + 10, zb: Math.round(zb), z1: Math.round(zb) + FIL_FH * 2, st: 'glassG', s: (R() * 1e6) | 0, tint: '#ffffff' }); }
+      for (let i = 0; i < 3; i++) tree(ax0 + 80 + i * 16, ay0 + 22 + R() * 6); for (let i = 0; i < 3; i++) tree(ax0 + 80 + i * 16, ay1 - 24 - R() * 6);
+    } else { // un grattacielo e la piazzetta con gli alberi
+      const left = R() < .5, tw = 112, tx0 = left ? ax0 : ax1 - tw;
+      tower(tx0, ay0, tx0 + tw, ay1, st, nf);
+      const px0 = left ? ax0 + tw + 10 : ax0 + 6, px1 = left ? ax1 - 6 : ax1 - tw - 10;
+      for (let x = px0 + 8; x < px1 - 4; x += 22) { tree(x, ay0 + 14); tree(x + 6, ay1 - 16); }
+    }
+  } else { // due file di palazzi attaccati (davanti sulla strada a sud e a nord)
+    const dS = pick([48, 48, 56]), dN = 96 - dS;
+    row(ay1 - dS, ay1, true);
+    row(ay0, ay0 + dN, false);
+  }
+  // cartelloni luminosi nel centro (vicino alla piazza grande)
+  if (D.ad && Math.hypot(I - 7, J - 7) < 2.6) {
+    const tall = out.b.filter(b => !b.bridge && b.h - b.zg > FIL_GF + FIL_FH * 3 && !b.house);
+    for (let n = 0; n < 4 && tall.length; n++) {
+      const b = tall[Math.floor(R() * tall.length)], sides = ['S', 'N', 'E', 'W'].filter(s => b.ex[s]);
+      if (!sides.length) continue;
+      const sd = pick(sides), L = sd === 'S' || sd === 'N' ? b.x1 - b.x0 : b.y1 - b.y0; if (L < 40) continue;
+      const w = Math.min(L - 8, pick([40, 48, 56])), hgt = Math.round(w * .5), u = 4 + R() * (L - 8 - w), z = b.zg + FIL_GF + FIL_FH * (1 + ((R() * 2) | 0)) + 2;
+      if (z + hgt > b.h - 6) continue;
+      if (out.ad.some(a => a.b === b && a.sd === sd)) continue;
+      out.ad.push({ b, sd, u, w, h: hgt, z, c: (R() * 16) | 0 });
+    }
+  }
+  return out;
+}
+// alberi decorativi nei parchi e nelle piazze (solo sull'erba, lontani dalle cose)
+function fillParkTrees(I, J, near, R, max) {
+  const X0 = (20 + 18 * I) * TS, Y0 = (30 + 12 * J) * TS, t = [];
+  for (let n = 0; n < 40 && t.length < max; n++) {
+    const x = X0 + 20 + R() * 184, y = Y0 + 20 + R() * 88, tk = tileAt(Math.floor(x / TS), Math.floor(y / TS));
+    if (tk !== GRASS && tk !== FOREST) continue;
+    if (near.some(e => Math.abs(e.x - x) < 34 && e.y - y > -14 && e.y - y < 46)) continue;
+    if (t.some(q => Math.hypot(q[0] - x, q[1] - y) < 22)) continue;
+    t.push([Math.round(x), Math.round(y), .8 + R() * .45, (R() * 4) | 0]);
+  }
+  return t;
+}
+// lampioni, semafori, panchine, cestini, idranti e fermate del bus sui marciapiedi
+function fillStreet(I, J, near, R) {
+  const X0 = (20 + 18 * I) * TS, Y0 = (30 + 12 * J) * TS, out = [];
+  const ok = (x, y) => !near.some(e => Math.abs(e.x - x) < 14 && Math.abs(e.y - y) < 14) && !isWater(x, y) && !isWater(x, y + 6) && !isWater(x, y - 6);
+  const put = (k, x, y, d) => { if (ok(x, y)) out.push([k, Math.round(x), Math.round(y), d]); };
+  for (const x of [X0 + 30, X0 + 112, X0 + 194]) { put('lamp', x, Y0 + 124, 'S'); put('lamp', x, Y0 + 4, 'N'); }
+  put('lamp', X0 + 4, Y0 + 64, 'W'); put('lamp', X0 + 220, Y0 + 64, 'E');
+  put('sem', X0 + 219, Y0 + 123, 'S'); put('sem', X0 + 5, Y0 + 5, 'N');
+  if (R() < .5) put('bin', X0 + 40, Y0 + 125, 'S'); if (R() < .4) put('bin', X0 + 150, Y0 + 3, 'N');
+  if (R() < .45) put('idr', X0 + 70 + R() * 80, Y0 + 125, 'S');
+  if (R() < .35) put('bench', X0 + 84, Y0 + 125, 'S'); if (R() < .25) put('bench', X0 + 142, Y0 + 3, 'N');
+  if (R() < .2) put('bus', X0 + 150, Y0 + 124, 'S');
+  return out;
+}
+// ── tiene aggiornata la città piena (si chiama da rebuildSolids) ──
+function c1FillSync() {
+  if (!isC1() || !tiles) { if (FILL.length) { FILL = []; FILLG = new Map(); FILL_BK = []; FILL_VER++; } return; }
+  const { big, small } = fillOcc();
+  const sig = seed + '|' + [...big].sort().join(';') + '|' + [...small.keys()].sort().join(';');
+  if (sig === FILL_SIG) return;
+  FILL_SIG = sig; FILL_VER++;
+  const L = c1Land(), N = C1_NB, bk = [], rects = [];
+  for (let J = 0; J < N; J++) for (let I = 0; I < N; I++) {
+    const K = L.K[J * N + I]; if (!K) continue;
+    const k = I + ',' + J, R = rngOf(seed * 31 + I * 977 + J * 131 + 7), ci = fillCI(I, J);
+    const i = I % 5 - 2, j = J % 5 - 2, bn = K === 2 ? 'riva' : c1Block(ci, i, j), m = c1Merges(ci).get(i + ',' + j);
+    const X0 = (20 + 18 * I) * TS, Y0 = (30 + 12 * J) * TS;
+    let wet = false; for (let ty = 0; ty < 8 && !wet; ty++) for (let tx = 0; tx < 14; tx++) if (tileAt(20 + 18 * I + tx, 30 + 12 * J + ty) === WATER) { wet = true; break; }
+    const near = (small.get(k) || []).concat(big.has(k) ? ents.filter(e => e.x >= X0 - 20 && e.x < X0 + 244 && e.y >= Y0 - 10 && e.y < Y0 + 170 && !FIL_IGN.has(e.t)) : []);
+    let p;
+    if (big.has(k) || small.has(k) || FIL_NOB.has(bn) || wet || (m && m.k === 'parco2')) {
+      p = { b: [], t: fillParkTrees(I, J, near, R, K === 2 ? 6 : big.has(k) ? 4 : FIL_NOB.has(bn) || (m && m.k === 'parco2') ? 10 : 7), ad: [], hg: [], pool: [] };
+    } else p = fillPlan(I, J, ci, R);
+    p.sf = K === 2 ? [] : fillStreet(I, J, near, rngOf(seed * 13 + I * 71 + J * 29 + 3));
+    if (!p.b.length && !p.t.length && !p.sf.length) continue;
+    p.I = I; p.J = J; p.k = k; bk.push(p);
+    for (const b of p.b) if (!b.bridge) rects.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, z0: b.z0, h: b.h + (b.crown ? 30 : b.roof !== 'flat' ? 14 : 4) });
+    for (const t of p.t) rects.push({ x0: t[0] - 3, y0: t[1] - 2, x1: t[0] + 3, y1: t[1] + 2, z0: 0, h: 0, tr: 1 });
+  }
+  FILL = rects; FILL_BK = bk; FILLG = new Map();
+  rects.forEach((r, n) => { for (let gy = Math.floor(r.y0 / 64); gy <= Math.floor(r.y1 / 64); gy++) for (let gx = Math.floor(r.x0 / 64); gx <= Math.floor(r.x1 / 64); gx++) { const q = gx + ',' + gy; let a = FILLG.get(q); if (!a) FILLG.set(q, a = []); a.push(n); } });
+  try { GCH = new Map(); ICH = new Map(); } catch (err) { /* non ancora */ }
+  fillMini();
+  fillEject();
+}
+// se sei dove adesso c'è un palazzo (o hai cambiato visuale), esci sul marciapiede
+function fillEject() {
+  if (!P || P.x < 0 || P.inside || P.dead || !fillHit(P.x, P.y, 3)) return;
+  for (let d = 8; d < 260; d += 8) { let ok = null; for (let a = 0; a < 16 && !ok; a++) { const x = P.x + Math.cos(a * Math.PI / 8) * d, y = P.y + Math.sin(a * Math.PI / 8) * d; if (!fillHit(x, y, 6) && !isWater(x, y)) ok = [x, y]; } if (ok) { P.x = ok[0]; P.y = ok[1]; if (P.car) { P.car.v = 0; } break; } }
+}
+// sbatti contro un palazzo di contorno?
+function fillHit(x, y, r) {
+  if (!G3.on) return false; // i palazzi di contorno ci sono solo nella visuale 3D vera
+  const a = FILLG.get(Math.floor(x / 64) + ',' + Math.floor(y / 64)), b = r > 0 ? [FILLG.get(Math.floor((x - r) / 64) + ',' + Math.floor(y / 64)), FILLG.get(Math.floor((x + r) / 64) + ',' + Math.floor(y / 64)), FILLG.get(Math.floor(x / 64) + ',' + Math.floor((y - r) / 64)), FILLG.get(Math.floor(x / 64) + ',' + Math.floor((y + r) / 64))] : [];
+  for (const c of [a, ...b]) if (c) for (const n of c) { const q = FILL[n]; if (x + r > q.x0 && x - r < q.x1 && y + r * .5 > q.y0 && y - r * .5 < q.y1) return true; }
+  return false;
+}
+// la telecamera non entra nei palazzi: fin dove arriva il raggio da te alla telecamera (0..1)
+function fillRay(ax, ay, az, bx, by, bz) {
+  if (!FILL.length) return 1;
+  let best = 1; const seen = new Set();
+  const gx0 = Math.floor((Math.min(ax, bx) - 4) / 64), gx1 = Math.floor((Math.max(ax, bx) + 4) / 64), gy0 = Math.floor((Math.min(ay, by) - 4) / 64), gy1 = Math.floor((Math.max(ay, by) + 4) / 64);
+  const dx = bx - ax, dy = by - ay, dz = bz - az;
+  for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+    const c = FILLG.get(gx + ',' + gy); if (!c) continue;
+    for (const n of c) {
+      if (seen.has(n)) continue; seen.add(n);
+      const q = FILL[n]; if (q.tr) continue;
+      const m = 6; let t0 = 0, t1 = 1;
+      for (const [o, d, lo, hi] of [[ax, dx, q.x0 - m, q.x1 + m], [ay, dy, q.y0 - m, q.y1 + m], [az, dz, q.z0 - 20, q.h + 3]]) {
+        if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) { t0 = 2; break; } continue; }
+        let u0 = (lo - o) / d, u1 = (hi - o) / d; if (u0 > u1) [u0, u1] = [u1, u0];
+        t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) break;
+      }
+      if (t0 <= t1 && t0 > 0 && t0 < best) best = t0;
+    }
+  }
+  return best;
+}
+// la mappina: i palazzi in grigio
+function fillMini() {
+  if (!miniBase || !FILL.length) return;
+  const g = miniBase.getContext('2d');
+  for (const q of FILL) { if (q.tr) continue; g.fillStyle = q.h > 200 ? '#7d8796' : '#9a9690'; g.fillRect(q.x0 / TS, q.y0 / TS, Math.max(1, (q.x1 - q.x0) / TS), Math.max(1, (q.y1 - q.y0) / TS)); }
+}
+// disegno vecchio (senza 3D): i tetti visti dall'alto
+function fillPaint2D(g, x0, y0, w, h) {
+  if (!FILL.length) return;
+  for (const q of FILL) {
+    if (q.x1 < x0 || q.x0 > x0 + w || q.y1 < y0 || q.y0 > y0 + h) continue;
+    if (q.tr) { g.fillStyle = '#3f7d36'; g.beginPath(); g.arc(q.x0 + 3 - x0, q.y0 + 2 - y0, 7, 0, 7); g.fill(); continue; }
+    g.fillStyle = q.h > 200 ? '#6f7a88' : '#8f8a84'; g.fillRect(q.x0 - x0, q.y0 - y0, q.x1 - q.x0, q.y1 - q.y0);
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(q.x0 - x0 + 3, q.y0 - y0 + 3, q.x1 - q.x0 - 6, q.y1 - q.y0 - 6);
+    g.strokeStyle = '#4a4642'; g.lineWidth = 1; g.strokeRect(q.x0 - x0 + .5, q.y0 - y0 + .5, q.x1 - q.x0 - 1, q.y1 - q.y0 - 1);
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  3D: disegni delle facciate (fatti al volo) e costruzione dei palazzi veri
+// ════════════════════════════════════════════════════════════════════════════
+var G3C = { grp: null, sc: new Map(), ver: -1, mats: null, tpl: null, night: -1 };
+function g3cCan(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function g3cRGB(hex) { const c = new THREE.Color(hex); c.convertSRGBToLinear(); return [c.r, c.g, c.b]; }
+// le facciate: 8×8 finestre per disegno (ogni finestra 64×64), più la mappa delle luci accese di notte (32 per finestra)
+function g3cFacade(st) {
+  const S = 64, c = g3cCan(S * 8, S * 8), g = c.getContext('2d'), e = g3cCan(256, 256), ge = e.getContext('2d');
+  ge.fillStyle = '#000'; ge.fillRect(0, 0, 256, 256);
+  const R = rngOf(4242 + FIL_ST.indexOf(st) * 17);
+  const noise = (x, y, w, h, a, n = 260) => { for (let i = 0; i < n; i++) { g.fillStyle = R() < .5 ? `rgba(0,0,0,${a})` : `rgba(255,255,255,${a})`; g.fillRect(x + R() * w, y + R() * h, 1 + R() * 2, 1); } };
+  const glass = (x, y, w, h, top = '#5f86a8', bot = '#26323e') => { const gr = g.createLinearGradient(x, y, x + w * .4, y + h); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.moveTo(x, y + h * .55); g.lineTo(x + w * .55, y); g.lineTo(x + w * .75, y); g.lineTo(x, y + h * .8); g.fill(); };
+  const lit = (cx, cy, x, y, w, h, p) => { // luce accesa in quella finestra (coordinate della finestra 0..64)
+    if (R() > p) return;
+    const col = R() < .7 ? '#ffd890' : R() < .5 ? '#fff2d8' : '#a8c8ff', k = 32 / 64;
+    ge.fillStyle = col; ge.fillRect(cx * 32 + x * k, cy * 32 + y * k, w * k, h * k);
+    if (R() < .4) { ge.fillStyle = 'rgba(0,0,0,.55)'; ge.fillRect(cx * 32 + x * k, cy * 32 + (y + h * .5) * k, w * k, h * .5 * k); } // tenda mezza giù
+  };
+  for (let cy = 0; cy < 8; cy++) for (let cx = 0; cx < 8; cx++) {
+    const X = cx * S, Y = cy * S;
+    g.save(); g.beginPath(); g.rect(X, Y, S, S); g.clip();
+    if (st === 'brick') {
+      g.fillStyle = '#a4523a'; g.fillRect(X, Y, S, S);
+      for (let r = 0; r < 16; r++) for (let b = -1; b < 9; b++) { const bx = X + b * 8 + (r & 1 ? 4 : 0), by = Y + r * 4; const v = .82 + R() * .3; g.fillStyle = `rgb(${164 * v | 0},${78 * v | 0},${56 * v | 0})`; g.fillRect(bx, by, 7, 3); }
+      g.fillStyle = '#d8cfc0'; g.fillRect(X + 15, Y + 6, 34, 5); g.fillRect(X + 14, Y + 50, 36, 4); // architrave e davanzale
+      g.fillStyle = '#efebe2'; g.fillRect(X + 18, Y + 11, 28, 39);
+      glass(X + 21, Y + 14, 22, 16); glass(X + 21, Y + 32, 22, 15);
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X + 14, Y + 54, 36, 2);
+      if (R() < .25) { g.fillStyle = R() < .5 ? '#c8b89a' : '#8a5a5a'; g.fillRect(X + 21, Y + 14, 22, 6 + R() * 8); } // tende
+      lit(cx, cy, 21, 14, 22, 33, .3);
+    } else if (st === 'stone') {
+      g.fillStyle = '#d6cab2'; g.fillRect(X, Y, S, S); noise(X, Y, S, S, .06, 180);
+      g.fillStyle = 'rgba(90,70,50,.22)'; for (let r = 0; r < 4; r++) { g.fillRect(X, Y + r * 16 + 15, S, 1); for (let b = 0; b < 3; b++) g.fillRect(X + b * 24 + (r & 1 ? 12 : 0), Y + r * 16, 1, 15); }
+      g.fillStyle = '#e8dfcc'; g.fillRect(X + 15, Y + 8, 34, 44);
+      g.fillStyle = '#3e3630'; g.fillRect(X + 18, Y + 11, 28, 39);
+      glass(X + 20, Y + 13, 11, 16); glass(X + 33, Y + 13, 11, 16); glass(X + 20, Y + 31, 11, 17); glass(X + 33, Y + 31, 11, 17);
+      g.fillStyle = '#efe7d6'; g.fillRect(X + 28, Y + 5, 8, 6); g.fillRect(X + 13, Y + 51, 38, 4); // chiave di volta e davanzale
+      lit(cx, cy, 20, 13, 24, 35, .28);
+    } else if (st === 'deco') {
+      g.fillStyle = '#5e5650'; g.fillRect(X, Y, S, S);
+      const pg = g.createLinearGradient(X, 0, X + 12, 0); pg.addColorStop(0, '#f0e8d8'); pg.addColorStop(1, '#cfc5b2');
+      g.fillStyle = pg; g.fillRect(X, Y, 11, S); g.fillRect(X + 53, Y, 11, S);
+      glass(X + 14, Y + 4, 36, 38, '#7896b0', '#2a3440');
+      g.fillStyle = '#3a3430'; g.fillRect(X + 31, Y + 4, 2, 38);
+      g.fillStyle = '#6e645a'; g.fillRect(X + 11, Y + 44, 42, 20); g.fillStyle = '#b8a888'; for (let i = 0; i < 4; i++) { g.fillRect(X + 16 + i * 9, Y + 48, 5, 2); g.fillRect(X + 18 + i * 9, Y + 52, 1, 8); } // greca
+      lit(cx, cy, 14, 4, 36, 38, .3);
+    } else if (st === 'glass' || st === 'glassG') {
+      const gg = st === 'glass', a = .5 + .5 * Math.sin(cx * .9 + cy * .5) * Math.cos(cy * .7);
+      const top = gg ? `rgb(${120 + a * 60 | 0},${160 + a * 50 | 0},${200 + a * 40 | 0})` : `rgb(${110 + a * 50 | 0},${180 + a * 40 | 0},${170 + a * 40 | 0})`, bot = gg ? '#22405c' : '#1e4a48';
+      const gr = g.createLinearGradient(X, Y, X + 30, Y + S); gr.addColorStop(0, top); gr.addColorStop(1, bot); g.fillStyle = gr; g.fillRect(X, Y, S, S);
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X + ((cx * 13 + cy * 7) % 40), Y, 10, S);
+      g.fillStyle = gg ? '#2c3e50' : '#24403e'; g.fillRect(X, Y, S, 5); // fascia del solaio
+      g.fillStyle = '#a8b8c4'; g.fillRect(X, Y, 2, S); g.fillRect(X + 32, Y + 5, 1, S); g.fillRect(X, Y + 5, S, 1); g.fillRect(X, Y + 44, S, 1);
+      if (R() < .22) lit(cx, cy, 2, 6, 62, 38, .9); else { lit(cx, cy, 3, 6, 28, 38, .28); lit(cx, cy, 34, 6, 29, 38, .28); }
+    } else if (st === 'office') {
+      g.fillStyle = '#e4e2dc'; g.fillRect(X, Y, S, S); noise(X, Y, S, 22, .05, 60);
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(X, Y + 20, S, 2);
+      glass(X, Y + 22, S, 42, '#6f9ab0', '#1f3a48');
+      g.fillStyle = '#5a6670'; g.fillRect(X, Y + 22, 2, 42); g.fillRect(X + 32, Y + 22, 2, 42);
+      if (R() < .3) { g.fillStyle = 'rgba(230,230,225,.7)'; for (let i = 0; i < 5; i++) g.fillRect(X + 2, Y + 24 + i * 3, 62, 1); } // veneziane
+      lit(cx, cy, 0, 22, 64, 42, .45);
+    } else if (st === 'stucco') {
+      g.fillStyle = '#f6f1e8'; g.fillRect(X, Y, S, S); noise(X, Y, S, S, .05, 200);
+      const sh = ['#4f7f52', '#7a5236', '#3f6a8a', '#8a4a3a'][(cx + cy * 3) % 4];
+      g.fillStyle = '#e6e0d4'; g.fillRect(X + 19, Y + 10, 26, 42);
+      glass(X + 22, Y + 13, 20, 36);
+      g.fillStyle = '#ffffff'; g.fillRect(X + 31, Y + 13, 2, 36);
+      if (R() < .75) { g.fillStyle = sh; g.fillRect(X + 10, Y + 12, 10, 38); g.fillRect(X + 44, Y + 12, 10, 38); g.fillStyle = 'rgba(0,0,0,.22)'; for (let i = 0; i < 9; i++) { g.fillRect(X + 10, Y + 15 + i * 4, 10, 1); g.fillRect(X + 44, Y + 15 + i * 4, 10, 1); } }
+      g.fillStyle = '#ffffff'; g.fillRect(X + 17, Y + 51, 30, 3);
+      if (R() < .2) { g.fillStyle = '#2a2a2a'; g.fillRect(X + 18, Y + 40, 28, 1); for (let i = 0; i < 8; i++) g.fillRect(X + 19 + i * 4, Y + 40, 1, 11); g.fillRect(X + 18, Y + 50, 28, 1); } // ringhiera
+      if (R() < .25) { g.fillStyle = ['#e85a8a', '#f0c040', '#e84a3a'][(R() * 3) | 0]; for (let i = 0; i < 6; i++) g.fillRect(X + 20 + R() * 22, Y + 47 + R() * 4, 3, 3); } // fiori
+      lit(cx, cy, 22, 13, 20, 36, .3);
+    } else { // resid: palazzo moderno con le porte finestre
+      g.fillStyle = '#ece9e3'; g.fillRect(X, Y, S, S); noise(X, Y, S, S, .04, 120);
+      g.fillStyle = '#6c6a66'; g.fillRect(X + 10, Y + 6, 44, 52);
+      glass(X + 12, Y + 8, 19, 48, '#86a6bc', '#2a3a46'); glass(X + 33, Y + 8, 19, 48, '#86a6bc', '#2a3a46');
+      if (R() < .35) { g.fillStyle = 'rgba(240,236,228,.85)'; g.fillRect(X + 12, Y + 8, 19, 20 + R() * 20); }
+      lit(cx, cy, 12, 8, 40, 48, .3);
+    }
+    g.restore();
+  }
+  return [c, e];
+}
+// piano terra: in alto i negozi (vetrine e porte), in basso gli ingressi dei palazzi
+function g3cShopTex() {
+  const c = g3cCan(512, 256), g = c.getContext('2d'), e = g3cCan(256, 128), ge = e.getContext('2d'), R = rngOf(777);
+  ge.fillStyle = '#000'; ge.fillRect(0, 0, 256, 128);
+  for (let i = 0; i < 8; i++) {
+    const X = i * 64;
+    // negozi
+    g.fillStyle = '#2e2e32'; g.fillRect(X, 0, 64, 128);
+    g.fillStyle = '#d8d2c6'; g.fillRect(X, 0, 4, 128); g.fillRect(X + 60, 0, 4, 128); g.fillRect(X, 0, 64, 10);
+    if (i % 3 === 2) { // porta
+      g.fillStyle = '#4a4a50'; g.fillRect(X + 14, 16, 36, 112); const gr = g.createLinearGradient(X, 20, X + 30, 128); gr.addColorStop(0, '#8fb0c4'); gr.addColorStop(1, '#2a3640'); g.fillStyle = gr; g.fillRect(X + 18, 20, 28, 108);
+      g.fillStyle = '#c8c8c8'; g.fillRect(X + 40, 70, 3, 14); ge.fillStyle = '#ffe2a8'; ge.fillRect(X / 2 + 9, 10, 14, 54);
+    } else { // vetrina con la merce
+      const gr = g.createLinearGradient(X, 14, X + 40, 110); gr.addColorStop(0, '#9cc0d4'); gr.addColorStop(1, '#34444e'); g.fillStyle = gr; g.fillRect(X + 6, 14, 52, 96);
+      for (let k = 0; k < 7; k++) { g.fillStyle = `hsl(${R() * 360},55%,${45 + R() * 25}%)`; const w = 6 + R() * 10, h = 6 + R() * 18; g.fillRect(X + 8 + R() * (46 - w), 108 - h - (k > 3 ? 30 : 0), w, h); }
+      g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(X + 6, 70); g.lineTo(X + 40, 14); g.lineTo(X + 52, 14); g.lineTo(X + 6, 92); g.fill();
+      g.fillStyle = '#8a8478'; g.fillRect(X + 4, 110, 56, 18);
+      ge.fillStyle = '#ffe8b8'; ge.fillRect(X / 2 + 3, 7, 26, 48);
+    }
+    // ingressi (riga sotto)
+    g.fillStyle = '#cfc8ba'; g.fillRect(X, 128, 64, 128); for (let r = 0; r < 8; r++) { g.fillStyle = 'rgba(90,80,60,.2)'; g.fillRect(X, 128 + r * 16 + 15, 64, 1); }
+    if (i % 4 === 1) { g.fillStyle = '#3a3430'; g.fillRect(X + 8, 140, 48, 116); const gr = g.createLinearGradient(X, 150, X + 30, 256); gr.addColorStop(0, '#a0bccc'); gr.addColorStop(1, '#2c3a44'); g.fillStyle = gr; g.fillRect(X + 12, 146, 40, 110); g.fillStyle = '#c0a060'; g.fillRect(X + 30, 146, 4, 110); ge.fillStyle = '#ffe2a8'; ge.fillRect(X / 2 + 6, 73, 20, 55); }
+    else { g.fillStyle = '#3e3630'; g.fillRect(X + 16, 150, 32, 70); const gr = g.createLinearGradient(X, 150, X + 30, 220); gr.addColorStop(0, '#7f9cb0'); gr.addColorStop(1, '#2a3440'); g.fillStyle = gr; g.fillRect(X + 19, 153, 26, 64); g.fillStyle = '#e8e0d0'; g.fillRect(X + 14, 220, 36, 4); if (R() < .4) ge.fillStyle = '#ffd890', ge.fillRect(X / 2 + 9, 76, 13, 32); }
+  }
+  return [c, e];
+}
+function g3cSimpleTex(w, h, paint) { const c = g3cCan(w, h); paint(c.getContext('2d'), w, h); return c; }
+// insegne dei negozi (parole normali, niente marchi veri) e la H dell'eliporto
+const FIL_SIGNS = [['BAR', '#2a5a8a'], ['PIZZA', '#b8322a'], ['FIORI', '#3a8a4a'], ['PANE', '#a8743a'], ['LIBRI', '#5a3a7a'], ['MODA', '#222222'], ['CAFFÈ', '#6a3e26'], ['GELATI', '#e86a9a'], ['SCARPE', '#3a3a5a'], ['OTTICA', '#2a6a8a'], ['FARMACIA', '#2a9a4a'], ['SUSHI', '#c83a3a'], ['GIOCHI', '#e8a020'], ['MUSICA', '#3a2a6a'], ['SPORT', '#1a6ac8'], ['DOLCI', '#c85a8a'], ['PASTA', '#c8a030'], ['FRUTTA', '#4a9a2a'], ['CINEMA', '#8a1a2a'], ['HOTEL', '#1a3a6a'], ['ALIMENTARI', '#3a6a3a'], ['PESCE', '#2a7aaa'], ['TÈ', '#4a7a5a'], ['H', '#3a3a3e']];
+function g3cSignTex() {
+  return g3cSimpleTex(512, 256, (g) => {
+    FIL_SIGNS.forEach(([t, col], i) => {
+      const X = (i % 4) * 128, Y = Math.floor(i / 4) * 32;
+      if (t === 'H') { g.fillStyle = '#4a4a4e'; g.fillRect(X, Y, 128, 32); g.strokeStyle = '#f0d040'; g.lineWidth = 2; g.strokeRect(X + 2, Y + 2, 124, 28); g.fillStyle = '#ffffff'; g.font = 'bold 26px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', X + 64, Y + 17); return; }
+      g.fillStyle = col; g.fillRect(X, Y, 128, 32); g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(X, Y, 128, 3); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(X, Y + 29, 128, 3);
+      g.fillStyle = '#fff8e8'; g.font = `bold ${t.length > 7 ? 17 : 21}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, X + 64, Y + 17);
+      if (t === 'FARMACIA') { g.fillStyle = '#7aff8a'; g.fillRect(X + 6, Y + 12, 12, 4); g.fillRect(X + 10, Y + 8, 4, 12); }
+    });
+  });
+}
+// cartelloni luminosi: pubblicità inventate (bibite, gelati, film, musica...)
+function g3cAdTex() {
+  const ads = [['FRIZZ', 'la bibita frizzante', '#e83a3a', '#ffd23a', 'can'], ['GELATO MAX', 'tre gusti!', '#ff8ab8', '#fff4d0', 'cone'], ['SUPER SALDI', '-50%', '#ffd000', '#d0102a', 'tag'], ['VOLA!', 'viaggi per tutto il mondo', '#2a8ae8', '#ffffff', 'plane'],
+    ['CINEMA STELLA', 'nuovo film stasera', '#1a1a3a', '#ffd84a', 'star'], ['MUSICA LIVE', 'in piazza sabato', '#8a2ae8', '#3affd8', 'note'], ['PIZZA 24H', 'sempre aperti', '#2a9a3a', '#ffffff', 'pizza'], ['TELEFONO X9', 'il più veloce', '#101418', '#4ae8ff', 'phone'],
+    ['SCARPE RAZZO', 'corri di più', '#ff5a1a', '#ffffff', 'shoe'], ['NUOVA FORTUNA', 'la città che non dorme', '#0a2a5a', '#ffcf3a', 'city'], ['ACQUA PARK', 'scivoli giganti', '#14b8e8', '#ffffff', 'wave'], ['GIOCHI NUOVI', 'vieni a provarli', '#e8146a', '#ffe84a', 'pad'],
+    ['TAXI GIALLO', 'chiama e arriva', '#ffd21a', '#1a1a1a', 'taxi'], ['MARE BLU', 'gite in barca', '#0a6ab8', '#ffffff', 'boat'], ['CAFFÈ BUONO', 'la mattina giusta', '#5a3018', '#ffe0b0', 'cup'], ['ZOO', 'tutti gli animali', '#3a8a2a', '#fff2a0', 'paw']];
+  return g3cSimpleTex(512, 256, (g) => {
+    ads.forEach(([a, b, bg, fg, ic], i) => {
+      const X = (i % 4) * 128, Y = Math.floor(i / 4) * 64;
+      const gr = g.createLinearGradient(X, Y, X + 128, Y + 64); gr.addColorStop(0, bg); gr.addColorStop(1, '#000000'); g.fillStyle = bg; g.fillRect(X, Y, 128, 64); g.globalAlpha = .35; g.fillStyle = gr; g.fillRect(X, Y, 128, 64); g.globalAlpha = 1;
+      g.fillStyle = fg; g.strokeStyle = fg; g.lineWidth = 3;
+      const cx = X + 104, cy = Y + 34;
+      if (ic === 'can') { g.fillRect(cx - 9, cy - 16, 18, 30); g.fillStyle = bg; g.fillRect(cx - 9, cy - 4, 18, 6); }
+      else if (ic === 'cone') { g.beginPath(); g.moveTo(cx - 9, cy - 4); g.lineTo(cx + 9, cy - 4); g.lineTo(cx, cy + 18); g.fill(); g.fillStyle = '#ff6aa8'; g.beginPath(); g.arc(cx, cy - 8, 9, 0, 7); g.fill(); }
+      else if (ic === 'tag') { g.font = 'bold 30px sans-serif'; g.textAlign = 'center'; g.fillText('%', cx, cy + 10); }
+      else if (ic === 'plane') { g.beginPath(); g.moveTo(cx - 16, cy + 6); g.lineTo(cx + 16, cy - 8); g.lineTo(cx + 10, cy + 2); g.lineTo(cx - 4, cy + 14); g.fill(); }
+      else if (ic === 'star') { g.beginPath(); for (let k = 0; k < 10; k++) { const r = k & 1 ? 7 : 16, an = k * Math.PI / 5 - Math.PI / 2; g.lineTo(cx + Math.cos(an) * r, cy + Math.sin(an) * r); } g.fill(); }
+      else if (ic === 'note') { g.beginPath(); g.arc(cx - 6, cy + 10, 6, 0, 7); g.fill(); g.fillRect(cx - 1, cy - 16, 3, 26); g.fillRect(cx - 1, cy - 16, 12, 4); }
+      else if (ic === 'pizza') { g.beginPath(); g.moveTo(cx, cy + 16); g.lineTo(cx - 14, cy - 12); g.lineTo(cx + 14, cy - 12); g.fill(); g.fillStyle = '#e83a2a'; for (const [u, v] of [[-4, -6], [4, -4], [0, 4]]) { g.beginPath(); g.arc(cx + u, cy + v, 3, 0, 7); g.fill(); } }
+      else if (ic === 'phone') { g.strokeRect(cx - 9, cy - 17, 18, 32); g.fillRect(cx - 6, cy - 13, 12, 22); }
+      else if (ic === 'shoe') { g.beginPath(); g.moveTo(cx - 16, cy + 8); g.lineTo(cx - 12, cy - 8); g.lineTo(cx, cy - 2); g.lineTo(cx + 16, cy + 4); g.lineTo(cx + 16, cy + 10); g.lineTo(cx - 16, cy + 10); g.fill(); }
+      else if (ic === 'city') { for (let k = 0; k < 5; k++) g.fillRect(cx - 16 + k * 7, cy + 14 - (8 + (k * 7) % 20), 6, 8 + (k * 7) % 20); }
+      else if (ic === 'wave') { g.beginPath(); for (let k = 0; k < 3; k++) { g.moveTo(cx - 16, cy - 6 + k * 8); g.quadraticCurveTo(cx - 8, cy - 12 + k * 8, cx, cy - 6 + k * 8); g.quadraticCurveTo(cx + 8, cy + k * 8, cx + 16, cy - 6 + k * 8); } g.stroke(); }
+      else if (ic === 'pad') { g.fillRect(cx - 15, cy - 7, 30, 15); g.fillStyle = bg; g.fillRect(cx - 10, cy - 2, 7, 3); g.fillRect(cx - 8, cy - 4, 3, 7); g.beginPath(); g.arc(cx + 8, cy, 2.5, 0, 7); g.fill(); }
+      else if (ic === 'taxi') { g.fillRect(cx - 16, cy - 2, 32, 10); g.fillRect(cx - 9, cy - 10, 18, 9); g.fillStyle = bg; g.beginPath(); g.arc(cx - 9, cy + 9, 4, 0, 7); g.arc(cx + 9, cy + 9, 4, 0, 7); g.fill(); }
+      else if (ic === 'boat') { g.beginPath(); g.moveTo(cx - 16, cy + 4); g.lineTo(cx + 16, cy + 4); g.lineTo(cx + 10, cy + 12); g.lineTo(cx - 10, cy + 12); g.fill(); g.fillRect(cx - 1, cy - 16, 2, 20); g.beginPath(); g.moveTo(cx + 1, cy - 16); g.lineTo(cx + 12, cy + 2); g.lineTo(cx + 1, cy + 2); g.fill(); }
+      else if (ic === 'cup') { g.fillRect(cx - 10, cy - 6, 16, 18); g.lineWidth = 3; g.beginPath(); g.arc(cx + 8, cy + 2, 5, -1.5, 1.5); g.stroke(); }
+      else { g.beginPath(); g.arc(cx, cy + 4, 8, 0, 7); g.fill(); for (const [u, v] of [[-9, -7], [-3, -12], [4, -12], [10, -7]]) { g.beginPath(); g.arc(cx + u, cy + v, 3.5, 0, 7); g.fill(); } }
+      g.fillStyle = fg; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      g.font = `bold ${a.length > 10 ? 13 : 16}px sans-serif`; g.fillText(a, X + 7, Y + 28);
+      g.font = '10px sans-serif'; g.globalAlpha = .9; g.fillText(b, X + 7, Y + 44); g.globalAlpha = 1;
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(X, Y, 128, 2);
+    });
+  });
+}
+function g3cMats() {
+  if (G3C.mats) return G3C.mats;
+  const an = Math.min(8, G3.R.capabilities.getMaxAnisotropy ? G3.R.capabilities.getMaxAnisotropy() : 1);
+  const tex = (c, rep = true) => { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = an; return t; };
+  const M = {}, night = [];
+  for (const st of FIL_ST) {
+    const [c, e] = g3cFacade(st), gl = st === 'glass' || st === 'glassG';
+    M[st] = gl ? new THREE.MeshPhongMaterial({ map: tex(c), emissiveMap: tex(e), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, shininess: 90, specular: 0x6a7f90 })
+      : new THREE.MeshLambertMaterial({ map: tex(c), emissiveMap: tex(e), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true });
+    night.push([M[st], .8]);
+  }
+  const [sc, se] = g3cShopTex(); const sT = tex(sc), sE = tex(se); sT.wrapT = sE.wrapT = THREE.ClampToEdgeWrapping;
+  M.shop = new THREE.MeshLambertMaterial({ map: sT, emissiveMap: sE, emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true }); night.push([M.shop, 1]);
+  M.plain = new THREE.MeshLambertMaterial({ vertexColors: true });
+  M.metal = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x8899aa });
+  M.roof = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex(g3cSimpleTex(128, 128, (g) => { g.fillStyle = '#9a968e'; g.fillRect(0, 0, 128, 128); const R = rngOf(91); for (let i = 0; i < 1400; i++) { const v = 120 + R() * 70 | 0; g.fillStyle = `rgb(${v},${v - 4},${v - 10})`; g.fillRect(R() * 128, R() * 128, 1 + R() * 2, 1 + R() * 2); } g.fillStyle = 'rgba(0,0,0,.12)'; for (let i = 0; i < 4; i++) g.fillRect(0, i * 32, 128, 1); })) });
+  M.tile = new THREE.MeshLambertMaterial({ vertexColors: true, map: tex(g3cSimpleTex(64, 64, (g) => { g.fillStyle = '#b8583a'; g.fillRect(0, 0, 64, 64); for (let r = 0; r < 8; r++) for (let k = 0; k < 9; k++) { const x = k * 8 + (r & 1 ? 4 : 0) - 4, y = r * 8; const gr = g.createLinearGradient(x, 0, x + 8, 0); gr.addColorStop(0, '#8e3e28'); gr.addColorStop(.5, '#d0704a'); gr.addColorStop(1, '#8e3e28'); g.fillStyle = gr; g.fillRect(x, y, 8, 7); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x, y + 7, 8, 1); } })) });
+  M.awn = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, map: tex(g3cSimpleTex(32, 8, (g) => { for (let i = 0; i < 4; i++) { g.fillStyle = i & 1 ? '#ffffff' : '#bdbdbd'; g.fillRect(i * 8, 0, 8, 8); } })) });
+  const sg = tex(g3cSignTex(), false);
+  M.sign = new THREE.MeshLambertMaterial({ map: sg, emissiveMap: sg, emissive: 0xffffff, emissiveIntensity: .15 }); night.push([M.sign, .85, .15]);
+  M.ad = new THREE.MeshBasicMaterial({ map: tex(g3cAdTex(), false), toneMapped: false });
+  M.solar = new THREE.MeshPhongMaterial({ shininess: 110, specular: 0x8fb0d0, map: tex(g3cSimpleTex(32, 32, (g) => { g.fillStyle = '#1a2c52'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#5a7ab0'; for (let i = 0; i < 4; i++) { g.fillRect(i * 8, 0, 1, 32); g.fillRect(0, i * 8, 32, 1); } })) });
+  M.water = new THREE.MeshPhongMaterial({ color: 0x3aa8e0, shininess: 120, specular: 0xffffff });
+  M.red = new THREE.MeshBasicMaterial({ color: 0xff2a1a });
+  M.amber = new THREE.MeshBasicMaterial({ color: 0xffb020 });
+  M.green = new THREE.MeshBasicMaterial({ color: 0x30e060 });
+  M.lampH = new THREE.MeshLambertMaterial({ color: 0xf4f0e0, emissive: 0xffd890, emissiveIntensity: 0 }); night.push([M.lampH, 1.2]);
+  M.glow = new THREE.MeshBasicMaterial({ map: tex(g3cSimpleTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,150,1)'); gr.addColorStop(.45, 'rgba(255,190,110,.45)'); gr.addColorStop(1, 'rgba(255,170,90,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); }), false), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false });
+  G3C.glow = M.glow;
+  for (const k in M) M[k].userData.city = 1;
+  G3C.night = night;
+  return (G3C.mats = M);
+}
+// ── costruttore di geometrie unite (un pezzo per materiale) ──
+function gbA(G, mk) { let a = G.get(mk); if (!a) G.set(mk, a = { P: [], N: [], U: [], C: [], I: [] }); return a; }
+function gbQ(G, mk, A, B, Cq, D, n, uv, col) {
+  const a = gbA(G, mk), b = a.P.length / 3, q = [A, B, Cq, D], nz = n[2] || 0, nl = Math.hypot(n[0], n[1], nz) || 1;
+  n = [n[0] / nl, n[1] / nl, nz / nl];
+  for (let i = 0; i < 4; i++) { const p = q[i]; a.P.push(p[0], -p[1], p[2]); a.N.push(n[0], -n[1], n[2]); a.U.push(uv[i][0], uv[i][1]); a.C.push(col[0], col[1], col[2]); }
+  // il verso dei triangoli: devono guardare dalla parte della normale
+  const ux = B[0] - A[0], uy = A[1] - B[1], uz = B[2] - A[2], vx = Cq[0] - A[0], vy = A[1] - Cq[1], vz = Cq[2] - A[2];
+  const cx = uy * vz - uz * vy, cy = uz * vx - ux * vz, cz = ux * vy - uy * vx;
+  if (cx * n[0] - cy * n[1] + cz * n[2] >= 0) a.I.push(b, b + 1, b + 2, b, b + 2, b + 3); else a.I.push(b, b + 2, b + 1, b, b + 3, b + 2);
+}
+const GB_WALLS = (x0, y0, x1, y1) => [[[x0, y1], [x1, y1], [0, 1], 'S'], [[x1, y0], [x0, y0], [0, -1], 'N'], [[x1, y1], [x1, y0], [1, 0], 'E'], [[x0, y0], [x0, y1], [-1, 0], 'W']];
+function gbBox(G, mk, x0, y0, z0, x1, y1, z1, col, o = {}) {
+  const t = o.s || 32;
+  if (!o.noTop) gbQ(G, mk, [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [0, 0, 1], [[x0 / t, -y0 / t], [x1 / t, -y0 / t], [x1 / t, -y1 / t], [x0 / t, -y1 / t]], o.ct || col);
+  if (o.bot) gbQ(G, mk, [x0, y1, z0], [x1, y1, z0], [x1, y0, z0], [x0, y0, z0], [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]], col);
+  for (const [p, q, n, sd] of GB_WALLS(x0, y0, x1, y1)) {
+    if (o.skip && o.skip.includes(sd)) continue;
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]), c = o.sc ? [col[0] * .88, col[1] * .88, col[2] * .88] : col;
+    gbQ(G, mk, [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1], n, [[0, z0 / t], [L / t, z0 / t], [L / t, z1 / t], [0, z1 / t]], c);
+  }
+}
+// 4 pareti con le finestre: u in finestre, v in piani (8 per disegno)
+function gbFac(G, mk, x0, y0, x1, y1, z0, z1, zb, col, u0, v0, skip) {
+  const SU = 8 * FIL_BW, SV = 8 * FIL_FH;
+  for (const [p, q, n, sd] of GB_WALLS(x0, y0, x1, y1)) {
+    const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+    if (!skip || !skip.includes(sd)) gbQ(G, mk, [p[0], p[1], z0], [q[0], q[1], z0], [q[0], q[1], z1], [p[0], p[1], z1], n, [[u0 / SU, (z0 - zb) / SV + v0], [(u0 + L) / SU, (z0 - zb) / SV + v0], [(u0 + L) / SU, (z1 - zb) / SV + v0], [u0 / SU, (z1 - zb) / SV + v0]], col);
+    u0 += L + FIL_BW * 3;
+  }
+}
+// pezzi già fatti (cilindro, cono, sfera a facce, piramide), messi e scalati
+function g3cTpl() {
+  if (G3C.tpl) return G3C.tpl;
+  const up = g => { g.rotateX(Math.PI / 2); g.translate(0, 0, .5); return g; };
+  return (G3C.tpl = { cyl: up(new THREE.CylinderGeometry(1, 1, 1, 8)), cyl16: up(new THREE.CylinderGeometry(1, 1, 1, 16)), cone: up(new THREE.ConeGeometry(1, 1, 8)), ico: new THREE.IcosahedronGeometry(1, 0), ico1: new THREE.IcosahedronGeometry(1, 1), dome: (() => { const g = new THREE.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); return g; })() });
+}
+function gbGeo(G, mk, geo, x, y, z, sx, sy, sz, col) {
+  const a = gbA(G, mk), b = a.P.length / 3, P = geo.attributes.position.array, N = geo.attributes.normal.array, U = geo.attributes.uv ? geo.attributes.uv.array : null, n = P.length / 3;
+  for (let i = 0; i < n; i++) {
+    a.P.push(x + P[i * 3] * sx, -y + P[i * 3 + 1] * sy, z + P[i * 3 + 2] * sz);
+    let nx = N[i * 3] / sx, ny = N[i * 3 + 1] / sy, nz = N[i * 3 + 2] / sz; const l = Math.hypot(nx, ny, nz) || 1; a.N.push(nx / l, ny / l, nz / l);
+    a.U.push(U ? U[i * 2] : 0, U ? U[i * 2 + 1] : 0); a.C.push(col[0], col[1], col[2]);
+  }
+  if (geo.index) for (const k of geo.index.array) a.I.push(b + k); else for (let i = 0; i < n; i++) a.I.push(b + i);
+}
+// tetto a padiglione (4 falde) o a capanna, con la gronda che sporge
+function gbHip(G, x0, y0, x1, y1, z, rh, o, col, gable, wallCol) {
+  const X0 = x0 - o, X1 = x1 + o, Y0 = y0 - o, Y1 = y1 + o, alongX = X1 - X0 >= Y1 - Y0, T = 16;
+  const tile = (A, B, Cq, D, n, uv) => gbQ(G, 'tile', A, B, Cq, D, n, uv, col);
+  if (alongX) {
+    const d = Y1 - Y0, cy = (Y0 + Y1) / 2, rx0 = gable ? X0 : X0 + d / 2, rx1 = gable ? X1 : X1 - d / 2, s = Math.hypot(d / 2, rh) / T, L = (X1 - X0) / T;
+    tile([X0, Y1, z], [X1, Y1, z], [rx1, cy, z + rh], [rx0, cy, z + rh], [0, rh, d / 2], [[0, 0], [L, 0], [(rx1 - X0) / T, s], [(rx0 - X0) / T, s]]);
+    tile([X1, Y0, z], [X0, Y0, z], [rx0, cy, z + rh], [rx1, cy, z + rh], [0, -rh, d / 2], [[0, 0], [L, 0], [(X1 - rx0) / T, s], [(X1 - rx1) / T, s]]);
+    if (gable) { for (const [x, sg] of [[x1, 1], [x0, -1]]) gbQ(G, 'plain', [x, sg > 0 ? y1 : y0, z], [x, sg > 0 ? y0 : y1, z], [x, cy, z + rh * (1 - o / (d / 2))], [x, cy, z + rh * (1 - o / (d / 2))], [sg, 0, 0], [[0, 0], [1, 0], [.5, 1], [.5, 1]], wallCol); }
+    else { tile([X1, Y1, z], [X1, Y0, z], [rx1, cy, z + rh], [rx1, cy, z + rh], [rh, 0, d / 2], [[0, 0], [d / T, 0], [d / 2 / T, s], [d / 2 / T, s]]); tile([X0, Y0, z], [X0, Y1, z], [rx0, cy, z + rh], [rx0, cy, z + rh], [-rh, 0, d / 2], [[0, 0], [d / T, 0], [d / 2 / T, s], [d / 2 / T, s]]); }
+  } else {
+    const d = X1 - X0, cx = (X0 + X1) / 2, ry0 = gable ? Y0 : Y0 + d / 2, ry1 = gable ? Y1 : Y1 - d / 2, s = Math.hypot(d / 2, rh) / T, L = (Y1 - Y0) / T;
+    tile([X1, Y1, z], [X1, Y0, z], [cx, ry0, z + rh], [cx, ry1, z + rh], [rh, 0, d / 2], [[0, 0], [L, 0], [(Y1 - ry0) / T, s], [(Y1 - ry1) / T, s]]);
+    tile([X0, Y0, z], [X0, Y1, z], [cx, ry1, z + rh], [cx, ry0, z + rh], [-rh, 0, d / 2], [[0, 0], [L, 0], [(ry1 - Y0) / T, s], [(ry0 - Y0) / T, s]]);
+    if (gable) { for (const [y, sg] of [[y1, 1], [y0, -1]]) gbQ(G, 'plain', [sg > 0 ? x0 : x1, y, z], [sg > 0 ? x1 : x0, y, z], [cx, y, z + rh * (1 - o / (d / 2))], [cx, y, z + rh * (1 - o / (d / 2))], [0, sg, 0], [[0, 0], [1, 0], [.5, 1], [.5, 1]], wallCol); }
+    else { tile([X0, Y1, z], [X1, Y1, z], [cx, ry1, z + rh], [cx, ry1, z + rh], [0, rh, d / 2], [[0, 0], [d / T, 0], [d / 2 / T, s], [d / 2 / T, s]]); tile([X1, Y0, z], [X0, Y0, z], [cx, ry0, z + rh], [cx, ry0, z + rh], [0, -rh, d / 2], [[0, 0], [d / T, 0], [d / 2 / T, s], [d / 2 / T, s]]); }
+  }
+  // sotto la gronda
+  const W = g3cRGB('#f4f0e8'); gbQ(G, 'plain', [X0, Y1, z], [X1, Y1, z], [X1, Y0, z], [X0, Y0, z], [0, 0, -1], [[0, 0], [1, 0], [1, 1], [0, 1]], W);
+}
+// piramide (tetto dei grattacieli in rame verde) dalla base x0..x1, y0..y1
+function gbPyr(G, mk, x0, y0, x1, y1, z, h, col) {
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, ap = [cx, cy, z + h], hx = (x1 - x0) / 2, hy = (y1 - y0) / 2;
+  gbQ(G, mk, [x0, y1, z], [x1, y1, z], ap, ap, [0, h, hy], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
+  gbQ(G, mk, [x1, y0, z], [x0, y0, z], ap, ap, [0, -h, hy], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
+  gbQ(G, mk, [x1, y1, z], [x1, y0, z], ap, ap, [h, 0, hx], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
+  gbQ(G, mk, [x0, y0, z], [x0, y1, z], ap, ap, [-h, 0, hx], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
+}
+function g3cTree(G, x, y, z, s, v) {
+  const T = g3cTpl(), leaf = [['#4f8a3a', '#3f7a32'], ['#5a9a40', '#467f34'], ['#3e7a44', '#2f6638'], ['#6aa048', '#55863a']][v];
+  gbGeo(G, 'plain:d', T.cyl, x, y, z, 1.3 * s, 1.3 * s, 9 * s, g3cRGB('#6a4a30'));
+  gbGeo(G, 'plain:d', T.ico, x, y, z + 14 * s, 7.5 * s, 7.5 * s, 7 * s, g3cRGB(leaf[0]));
+  gbGeo(G, 'plain:d', T.ico, x + 3 * s, y + 2 * s, z + 19 * s, 5 * s, 5 * s, 5 * s, g3cRGB(leaf[1]));
+  gbGeo(G, 'plain:d', T.ico, x - 3.5 * s, y - 1 * s, z + 18 * s, 4.5 * s, 4.5 * s, 4.5 * s, g3cRGB(leaf[0]));
+}
+// ── un palazzo ──
+function g3cBld(G, b) {
+  const R = rngOf(b.s), T = g3cTpl(), tint = g3cRGB(b.tint), trim = g3cRGB(FIL_TRIM[b.st] || '#e0dcd4'), dark = g3cRGB('#3a3a3e');
+  const { x0, y0, x1, y1, zg } = b, st = b.st, ex = b.ex || { S: 1, N: 1, E: 1, W: 1 };
+  const u0 = ((R() * 8) | 0) * FIL_BW, v0 = ((R() * 8) | 0) / 8;
+  if (b.bridge) { // il ponte di vetro tra due torri
+    gbFac(G, b.st, x0, y0, x1, y1, b.zb, b.z1, b.zb, tint, u0, v0);
+    gbBox(G, 'plain', x0, y0, b.zb - 2, x1, y1, b.zb, trim, { bot: 1 }); gbBox(G, 'plain', x0, y0, b.z1, x1, y1, b.z1 + 2, trim);
+    return;
+  }
+  // fondamenta (scendono sotto il terreno)
+  const exz = o => [ex.W ? o : 0, ex.N ? o : 0, ex.E ? o : 0, ex.S ? o : 0], ez = exz(.6);
+  gbBox(G, 'plain', x0 - ez[0], y0 - ez[1], b.z0, x1 + ez[2], y1 + ez[3], zg + 1.2, g3cRGB(st === 'brick' ? '#8a8078' : '#a8a298'), { noTop: true });
+  let zt = zg; // dove comincia il corpo con le finestre
+  if (b.gf === 'shop' || b.gf === 'res' || b.gf === 'lobby') {
+    const o = 2.2, gx0 = x0 + (ex.W ? o : 0), gx1 = x1 - (ex.E ? o : 0), gy0 = y0 + (ex.N ? o : 0), gy1 = y1 - (ex.S ? o : 0), top = zg + FIL_GF;
+    const row = b.gf === 'shop' ? .5 : 0, SU = 8 * FIL_BW;
+    let uu = u0;
+    for (const [p, q, n, sd] of GB_WALLS(gx0, gy0, gx1, gy1)) {
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+      if (ex[sd]) gbQ(G, 'shop', [p[0], p[1], zg], [q[0], q[1], zg], [q[0], q[1], top], [p[0], p[1], top], n, [[uu / SU, row], [(uu + L) / SU, row], [(uu + L) / SU, row + .5], [uu / SU, row + .5]], b.gf === 'shop' ? [1, 1, 1] : tint);
+      uu += L + FIL_BW * 2;
+      // insegne e tende sopra le vetrine (sui lati verso la strada)
+      if (b.gf === 'shop' && ex[sd] && L >= 32) {
+        const dir = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], nn = n;
+        for (let s = 4; s + 24 <= L - 4; s += 32 + ((R() * 2) | 0) * 16) {
+          const w = Math.min(L - 4 - s, 24 + ((R() * 2) | 0) * 16), a = [p[0] + dir[0] * s, p[1] + dir[1] * s], c = [p[0] + dir[0] * (s + w), p[1] + dir[1] * (s + w)];
+          const out = (pt, d) => [pt[0] + nn[0] * d, pt[1] + nn[1] * d];
+          // insegna
+          const k = (R() * 23) | 0, su = (k % 4) / 4, sv = 1 - (Math.floor(k / 4) + 1) / 8, zs = top - 6.5;
+          const A1 = out(a, 1.4), C1 = out(c, 1.4);
+          gbQ(G, 'sign:d', [A1[0], A1[1], zs], [C1[0], C1[1], zs], [C1[0], C1[1], zs + 5], [A1[0], A1[1], zs + 5], [nn[0], nn[1], 0], [[su + .004, sv + .004], [su + .246, sv + .004], [su + .246, sv + .121], [su + .004, sv + .121]], [1, 1, 1]);
+          gbBox(G, 'plain:d', Math.min(a[0], C1[0]) - (nn[1] ? 0 : 0), Math.min(a[1], C1[1]), zs - .5, Math.max(a[0], C1[0]), Math.max(a[1], C1[1]), zs + 5.5, g3cRGB('#2a2a2e'), { skip: [sd] });
+          // tenda a righe
+          if (R() < .65) {
+            const ac = g3cRGB(['#c8302a', '#2a7a3a', '#2a4a8a', '#d87a1a', '#7a1a3a', '#1a5a6a'][(R() * 6) | 0]), za = zs - 1.5, A2 = out(a, 5), C2 = out(c, 5);
+            gbQ(G, 'awn:d', [a[0], a[1], za], [c[0], c[1], za], [C2[0], C2[1], za - 5], [A2[0], A2[1], za - 5], [nn[0] * .6, nn[1] * .6, .8], [[0, 0], [w / 8, 0], [w / 8, 1], [0, 1]], ac);
+            gbQ(G, 'awn:d', [A2[0], A2[1], za - 5], [C2[0], C2[1], za - 5], [C2[0], C2[1], za - 7.5], [A2[0], A2[1], za - 7.5], [nn[0], nn[1], 0], [[0, 0], [w / 8, 0], [w / 8, 1], [0, 1]], ac);
+          }
+        }
+      }
+      // pensilina sopra l'ingresso dei palazzi
+      if ((b.gf === 'res' || b.gf === 'lobby') && ex[sd] && (sd === 'S' || sd === 'N') && L >= 32) {
+        const m = L / 2, dir = [(q[0] - p[0]) / L, (q[1] - p[1]) / L], a = [p[0] + dir[0] * (m - 12), p[1] + dir[1] * (m - 12)], c = [p[0] + dir[0] * (m + 12), p[1] + dir[1] * (m + 12)];
+        const xa = Math.min(a[0], c[0], a[0] + n[0] * 5), xb = Math.max(a[0], c[0], c[0] + n[0] * 5), ya = Math.min(a[1], c[1], a[1] + n[1] * 5), yb = Math.max(a[1], c[1], c[1] + n[1] * 5);
+        gbBox(G, b.tower ? 'metal:d' : 'plain:d', xa, ya, zg + 19, xb, yb, zg + 20.4, b.tower ? g3cRGB('#9aa4ae') : trim, { bot: 1 });
+      }
+    }
+    const eb = exz(1); gbBox(G, 'plain', x0 - eb[0], y0 - eb[1], top, x1 + eb[2], y1 + eb[3], top + 2.5, trim, { bot: 1 }); // fascia sopra i negozi
+    zt = top + 2.5;
+    if (b.pod) { // il podio: solo il piano terra e un piano, con la terrazza
+      gbFac(G, st, x0, y0, x1, y1, zt, b.h, zt - FIL_FH * 0, tint, u0, v0);
+      gbBox(G, 'roof', x0, y0, b.h - .1, x1, y1, b.h, [1, 1, 1], { s: 64 });
+      for (const [a0, b0, a1, b1] of [[x0, y0, x1, y0 + 1.6], [x0, y1 - 1.6, x1, y1], [x0, y0, x0 + 1.6, y1], [x1 - 1.6, y0, x1, y1]]) gbBox(G, 'plain', a0, b0, b.h, a1, b1, b.h + 3.5, trim);
+      if (b.green) { gbBox(G, 'plain', x0 + 6, y0 + 6, b.h, x0 + 40, y1 - 6, b.h + 1.2, g3cRGB('#5e8e3c')); gbBox(G, 'plain', x1 - 40, y0 + 6, b.h, x1 - 6, y1 - 6, b.h + 1.2, g3cRGB('#5e8e3c')); for (let i = 0; i < 4; i++) gbGeo(G, 'plain:d', T.ico, x0 + 12 + R() * 20, y0 + 12 + R() * (y1 - y0 - 24), b.h + 3, 3.5, 3.5, 3, g3cRGB('#4a8a3a')); }
+      return;
+    }
+  }
+  // il corpo: a gradoni per i grattacieli
+  const tiers = [[0, 0]].concat(b.tiers || []), zl = f => zt + Math.round((b.h - zt) * f / FIL_FH) * FIL_FH;
+  let tx0 = x0, ty0 = y0, tx1 = x1, ty1 = y1;
+  const lv = []; // [rientro, z inizio, z fine]
+  for (let i = 0; i < tiers.length; i++) {
+    const za = i === 0 ? zt : zl(tiers[i][1]), zb = i + 1 < tiers.length ? zl(tiers[i + 1][1]) : b.h;
+    if (zb - za >= 6) lv.push([tiers[i][0], za, zb]);
+  }
+  // quanto sporgono fascia, cornicione e zoccolo: solo sui lati liberi (dove c'è un altro palazzo attaccato no, se no si sovrappongono)
+  const exb = (o, i = 0) => i ? [o, o, o, o] : [ex.W ? o : 0, ex.N ? o : 0, ex.E ? o : 0, ex.S ? o : 0];
+  for (let i = 0; i < lv.length; i++) {
+    const [ins, za, zb] = lv[i];
+    tx0 = x0 + ins; ty0 = y0 + ins; tx1 = x1 - ins; ty1 = y1 - ins;
+    gbFac(G, st, tx0, ty0, tx1, ty1, za, zb, zt, tint, u0 + ins, v0, null);
+    // lesene (colonne piatte) sulle facciate
+    if (b.piers) {
+      const step = b.piers === 1 ? FIL_BW : FIL_BW * 2, pc = [tint[0] * 1.02, tint[1] * 1.0, tint[2] * .97].map(v => Math.min(1, v));
+      for (const [p, q, n, sd] of GB_WALLS(tx0, ty0, tx1, ty1)) {
+        if (i === 0 && !ex[sd]) continue;
+        const L = Math.hypot(q[0] - p[0], q[1] - p[1]), dir = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+        for (let s = step; s < L - 2; s += step) {
+          const c = [p[0] + dir[0] * s, p[1] + dir[1] * s], w = b.piers === 1 ? 1.6 : 2.4;
+          const xa = Math.min(c[0] - dir[0] * w, c[0] + dir[0] * w, c[0] + n[0] * 1.3), xb = Math.max(c[0] - dir[0] * w, c[0] + dir[0] * w, c[0] + n[0] * 1.3);
+          const ya = Math.min(c[1] - dir[1] * w, c[1] + dir[1] * w, c[1] + n[1] * 1.3), yb = Math.max(c[1] - dir[1] * w, c[1] + dir[1] * w, c[1] + n[1] * 1.3);
+          gbBox(G, 'plain:d', xa, ya, za, xb, yb, zb - 3, b.piers === 1 ? g3cRGB('#ece4d2') : pc, { skip: [sd === 'S' ? 'N' : sd === 'N' ? 'S' : sd === 'E' ? 'W' : 'E'] });
+        }
+      }
+    }
+    // davanzali continui sotto le finestre (mattoni e pietra): sporgono un poco
+    if ((st === 'brick' || st === 'stone') && !b.tower) {
+      for (let z = za + 3.2; z < zb - 6; z += FIL_FH) { const e = exb(.9, i); gbBox(G, 'plain:d', tx0 - e[0], ty0 - e[1], z - .9, tx1 + e[2], ty1 + e[3], z + .2, trim, { bot: 1 }); }
+    }
+    // fasce marcapiano (uffici) o balconi
+    if (b.bands || b.balc) {
+      for (let z = za + FIL_FH - (b.gf === 'none' ? 0 : 0); z < zb - 4; z += FIL_FH) {
+        if (b.balc) {
+          for (const sd of ['S', 'N']) {
+            if (i === 0 && !ex[sd]) continue;
+            const yy = sd === 'S' ? ty1 : ty0, s = sd === 'S' ? 1 : -1, wc = g3cRGB('#f6f4ee');
+            gbBox(G, 'plain', tx0 + 3, Math.min(yy, yy + s * 5.5), z - .8, tx1 - 3, Math.max(yy, yy + s * 5.5), z + .6, wc, { bot: 1 });
+            gbBox(G, 'plain:d', tx0 + 3, Math.min(yy + s * 4.9, yy + s * 5.5), z + .6, tx1 - 3, Math.max(yy + s * 4.9, yy + s * 5.5), z + 4.6, g3cRGB(R() < .5 ? '#dfe8ec' : '#ffffff'));
+          }
+        } else { const e = exb(1.1, i); gbBox(G, 'plain', tx0 - e[0], ty0 - e[1], z - .5, tx1 + e[2], ty1 + e[3], z + 1, trim, { bot: 1 }); }
+      }
+    }
+    // cornicione in cima a ogni gradone
+    const co = st === 'glass' || st === 'glassG' ? 1 : st === 'office' || st === 'resid' ? 1.3 : 2.6, ch = st === 'glass' || st === 'glassG' ? 2 : 3;
+    const ec = exb(co, i); gbBox(G, st === 'glass' || st === 'glassG' ? 'metal' : 'plain', tx0 - ec[0], ty0 - ec[1], zb - ch, tx1 + ec[2], ty1 + ec[3], zb + .4, trim, { bot: 1 });
+    // terrazza del gradone (o il tetto)
+    gbBox(G, 'roof', tx0, ty0, zb, tx1, ty1, zb + .5, [1, 1, 1], { s: 64, sc: 1 });
+    if (b.roof === 'flat' && (i < lv.length - 1 || !b.crown || b.crown === 'mech' || b.crown === 'heli' || b.crown === 'ant')) for (const [a0, b0, a1, b1] of [[tx0, ty0, tx1, ty0 + 1.5], [tx0, ty1 - 1.5, tx1, ty1], [tx0, ty0, tx0 + 1.5, ty1], [tx1 - 1.5, ty0, tx1, ty1]]) gbBox(G, 'plain', a0, b0, zb, a1, b1, zb + 3.6, trim);
+  }
+  const zr = b.h + .5, cx = (tx0 + tx1) / 2, cy = (ty0 + ty1) / 2, w = tx1 - tx0, d = ty1 - ty0;
+  // scala antincendio (palazzi di mattoni)
+  if (b.fe && b.gf !== 'none' && ex[b.fe]) {
+    const xx = b.fe === 'E' ? x1 : x0, s = b.fe === 'E' ? 1 : -1, iron = g3cRGB('#4a4a50'), ya = y0 + 8, yb = Math.min(y1 - 8, y0 + 8 + 36);
+    for (let f = 0, z = zg + FIL_GF + 2.5 + FIL_FH * .2; z < b.h - 8; z += FIL_FH, f++) {
+      gbBox(G, 'plain:d', Math.min(xx, xx + s * 6), ya, z, Math.max(xx, xx + s * 6), yb, z + .7, iron, { bot: 1 });
+      gbBox(G, 'plain:d', Math.min(xx + s * 5.4, xx + s * 6), ya, z + .7, Math.max(xx + s * 5.4, xx + s * 6), yb, z + 4.5, iron);
+      const yA = f & 1 ? ya + 4 : yb - 4, yB = f & 1 ? yb - 16 : ya + 16, X = xx + s * 3;
+      gbQ(G, 'plain:d', [X - 1, yA, z + .7], [X + 1, yA, z + .7], [X + 1, yB, z + FIL_FH], [X - 1, yB, z + FIL_FH], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], iron);
+    }
+  }
+  if (b.roof === 'hip' || b.roof === 'gable') {
+    const rh = Math.min(w, d) * (b.roof === 'hip' ? .34 : .42);
+    gbHip(G, x0, y0, x1, y1, b.h, rh, 3.5, [1, 1, 1], b.roof === 'gable', tint);
+    // comignolo
+    gbBox(G, 'plain:d', x0 + w * .68, y0 + d * .3, b.h + rh * .3, x0 + w * .68 + 5, y0 + d * .3 + 5, b.h + rh + 4, g3cRGB('#c8b8a8'));
+    gbBox(G, 'plain:d', x0 + w * .68 - .6, y0 + d * .3 - .6, b.h + rh + 4, x0 + w * .68 + 5.6, y0 + d * .3 + 5.6, b.h + rh + 5.2, g3cRGB('#8a7a6a'));
+    // porta rientrata con la pensilina e i davanzali sotto le finestre
+    const dc = g3cRGB('#6a4a32'), dx = Math.round((x0 + x1) / 2 / FIL_BW) * FIL_BW;
+    gbBox(G, 'plain', dx - 6, y1 - .5, zg, dx + 6, y1 + .4, zg + 15, g3cRGB('#e8e2d6'), { skip: ['N'] });
+    gbQ(G, 'plain', [dx - 4.5, y1 + .45, zg], [dx + 4.5, y1 + .45, zg], [dx + 4.5, y1 + .45, zg + 13], [dx - 4.5, y1 + .45, zg + 13], [0, 1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], dc);
+    gbBox(G, 'tile:d', dx - 9, y1, zg + 16, dx + 9, y1 + 7, zg + 17.2, [1, 1, 1], { bot: 1 });
+    for (let f = 0; f < b.nf; f++) for (const [p, q, n, sd] of GB_WALLS(x0, y0, x1, y1)) {
+      const L = Math.hypot(q[0] - p[0], q[1] - p[1]), dir = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+      for (let s = FIL_BW / 2; s < L; s += FIL_BW) {
+        if (sd === 'S' && f === 0 && Math.abs(p[0] + dir[0] * s - dx) < 10) continue;
+        const c = [p[0] + dir[0] * s, p[1] + dir[1] * s], z = zg + f * FIL_FH + 3.2;
+        const xa = Math.min(c[0] - dir[0] * 4.6, c[0] + dir[0] * 4.6, c[0] + n[0] * 1.5), xb = Math.max(c[0] - dir[0] * 4.6, c[0] + dir[0] * 4.6, c[0] + n[0] * 1.5);
+        const ya = Math.min(c[1] - dir[1] * 4.6, c[1] + dir[1] * 4.6, c[1] + n[1] * 1.5), yb = Math.max(c[1] - dir[1] * 4.6, c[1] + dir[1] * 4.6, c[1] + n[1] * 1.5);
+        gbBox(G, 'plain:d', xa, ya, z - 1, xb, yb, z, g3cRGB('#ffffff'), { bot: 1 });
+      }
+    }
+    return;
+  }
+  // le punte dei grattacieli
+  const metal = g3cRGB('#c4ccd4'), copper = g3cRGB('#5f9e88');
+  if (b.crown === 'pyr') {
+    gbPyr(G, 'plain', tx0 - 1.5, ty0 - 1.5, tx1 + 1.5, ty1 + 1.5, zr, Math.min(w, d) * .75, copper);
+    for (const [px, py] of [[tx0 + 3, ty0 + 3], [tx1 - 3, ty0 + 3], [tx0 + 3, ty1 - 3], [tx1 - 3, ty1 - 3]]) { gbBox(G, 'plain:d', px - 2, py - 2, zr, px + 2, py + 2, zr + 8, trim); gbGeo(G, 'plain:d', T.cone, px, py, zr + 8, 2.6, 2.6, 9, copper); }
+    gbGeo(G, 'metal', T.cyl, cx, cy, zr + Math.min(w, d) * .7, .8, .8, 20, metal);
+  } else if (b.crown === 'dome') {
+    gbGeo(G, 'plain', T.cyl16, cx, cy, zr, w * .36, d * .36, 10, trim);
+    for (let k = 0; k < 12; k++) { const an = k * Math.PI / 6; gbBox(G, 'plain:d', cx + Math.cos(an) * w * .38 - 1, cy + Math.sin(an) * d * .38 - 1, zr, cx + Math.cos(an) * w * .38 + 1, cy + Math.sin(an) * d * .38 + 1, zr + 10, g3cRGB('#ffffff')); }
+    gbGeo(G, 'plain', T.dome, cx, cy, zr + 10, w * .37, d * .37, Math.min(w, d) * .36, copper);
+    gbGeo(G, 'plain:d', T.cyl, cx, cy, zr + 10 + Math.min(w, d) * .35, 3.5, 3.5, 8, trim); gbGeo(G, 'plain:d', T.cone, cx, cy, zr + 18 + Math.min(w, d) * .35, 4, 4, 8, copper);
+  } else if (b.crown === 'spire') {
+    let a0 = tx0, a1 = tx1, c0 = ty0, c1 = ty1, z = zr;
+    for (let k = 0; k < 3; k++) { a0 += 6; a1 -= 6; c0 += 6; c1 -= 6; if (a1 - a0 < 8 || c1 - c0 < 8) break; gbFac(G, st, a0, c0, a1, c1, z, z + 12, zg, tint, u0, v0); gbBox(G, 'plain', a0 - 1.5, c0 - 1.5, z + 10, a1 + 1.5, c1 + 1.5, z + 12.5, trim); z += 12.5; }
+    gbGeo(G, 'metal', T.cone, cx, cy, z, Math.max(4, (a1 - a0) * .45), Math.max(4, (c1 - c0) * .45), 44, metal);
+    gbGeo(G, 'metal', T.cyl, cx, cy, z + 40, .6, .6, 24, metal); gbGeo(G, 'red', T.ico, cx, cy, z + 64, 1.2, 1.2, 1.2, [1, 1, 1]);
+  } else if (b.crown === 'slant') { // tetto di vetro inclinato
+    const hh = d * .55, c = tint;
+    gbQ(G, st, [tx1, ty1, zr], [tx0, ty1, zr], [tx0, ty0, zr + hh], [tx1, ty0, zr + hh], [0, hh, d], [[0, 0], [w / 128, 0], [w / 128, .5], [0, .5]], c);
+    gbQ(G, st, [tx1, ty0, zr], [tx0, ty0, zr], [tx0, ty0, zr + hh], [tx1, ty0, zr + hh], [0, -1, 0], [[0, 0], [w / 128, 0], [w / 128, hh / 144], [0, hh / 144]], c);
+    gbQ(G, st, [tx1, ty1, zr], [tx1, ty0, zr], [tx1, ty0, zr + hh], [tx1, ty0, zr + hh], [1, 0, 0], [[0, 0], [d / 128, 0], [d / 128, hh / 144], [d / 128, hh / 144]], c);
+    gbQ(G, st, [tx0, ty0, zr], [tx0, ty1, zr], [tx0, ty0, zr + hh], [tx0, ty0, zr + hh], [-1, 0, 0], [[0, 0], [d / 128, 0], [0, hh / 144], [0, hh / 144]], c);
+    gbGeo(G, 'metal', T.cyl, tx0 + 6, ty0 + 4, zr + hh, .7, .7, 26, metal); gbGeo(G, 'red', T.ico, tx0 + 6, ty0 + 4, zr + hh + 27, 1.1, 1.1, 1.1, [1, 1, 1]);
+  } else if (b.crown === 'heli') { // eliporto
+    gbBox(G, 'plain', cx - w * .32 - 4, cy - 6, zr, cx - w * .32 + 8, cy + 6, zr + 10, g3cRGB('#b8bcc0'));
+    gbGeo(G, 'plain', T.cyl16, cx + 4, cy, zr + 6, Math.min(w, d) * .34, Math.min(w, d) * .34, 1.6, g3cRGB('#4a4a4e'));
+    for (let k = 0; k < 4; k++) gbBox(G, 'metal:d', cx + 4 - 1, cy - 1, zr, cx + 4 + 1, cy + 1, zr + 6, metal);
+    const r = Math.min(w, d) * .2, su = 3 / 4, sv = 1 - 6 / 8, zz = zr + 7.7;
+    gbQ(G, 'sign', [cx + 4 - r, cy + r * .5, zz], [cx + 4 + r, cy + r * .5, zz], [cx + 4 + r, cy - r * .5, zz], [cx + 4 - r, cy - r * .5, zz], [0, 0, 1], [[su + .004, sv + .004], [su + .246, sv + .004], [su + .246, sv + .121], [su + .004, sv + .121]], [1, 1, 1]);
+  } else if (b.crown === 'ant' || b.crown === 'mech') {
+    gbFac(G, 'office', cx - w * .25, cy - d * .25, cx + w * .25, cy + d * .25, zr, zr + 14, zr, g3cRGB('#d8d8d4'), 0, 0);
+    gbBox(G, 'plain', cx - w * .25 - 1, cy - d * .25 - 1, zr + 14, cx + w * .25 + 1, cy + d * .25 + 1, zr + 15.5, trim);
+    for (let k = 0; k < 3; k++) gbBox(G, 'plain:d', tx0 + 4 + k * 9, ty1 - 10, zr, tx0 + 11 + k * 9, ty1 - 4, zr + 4, g3cRGB('#c8ccd0'));
+    if (b.crown === 'ant') { gbGeo(G, 'metal', T.cyl, cx, cy, zr + 15.5, 1.1, 1.1, 46, metal); gbGeo(G, 'metal:d', T.cyl, cx + 6, cy + 3, zr + 15.5, .6, .6, 22, metal); gbGeo(G, 'red', T.ico, cx, cy, zr + 62, 1.3, 1.3, 1.3, [1, 1, 1]); }
+  } else if (b.roof === 'flat') { // tetto piatto: cisterne, condizionatori, pannelli, giardino
+    if (b.bulk && w >= 24) { const bx = x0 + 6 + R() * (w - 22), by = y0 + 6 + R() * (d - 20); gbBox(G, 'plain', bx, by, zr, bx + 12, by + 10, zr + 10, tint); gbBox(G, 'plain', bx - 1, by - 1, zr + 10, bx + 13, by + 11, zr + 11.2, trim); }
+    for (let k = 0; k < (b.tank || 0); k++) {
+      const tx = x0 + 10 + R() * Math.max(1, w - 20), ty = y0 + 10 + R() * Math.max(1, d - 20), wood = g3cRGB(R() < .5 ? '#8a6448' : '#6e5a4a');
+      for (const [a, c] of [[-4, -4], [4, -4], [-4, 4], [4, 4]]) gbBox(G, 'plain:d', tx + a - .6, ty + c - .6, zr, tx + a + .6, ty + c + .6, zr + 6, g3cRGB('#2e2e30'));
+      gbGeo(G, 'plain', T.cyl, tx, ty, zr + 6, 6, 6, 10, wood); gbGeo(G, 'plain', T.cone, tx, ty, zr + 16, 6.6, 6.6, 4.5, g3cRGB('#4a3e36'));
+      for (let r = 0; r < 3; r++) gbGeo(G, 'plain:d', T.cyl, tx, ty, zr + 7.5 + r * 3, 6.15, 6.15, .5, g3cRGB('#2a2a2c'));
+    }
+    for (let k = 0; k < (b.ac || 0); k++) { const ax = x0 + 5 + R() * Math.max(1, w - 14), ay = y0 + 5 + R() * Math.max(1, d - 12); gbBox(G, 'plain:d', ax, ay, zr, ax + 6, ay + 5, zr + 3.6, g3cRGB('#d0d4d8')); gbGeo(G, 'plain:d', T.cyl, ax + 3, ay + 2.5, zr + 3.6, 1.8, 1.8, .3, g3cRGB('#404448')); }
+    if (b.solar && w >= 30) { for (let yy = y0 + 6; yy < y1 - 10; yy += 9) { const xa = x0 + 6, xb = x1 - 6; gbQ(G, 'solar:d', [xa, yy + 6, zr + 1], [xb, yy + 6, zr + 1], [xb, yy, zr + 4], [xa, yy, zr + 4], [0, .45, 1], [[0, 0], [(xb - xa) / 10, 0], [(xb - xa) / 10, 1], [0, 1]], [1, 1, 1]); gbQ(G, 'plain:d', [xb, yy, zr + 4], [xa, yy, zr + 4], [xa, yy, zr], [xb, yy, zr], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], g3cRGB('#6a7078')); } }
+    else if (b.green && w >= 24) { gbBox(G, 'plain', x0 + 4, y0 + 4, zr, x1 - 4, y1 - 4, zr + 1, g3cRGB('#5e8e3c')); for (let k = 0; k < 4; k++) gbGeo(G, 'plain:d', T.ico, x0 + 8 + R() * (w - 16), y0 + 8 + R() * (d - 16), zr + 3, 3.2, 3.2, 3, g3cRGB('#4a8a3a')); }
+  }
+}
+// arredo stradale in 3D
+function g3cStreet(G, k, x, y, d) {
+  const T = g3cTpl(), z = zAt(x, y), dv = { S: [0, 1], N: [0, -1], E: [1, 0], W: [-1, 0] }[d] || [0, 1], pole = g3cRGB('#3a4246');
+  if (k === 'lamp') {
+    gbGeo(G, 'plain:d', T.cyl, x, y, z, 1.1, 1.1, 2, pole); gbGeo(G, 'metal:d', T.cyl, x, y, z, .5, .5, 24, pole);
+    const ex = x + dv[0] * 7, ey = y + dv[1] * 7;
+    gbBox(G, 'metal:d', Math.min(x, ex) - .4, Math.min(y, ey) - .4, z + 23, Math.max(x, ex) + .4, Math.max(y, ey) + .4, z + 24, pole, { bot: 1 });
+    gbBox(G, 'lampH:d', ex - 2, ey - 2, z + 22, ex + 2, ey + 2, z + 23.4, [1, 1, 1], { bot: 1 });
+    gbQ(G, 'glow:d', [ex - 22, ey - 22, z + .35], [ex + 22, ey - 22, z + .35], [ex + 22, ey + 22, z + .35], [ex - 22, ey + 22, z + .35], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]);
+  } else if (k === 'sem') {
+    gbGeo(G, 'metal:d', T.cyl, x, y, z, .6, .6, 21, pole);
+    const ex = x - dv[1] * 0 + (d === 'S' ? -12 : 12), ey = y;
+    gbBox(G, 'metal:d', Math.min(x, ex), y - .4, z + 19.5, Math.max(x, ex), y + .4, z + 20.4, pole, { bot: 1 });
+    for (const [sx, s] of [[ex, d === 'S' ? 1 : -1], [x, d === 'S' ? 1 : -1]]) {
+      gbBox(G, 'plain:d', sx - 1.3, y - 1, z + (sx === x ? 12 : 13.5), sx + 1.3, y + 1, z + (sx === x ? 18 : 19.5), g3cRGB('#1e2224'));
+      const zz = z + (sx === x ? 12 : 13.5), yy = y + s * 1.05;
+      [['red', 4.6], ['amber', 3], ['green', 1.4]].forEach(([m, h]) => gbQ(G, m + ':d', [sx - .7, yy, zz + h - .6], [sx + .7, yy, zz + h - .6], [sx + .7, yy, zz + h + .6], [sx - .7, yy, zz + h + .6], [0, s, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]));
+    }
+  } else if (k === 'bin') { gbGeo(G, 'plain:d', T.cyl, x, y, z, 1.5, 1.5, 4.5, g3cRGB('#2e5a3a')); gbGeo(G, 'plain:d', T.cyl, x, y, z + 4.5, 1.7, 1.7, .5, g3cRGB('#24442e')); }
+  else if (k === 'idr') { gbGeo(G, 'plain:d', T.cyl, x, y, z, .9, .9, 3, g3cRGB('#c8302a')); gbGeo(G, 'plain:d', T.dome, x, y, z + 3, .9, .9, .8, g3cRGB('#c8302a')); gbBox(G, 'plain:d', x - 1.5, y - .35, z + 1.6, x + 1.5, y + .35, z + 2.2, g3cRGB('#a8261e')); }
+  else if (k === 'bench') {
+    const wd = g3cRGB('#8a5a32'), ir = g3cRGB('#2c2c30'), s = d === 'S' ? -1 : 1;
+    gbBox(G, 'plain:d', x - 6, y - 1.2, z + 2.4, x + 6, y + 1.2, z + 3, wd);
+    gbBox(G, 'plain:d', x - 6, y + s * 1.2 - .3, z + 3, x + 6, y + s * 1.2 + .3, z + 6, wd);
+    for (const ox of [-5, 5]) gbBox(G, 'plain:d', x + ox - .3, y - 1, z, x + ox + .3, y + 1, z + 2.4, ir);
+  } else if (k === 'bus') { // pensilina della fermata
+    const gl = g3cRGB('#cfe4ee'), fr = g3cRGB('#5a646c');
+    for (const ox of [-11, 11]) gbBox(G, 'metal:d', x + ox - .5, y - 4, z, x + ox + .5, y - 3, z + 15, fr);
+    gbBox(G, 'metal:d', x - 12, y - 5, z + 15, x + 12, y + 3, z + 16.2, fr, { bot: 1 });
+    gbBox(G, 'plain:d', x - 11, y - 4.2, z + 1, x + 11, y - 3.8, z + 14, gl);
+    gbBox(G, 'plain:d', x - 7, y - 3.5, z + 3, x + 7, y - 1.5, z + 3.6, g3cRGB('#8a5a32'));
+    gbBox(G, 'plain:d', x + 13, y - .5, z, x + 13.8, y + .5, z + 17, fr); gbBox(G, 'sign:d', x + 12.4, y - 2.6, z + 14, x + 14.4, y + 2.6, z + 19, [1, 1, 1]);
+  }
+}
+// cartellone luminoso attaccato a una facciata
+function g3cAd(G, a) {
+  const b = a.b, [p, q, n] = GB_WALLS(b.x0, b.y0, b.x1, b.y1).find(w => w[3] === a.sd), L = Math.hypot(q[0] - p[0], q[1] - p[1]), dir = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+  const A = [p[0] + dir[0] * a.u + n[0] * 3.2, p[1] + dir[1] * a.u + n[1] * 3.2], C = [p[0] + dir[0] * (a.u + a.w) + n[0] * 3.2, p[1] + dir[1] * (a.u + a.w) + n[1] * 3.2];
+  const su = (a.c % 4) / 4, sv = 1 - (Math.floor(a.c / 4) + 1) / 4;
+  gbQ(G, 'ad', [A[0], A[1], a.z], [C[0], C[1], a.z], [C[0], C[1], a.z + a.h], [A[0], A[1], a.z + a.h], [n[0], n[1], 0], [[su, sv], [su + .25, sv], [su + .25, sv + .25], [su, sv + .25]], [1, 1, 1]);
+  const B0 = [p[0] + dir[0] * (a.u - 1.2), p[1] + dir[1] * (a.u - 1.2)], B1 = [p[0] + dir[0] * (a.u + a.w + 1.2) + n[0] * 3.1, p[1] + dir[1] * (a.u + a.w + 1.2) + n[1] * 3.1];
+  gbBox(G, 'plain', Math.min(B0[0], B1[0]), Math.min(B0[1], B1[1]), a.z - 1.2, Math.max(B0[0], B1[0]), Math.max(B0[1], B1[1]), a.z + a.h + 1.2, g3cRGB('#1e1e22'), { bot: 1 });
+}
+// un pezzo di città (3×3 isolati): tutte le geometrie unite per materiale
+function g3cChunk(list) {
+  const G = new Map();
+  for (const p of list) {
+    for (const b of p.b) g3cBld(G, b);
+    for (const a of p.ad) g3cAd(G, a);
+    for (const t of p.t) g3cTree(G, t[0], t[1], zAt(t[0], t[1]) - .5, t[2], t[3]);
+    for (const f of p.sf || []) g3cStreet(G, f[0], f[1], f[2], f[3]);
+    for (const [x0, y0, x1, y1] of p.hg) { // siepe con i cancelletti
+      const z = zAt((x0 + x1) / 2, (y0 + y1) / 2), gc = g3cRGB('#3e7a34');
+      for (let x = x0; x < x1 - 4; x += 64) gbBox(G, 'plain:d', x + 4, y0, z - .5, Math.min(x1, x + 52), y1, z + 7, gc);
+    }
+    for (const [x0, y0, x1, y1] of p.pool) { const z = zAt(x0, y0); gbBox(G, 'plain', x0 - 2, y0 - 2, z - .5, x1 + 2, y1 + 2, z + .9, g3cRGB('#f0ece4')); gbBox(G, 'water', x0, y0, z + .9, x1, y1, z + 1, [1, 1, 1]); }
+  }
+  const M = g3cMats(), grp = new THREE.Group(), det = new THREE.Group();
+  for (const [k, a] of G) {
+    if (!a.I.length) continue;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(a.P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(a.N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(a.U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(a.C, 3));
+    geo.setIndex(a.P.length / 3 > 65000 ? new THREE.Uint32BufferAttribute(a.I, 1) : new THREE.Uint16BufferAttribute(a.I, 1));
+    geo.computeBoundingSphere();
+    const [mk, dd] = k.split(':'), m = new THREE.Mesh(geo, M[mk]);
+    const lit = mk === 'ad' || mk === 'red' || mk === 'amber' || mk === 'green' || mk === 'glow'; m.castShadow = !lit && mk !== 'water'; m.receiveShadow = !lit;
+    if (mk === 'glow') { m.renderOrder = 3; m.visible = (G3C.glow.opacity > .01); m.userData.glow = 1; }
+    m.matrixAutoUpdate = false; m.updateMatrix();
+    (dd ? det : grp).add(m);
+  }
+  grp.add(det); grp.userData.det = det;
+  return grp;
+}
+// ogni fotogramma: costruisce i pezzi che servono (un po' per volta) e mostra solo quelli vicini
+function g3cTick(tx, ty, room) {
+  if (!G3C.grp) { G3C.grp = new THREE.Group(); G3C.grp.matrixAutoUpdate = false; G3.scene.add(G3C.grp); }
+  if (G3C.ver !== FILL_VER || G3C.seed !== seed) { // la città è cambiata: si rifanno solo i pezzi cambiati
+    const nw = new Map();
+    for (const p of FILL_BK) { const k = Math.floor(p.I / 3) + ',' + Math.floor(p.J / 3); let c = nw.get(k); if (!c) nw.set(k, c = { list: [], o: null, x: 0, y: 0, n: 0, sig: '' }); c.list.push(p); c.x += (20 + 18 * p.I) * TS + 112; c.y += (30 + 12 * p.J) * TS + 64; c.n++; c.sig += p.k + ':' + p.b.map(b => b.s).join(',') + ':' + p.t.length + ';'; }
+    for (const [k, c] of nw) { c.x /= c.n; c.y /= c.n; const o = G3C.sc.get(k); if (o && o.o && o.sig === c.sig && G3C.seed === seed) { c.o = o.o; G3C.sc.delete(k); } }
+    for (const [, c] of G3C.sc) if (c.o) { G3C.grp.remove(c.o); c.o.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
+    G3C.sc = nw; G3C.ver = FILL_VER; G3C.seed = seed;
+  }
+  G3C.grp.visible = !room;
+  if (room || !G3C.sc.size) return;
+  if (G3.fr % 30 === 0) fillEject();
+  const t0 = performance.now(), far = G3.dbgCam ? 9000 : 1250, detD = G3.dbgCam ? 9000 : 700;
+  const order = [...G3C.sc.values()].map(c => [c, Math.hypot(c.x - tx, c.y - ty)]).sort((a, b) => a[1] - b[1]);
+  let built = 0;
+  for (const [c, d] of order) {
+    if (!c.o && d < far && (built === 0 || performance.now() - t0 < 14)) { c.o = g3cChunk(c.list); G3C.grp.add(c.o); built++; }
+    if (c.o) { c.o.visible = d < far; c.o.userData.det.visible = d < detD; }
+  }
+}
+// di notte le finestre e le vetrine si accendono
+function g3cNight(k) {
+  if (!G3C.night || Math.abs(k - G3C.nk) < .01) return; G3C.nk = k;
+  for (const [m, f, base] of G3C.night) m.emissiveIntensity = (base || 0) + k * f;
+  if (G3C.glow) { G3C.glow.opacity = clamp((k - .25) / .5, 0, 1) * .55; G3C.grp && G3C.grp.traverse(o => { if (o.userData.glow) o.visible = G3C.glow.opacity > .01; }); }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Il mondo 3D nel gioco: ogni fotogramma si mettono a posto i modelli (case,
 //  persone, macchine, alberi...), si gira la telecamera e si disegna tutto.
 // ════════════════════════════════════════════════════════════════════════════
@@ -18738,6 +19631,8 @@ function g3CharRec(o, key, look, jn, jr, extra) {
   return [key || 'ch' + look + (jn ? 'n' : '') + (jr ? 'r' : '') + (extra || ''), () => { const m = g3CharModel(look, jn, jr); if (extra === 'boss') g3Box(m.userData.head, 7.4, 7.8, 1, -.2, 0, 6.4, g3Lam('#1a1a1a')), g3Box(m.userData.head, 5, 5.4, 4.6, -.2, 0, 7.2, g3Lam('#1a1a1a')), g3Box(m.userData.head, 5.1, 5.5, 1, -.2, 0, 7.6, g3Lam('#c8343a')); return m; }];
 }
 // ── mettere a posto un oggetto della scena ──
+const G3_PS = .56; // persone fuori: alte come una persona vera vicino a una porta o a una macchina
+const g3HeadH = () => G3.inR ? 26 : 15;
 function g3Put(id, km, x, y, z, a) {
   let r = G3.objs.get(id);
   if (!km) { if (r) { G3.root.remove(r.o); G3.objs.delete(id); } return null; }
@@ -18747,6 +19642,9 @@ function g3Put(id, km, x, y, z, a) {
     G3.root.add(r.o); G3.objs.set(id, r);
   }
   r.f = G3.fr;
+  // le persone e il cane fuori sono più piccoli (giusti rispetto a case e macchine); dentro le stanze restano grandi come i mobili
+  const k0 = km[0], ps = k0.startsWith('ch') ? (G3.inR ? 1 : G3_PS) : k0.startsWith('dog') ? (G3.inR ? .8 : .5) : 1;
+  if (r.ps !== ps) { r.o.scale.setScalar(ps); r.ps = ps; }
   r.o.position.set(x, -y, z);
   r.o.rotation.set(0, 0, a == null ? 0 : -a);
   return r;
@@ -18792,7 +19690,7 @@ function g3PutEnt(e) {
   const km = g3EntModel(e);
   const r = g3Put(e, km, e.x, e.y, zAt(e.x, e.y), 0); if (!r) return;
   if (!r.init) {
-    r.init = 1; r.bld = G3_BLD.has(t);
+    r.init = 1; r.bld = G3_BLD.has(t) || !G3_NOFADE.has(t);
     const L = r.o.userData.L; if (L) L.forEach(p => { const m = p[0].material.clone(); p[0].material = p[1].material = m; });
   }
   if (t === 'tlight') {
@@ -18805,6 +19703,7 @@ function g3PutEnt(e) {
 }
 // gli edifici che ti coprono diventano trasparenti (così ti vedi sempre)
 const G3_BLD = new Set(['house', 'shop', 'landmark', 'site', 'clinic', 'dealer', 'garage', 'castle']);
+const G3_NOFADE = new Set(['drop', 'body', 'log', 'mushroom', 'rock', 'iron', 'bush', 'crate', 'barrel', 'grave', 'pool']); // basse: non coprono
 function g3Fade(cam) {
   const rc = G3.rc || (G3.rc = new THREE.Raycaster()), O = cam.position, hits = new Set();
   const H = G3.fv1 || (G3.fv1 = new THREE.Vector3()), d = G3.fv2 || (G3.fv2 = new THREE.Vector3());
@@ -18829,14 +19728,15 @@ function g3Fade(cam) {
     g3SetOp(r, r.op);
   }
 }
-function g3SetOp(r, a) {
+function g3SetOp(r, a) { r.faded = g3FadeGrp(r.o, a); }
+function g3FadeGrp(grp, a) {
   const on = a < .99;
-  r.o.traverse(o => {
+  grp.traverse(o => {
     if (!o.isMesh || Array.isArray(o.material)) return;
     if (on) { if (!o.userData.fo) { o.userData.fo = o.material; o.material = o.material.clone(); o.material.transparent = true; o.material.depthWrite = false; if (o.material.alphaTest) o.material.alphaTest = .04; } o.material.opacity = a; }
     else if (o.userData.fo) { o.material.dispose(); o.material = o.userData.fo; delete o.userData.fo; }
   });
-  r.faded = on;
+  return on;
 }
 function g3Hit(r, h) { // quando prendono un colpo lampeggiano di bianco
   const on = h > 0 && Math.floor(h * 20) % 2 === 0;
@@ -18853,7 +19753,7 @@ function g3PutPlayer(id, o) {
     if (o.moving) r.o.position.z += Math.floor((o.anim || 0) * 3) % 2 ? .25 : 0;
     return;
   }
-  const r = g3Put(id, g3CharRec(null, null, o.look, o.jn, o.jr), o.x, o.y, o.iz - (o.swim ? 9 : 0), 0); if (!r) return;
+  const r = g3Put(id, g3CharRec(null, null, o.look, o.jn, o.jr), o.x, o.y, o.iz - (o.swim ? 9 * (G3.inR ? 1 : G3_PS) : 0), 0); if (!r) return;
   const gun = o.sel && ITEMS[o.sel]?.k === 'gun';
   const def = o.fx != null ? Math.atan2(o.fy, o.fx) : Math.atan2(DIRV[(o.dir | 0) & 3][1], DIRV[(o.dir | 0) & 3][0]);
   let a = g3Face(r, o, o.moving, def);
@@ -18866,7 +19766,7 @@ function g3PutPlayer(id, o) {
 }
 // ── ogni fotogramma in città ──
 function g3SyncCity() {
-  const [tx, ty] = G3.T, R = Math.max(VW, VH) * G3.zoom * 1.15 + 160;
+  const [tx, ty] = G3.T, R = g3Chase() ? 660 : Math.max(VW, VH) * G3.zoom * 1.15 + 160;
   for (const e of ents) {
     if (e.hidden || e.x < 0) continue;
     const m = e.t === 'site' || e.t === 'landmark' ? 380 : e.t === 'house' || e.t === 'shop' || e.t === 'dealer' || e.t === 'castle' ? 200 : 40;
@@ -18911,11 +19811,11 @@ function g3Sweep() { // via quello che non c'è più
 }
 // ── la telecamera: girare a mano (mouse, tasti, dita) ──
 function g3Rot(d) { G3.yaw = (G3.yaw + d) % (Math.PI * 2); if (G3.yaw < 0) G3.yaw += Math.PI * 2; }
-function g3Zoom(f) { G3.zoom = clamp(G3.zoom * f, .45, 2.6); }
+function g3Zoom(f) { if (g3Chase()) G3.cz = clamp(G3.cz * f, .7, 1.6); else if (G3.inR) G3.rz = clamp(G3.rz * f, .6, 1.4); else G3.zoom = clamp(G3.zoom * f, .45, 2.6); }
 function g3Keys(dt) {
   if (state !== 'play') return;
-  if (keys.has('z')) g3Rot(-2.2 * dt);
-  if (keys.has('x')) g3Rot(2.2 * dt);
+  if (keys.has('z')) { g3Rot(-2.2 * dt); G3.manT = performance.now(); }
+  if (keys.has('x')) { g3Rot(2.2 * dt); G3.manT = performance.now(); }
 }
 function g3Toggle() {
   G3.want = !G3.want;
@@ -18936,6 +19836,9 @@ function g3Render() {
   G3.fr++;
   const fp = !!(FP.on && FP.zone && state !== 'menu');
   G3.fp = fp; G3.inR = !!room;
+  // entri: guardi dentro la stanza (la porta alle spalle); esci: guardi la strada (la casa alle spalle)
+  const rk = room ? room.ox + ':' + room.oy : '';
+  if (rk !== G3.rk) { if (rk) G3.yaw = Math.PI / 2; else if (G3.rk) G3.yaw = Math.PI * 1.5; G3.rk = rk; }
   g3Keys(dt);
   // misure: la tela 3D sta sotto quella del gioco, grande uguale
   const cw = VW * scale, ch = VH * scale, dpr = devicePixelRatio || 1;
@@ -18954,7 +19857,7 @@ function g3Render() {
     cam = G3.fpCam; cam.aspect = VW / VH;
     const RW = VW, RH = VH, f = .5 * Math.max(RW, RH * .8);
     cam.fov = 2 * Math.atan((RH / 2) / f) * 180 / Math.PI;
-    const ez = (room ? 0 : (P._iz ?? zAt(P.x, P.y))) + FP_EYE + (P.moving ? Math.sin(P.anim * 1.1) * .35 : 0), pt = Math.atan(2 * (FP.p || 0) * RH / Math.max(RW, RH * .8));
+    const ez = (room ? 0 : (P._iz ?? zAt(P.x, P.y))) + (room ? FP_EYE : 12) + (P.moving ? Math.sin(P.anim * 1.1) * .35 : 0), pt = Math.atan(2 * (FP.p || 0) * RH / Math.max(RW, RH * .8));
     cam.position.set(P.x, -P.y, ez);
     cam.lookAt(P.x + Math.cos(FP.a) * Math.cos(pt) * 10, -(P.y + Math.sin(FP.a) * Math.cos(pt) * 10), ez + Math.sin(pt) * 10);
     cam.near = room ? .8 : 1.5; cam.far = room ? 600 : 2600;
@@ -18962,19 +19865,26 @@ function g3Render() {
     G3.T = [P.x, P.y, ez]; G3.D = 200;
   } else {
     if (room) { G3.T0 = null; }
+    // in macchina la telecamera si mette piano piano dietro (se non la stai girando tu)
+    if (!room && P.car && P.car.ang != null && !G3.drag && !G3.tdrag && Math.abs(P.car.v || 0) > 8) {
+      let da = P.car.ang + Math.PI - G3.yaw; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+      g3Rot(da * Math.min(1, dt * (1.2 + Math.min(2.5, Math.abs(P.car.v) / 60))));
+    }
     cam = g3SetCam();
   }
   // il terreno, l'acqua e le cose
   if (!room) {
     const [tx, ty] = G3.T;
-    g3Terrain(tx, ty, fp ? 700 : Math.max(VW, VH) * G3.zoom * 1.3 + 220);
+    g3Terrain(tx, ty, fp || g3Chase() ? 940 : Math.max(VW, VH) * G3.zoom * 1.3 + 220);
     const S = Math.max(VW, VH) * G3.zoom * 3 + 2000;
     G3.water.scale.set(S, S, 1); G3.water.position.set(tx, -ty, -1.6);
     G3.sea.scale.set(S * 1.5, S * 1.5, 1); G3.sea.position.set(tx, -ty, -4.3);
     g3SyncCity();
   } else g3SyncRoom(room);
   g3Sweep();
+  if (G3.T) g3cTick(G3.T[0], G3.T[1], room);
   if (!room && !fp) g3Fade(cam);
+  if (room) g3RoomWalls(cam);
   if (G3.mats.get('lampbulb')) G3.mats.get('lampbulb').emissive.setScalar(clamp(darkness() / .5, 0, 1));
   if (G3.poolM) { G3.poolM.uniforms.uT.value = time; }
   g3Lights(room);
@@ -18989,7 +19899,7 @@ function g3Render() {
     else if (G3.ms < 20 && G3.pr < Math.min(dpr, 2)) G3.pr = Math.min(Math.min(dpr, 2), G3.pr * 1.15);
   }
   G3.on = !fp;
-  if (!G3.told && state === 'play') { G3.told = true; setTimeout(() => toast(document.body.classList.contains('touch') ? 'TUTTO IN 3D 🌍 Gira la visuale con due dita (o un dito a destra). Avvicina e allontana con due dita' : 'TUTTO IN 3D 🌍 Gira la visuale: tasto destro del mouse trascinato, oppure Z e X. Rotella = zoom'), 900); }
+  if (!G3.told && state === 'play') { G3.told = true; setTimeout(() => toast(document.body.classList.contains('touch') ? 'TUTTO IN 3D 🌍 Levetta a sinistra per muoverti, trascina il dito a destra per girare la visuale' : 'TUTTO IN 3D 🌍 Gira la visuale: tasto destro del mouse trascinato, oppure Z e X. Rotella = più vicino o più lontano'), 900); }
   return true;
 }
 // ── le scritte, i numeri e gli effetti sopra il 3D (sulla tela trasparente) ──
@@ -19025,16 +19935,16 @@ function g3Over(room) {
   if (!room) for (const e of PEOPLE) {
     if (e.st === 'dead') continue;
     const sx = Math.round(SX(e.x, e.y)), sy = Math.round(SY(e.x, e.y, e._iz)); if (sx < -40 || sx > VW + 40 || sy < -20 || sy > VH + 60) continue;
-    const top = sy - 32;
+    const top = Math.round(g3sy(e.x, e.y, (e._iz ?? (G3.inR ? 0 : zAt(e.x, e.y))) + g3HeadH())) - 2;
     if (e.st === 'run' || e.st === 'steal') { const b = Math.round(Math.sin(time * 8) * 1.5); px(ctx, sx - 3, top - 10 + b, '#1a110a', 7, 11); px(ctx, sx - 2, top - 9 + b, e === PED.call ? '#3a8aff' : '#e83a3a', 5, 9); px(ctx, sx, top - 8 + b, '#ffffff', 1, 5); px(ctx, sx, top - 2 + b, '#ffffff', 1, 1); }
     else if (e.st === 'fight') { px(ctx, sx - 3, top - 7, '#1a110a', 7, 5); px(ctx, sx - 2, top - 6, '#e83a3a', 5, 3); }
     if (e.say) pedBubble(e.say.txt, sx, top - (e.st === 'run' || e.st === 'steal' ? 12 : 2));
     if (e.hp < e.mh) { px(ctx, sx - 8, sy + 3, '#1a110a', 16, 3); px(ctx, sx - 7, sy + 4, e.hp / e.mh > .5 ? '#5ad06a' : '#e8443a', Math.max(1, Math.round(14 * e.hp / e.mh)), 1); }
   }
   if (!room) for (const e of ents) {
-    if (e.t === 'boss' && !e.g) { const d = Math.hypot(P.x - e.x, P.y - e.y); if (d < 120) { const sx = Math.round(SX(e.x, e.y)), sy = Math.round(SY(e.x, e.y)) - 36; ctx.font = 'bold 8px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#1a110a'; ctx.fillText('Il Barone', sx + 1, sy + 1); ctx.fillStyle = '#ffd23b'; ctx.fillText('Il Barone', sx, sy); ctx.textBaseline = 'alphabetic'; } }
+    if (e.t === 'boss' && !e.g) { const d = Math.hypot(P.x - e.x, P.y - e.y); if (d < 120) { const sx = Math.round(SX(e.x, e.y)), sy = Math.round(g3sy(e.x, e.y, zAt(e.x, e.y) + g3HeadH() + 4)); ctx.font = 'bold 8px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#1a110a'; ctx.fillText('Il Barone', sx + 1, sy + 1); ctx.fillStyle = '#ffd23b'; ctx.fillText('Il Barone', sx, sy); ctx.textBaseline = 'alphabetic'; } }
     else if (e.t === 'car' && e.sale && Math.hypot(P.x - e.x, P.y - e.y) < 90) {
-      const sx = Math.round(SX(e.x, e.y)), sy = Math.round(SY(e.x, e.y)) - 24, col = has('monete', e.sale) ? '#9ae89a' : '#ffd166';
+      const sx = Math.round(SX(e.x, e.y)), sy = Math.round(g3sy(e.x, e.y, zAt(e.x, e.y) + 16)), col = has('monete', e.sale) ? '#9ae89a' : '#ffd166';
       ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
       for (const [t, dy] of [[carName(e.m), -8], [fmtN(e.sale) + ' monete', 0]]) { ctx.strokeText(t, sx, sy + dy); ctx.fillStyle = col; ctx.fillText(t, sx, sy + dy); }
     }
@@ -19086,33 +19996,21 @@ function g3Input() {
     const d = G3.drag;
     if (d && e.pointerId === d.id) {
       const dx = e.clientX - d.x, dy = e.clientY - d.y; d.x = e.clientX; d.y = e.clientY; d.moved += Math.abs(dx) + Math.abs(dy);
-      g3Rot(-dx * .0085); G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
+      g3Rot(-dx * .0085); G3.manT = performance.now(); if (g3Chase()) G3.cp = clamp(G3.cp + dy * .004, .18, .85); else if (G3.inR) G3.rp = clamp(G3.rp + dy * .004, .1, .6); else G3.pitch = clamp(G3.pitch + dy * .005, .45, 1.4);
       return;
     }
     const t = G3.tdrag;
-    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x, dy = e.clientY - t.y; t.x = e.clientX; t.y = e.clientY; g3Rot(-dx * .011); G3.pitch = clamp(G3.pitch + dy * .006, .45, 1.4); }
+    if (t && e.pointerId === t.id) { const dx = e.clientX - t.x; t.x = e.clientX; t.y = e.clientY; g3Rot(-dx * .011); G3.manT = performance.now(); } // solo girare: niente zoom
   });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
     const d = G3.drag;
     if (d && e.pointerId === d.id) { G3.drag = null; if (d.b === 2 && d.moved < 6 && state === 'play' && ev === 'pointerup') useItem(); }
     if (G3.tdrag && e.pointerId === G3.tdrag.id) G3.tdrag = null;
-    G3.tw.delete(e.pointerId); if (G3.tw.size < 2) G3.twA = null;
   });
-  // telefono: un dito a destra (senza arma) gira la visuale; due dita girano e avvicinano
+  // telefono: la levetta a sinistra ti muove; un dito a destra (senza arma) gira la visuale, anche insieme alla levetta. Lo zoom resta fermo
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType !== 'touch' || !G3.on || state !== 'play') return;
-    G3.tw.set(e.pointerId, [e.clientX, e.clientY]);
-    if (G3.tw.size === 2) { const [a, b] = [...G3.tw.values()]; G3.twA = Math.atan2(b[1] - a[1], b[0] - a[0]); G3.twD = Math.hypot(b[0] - a[0], b[1] - a[1]); G3.tdrag = null; return; }
     if (e.clientX > innerWidth * .6 && ITEMS[P.sel]?.k !== 'gun' && !G3.tdrag) G3.tdrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
-  });
-  addEventListener('pointermove', e => {
-    if (!G3.tw.has(e.pointerId)) return;
-    G3.tw.set(e.pointerId, [e.clientX, e.clientY]);
-    if (G3.tw.size !== 2 || G3.twA == null || !G3.on) return;
-    const [a, b] = [...G3.tw.values()], an = Math.atan2(b[1] - a[1], b[0] - a[0]), dd = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    let da = an - G3.twA; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
-    g3Rot(-da); G3.twA = an;
-    if (G3.twD > 10 && dd > 10) g3Zoom(G3.twD / dd); G3.twD = dd;
   });
   cv.addEventListener('wheel', e => { if (!G3.on) return; e.preventDefault(); e.stopImmediatePropagation(); g3Zoom(e.deltaY > 0 ? 1.1 : 1 / 1.1); }, { passive: false, capture: true });
 }
@@ -19121,9 +20019,9 @@ function g3Input() {
 try { G3.want = localStorage.getItem('ur-3d') !== '0'; } catch (err) { /* ignora */ }
 if (!window.THREE) G3.want = false;
 g3Input(); g3ViewLbl();
-WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla e avvicinarla', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro due dita prima persona',
-  `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. La telecamera sta in alto e <b>la giri tu a 360°</b>.</p><ul><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (anche su e giù), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana.</li><li><b>Telefono</b>: <b>due dita</b> che girano ruotano la visuale, due dita che si allargano avvicinano. Se non hai un'arma in mano basta <b>un dito a destra</b>.</li><li>Quando cammini, <b>su</b> è sempre dove guarda la telecamera.</li><li>Dentro casa i muri verso di te si abbassano, così vedi tutto. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
-window.__ultimo = { G3, g3Render, g3Rot, g3Zoom, g3Toggle, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
+WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
+  `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
+window.__ultimo = { G3, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
 Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);

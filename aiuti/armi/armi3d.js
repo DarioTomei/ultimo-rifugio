@@ -31,7 +31,7 @@ const A3D = (() => {
       wood: pho('#7d4a25', 26, { specular: 0x2a1a0c }), woodD: pho('#5e3517', 22, { specular: 0x201208 }), woodL: pho('#a8693a', 26, { specular: 0x2a1a0c }),
       gomma: lam('#15161a'), brass: pho('#d2a640', 110, { specular: 0xfff0b0 }), oro: pho('#e6b62e', 160, { specular: 0xfff0b0 }),
       glass: mat('glass', () => new T.MeshPhongMaterial({ color: 0x2f6aa0, shininess: 220, specular: 0xffffff, emissive: 0x08182c })),
-      glassR: mat('glassR', () => new T.MeshPhongMaterial({ color: 0x7a3030, shininess: 220, specular: 0xffffff, emissive: 0x300808 })),
+      glassR: mat('glassR', () => new T.MeshPhongMaterial({ color: 0x7a3030, shininess: 220, specular: 0xffffff, emissive: 0x300808 })), lente: mat('lente', () => new T.MeshPhongMaterial({ color: 0x141c26, shininess: 240, specular: 0xaaccff })),
       rosso: mat('rosso', () => new T.MeshBasicMaterial({ color: 0xff2a2a })), luce: mat('luce', () => new T.MeshBasicMaterial({ color: 0xfff6d0 })),
       verde: lam('#4b5537'), verde2: lam('#3a4329'), rossoV: pho('#b02a26', 60), giallo: lam('#e8c030'), arancio: lam('#e8742a'), avorio: pho('#f0e6cc', 60),
     };
@@ -119,7 +119,7 @@ const A3D = (() => {
     constructor() { this.P = { '': [] }; this.cur = ''; this.def = {}; this.canna = [6, 0, .7]; this.mano2 = null; this.pt = {}; }
     a(m, ...G) { for (const g of G) if (g) this.P[this.cur].push([m, g]); return this; }
     // un pezzo che si muove: nome, perno [x,y,z], corsa [dx,dy,dz] (quanto si sposta al massimo)
-    parte(nome, o, corsa, fn) { const p = this.cur; this.cur = nome; this.P[nome] = this.P[nome] || []; this.def[nome] = { o: o || [0, 0, 0], corsa: corsa || [0, 0, 0] }; fn(); this.cur = p; return this; }
+    parte(nome, o, corsa, fn, mano) { const p = this.cur; this.cur = nome; this.P[nome] = this.P[nome] || []; this.def[nome] = { o: o || [0, 0, 0], corsa: corsa || [0, 0, 0] }; if (mano) this.def[nome].mano = 1; fn(); this.cur = p; return this; }
     fine(ud = {}) {
       const root = new T.Group();
       for (const nome of Object.keys(this.P)) {
@@ -185,7 +185,7 @@ const A3D = (() => {
     const R = r * 1.42, Ro = r * 1.28, xs = x + len * .47;
     b.a(M.dark, tornio([[x + .12, Ro * .82], [x, Ro * .82], [x, Ro], [x + 1.0, Ro], [x + 1.35, r], [xs - .55, r], [xs - .55, r * 1.28], [xs + .55, r * 1.28], [xs + .55, r], [x + len - 2.0, r], [x + len - 1.5, R], [x + len, R], [x + len, R * .86], [x + len - .25, R * .86]], 0, z, 16, false));
     b.a(M.glass, tornio([[x + len - .25, R * .87], [x + len - .25, 0]], 0, z, 16, false));
-    b.a(M.glassR, tornio([[x + .12, 0], [x + .12, Ro * .83]], 0, z, 16, false));
+    b.a(M.lente, tornio([[x + .12, 0], [x + .12, Ro * .83]], 0, z, 16, false));
     b.a(M.dark, cilZ(z + r, z + r * 1.28 + .55, .3, xs, 0, 10), cilY(-r * 1.28 - .5, r * 1.28 + .12, .28, xs, z, 10)); // le torrette
     b.a(M.ferro, cilZ(z + r * 1.28 + .55, z + r * 1.28 + .62, .24, xs, 0, 10));
     for (const k of [.27, .72]) { const xa = x + len * k; b.a(M.dark, cil(xa - .2, xa + .2, r + .1, 0, z, 16), box(xa - .2, xa + .2, .5, zb, z - r + .05), box(xa - .32, xa + .32, .78, zb, zb + .22)); } // gli anelli
@@ -193,7 +193,7 @@ const A3D = (() => {
   // mirino a punto rosso (piccolo, col vetro)
   function puntoRosso(b, M, x, z) {
     b.a(M.dark, box(x - .1, x + 1.5, .78, z, z + .22, 0, .05), lastra([[x, z + .2], [x + 1.4, z + .2], [x + 1.4, z + .5], [x + 1.25, z + 1.15], [x + .95, z + 1.15], [x + .95, z + .5], [x + .45, z + .42], [x, z + .42]], .78, .08, 0));
-    b.a(M.nero, box(x + .93, x + 1.42, .56, z + .5, z + 1.02)); b.a(M.glassR, box(x + .9, x + .94, .56, z + .5, z + 1.02)); b.a(M.glass, box(x + 1.41, x + 1.45, .56, z + .5, z + 1.02));
+    b.a(M.nero, box(x + .93, x + 1.42, .56, z + .5, z + 1.02)); b.a(M.lente, box(x + .9, x + .94, .56, z + .5, z + 1.02)); b.a(M.glass, box(x + 1.41, x + 1.45, .56, z + .5, z + 1.02));
   }
   // caricatore curvo (kalashnikov, fucili d'assalto): punto in alto al centro, lunghezza, profondità, curva
   function profCurvo(x, z, lung, prof = 1.15, curva = .5, inc = .08, n = 5) {
@@ -370,7 +370,7 @@ const A3D = (() => {
     b.a(M.poly, box(2.5, 5.0, 1.3, .0, .8, 0, .12)); for (let i = 0; i < 6; i++) b.a(M.nero, box(2.75 + i * .36, 2.9 + i * .36, 1.32, .05, .7));
     b.a(M.dark, tornio([[5.2, .55], [5.75, .55], [5.85, .42], [6.0, .42]], 0, BZ, 12)); canna(b, M.ferro, M.nero, 6.0, 7.4, .24, BZ, 10);
     // i mirini con le orecchie di protezione
-    for (const x of [4.5, -2.1]) { for (const s of [-1, 1]) b.a(M.met, lastra([[x - .3, 1.45], [x + .3, 1.45], [x + .2, 2.1], [x - .2, 2.1]], .12, .03, s * .36)); b.a(M.dark, box(x - .08, x + .08, .14, 1.45, 1.95)); }
+    for (const x of [4.5, -2.1]) { const h = x < 0 ? .38 : .65; for (const s of [-1, 1]) b.a(M.met, lastra([[x - .3, 1.45], [x + .3, 1.45], [x + .2, 1.45 + h], [x - .2, 1.45 + h]], .12, .03, s * (x < 0 ? .3 : .36))); b.a(M.dark, box(x - .08, x + .08, .14, 1.45, 1.4 + h * (x < 0 ? .6 : 1))); }
     // il calcio di ferro piegato
     for (const s of [-1, 1]) { b.a(M.ferro, asta([-2.7, s * .42, .45], [-6.2, s * .42, .3], .11, 6), asta([-6.2, s * .42, .3], [-6.5, s * .42, -1.3], .11, 6)); }
     b.a(M.ferro, lastra([[-6.7, .75], [-6.3, .75], [-6.3, -1.6], [-6.75, -1.6]], 1.1, .12)); b.a(M.dark, box(-3.0, -2.6, 1.0, .2, .7, 0, .06));
@@ -392,7 +392,7 @@ const A3D = (() => {
     b.parte('otturatore', [7.6, .3, 1.3], [-2.4, 0, 0], () => { b.a(M.dark, cilY(.25, .85, .14, 7.6, 1.3, 8)); b.a(M.dark, sfera(.2, 7.6, .9, 1.3, 8, 6)); });
     b.a(M.met, tornio([[8.0, .36], [8.6, .36]], 0, BZ, 12)); b.a(M.met, tornio([[8.45, .55], [8.45, .66], [8.75, .66], [8.75, .55]], 0, 1.3, 14, false)); b.a(M.dark, box(8.52, 8.68, .12, .95, 1.55)); // mirino ad anello
     canna(b, M.ferro, M.nero, 8.6, 10.6, .23, BZ, 10); for (const x of [9.9, 10.2]) b.a(M.dark, cil(x, x + .12, .3, 0, BZ, 10));
-    b.a(M.dark, cilZ(1.3, 1.75, .42, -1.5, 0, 12)); b.a(M.nero, cilZ(1.75, 1.77, .2, -1.5, 0, 8)); // la tacca a tamburo
+    b.a(M.dark, cilZ(1.3, 1.6, .32, -1.5, 0, 12)); b.a(M.nero, cilZ(1.6, 1.62, .15, -1.5, 0, 8)); // la tacca a tamburo
     calcio(b, M.poly, M.gomma, [[-2.2, 1.25], [-6.3, 1.12], [-6.7, .8], [-6.7, -1.55], [-6.2, -1.65], [-4.3, .0], [-2.2, .1]], .92);
     b.a(M.met, tornio([[-2.55, .5], [-2.2, .62]], 0, .75, 14));
     b.canna = [10.6, 0, BZ]; b.mano2 = [6.0, 0, -.35]; b.pt = { rail: [.2, 1.37], sotto: [6.4, -.45], presa: [6.4, -.4] };
@@ -422,7 +422,7 @@ const A3D = (() => {
     for (let i = 0; i < 3; i++) b.a(M.woodD, box(5.4 + i * .6, 5.5 + i * .6, 1.16, -.3, .1));
     b.a(M.met2, box(4.3, 7.6, .4, .1, .46));
     b.a(M.wood, lastra([[-2.5, .9], [-3.6, .7], [-6.6, .35], [-6.7, -2.0], [-6.3, -2.15], [-3.3, -.75], [-2.5, -.4]], .98, .3)); b.a(M.dark, box(-6.9, -6.66, 1.0, -2.1, .35, 0, .06));
-    b.a(M.dark, lastra([[-2.3, 1.36], [-1.7, 1.36], [-1.75, 1.85], [-2.25, 1.85]], .5, .05, 0, [[[-2.15, 1.5], [-1.85, 1.5], [-1.85, 1.75], [-2.15, 1.75]]]));
+    b.a(M.dark, lastra([[-2.2, 1.36], [-1.8, 1.36], [-1.85, 1.7], [-2.15, 1.7]], .44, .05, 0, [[[-2.1, 1.44], [-1.9, 1.44], [-1.9, 1.62], [-2.1, 1.62]]]));
     b.canna = [10.4, 0, BZ]; b.mano2 = [6.2, 0, -.05]; b.pt = { rail: [-.9, 1.4], sotto: [8.0, .4], latoLaser: .01 };
   };
   // ── FUCILI D'ASSALTO E MITRAGLIATRICE ──
@@ -430,7 +430,7 @@ const A3D = (() => {
   function prisma(b, M, x, z) {
     b.a(M.dark, lastra([[x, z + .35], [x + .9, z + .35], [x + 1.2, z + .5], [x + 2.3, z + .5], [x + 2.7, z + .25], [x + 3.5, z + .25], [x + 3.5, z + 1.55], [x + 2.7, z + 1.55], [x + 2.3, z + 1.3], [x + 1.2, z + 1.3], [x + .9, z + 1.45], [x, z + 1.45]], .9, .2));
     b.a(M.dark, box(x + .6, x + 2.9, .7, z, z + .4, 0, .06)); for (const xx of [x + .9, x + 2.4]) b.a(M.ferro, cilY(-.5, .5, .16, xx, z + .18, 8));
-    b.a(M.glass, tornio([[x + 3.51, .5], [x + 3.51, 0]], 0, z + .9, 12, false)); b.a(M.glassR, tornio([[x - .01, 0], [x - .01, .4]], 0, z + .9, 12, false));
+    b.a(M.glass, tornio([[x + 3.51, .5], [x + 3.51, 0]], 0, z + .9, 12, false)); b.a(M.lente, tornio([[x - .01, 0], [x - .01, .4]], 0, z + .9, 12, false));
     b.a(M.rosso, box(x + 1.3, x + 2.5, .16, z + 1.3, z + 1.38));
   }
   // Fucile d'assalto: nero, moderno, calcio regolabile, caricatore un po' curvo
@@ -457,7 +457,7 @@ const A3D = (() => {
     for (let i = 0; i < 4; i++) { b.a(M.nero, box(4.8 + i * 1.05, 5.5 + i * 1.05, 1.35, .42, .62), box(4.8 + i * 1.05, 5.5 + i * 1.05, .3, -.46, -.3), box(4.8 + i * 1.05, 5.5 + i * 1.05, 1.35, -.02, .16)); }
     b.a(M.ferro, cil(9.1, 10.2, .25, 0, BZ, 10)); b.a(M.dark, lastra([[10.0, .4], [10.9, .4], [10.8, 1.1], [10.55, 2.05], [10.35, 2.05], [10.1, 1.1]], .5, .1, 0, [[[10.3, .95], [10.65, .95], [10.5, 1.6]]])); // il mirino a triangolo
     b.a(M.ferro, cil(10.2, 13.5, .25, 0, BZ, 10)); spegni(b, M.dark, M.nero, 13.4, BZ, .36, 1.2);
-    b.a(M.dark, lastra([[-1.0, 1.7], [-.3, 1.7], [-.4, 2.1], [-.9, 2.1]], .7, .06, 0, [[[-.78, 1.82], [-.52, 1.82], [-.52, 2.0], [-.78, 2.0]]])); // la tacca
+    b.a(M.dark, lastra([[-.9, 1.7], [-.5, 1.7], [-.55, 2.0], [-.85, 2.0]], .5, .05, 0, [[[-.8, 1.78], [-.6, 1.78], [-.6, 1.93], [-.8, 1.93]]])); // la tacca
     b.canna = [14.6, 0, BZ]; b.mano2 = [6.6, 0, -.42]; b.pt = { rail: [.6, 1.7], sotto: [7.6, .2], latoLaser: .72, presa: [7.0, -.4] };
   };
   // Fucile d'assalto pesante: verde, corpo alto e squadrato, caricatore grosso, mirino a prisma
@@ -505,7 +505,7 @@ const A3D = (() => {
     const BZ = .75, big = mods.mag === 1 ? 1.25 : 1;
     b.a(M.met, lastra([[-1.8, -.5], [5.0, -.5], [5.0, 1.2], [4.6, 1.3], [-1.6, 1.3], [-1.8, 1.1]], 1.25, .14));
     b.a(M.met2, lastra([[-1.5, 1.3], [4.4, 1.3], [4.2, 1.72], [-1.2, 1.72], [-1.5, 1.55]], 1.1, .12)); rotaia(b, M.dark, -.6, 3.4, 1.72, .6, .26); // il coperchio
-    b.a(M.dark, lastra([[-1.2, 1.72], [-.5, 1.72], [-.6, 2.25], [-1.1, 2.25]], .7, .06, 0, [[[-.98, 1.86], [-.72, 1.86], [-.72, 2.1], [-.98, 2.1]]]));
+    b.a(M.dark, lastra([[-1.1, 1.72], [-.7, 1.72], [-.75, 2.05], [-1.05, 2.05]], .5, .05, 0, [[[-1.0, 1.8], [-.8, 1.8], [-.8, 1.97], [-1.0, 1.97]]]));
     impugna(b, M.poly, -.4, 2.9, .3, 1.08, M.poly2);
     grilletto(b, M.met, M.dark, .2, -.5, 1.9, 1.0);
     b.parte('otturatore', [2.6, -.65, .5], [-1.8, 0, 0], () => b.a(M.dark, cilY(-1.15, -.6, .14, 2.6, .5, 8), sfera(.2, 2.6, -1.2, .5, 8, 6)));
@@ -565,7 +565,7 @@ const A3D = (() => {
     impugna(b, M.dark, -.5, 2.9, .3, 1.08, M.nero);
     calcio(b, M.dark, M.gomma, [[-1.2, 1.3], [-2.6, 1.0], [-6.4, .8], [-6.6, .5], [-6.6, -1.9], [-6.1, -2.0], [-3.6, -.5], [-1.6, -.4]], 1.0);
     b.a(M.dark, box(.3, 3.3, .2, -.1, .35, .62, .04)); for (let i = 0; i < 5; i++) { b.a(M.rossoV, cilZ(-.3, .75, .24, .7 + i * .55, .82, 8)); b.a(M.brass, cilZ(-.5, -.3, .25, .7 + i * .55, .82, 8)); } // le cartucce sul fianco
-    b.a(M.dark, lastra([[-.6, 1.36], [.2, 1.36], [.1, 1.8], [-.5, 1.8]], .7, .06, 0, [[[-.4, 1.48], [.0, 1.48], [.0, 1.68], [-.4, 1.68]]])); b.a(M.dark, lastra([[L - .8, 1.25], [L - .2, 1.25], [L - .35, 1.75], [L - .6, 1.75]], .2, .04));
+    b.a(M.dark, lastra([[-.5, 1.36], [-.1, 1.36], [-.15, 1.7], [-.45, 1.7]], .5, .05, 0, [[[-.4, 1.44], [-.2, 1.44], [-.2, 1.62], [-.4, 1.62]]])); b.a(M.dark, lastra([[L - .8, 1.25], [L - .2, 1.25], [L - .35, 1.75], [L - .6, 1.75]], .2, .04));
     b.canna = [L, 0, BZ]; b.mano2 = [7.8, 0, -.3]; b.pt = { rail: [.8, 1.36], sotto: [10.8, .1], latoLaser: .5 };
   };
   // Fucile a pompa tattico: color sabbia, semiautomatico, calcio a scheletro, rotaia e torcia
@@ -579,7 +579,7 @@ const A3D = (() => {
     impugna(b, M.dark, -.5, 2.9, .3, 1.08, M.nero);
     b.a(M.dark, tornio([[-5.6, .36], [-1.3, .36]], 0, .75, 10)); // il calcio a scheletro
     b.a(M.poly, lastra([[-3.4, 1.2], [-6.3, 1.2], [-6.6, .9], [-6.6, -1.7], [-6.1, -1.8], [-5.2, -.9], [-5.2, .2], [-3.4, .3]], .95, .2, 0, [[[-5.5, .0], [-6.2, .0], [-6.2, -1.2], [-5.7, -1.1]]])); b.a(M.gomma, box(-6.86, -6.58, 1.0, -1.7, 1.0, 0, .08));
-    b.a(M.dark, lastra([[.4, 1.62], [1.2, 1.62], [1.1, 2.1], [.5, 2.1]], .7, .06, 0, [[[.62, 1.74], [.98, 1.74], [.98, 1.96], [.62, 1.96]]])); b.a(M.dark, lastra([[L - .9, 1.25], [L - .2, 1.25], [L - .35, 1.8], [L - .65, 1.8]], .22, .04));
+    b.a(M.dark, lastra([[.5, 1.62], [.9, 1.62], [.85, 1.96], [.55, 1.96]], .5, .05, 0, [[[.6, 1.7], [.8, 1.7], [.8, 1.88], [.6, 1.88]]])); b.a(M.dark, lastra([[L - .9, 1.25], [L - .2, 1.25], [L - .35, 1.8], [L - .65, 1.8]], .22, .04));
     b.a(M.dark, tornio([[9.6, .3], [11.0, .3], [11.2, .42], [11.7, .42]], -.82, .5, 10)); b.a(M.luce, tornio([[11.705, .36], [11.705, 0]], -.82, .5, 10, false)); b.a(M.dark, box(10.0, 10.5, .5, .3, .7, -.45)); // la torcia
     b.parte('caricatore', [0, 0, 0], [0, 0, 0], () => { });
     b.canna = [L, 0, BZ]; b.mano2 = [6.6, 0, -.25]; b.pt = { rail: [1.6, 1.62], sotto: [7.4, .3], latoLaser: .76, presa: [7.2, -.5] };
@@ -591,7 +591,7 @@ const A3D = (() => {
     b.parte('otturatore', [x, 0, z], [corsa, 0, 0], () => {
       b.a(M.steel, cil(x - .2, x + 2.2, .3, 0, z, 10)); b.a(M.dark, tornio([[x - 1.0, .3], [x - .8, .38], [x - .2, .38]], 0, z, 10));
       b.a(M.steel, asta([x, -.3, z], [x - .25, -1.15, z - .55], .13, 8)); b.a(M.dark, sfera(.3, x - .28, -1.25, z - .62, 10, 7));
-    });
+    }, 1);
   }
   // Fucile da caccia: quello di legno del nonno, a otturatore, col cannocchiale
   ARMI.fucile_caccia = (b, M, mods) => {
@@ -688,7 +688,7 @@ const A3D = (() => {
     // la sbarra sotto le canne con l'impugnatura davanti
     b.a(M.dark, box(1.2, 4.2, .6, -.95, -.6, 0, .08)); b.a(M.poly, pelle([[0, 0, .44, .44], [.3, 0, .5, .5], [2.4, 0, .44, .44], [2.6, 0, .32, .32]], 10, 2.4).rotateY(PI / 2).translate(2.6, 0, -.7));
     b.a(M.dark, box(1.6, 2.4, 1.0, -.7, .1, 0, .08));
-    b.canna = [14.3, 0, Z]; b.mano2 = [2.6, 0, -1.9]; b.pt = { noSil: 1, fiamma: 1.4 };
+    b.canna = [14.3, 0, Z]; b.mano2 = [-.4, 0, 3.95]; b.pt = { noSil: 1, fiamma: 1.4 };
   };
   // Lanciagranate: tamburo grosso a sei colpi, canna larga, calcio
   ARMI.lanciagranate = (b, M, mods) => {
@@ -710,8 +710,8 @@ const A3D = (() => {
     b.a(M.dark, tornio([[-5.4, .36], [-1.5, .36]], 0, .0, 10));
     b.a(M.poly, lastra([[-3.3, .5], [-6.2, .55], [-6.5, .25], [-6.5, -2.2], [-6.0, -2.35], [-5.2, -1.5], [-5.0, -.5], [-3.3, -.45]], .95, .2)); b.a(M.gomma, box(-6.76, -6.48, 1.0, -2.25, .4, 0, .08));
     // il mirino a cerchio
-    b.a(M.dark, box(1.6, 2.6, .5, 2.7, 2.95)); b.a(M.dark, tornio([[1.7, .55], [1.7, .68], [2.5, .68], [2.5, .55], [1.7, .55]], 0, 3.6, 14, false)); b.a(M.glassR, tornio([[2.1, 0], [2.1, .56]], 0, 3.6, 14, false)); b.a(M.glass, tornio([[2.12, .56], [2.12, 0]], 0, 3.6, 14, false));
-    b.canna = [8.5, 0, BZ]; b.mano2 = [5.3, 0, -1.2]; b.pt = { noSil: 1, ottica: 1, fiamma: 1.2 };
+    b.a(M.dark, tornio([[3.2, .4], [3.2, .5], [3.9, .5], [3.9, .4], [3.2, .4]], 0, 3.2, 14, false)); b.a(M.lente, tornio([[3.5, 0], [3.5, .41]], 0, 3.2, 14, false)); b.a(M.glass, tornio([[3.52, .41], [3.52, 0]], 0, 3.2, 14, false));
+    b.canna = [8.5, 0, BZ]; b.mano2 = [5.4, 0, -1.0]; b.pt = { noSil: 1, ottica: 1, fiamma: 1.2 };
   };
   // Lanciarazzi: il tubo con la protezione di legno, il razzo a punta davanti
   ARMI.lanciarazzi = (b, M, mods) => {
@@ -728,7 +728,7 @@ const A3D = (() => {
     b.a(M.dark, lastra([[5.0, 2.35], [5.5, 2.35], [5.4, 3.1], [5.1, 3.1]], .16, .03), lastra([[-.4, 2.35], [.2, 2.35], [.1, 3.0], [-.3, 3.0]], .5, .05, 0, [[[-.22, 2.6], [.02, 2.6], [.02, 2.85], [-.22, 2.85]]]));
     // il razzo
     b.a(M.ferro, cil(8.7, 9.8, .42, 0, Z, 10)); b.a(ol2, tornio([[9.7, .45], [11.3, 1.2], [11.9, 1.25], [13.6, .5], [14.3, .22]], 0, Z, 16)); b.a(M.steel, tornio([[14.3, .22], [14.7, .2], [14.9, .08]], 0, Z, 10)); b.a(M.giallo, cil(11.55, 11.75, 1.27, 0, Z, 16));
-    b.canna = [14.9, 0, Z]; b.mano2 = [3.6, 0, -.9]; b.pt = { noSil: 1, ottica: 1, fiamma: 1.3 };
+    b.canna = [14.9, 0, Z]; b.mano2 = [3.6, 0, -.3]; b.pt = { noSil: 1, ottica: 1, fiamma: 1.3 };
   };
   // ── SPADE, LANCIA E ATTREZZI (il manico passa per il punto 0,0,0 e va lungo x) ──
   function spada(b, M, o) {
@@ -814,7 +814,7 @@ const A3D = (() => {
     let c = cache.get(m); if (!c) { c = {}; for (const n in ud.parti) c[n] = m.getObjectByName(n); cache.set(m, c); }
     const put = (n, k) => { const o = c[n], d = ud.parti[n]; if (o && d) o.position.set(d.o[0] + d.corsa[0] * k, d.o[1] + d.corsa[1] * k, d.o[2] + d.corsa[2] * k); };
     const kick = A.kick || 0, rl = A.rl > 0 && A.rl < 1 ? Math.sin(A.rl * PI) : 0;
-    put('carrello', Math.min(1, kick * 1.2)); put('otturatore', Math.max(Math.min(1, kick * 1.2), A.pump || 0)); put('pompa', A.pump || 0); put('caricatore', Math.min(1, rl * 1.6));
+    put('carrello', Math.min(1, kick * 1.2)); put('otturatore', ud.parti.otturatore && ud.parti.otturatore.mano ? (A.pump || 0) : Math.min(1, kick * 1.2)); put('pompa', A.pump || 0); put('caricatore', Math.min(1, rl * 1.6));
     if (c.tamburo) c.tamburo.rotation.x = (A.colpi || 0) * PI / 3 + (rl ? 0 : -kick * PI / 3);
     if (c.spin && A.spin != null) c.spin.rotation.x = A.spin;
   }

@@ -3171,7 +3171,7 @@ function genEnts() {
       if (isFree(x, y, 9)) { ents.push({ t: 'crate', x, y, hp: 1, loot }); rebuildSolids(); return; }
     }
   };
-  if (LAY === 3) { genMetro(R); genCityExtras(R); genMarket(R); genSites(); for (const e of ents) if (e.t === 'house' && e.hs === 'palazzo' && !e.pf) e.pf = 3 + e.s % 4; spawnDog(R); genInteriors(); genMonWorld(R); spawnMons(R); return; } // città unica: niente villaggi, rovine e castelli
+  if (LAY === 3) { genMetro(R); genCityExtras(R); genMarket(R); genSites(); if (ONE1) c1Thin(); for (const e of ents) if (e.t === 'house' && e.hs === 'palazzo' && !e.pf) e.pf = 3 + e.s % 4; spawnDog(R); genInteriors(); if (!NOMON) { genMonWorld(R); spawnMons(R); } if (ONE1) c1Thin(); return; } // città unica: niente villaggi, rovine e castelli
   place('gun'); place('basic'); place('food'); place('basic');
   if (isEarth()) { genCities(R); genMetro(R); styleCities(R); }
   genRuinedVillages(R);
@@ -3320,7 +3320,7 @@ function newGame(creative) {
   setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : 'Lavora alla bacheca, guadagna monete e diventa il più ricco della città!'), 400);
 }
 function serialize() {
-  return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, city: LAY === 3 ? CITY_VER : undefined, time, P, inv, ents: ents.some(e => e.fr) ? ents.filter(e => !e.fr) : ents };
+  return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, city: LAY === 3 ? CITY_VER : undefined, one: LAY === 3 && ONE1 ? 1 : undefined, time, P, inv, ents: ents.some(e => e.fr) ? ents.filter(e => !e.fr) : ents };
 }
 function load(d) {
   if (!d || d.v !== 1 || !Array.isArray(d.ents)) return false;
@@ -3384,6 +3384,9 @@ function load(d) {
   if (!P.g2) { P.g2 = 1; P.goal = 0; }
   if (!P.g3) { P.g3 = 1; P.goal = 0; } // gioco di ricchezza: obiettivi nuovi
   if (!ents.some(e => e.t === 'shop')) genShops(rnd);
+  if (NOMON) { for (const k of ['sfera', 'sfera_super', 'sfera_max']) delete inv[k]; if (P.slots) P.slots = P.slots.map(k => k && k.startsWith('sfera') ? null : k); if (P.sel && P.sel.startsWith('sfera')) P.sel = null; }
+  if (NOMON && ents.some(e => e.t === 'mon' || e.t === 'trainer' || e.k === 'sx_sfere')) { ents = ents.filter(e => e.t !== 'mon' && e.t !== 'trainer' && !(e.t === 'furn' && (e.k === 'sx_sfere' || (e.k === 'cerchio' && e.cat === 'Per i Mostrilli')))); rebuildSolids(); }
+  if (LAY === 3 && ONE1 && !d.one) { c1Thin(); resetRoomCaches(); setTimeout(() => toast('Pulizia fatta: in città è rimasta una cosa sola per tipo (una casa da comprare, un negozio per tipo, una macchina, un albero per tipo...). Le tue cose sono rimaste tutte!'), 1800); }
   applyDig(); GCH = new Map(); ROADS = null;
   syncSlots(true);
   if (!P.inside) unstick(P, 5);
@@ -3547,7 +3550,7 @@ function action() {
   if (P.sel === 'canna') { fishAction(); return; }
   if (ITEMS[P.sel]?.k === 'gun') { shoot(); return; }
   const it = ITEMS[P.sel]?.k === 'tool' ? P.sel : null;
-  P.cd = .36; P.swing = .22; sfx('swing');
+  P.cd = .36; P.swing = .22; fpvSwing(); sfx('swing');
   const e = findTarget();
   if (!e) { if (P.sel === 'trivella' && drillAt()) { P.cd = .6; return; } if (waterFront()) drink(); return; }
   if (it === 'motosega') sfx('motosega');
@@ -3684,7 +3687,7 @@ function shoot() {
     const lf = g.life * (g.boom ? 1 : .85 + rnd() * .3);
     bullets.push({ x: P.x + f[0] * 8, y: P.y + f[1] * 6, vx: Math.cos(a) * g.spd, vy: Math.sin(a) * g.spd, life: lf, l0: lf, t: 0, dmg: g.dmg, pierce: g.pierce || 0, boom: g.boom || 0, fx: g.fx });
   }
-  P.cd = g.cd; P.swing = .1; shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
+  P.cd = g.cd; P.swing = .1; fpvKick(); shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
   emit(P.x + f[0] * 12, P.y - 9 + f[1] * 8, ['#ffe27a', '#ffb02e'], 4, 30, 0);
 }
 function useItem() {
@@ -3701,7 +3704,7 @@ function useItem() {
   if (d.k === 'food') {
     const COOK = { carne: 'cotta', pesce: 'pesce_cotto' };
     if (COOK[k] && nearFire(P.x, P.y, 44)) { take(k); give(COOK[k]); sfx('chop'); toast(ITEMS[COOK[k]].n + '!'); emit(P.x, P.y - 10, ['#ffb02e', '#888'], 6, 20); return; }
-    take(k); sfx('eat');
+    take(k); sfx('eat'); fpvEat(k);
     P.food = Math.min(100, P.food + d.food);
     if (d.water) P.water = Math.min(100, P.water + d.water);
     if (d.hp) { if (d.hp < 0) { hurt(-d.hp, true); toast('Il cibo crudo fa male: cuocilo vicino al falò'); } else P.hp = Math.min(100, P.hp + d.hp); }
@@ -3711,12 +3714,12 @@ function useItem() {
     else { P.armor = k; sfx('armor'); toast('Indossi: ' + d.n); emit(P.x, P.y - 10, ['#ffffff', '#ffd166'], 8, 30); }
     hudDirty = true;
   } else if (d.k === 'cure') {
-    take(k); sfx('heal'); const was = P.infected; P.infected = 0; P.hp = Math.min(100, P.hp + 10); hudDirty = true;
+    take(k); sfx('heal'); fpvEat(k); const was = P.infected; P.infected = 0; P.hp = Math.min(100, P.hp + 10); hudDirty = true;
     toast(was ? 'Sei guarito dal virus!' : 'Non eri infetto, ma ti senti meglio');
     emit(P.x, P.y - 10, ['#4ae07a', '#9affb0'], 10, 30);
   } else if (d.k === 'heal') {
     if (P.hp >= 100) { toast('Hai già la salute piena'); return; }
-    take(k); sfx('heal'); P.hp = Math.min(100, P.hp + d.hp);
+    take(k); sfx('heal'); fpvEat(k); P.hp = Math.min(100, P.hp + d.hp);
     texts.push({ x: P.x, y: P.y - 22, txt: `+${d.hp} Salute`, life: 1, col: '#ff9a9a' });
   } else if (d.k === 'place') {
     const f = facing();
@@ -6378,7 +6381,7 @@ function petDog(e) {
 // ════════════════════════════════════════════════════════════════════════════
 function fishAction() {
   if (P.cd > 0) return;
-  P.cd = .3; P.swing = .22;
+  P.cd = .3; P.swing = .22; fpvSwing();
   const F = P.fish;
   if (F) {
     P.fish = null;
@@ -8555,7 +8558,7 @@ function drawWork() {
 // ── Il Mostrillo compagno ──
 const PET = { x: 0, y: 0, anim: 0, face: 1, cd: 1, inside: 0, on: false };
 let petShots = [];
-const petMon = () => P && P.pet && team().length && team()[0].hp > 0 ? team()[0] : null;
+const petMon = () => !NOMON && P && P.pet && team().length && team()[0].hp > 0 ? team()[0] : null;
 function petTick(dt) {
   const m = petMon();
   if (!m || P.car || P.boat || P.swim) { PET.on = false; petShots = petShots.filter(s => (s.life -= dt) > 0); return; }
@@ -9571,11 +9574,12 @@ function updateTraffic(dt) {
     const ok = trafBlocks(ci);
     for (let j = Math.max(-ny, pj - 2); j <= Math.min(ny, pj + 2); j++) for (let i = Math.max(-nx, pi - 2); i <= Math.min(nx, pi + 2); i++) {
       if (!ok.has(i + ',' + j)) continue;
+      if (ONE1 && ci + ':' + i + ':' + j !== oneTrafBlock()) continue;
       let ex = 0, ey = 0;
       if (LAY === 3) { const m = c1Merges(ci).get(i + ',' + j); if (m) { if (m.r === 'b') continue; if (m.d === 'h') ex = MB_W * TS; else ey = MB_H * TS; } }
       const bx = (cx + i * MB_W - 7) * TS, by = (cy + j * MB_H - 4) * TS, L = { x0: bx - 8, y0: by - 8, x1: bx + 14 * TS + 8 + ex, y1: by + 8 * TS + 8 + ey };
       L.per = 2 * (L.x1 - L.x0 + L.y1 - L.y0);
-      for (let k = 0; k < 2; k++) {
+      for (let k = 0; k < (ONE1 ? 1 : 2); k++) {
         const key = ci + ':' + i + ':' + j + ':' + k;
         let c = TRAF.get(key);
         if (!c) {
@@ -9833,6 +9837,7 @@ function wantedHUD() {
   el.innerHTML = w ? '<b>RICERCATO</b> ' + '★'.repeat(w) + '<i>' + '★'.repeat(5 - w) + '</i>' : '';
 }
 function spawnPolice(car) {
+  if (ONE1 && POLICE.some(u => !u.leave && u.t === (car ? 'car' : 'cop'))) return null; // una sola macchina e un solo agente a piedi
   for (let t = 0; t < 40; t++) {
     const a = rnd() * Math.PI * 2, d = car ? 230 + rnd() * 90 : 150 + rnd() * 60, x = Math.round(P.x + Math.cos(a) * d), y = Math.round(P.y + Math.sin(a) * d);
     if (x < 20 || y < 20 || x > WPX - 20 || y > WPY - 20) continue;
@@ -9869,7 +9874,8 @@ function updatePolice(dt) {
   if (!want && !POLICE.length) { wantedHUD(); return; }
   if (P.dead || !isEarth()) { POLICE = []; P.wanted = 0; ROB = null; WANT.catch = 0; wantedHUD(); return; }
   if (!P.inside && want) {
-    const nc = [0, 1, 1, 2, 3, 4][want], nf = [0, 0, 2, 2, 3, 4][want];
+    let nc = [0, 1, 1, 2, 3, 4][want], nf = [0, 0, 2, 2, 3, 4][want];
+    if (ONE1) { nc = Math.min(nc, 1); nf = Math.min(nf, 1); } // per ora: una macchina e un agente
     let cars = 0, cops = 0; for (const u of POLICE) if (!u.leave) { if (u.t === 'car') cars++; else cops++; }
     WANT.spawnT -= dt;
     if (WANT.spawnT <= 0 && (cars < nc || cops < nf)) { WANT.spawnT = 1.6; spawnPolice(cars < nc); }
@@ -9887,7 +9893,7 @@ function updatePolice(dt) {
       if (d > (pc ? 16 : 34)) polMove(u, P.x, P.y, (road ? 205 : 125) * (d < 70 ? .65 : 1) * (WSC() > 1 ? 1.12 : 1), dt); else u.moving = false;
       if (pc && d < 18 && !P.moving) near = true;
       // se sei a piedi scende un poliziotto dalla macchina e ti corre dietro
-      if (!pc && d < 60 && !u.dropped && !blocked(u.x + 8, u.y + 6, 4, null)) { u.dropped = 1; POLICE.push({ t: 'cop', x: u.x + 8, y: u.y + 6, dir: 0, anim: 0, moving: false }); }
+      if (!pc && d < 60 && !u.dropped && !(ONE1 && POLICE.some(w => w.t === 'cop' && !w.leave)) && !blocked(u.x + 8, u.y + 6, 4, null)) { u.dropped = 1; POLICE.push({ t: 'cop', x: u.x + 8, y: u.y + 6, dir: 0, anim: 0, moving: false }); }
     } else {
       u.anim += dt * 8;
       if (d > 7) polMove(u, P.x, P.y, 54, dt); else u.moving = false;
@@ -12245,6 +12251,8 @@ let monRespawnT = 30;
 function updateMons(dt) {
   if ((monRespawnT -= dt) > 0) return;
   monRespawnT = 20;
+  if (NOMON) return;
+  if (ONE1) { if (!ents.some(e => e.t === 'mon')) spawnMon(BASE_SPECIES[0]); return; }
   const cnt = {};
   for (const e of ents) if (e.t === 'mon') { const k = e.base || e.s; cnt[k] = (cnt[k] || 0) + 1; }
   for (const s of BASE_SPECIES) if ((cnt[s] || 0) < monTarget()) { spawnMon(s); break; }
@@ -12740,6 +12748,7 @@ function useClinic() {
 
 // ── Scelta del primo Mostrillo e schermata squadra ──
 function openStarter() {
+  if (NOMON) return; // per ora i Mostrilli non ci sono
   state = 'starter'; holdA = false; keys.clear();
   $('starterList').innerHTML = STARTERS.map(s => { const sp = SPECIES[s], [tn, tc] = MTYPES[sp.t]; return `<button class="stc" data-st="${s}"><img src="${monSprite(s, 0, false).toDataURL()}" alt=""><b>${sp.n}</b><span class="ty" style="background:${tc}">${tn}</span><small>${sp.d}</small></button>`; }).join('');
   $('starter').classList.remove('hidden');
@@ -13008,7 +13017,7 @@ $('pgEdit2').onclick = () => openCreator('edit');
 $('pgEdit3').onclick = () => openCreator('edit');
 function startPlay() {
   state = 'play'; lastDay = day(); hudDirty = true; lastLabels = '';
-  setTimeout(() => { if (state === 'play' && P && !team().length) openStarter(); }, 1500);
+  setTimeout(() => { if (!NOMON && state === 'play' && P && !team().length) openStarter(); }, 1500);
   $('menu').classList.add('hidden'); $('dead').classList.add('hidden');
   showUI(true);
 }
@@ -14412,7 +14421,7 @@ function updatePeople(dt) {
   if (!P || !isC1() || NET.role === 'client' && false) { if (PEOPLE.length) PEOPLE = []; return; }
   if (P.inside || P.dead || state === 'won') { ebullets.length = 0; return; }
   PED.t -= dt;
-  if (PED.t <= 0) { PED.t = .35; if (PEOPLE.filter(e => e.st !== 'dead').length < 26) spawnPed(); }
+  if (PED.t <= 0) { PED.t = .35; if (ONE1) { for (const k of ['cit', 'crim']) if (!PEOPLE.some(e => e.k === k && e.st !== 'dead')) { spawnPed(k); break; } } else if (PEOPLE.filter(e => e.st !== 'dead').length < 26) spawnPed(); }
   for (const e of PEOPLE) pedTick(e, dt);
   PEOPLE = PEOPLE.filter(e => !(e.gone || Math.hypot(e.x - P.x, e.y - P.y) > 640 || (e.st === 'dead' && e.dt > 45)));
   ebulletsTick(dt); copsShoot(dt);
@@ -14756,17 +14765,19 @@ var CHAT = { p: null, msgs: [], busy: false, ab: null, noAI: false };
 var SAMPLE_API = null;
 if (inClaude()) SAMPLE_API = Promise.resolve().then(() => window.claude.use('sample')).catch(() => null);
 const GAME_FACTS = `
+- Per ora in città c'è una cosa sola per tipo (stiamo rifacendo tutto un pezzo alla volta): una casa da comprare, un negozio per tipo, una banca, una questura, un ospedale, un grattacielo, un albero per tipo, un passante, un ladro e una sola macchina che gira. I Mostrilli e gli allenatori per ora non ci sono più.
+- In prima persona (dentro casa tua e nel giardino) vedi le tue mani in 3D con la manica della maglia e l'anello che porti: tieni in mano il fucile (con la pompa che si muove quando spari), la pistola, la spada, il panino e la bottiglia (li porti alla bocca quando mangi o bevi), la canna da pesca e gli altri oggetti.
 - La città Nuova Fortuna è un'isola con la costa frastagliata (baie, penisole, spiagge), 9 quartieri, un fiume che scende dalle colline e passa sotto i ponti delle strade, due moli, il cantiere navale a sud e l'aeroporto a nord.
 - Soldi: lavori della bacheca in piazza (consegne, muratore, giardiniere, medico) e il Centro per l'impiego (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro.
-- Case in vendita: da circa 90.000 a 330.000 monete (le ville con piscina costano di più). Ogni casa comprata dà il 4% del prezzo di affitto ogni mattina.
-- Macchine (nomi inventati, ci sono tre concessionari con modelli diversi): Sportiva 38.000, SUV di lusso 52.000, Supercar 125.000, Classica 60 150.000, Brezza Spider 160.000, Rossa GT 190.000, Ammiraglia 210.000, Colosso 240.000, Fulmine 280.000, Pista R 320.000, Volt Zero 420.000, Tempesta (la hypercar più veloce) 950.000 monete. Le macchine si possono anche rubare (ma la reputazione scende).
-- Armeria: pistola 1.800 monete, armi più forti fino a 75.000. Le munizioni si comprano lì.
+- Case in vendita: per ora ce n'è una sola, una villa con piscina e garage. Ogni casa comprata dà il 4% del prezzo di affitto ogni mattina.
+- Macchine: per ora c'è un solo concessionario con un solo modello, la Supercar (125.000 monete). Le macchine si possono anche rubare (ma la reputazione scende).
+- Armeria: per ora un oggetto per tipo: il fucile (6.500 monete), le munizioni, la spada, il giubbotto antiproiettile, la motosega e la trivella.
 - Reputazione: da -100 a +100. Sale fermando i ladri, arrestando i criminali, facendo lavori onesti. Scende rubando, rapinando, sparando o uccidendo persone.
 - Poliziotto: si diventa allo sportello della questura con reputazione almeno +20 e nessuna stella. Stipendio 3.000 al giorno, 1.500 per ogni arresto, chiamate radio con i ladri da prendere.
 - Criminale: si entra nella banda del porto parlando con il Barone, vicino al cantiere navale. Stipendio 2.000 al giorno, si vendono a lui le macchine rubate, si possono rapinare i passanti con un'arma.
 - Stelle da ricercato: la polizia ti insegue. Si seminano scappando lontano, nascondendosi in casa o riverniciando la macchina in carrozzeria. Se ti prendono vai in prigione: puoi pagare la cauzione, dormire fino al mattino o scappare con la lima.
 - Negozi: dentro ci sono gli scaffali per reparto; si compra andando sul cerchietto per terra davanti allo scaffale, o alla cassa dove c'è tutto.
-- Gioielleria (nella via dei negozi, accanto all'arredamento): anelli da 1.500 a 65.000 monete (argento, oro, rubino, smeraldo, diamante) e collane da 2.200 a 90.000 (argento, cuore, perle, catena d'oro, diamanti). Si indossano dallo zaino con «Indossa»: una collana e un anello alla volta, e si vedono addosso al personaggio, anche online.
+- Gioielleria: per ora un anello d'oro (4.800 monete) e una collana col cuore (7.000). Si indossano dallo zaino con «Indossa»: una collana e un anello alla volta, e si vedono addosso al personaggio, anche online.
 - A casa tua (e oltre il cancello della tua villa) si vede in prima persona, come in un gioco 3D. Sul computer il tasto O la accende o la spegne.
 - Online: le case comprate dall'amico hanno il cartello AMICO e ci si può entrare a vedere i suoi mobili.
 - Regali online: si tocca (o si clicca) il personaggio dell'amico vicino, si apre «Regala a …», si sceglie l'oggetto dello zaino (anche monete) e quanti; l'amico lo riceve subito.
@@ -15011,6 +15022,84 @@ function sitePixel(qx, py, tx, ty) {
 const BOSS_LOOK = lookStr({ pe: 1, ca: 0, cc: 1, oc: 0, oo: 0, ba: 2, ac: 1, ma: 3, mc: 11, pa: 0, pc: 1, sc: 1 });
 var PLANE = { t: -1, wait: 0 };
 const shipSt = () => clamp(P ? P.shipSt ?? 2 : 2, 0, 4);
+
+const ONE1 = true, ONE_CAR = 'super', NOMON = true; // NOMON: niente Mostrilli e niente allenatori
+// che "tipo" è una cosa: ne resta una per tipo (null = resta sempre, 'x' = va via, 'dep' = resta se resta la sua casa)
+function oneKey(e) {
+  switch (e.t) {
+    case 'tree': return e.palm ? 'palma' : e.sk ? 'sakura' : 'albero';
+    case 'house': return e.sale ? 'casa' : 'x';
+    case 'landmark': return e.k === 'greentower' ? 'lm:tower' : 'lm:' + e.k;
+    case 'shop': return 'shop:' + e.k;
+    case 'boss': return e.g ? 'x' : 'boss';
+    case 'mon': case 'trainer': return NOMON ? 'x' : e.t;
+    case 'car': return 'x';
+    case 'garage': return e.k === 1 ? 'x' : 'dep';
+    case 'vwall': case 'gate': return 'dep';
+    case 'pool': return e.vl ? 'dep' : null;
+    case 'site': case 'drop': case 'dog': case 'player': case 'furn': return null;
+    default: return e.t;
+  }
+}
+function c1Thin() {
+  const CX = VCX * TS + 8, CY = VCY * TS + 8, keep = new Set(), best = new Map();
+  const mine = e => e.mine || e.my || (e.t === 'garage' && e.k === 1 && e.car);
+  for (const e of ents) {
+    if (mine(e)) { keep.add(e); continue; }
+    const k = oneKey(e);
+    if (k === null) { keep.add(e); continue; }
+    if (k === 'x' || k === 'dep') continue;
+    const d = Math.hypot(e.x - CX, e.y - CY) + (k === 'casa' && !e.vl ? 1e7 : 0), b = best.get(k);
+    if (!b || d < b[0]) best.set(k, [d, e]);
+  }
+  for (const [, [, e]] of best) keep.add(e);
+  // muri, cancelli, piscina e garage restano solo intorno alle case che restano
+  const blk = (x, y) => Math.floor((x / TS - 20) / 18) + ',' + Math.floor((y / TS - 30) / 12);
+  const side = x => { const I = Math.floor((x / TS - 20) / 18); return x < (20 + 18 * I) * TS + 112 ? 0 : 1; };
+  const vlN = {}; for (const e of ents) if (e.t === 'house' && e.vl) vlN[blk(e.x, e.y)] = (vlN[blk(e.x, e.y)] || 0) + 1;
+  const lot = (x, y) => { const b = blk(x, y); return b + (vlN[b] > 1 ? ':' + side(x) : ''); };
+  const homes = ents.filter(e => e.t === 'house' && keep.has(e)), lots = new Set(homes.filter(h => h.vl).map(h => lot(h.x, h.y)));
+  for (const e of ents) {
+    if (keep.has(e) || oneKey(e) !== 'dep') continue;
+    if (lots.has(lot(e.x, e.y)) || homes.some(h => !h.vl && Math.abs(e.x - h.x) < h.hw + 16 && e.y > h.y - 6 && e.y < h.y + 40)) {
+      keep.add(e);
+      if (e.t === 'garage' && e.car && !homes.some(h => h.mine && h.vl && lot(h.x, h.y) === lot(e.x, e.y))) e.car = null; // via anche le macchine nei garage delle case non tue
+    }
+  }
+  // al concessionario resta una macchina sola in vendita
+  const D = best.get('dealer') && best.get('dealer')[1];
+  if (D) {
+    let c = ents.find(e => e.t === 'car' && e.sale && !e.mine && e.m === ONE_CAR && Math.hypot(e.x - D.x, e.y - D.y) < 150);
+    if (!c) { c = { t: 'car', x: D.x - 84, y: D.y + 34, c: 6, m: ONE_CAR, dir: 2, sale: CAR_MODELS[ONE_CAR].price }; ents.push(c); }
+    keep.add(c);
+  }
+  // i mobili dentro gli edifici che vanno via spariscono con loro (e il reparto oro dell'arredamento)
+  for (const e of ents) {
+    if (e.t !== 'furn' || e.my || e.x > -1000) continue;
+    const rm = e.x < -15000 && e.x > -90000 ? null : roomAtX(e.x);
+    if (rm && rm.h && !keep.has(rm.h)) keep.delete(e);
+    else if (e.k === 'sx_oro' || (e.k === 'cerchio' && e.cat === 'oro')) keep.delete(e);
+  }
+  ents = ents.filter(e => keep.has(e));
+  for (const k of [...TRAF.keys()]) TRAF.delete(k); TRAF_ONE = null;
+  rebuildSolids();
+}
+// l'unica macchina che gira in città: intorno all'isolato più vicino alla piazza
+let TRAF_ONE = null;
+function oneTrafBlock() {
+  if (TRAF_ONE && TRAF_ONE.seed === seed) return TRAF_ONE.k;
+  const CX = VCX * TS + 8, CY = VCY * TS + 8; let bk = null, bd = 1e18;
+  CITY_T.forEach(([cx, cy], ci) => {
+    if (!isMetro(ci)) return;
+    const [nx, ny] = METRO_N[ci], ok = trafBlocks(ci);
+    for (let j = -ny; j <= ny; j++) for (let i = -nx; i <= nx; i++) {
+      if (!ok.has(i + ',' + j) || (!i && !j)) continue;
+      const d = Math.hypot((cx + i * MB_W) * TS - CX, (cy + j * MB_H) * TS - CY);
+      if (d < bd) { bd = d; bk = ci + ':' + i + ':' + j; }
+    }
+  });
+  TRAF_ONE = { seed, k: bk }; return bk;
+}
 function genSites() {
   const G = siteGeo(); if (!G || ents.some(e => e.t === 'site')) return;
   const { A, S } = G, T = v => v * TS;
@@ -15439,7 +15528,7 @@ const SHOP_ST = {
   armi: [['sx_pistole', 'fuoco', 'b', 0, 'ARMI DA FUOCO'], ['sx_munizioni', 'Munizioni', 'b', 1, 'MUNIZIONI'], ['sx_spade', 'Armi da mischia', 'b', 2, 'ARMI BIANCHE'], ['sx_armature', 'Armature', 'b', 3, 'ARMATURE'],
     ['sx_attrezzi', 'Attrezzi', 'f', 0], ['sx_campeggio', 'Campeggio', 'f', 1], ['sx_cassa', 'cassa', 'f', 3]],
   mobili: [['sx_camera', 'camera', 'b', 0, 'CAMERA'], ['sx_soggiorno', 'soggiorno', 'b', 1, 'SOGGIORNO'], ['sx_cucina', 'cucina', 'b', 2, 'CUCINA'], ['sx_bagno', 'bagno', 'b', 3, 'BAGNO'],
-    ['sx_svagom', 'svago', 'f', 0], ['sx_oro', 'oro', 'f', 1], ['sx_vernici', 'vernici', 'f', 2], ['sx_cassa', 'cassa', 'f', 3]],
+    ['sx_svagom', 'svago', 'f', 0], ['sx_vernici', 'vernici', 'f', 2], ['sx_cassa', 'cassa', 'f', 3]],
 };
 const SHOP_COL = { super: '#5ae08a', armi: '#ff7a4a', mobili: '#ffd166' };
 const SHOP_LOOK = {
@@ -15641,7 +15730,7 @@ function mkMobDisplay(ids, W) {
   for (const s of S) { g.drawImage(s, Math.round(x), H - 4 - s.height + 2); x += s.width + gap; }
   return c;
 }
-const MOB_SHOW = { sx_camera: [['letto_m:0', 'comodino'], 56], sx_soggiorno: [['lampada', 'divano:1', 'pianta'], 56], sx_cucina: [['frigo', 'cucina', 'lavello'], 58], sx_bagno: [['vasca', 'lavandino'], 56], sx_svagom: [['pianoforte', 'statua'], 52], sx_oro: [['lampada~', 'trono~'], 44] };
+const MOB_SHOW = { sx_camera: [['letto:0', 'comodino'], 56], sx_soggiorno: [['lampada', 'divano:0', 'pianta'], 56], sx_cucina: [['frigo', 'cucina', 'lavello'], 58], sx_bagno: [['doccia', 'lavandino'], 56], sx_svagom: [['pianoforte', 'statua'], 52], sx_oro: [['lampada~', 'trono~'], 44] };
 for (const [k, [ids, W]] of Object.entries(MOB_SHOW)) JAIL_FURN[k] = () => mkMobDisplay(ids, W);
 Object.assign(FURN_SOLID, { sx_cibo: [24, 8], sx_farma: [22, 8], sx_sfere: [24, 8], sx_svago: [24, 8], sx_frutta: [22, 7], sx_frigo: [18, 8], sx_cassa: [22, 7], sx_pistole: [25, 8], sx_munizioni: [22, 8], sx_spade: [22, 7], sx_armature: [23, 7], sx_attrezzi: [22, 6], sx_campeggio: [20, 7], sx_vernici: [23, 8], sx_camera: [26, 10], sx_soggiorno: [26, 8], sx_cucina: [27, 8], sx_bagno: [26, 8], sx_svagom: [24, 8], sx_oro: [20, 8] });
 JAIL_FURN.cerchio = () => C(2, 2);
@@ -16078,39 +16167,404 @@ function fpPano(night) {
 const FP_ICON = new Map();
 function fpIconHi(k) { let c = FP_ICON.get(k); if (!c) { c = fpToCanvas(fpHiT(fpTex(icon(k)), 2, .04, .14, 7)); FP_ICON.set(k, c); } return c; }
 const fpShadeHex = (h, k) => { const n = parseInt(h.slice(1), 16), r = clamp(((n >> 16) & 255) * k, 0, 255) | 0, g = clamp(((n >> 8) & 255) * k, 0, 255) | 0, b = clamp((n & 255) * k, 0, 255) | 0; return `rgb(${r},${g},${b})`; };
-// la mano che tiene l'oggetto scelto
+// ════════════════════════════════════════════════════════════════════════════
+//  Prima persona: le mani e gli oggetti in mano sono modellini 3D veri
+//  (scatole, cilindri e sfere con luce e ombra), che si muovono quando cammini,
+//  giri lo sguardo, spari, mangi, bevi o cambi oggetto.
+// ════════════════════════════════════════════════════════════════════════════
+const V3 = { m: null, st: [], F: [], f: 1, cx: 0, cy: 0, arms: [] };
+const v3mul = (A, B) => [
+  A[0] * B[0] + A[1] * B[4] + A[2] * B[8], A[0] * B[1] + A[1] * B[5] + A[2] * B[9], A[0] * B[2] + A[1] * B[6] + A[2] * B[10], A[0] * B[3] + A[1] * B[7] + A[2] * B[11] + A[3],
+  A[4] * B[0] + A[5] * B[4] + A[6] * B[8], A[4] * B[1] + A[5] * B[5] + A[6] * B[9], A[4] * B[2] + A[5] * B[6] + A[6] * B[10], A[4] * B[3] + A[5] * B[7] + A[6] * B[11] + A[7],
+  A[8] * B[0] + A[9] * B[4] + A[10] * B[8], A[8] * B[1] + A[9] * B[5] + A[10] * B[9], A[8] * B[2] + A[9] * B[6] + A[10] * B[10], A[8] * B[3] + A[9] * B[7] + A[10] * B[11] + A[11]];
+const vT = (x, y, z) => { V3.m = v3mul(V3.m, [1, 0, 0, x, 0, 1, 0, y, 0, 0, 1, z]); };
+const vRX = a => { const c = Math.cos(a), s = Math.sin(a); V3.m = v3mul(V3.m, [1, 0, 0, 0, 0, c, -s, 0, 0, s, c, 0]); };
+const vRY = a => { const c = Math.cos(a), s = Math.sin(a); V3.m = v3mul(V3.m, [c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0]); };
+const vRZ = a => { const c = Math.cos(a), s = Math.sin(a); V3.m = v3mul(V3.m, [c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0]); };
+const vMX = () => { V3.m = v3mul(V3.m, [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]); }; // allo specchio: la mano sinistra
+const vPush = () => { V3.st.push(V3.m); }, vPop = () => { V3.m = V3.st.pop(); };
+const vP = (x, y, z) => { const m = V3.m; return [m[0] * x + m[1] * y + m[2] * z + m[3], m[4] * x + m[5] * y + m[6] * z + m[7], m[8] * x + m[9] * y + m[10] * z + m[11]]; };
+const vN = (x, y, z) => { const m = V3.m; return [m[0] * x + m[1] * y + m[2] * z, m[4] * x + m[5] * y + m[6] * z, m[8] * x + m[9] * y + m[10] * z]; };
+// un materiale: colore [r,g,b], a = luce di base, s = lucido (metallo), p = quanto è stretto il riflesso, al = trasparenza
+const vMat = (hex, s = 0, p = 12, a = .42, al = 1) => { const n = parseInt(hex.slice(1), 16); return { c: [(n >> 16) & 255, (n >> 8) & 255, n & 255], s, p, a, al }; };
+const V3ZN = .8;
+function vFace(pts, n, m, two) {
+  if (pts.some(p => p[2] < V3ZN)) { // taglia il pezzo che finisce dietro gli occhi
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length], ia = a[2] >= V3ZN, ib = b[2] >= V3ZN;
+      if (ia) out.push(a);
+      if (ia !== ib) { const t = (V3ZN - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, V3ZN]); }
+    }
+    if (out.length < 3) return;
+    pts = out;
+  }
+  let cx = 0, cy = 0, cz = 0;
+  for (const p of pts) { cx += p[0]; cy += p[1]; cz += p[2]; }
+  const k = pts.length; cx /= k; cy /= k; cz /= k;
+  if (n[0] * cx + n[1] * cy + n[2] * cz >= 0) { if (!two) return; n = [-n[0], -n[1], -n[2]]; }
+  V3.F.push({ p: pts, n, m, d: Math.hypot(cx, cy, cz), c: [cx, cy, cz], o: V3.ord || 0 });
+}
+function vBox(x0, y0, z0, x1, y1, z1, m) {
+  const Q = [vP(x0, y0, z0), vP(x1, y0, z0), vP(x1, y1, z0), vP(x0, y1, z0), vP(x0, y0, z1), vP(x1, y0, z1), vP(x1, y1, z1), vP(x0, y1, z1)];
+  vFace([Q[0], Q[3], Q[2], Q[1]], vN(0, 0, -1), m); vFace([Q[4], Q[5], Q[6], Q[7]], vN(0, 0, 1), m);
+  vFace([Q[0], Q[1], Q[5], Q[4]], vN(0, -1, 0), m); vFace([Q[3], Q[7], Q[6], Q[2]], vN(0, 1, 0), m);
+  vFace([Q[0], Q[4], Q[7], Q[3]], vN(-1, 0, 0), m); vFace([Q[1], Q[2], Q[6], Q[5]], vN(1, 0, 0), m);
+}
+// scatola che si stringe in cima (x e y moltiplicati per t alla fine)
+function vTaper(x0, y0, z0, x1, y1, z1, tx, ty, m) {
+  const mx = (x0 + x1) / 2, my = (y0 + y1) / 2, X0 = mx + (x0 - mx) * tx, X1 = mx + (x1 - mx) * tx, Y0 = my + (y0 - my) * ty, Y1 = my + (y1 - my) * ty;
+  const Q = [vP(x0, y0, z0), vP(x1, y0, z0), vP(x1, y1, z0), vP(x0, y1, z0), vP(X0, Y0, z1), vP(X1, Y0, z1), vP(X1, Y1, z1), vP(X0, Y1, z1)];
+  const sl = (a, b) => (a - b) / (z1 - z0);
+  vFace([Q[0], Q[3], Q[2], Q[1]], vN(0, 0, -1), m); vFace([Q[4], Q[5], Q[6], Q[7]], vN(0, 0, 1), m);
+  vFace([Q[0], Q[1], Q[5], Q[4]], vN(0, -1, sl(Y0, y0)), m); vFace([Q[3], Q[7], Q[6], Q[2]], vN(0, 1, -sl(Y1, y1)), m);
+  vFace([Q[0], Q[4], Q[7], Q[3]], vN(-1, 0, sl(X0, x0)), m); vFace([Q[1], Q[2], Q[6], Q[5]], vN(1, 0, -sl(X1, x1)), m);
+}
+// cilindro lungo l'asse z da z0 a z1, raggio r0 → r1, n lati; cap: 1 chiude sotto, 2 sopra; sy: schiaccia in y; m2: colore a strisce
+function vCyl(z0, z1, r0, r1, n, m, cap = 3, sy = 1, rot = 0, m2) {
+  const A = [], B = [];
+  for (let i = 0; i < n; i++) { const a = rot + i / n * Math.PI * 2, c = Math.cos(a), s = Math.sin(a) * sy; A.push(vP(c * r0, s * r0, z0)); B.push(vP(c * r1, s * r1, z1)); }
+  const dz = (r0 - r1) / (z1 - z0 || 1);
+  for (let i = 0; i < n; i++) { const j = (i + 1) % n, a = rot + (i + .5) / n * Math.PI * 2; vFace([A[i], A[j], B[j], B[i]], vN(Math.cos(a), Math.sin(a) / sy, dz), m2 && i & 1 ? m2 : m); }
+  if (cap & 1 && r0 > .01) vFace(A.slice().reverse(), vN(0, 0, -1), m);
+  if (cap & 2 && r1 > .01) vFace(B, vN(0, 0, 1), m);
+}
+// sfera (o ellissoide) con il centro in (x,y,z)
+function vSph(x, y, z, rx, ry, rz, m, nu = 8, nv = 5) {
+  const pt = (i, j) => { const u = i / nu * Math.PI * 2, v = j / nv * Math.PI - Math.PI / 2; return [Math.cos(v) * Math.cos(u), Math.sin(v), Math.cos(v) * Math.sin(u)]; };
+  for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) {
+    const q = [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], c = pt(i + .5, j + .5);
+    vFace(q.map(p => vP(x + p[0] * rx, y + p[1] * ry, z + p[2] * rz)), vN(c[0] / rx, c[1] / ry, c[2] / rz), m);
+  }
+}
+const V3L = (() => { const l = Math.hypot(-.45, .75, -.5); return [-.45 / l, .75 / l, -.5 / l]; })();
+function vDraw(g, lk) {
+  V3.F.sort((a, b) => b.o - a.o || b.d - a.d);
+  const f = V3.f, cx = V3.cx, cy = V3.cy;
+  for (const F of V3.F) {
+    const n = F.n, nl = Math.hypot(n[0], n[1], n[2]) || 1, nx = n[0] / nl, ny = n[1] / nl, nz = n[2] / nl, m = F.m;
+    const dif = Math.max(0, nx * V3L[0] + ny * V3L[1] + nz * V3L[2]), back = Math.max(0, -nz) * .12;
+    let k = m.a + (1 - m.a) * dif + back, sp = 0;
+    if (m.s) { const cl = F.d || 1, hx = V3L[0] - F.c[0] / cl, hy = V3L[1] - F.c[1] / cl, hz = V3L[2] - F.c[2] / cl, hl = Math.hypot(hx, hy, hz) || 1; sp = Math.pow(Math.max(0, (nx * hx + ny * hy + nz * hz) / hl), m.p) * m.s * 255; }
+    const col = `rgb(${Math.min(255, m.c[0] * k * lk + sp) | 0},${Math.min(255, m.c[1] * k * lk + sp) | 0},${Math.min(255, m.c[2] * k * lk + sp) | 0})`;
+    g.beginPath();
+    for (let i = 0; i < F.p.length; i++) { const p = F.p[i], x = cx + p[0] * f / p[2], y = cy - p[1] * f / p[2]; if (i) g.lineTo(x, y); else g.moveTo(x, y); }
+    g.closePath();
+    if (m.al < 1) g.globalAlpha = m.al;
+    g.fillStyle = col; g.fill();
+    if (m.al >= 1) { g.strokeStyle = col; g.lineWidth = 1; g.stroke(); }
+    g.globalAlpha = 1;
+  }
+  V3.F.length = 0;
+}
+const vSc = (p) => [V3.cx + p[0] * V3.f / p[2], V3.cy - p[1] * V3.f / p[2]];
+
+// ── la mano (destra): origine al polso, dita verso +z, dorso verso +y; curl = quanto sono piegate le dita ──
+function vHand(S, pose) {
+  const sk = S.mSkin, nail = S.mNail;
+  const cu = pose === 'grip' ? [1.25, 1.15, .9] : pose === 'hold' ? [.75, .7, .5] : pose === 'cup' ? [.55, .45, .35] : pose === 'fist' ? [1.5, 1.5, 1.2] : [.22, .28, .22];
+  const tc = pose === 'grip' || pose === 'fist' ? [.5, .7] : pose === 'relax' ? [.1, .2] : [.35, .4];
+  vTaper(-1.45, -.55, 0, 1.45, .55, 3.3, 1.08, .9, sk); // il palmo
+  vSph(0, .05, .1, 1.35, .62, .9, sk, 6, 3); // il polso
+  const FX = [-1.08, -.36, .36, 1.06], FL = [1, 1.1, 1.02, .8];
+  for (let i = 0; i < 4; i++) {
+    vPush(); vT(FX[i], 0, 3.25); vRY((i - 1.5) * -.05);
+    vSph(0, .05, 0, .44, .4, .42, sk, 5, 2); // la nocca
+    const L = [1.45 * FL[i], .95 * FL[i], .75 * FL[i]];
+    for (let j = 0; j < 3; j++) {
+      vRX(cu[j] * (1 - i * .04));
+      const r = .36 - j * .04;
+      vCyl(0, L[j], r, r * .94, 6, sk, 0);
+      if (j === 2) { vSph(0, 0, L[j], r * .94, r * .94, r * .8, sk, 6, 3); vPush(); vT(0, r * .78, L[j] * .55); vBox(-r * .62, 0, 0, r * .62, .07, L[j] * .5, nail); vPop(); }
+      else vSph(0, 0, L[j], r * .96, r * .96, r * .7, sk, 5, 2);
+      if (i === 2 && j === 0 && S.ring) { vPush(); vCyl(L[0] * .35, L[0] * .55, r * 1.18, r * 1.18, 8, S.ring, 0); if (S.gem) vSph(0, r * 1.25, L[0] * .45, .22, .2, .22, S.gem, 6, 3); vPop(); }
+      vT(0, 0, L[j]);
+    }
+    vPop();
+  }
+  // il pollice
+  vPush(); vT(-1.35, -.25, .9); vRY(-.75); vRZ(-.5); vRX(.15);
+  vSph(0, 0, 0, .55, .5, .6, sk, 6, 3);
+  for (let j = 0; j < 2; j++) { vRX(tc[j]); vRY(j ? 0 : .25); const L = j ? 1.05 : 1.35; vCyl(0, L, .45 - j * .05, .4 - j * .04, 6, sk, 0); vSph(0, 0, L, .42 - j * .05, .42 - j * .05, .36, sk, 6, 3); if (j) { vPush(); vT(0, .33, L * .5); vBox(-.27, 0, 0, .27, .07, L * .45, nail); vPop(); } vT(0, 0, L); }
+  vPop();
+  // il polso: il braccio si disegna dopo, dal polso fino al gomito (vedi vArms)
+  const m = V3.m, det = m[0] * (m[5] * m[10] - m[6] * m[9]) - m[1] * (m[4] * m[10] - m[6] * m[8]) + m[2] * (m[4] * m[9] - m[5] * m[8]);
+  V3.arms.push([vP(0, 0, -.2), vP(0, 0, -1.6), det < 0 ? -1 : 1]);
+}
+// un cilindro da un punto a un altro (in coordinate degli occhi)
+function vLimb(a, b, r0, r1, n, m, cap = 0) {
+  let dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]; const L = Math.hypot(dx, dy, dz) || 1; dx /= L; dy /= L; dz /= L;
+  let ux = 0, uy = 1, uz = 0; if (Math.abs(dy) > .95) { ux = 1; uy = 0; }
+  let xx = uy * dz - uz * dy, xy = uz * dx - ux * dz, xz = ux * dy - uy * dx; const xl = Math.hypot(xx, xy, xz) || 1; xx /= xl; xy /= xl; xz /= xl;
+  const yx = dy * xz - dz * xy, yy = dz * xx - dx * xz, yz = dx * xy - dy * xx;
+  vPush(); V3.m = [xx, yx, dx, a[0], xy, yy, dy, a[1], xz, yz, dz, a[2]]; vCyl(0, L, r0, r1, n, m, cap); vPop();
+}
+// le braccia: dal polso al gomito (giù, fuori dallo schermo) con la manica della maglia
+function vArms(S) {
+  for (const [w, w2, side] of V3.arms) {
+    const dx = w[0] - w2[0], dy = w[1] - w2[1], dz = w[2] - w2[2], dl = Math.hypot(dx, dy, dz) || 1;
+    // il gomito: un po' dietro il polso, nella direzione del braccio, ma tirato verso la spalla
+    const E = [w[0] - dx / dl * 6 + side * 2.2, w[1] - dy / dl * 6 - 3.2, w[2] - dz / dl * 6 - 2.5];
+    vLimb(w, E, 1.25, 1.55, 8, S.mSkin);
+    const ex = E[0] - w[0], ey = E[1] - w[1], ez = E[2] - w[2];
+    const C0 = [w[0] + ex * .45, w[1] + ey * .45, w[2] + ez * .45], C1 = [w[0] + ex * 2.2, w[1] + ey * 2.2, w[2] + ez * 2.2];
+    vLimb(C0, C1, 2.05, 2.3, 9, S.mSleeve, 1);
+    vLimb([w[0] + ex * .42, w[1] + ey * .42, w[2] + ez * .42], [w[0] + ex * .52, w[1] + ey * .52, w[2] + ez * .52], 2.15, 2.15, 9, S.mCuff, 1);
+  }
+  V3.arms.length = 0;
+}
+
+// ── gli oggetti ──
+const VM = {};
+function vmGunMats(S) {
+  const t = S.tint;
+  return { met: t ? vMat(t, .5, 10, .45) : vMat('#2c2f36', .55, 14, .4), met2: t ? vMat(t, .35, 8, .38) : vMat('#3e434c', .5, 12, .4), dark: vMat('#16181c', .3, 10, .35), wood: vMat('#7a4a26', .12, 6, .45), wood2: vMat('#5a3418', .1, 6, .45), red: vMat('#c8302a', .3, 10, .5), brass: vMat('#d8a840', .7, 16, .5) };
+}
+// fucile a pompa: canna, serbatoio sotto, la pompa che scorre, il calcio di legno
+VM.fucile = (S, A) => {
+  const M = vmGunMats(S), pump = A.pump;
+  vBox(-.85, -1.1, -2.5, .85, 1.25, 7, M.met); // il castello
+  vBox(-.86, .2, 1.5, .86, .9, 5.2, M.dark); // la finestra di espulsione
+  vPush(); vT(0, .62, 7); vCyl(0, 21, .58, .55, 10, M.met, 2); vPop(); // la canna
+  vPush(); vT(0, 1.2, 27.7); vBox(-.15, 0, -.4, .15, .35, 0, M.brass); vPop(); // il mirino
+  vPush(); vT(0, -.62, 7); vCyl(0, S.mods.mag ? 21 : 17, .5, .5, 9, M.met2, 2); vPop(); // il serbatoio
+  vPush(); vT(0, -.75, 9 - pump * 3.2); vCyl(0, 7, 1.0, 1.0, 10, M.wood, 3, 1, 0, M.wood2); vPop(); // la pompa
+  vBox(-.82, -2.3, -2.4, .82, -1.1, .6, M.met); // grilletto e guardia
+  vBox(-.12, -2.1, -.6, .12, -1.2, 0, M.dark);
+  vPush(); vT(0, -1.0, -2.2); vRX(-.35); vTaper(-.8, -4.6, -1.2, .8, 0, 1.2, 1, 1, M.wood); vPop(); // l'impugnatura
+  vPush(); vT(0, -.3, -2.4); vRX(.12); vTaper(-.85, -2.2, -11, .85, 1.25, 0, .85, .7, M.wood); vPop(); // il calcio
+  if (S.mods.sil) { vPush(); vT(0, .62, 28); vCyl(0, 8, .95, .95, 10, M.dark, 3); vPop(); }
+  if (S.mods.sight) { vPush(); vT(0, 2.2, 0); vBox(-.3, -.9, .5, .3, 0, 1.3, M.dark); vBox(-.3, -.9, 5, .3, 0, 5.8, M.dark); vCyl(-1, 7.5, .78, .78, 10, M.dark, 3); vPush(); vT(0, 0, -1.05); vCyl(0, .05, .6, .6, 10, vMat('#3a78c8', .9, 20, .5), 1); vPop(); vPop(); }
+  if (S.mods.laser) { vPush(); vT(.9, -.6, 14); vBox(0, -.4, 0, .6, .4, 2.4, M.dark); vPop(); A.laser = vSc(vP(1.2, -.6, 16.5)); }
+  if (S.mods.grip) { vPush(); vT(0, -1.6, 12 - pump * 3.2); vRX(.15); vTaper(-.5, -3.4, -.6, .5, 0, .6, .85, 1, M.dark); vPop(); }
+  A.muzzle = vP(0, .62, S.mods.sil ? 36 : 28);
+  // la mano destra sull'impugnatura, la sinistra sulla pompa
+  vPush(); vT(.15, -2.2, -2.6); vRZ(-1.45); vRY(-.25); vRX(-.15); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+  vPush(); vT(-.2, -1.1, 11.6 - pump * 3.2); vMX(); vRZ(1.25); vRY(.15); vT(.2, -1.7, -1.6); vHand(S, 'grip'); vPop();
+};
+// pistola: carrello che rincula, impugnata con due mani
+VM.pistola = (S, A) => {
+  const M = vmGunMats(S), sl = A.kick * 1.8;
+  vBox(-.6, -.6, -1.5, .6, .4, 7, M.met2); // il fusto
+  vBox(-.62, .4, -1.6 - sl, .62, 1.35, 7.3 - sl, M.met); // il carrello
+  for (let i = 0; i < 4; i++) vBox(-.63, .5, -1.2 + i * .45 - sl, .63, 1.25, -1 + i * .45 - sl, M.dark);
+  vPush(); vT(0, -.5, -.6); vRX(-.3); vTaper(-.7, -4.4, -1.1, .7, 0, 1.1, 1, 1, M.dark); vPop();
+  vBox(-.1, -1.6, 1.2, .1, -.6, 1.5, M.dark); vBox(-.5, -1.8, .6, .5, -1.6, 3.4, M.met2);
+  if (S.mods.sil) { vPush(); vT(0, .1, 7.3); vCyl(0, 6, .75, .75, 10, M.dark, 3); vPop(); }
+  A.muzzle = vP(0, .1, S.mods.sil ? 13.3 : 7.4);
+  if (S.mods.laser) { vPush(); vT(0, -.9, 4.6); vBox(-.45, -.5, 0, .45, 0, 2.2, M.dark); vPop(); A.laser = vSc(vP(0, -1.15, 6.9)); }
+  vPush(); vT(.15, -1.9, -1.1); vRZ(-1.45); vRY(-.25); vRX(-.3); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+};
+// fucili e mitra: corpo nero, caricatore curvo
+VM.rifle = (S, A, long) => {
+  const M = vmGunMats(S), L = long ? 20 : 12;
+  vBox(-.8, -1, -3, .8, 1.3, 8, M.met);
+  vBox(-.6, 1.3, -1, .6, 1.8, 7, M.dark);
+  vPush(); vT(0, .5, 8); vCyl(0, 5, 1.1, 1.1, 8, M.dark, 3); vCyl(5, L, .45, .45, 8, M.met2, 2); vPop();
+  vPush(); vT(0, -1, 4.5); vRX(.35); vTaper(-.55, -(S.mods.mag ? 6.5 : 4.2), -1, .55, 0, 1, 1, 1, M.dark); vPop();
+  vPush(); vT(0, -1, -2.4); vRX(-.35); vTaper(-.75, -4.2, -1.1, .75, 0, 1.1, 1, 1, M.dark); vPop();
+  vPush(); vT(0, 0, -3); vTaper(-.75, -1.6, -9, .75, 1.2, 0, .9, .8, M.dark); vPop();
+  if (S.mods.sight) { vPush(); vT(0, 2.6, 1); vCyl(0, 6, .7, .7, 10, M.dark, 3); vPop(); }
+  if (S.mods.sil) { vPush(); vT(0, .5, 8 + L); vCyl(0, 6, .8, .8, 10, M.dark, 3); vPop(); }
+  A.muzzle = vP(0, .5, 8 + L + (S.mods.sil ? 6 : 0));
+  vPush(); vT(.15, -2.2, -2.6); vRZ(-1.45); vRY(-.25); vRX(-.15); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+  vPush(); vT(-.2, -1.0, 9.5); vMX(); vRZ(1.25); vRY(.15); vT(.2, -1.7, -1.6); vHand(S, 'grip'); vPop();
+};
+VM.minigun = (S, A) => {
+  const M = vmGunMats(S), r = A.spin;
+  vBox(-2, -2, -4, 2, 2, 5, M.met);
+  vPush(); vT(0, 0, 5); vRZ(r); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; vPush(); vT(Math.cos(a) * 1.1, Math.sin(a) * 1.1, 0); vCyl(0, 18, .38, .38, 6, M.met2, 2); vPop(); } vCyl(2, 3, 1.8, 1.8, 10, M.dark, 3); vCyl(14, 15, 1.8, 1.8, 10, M.dark, 3); vPop();
+  A.muzzle = vP(0, 0, 23);
+  vPush(); vT(.5, -3, -2); vRZ(-1.45); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+  vPush(); vT(-1.2, 2.2, 1); vMX(); vRZ(.2); vRX(1.3); vT(.2, -1.7, -1.6); vHand(S, 'grip'); vPop();
+};
+// spade e lancia
+VM.blade = (S, A, kind) => {
+  const st = kind === 'spada_diamante' ? vMat('#8ae8f4', .9, 24, .55) : kind === 'spada_argento' ? vMat('#e4e8f0', .9, 24, .5) : vMat('#b8c0cc', .8, 20, .45);
+  const gold = vMat('#d8a838', .7, 16, .5), lea = vMat('#5a3218', .1, 6, .45);
+  if (kind === 'lancia') {
+    vCyl(-6, 34, .45, .4, 7, vMat('#8a5a30', .1, 6, .45), 3);
+    vPush(); vT(0, 0, 34); vCyl(0, 1, .7, .7, 7, vMat('#4a4a50', .5, 10, .4), 0); vTaper(-.9, -.18, 1, .9, .18, 6.5, .02, .3, st); vPop();
+  } else {
+    vCyl(-2.4, 2.4, .5, .5, 8, lea, 3, 1, 0, vMat('#3a1e0c', .1, 6, .45)); // il manico
+    vSph(0, 0, -2.8, .75, .75, .75, gold, 8, 4); // il pomo
+    vBox(-2.6, -.4, 2.4, 2.6, .4, 3.2, gold); // la guardia
+    vSph(-2.7, 0, 2.8, .45, .45, .45, gold, 6, 3); vSph(2.7, 0, 2.8, .45, .45, .45, gold, 6, 3);
+    vTaper(-.95, -.16, 3.2, .95, .16, 21, .8, .7, st); // la lama
+    vPush(); vT(0, 0, 21); vTaper(-.76, -.11, 0, .76, .11, 3, .02, .4, st); vPop(); // la punta
+    vBox(-.12, -.2, 3.4, .12, .2, 19, vMat('#8a929e', .6, 14, .4)); // la scanalatura
+    if (kind === 'spada_diamante' || kind === 'spada_argento') vSph(0, 0, 2.8, .4, .45, .4, vMat(kind === 'spada_diamante' ? '#3a8ad8' : '#c8302a', .9, 20, .5), 6, 3);
+  }
+  vPush(); vRZ(-1.5); vRY(.05); vT(-.1, -1.0, -1.7); vHand(S, 'grip'); vPop();
+};
+VM.motosega = (S, A) => {
+  const o = vMat('#e86a1a', .3, 10, .45), dk = vMat('#26282c', .3, 10, .38), bar = vMat('#9aa0aa', .7, 16, .45), vib = A.use ? Math.sin(A.t * 90) * .12 : 0;
+  vT(vib, vib * .7, 0);
+  vBox(-2, -2.2, -3, 2, 2.4, 6, o); vBox(-2.05, -1.2, -1, 2.05, 1.6, 4, dk);
+  vPush(); vT(0, 3.1, -1); vRX(1.57); vCyl(-1.6, 1.6, .45, .45, 8, dk, 3); vPop(); vBox(-.4, 2.3, -2, .4, 3.4, -1.4, dk); vBox(-.4, 2.3, 3.4, .4, 3.4, 4, dk);
+  vBox(-.3, -1.6, 6, .3, 1.6, 22, bar); vPush(); vT(0, 0, 22); vCyl(0, .01, 1.6, 1.6, 10, bar, 2, 1); vPop();
+  const off = (A.t * (A.use ? 40 : 0)) % 1.2;
+  for (let z = 6.2 + off; z < 21.6; z += 1.2) { vBox(-.34, 1.6, z, .34, 1.95, z + .6, dk); vBox(-.34, -1.95, z, .34, -1.6, z + .6, dk); }
+  vPush(); vT(0, -2.6, -5); vBox(-.6, -.6, -1, .6, .6, 3, dk); vPop();
+  vPush(); vT(.2, -2.6, -4.4); vRZ(-1.45); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+  vPush(); vT(0, 3.2, -1); vMX(); vRZ(.1); vRY(1.4); vRX(-.2); vT(.2, -1.4, -1.6); vHand(S, 'grip'); vPop();
+};
+VM.trivella = (S, A) => {
+  const y = vMat('#f0c030', .3, 10, .45), dk = vMat('#26282c', .3, 10, .38), st = vMat('#c8ccd4', .8, 18, .45);
+  vBox(-1.6, -1.4, -3, 1.6, 2, 5, y); vBox(-1.62, -.8, 1, 1.62, 1.2, 3.5, dk);
+  vPush(); vT(0, -1.2, -1.2); vRX(-.25); vTaper(-1, -5, -1.1, 1, 0, 1.1, 1, 1, dk); vPop();
+  vPush(); vT(0, .3, 5); vCyl(0, 2.5, 1, .8, 8, dk, 3); vCyl(2.5, 12, .35, .2, 8, st, 2, 1, A.use ? A.t * 40 : 0, vMat('#7a808a', .6, 14, .4)); vPop();
+  vPush(); vT(.15, -3.6, -1.6); vRZ(-1.45); vT(-.2, -1.1, -1.6); vHand(S, 'grip'); vPop();
+};
+VM.canna = (S, A) => {
+  const rod = vMat('#3a3a44', .5, 14, .45), cork = vMat('#c8a070', .1, 6, .5), met = vMat('#b8bcc4', .8, 18, .45);
+  vPush(); vRX(-.55); vCyl(-4, 3, .55, .5, 8, cork, 3); vCyl(3, 40, .35, .1, 6, rod, 2); for (const z of [12, 22, 31, 38]) { vPush(); vT(0, -.45, z); vCyl(-.15, .15, .3, .3, 6, met, 3); vPop(); }
+  vPush(); vT(0, -1.6, 1); vRY(1.57); vCyl(-.7, .7, 1.1, 1.1, 10, met, 3); vPop(); A.tip = vSc(vP(0, 0, 40)); vPop();
+  vPush(); vRZ(-1.5); vT(-.1, -1.0, -1.7); vHand(S, 'grip'); vPop();
+};
+VM.panino = (S, A) => {
+  const bun = vMat('#d89a4a', .15, 8, .5), bun2 = vMat('#f0c070', .1, 6, .5), sal = vMat('#4ab04a', .1, 6, .5), tom = vMat('#d8342a', .3, 10, .5), che = vMat('#f8d040', .2, 8, .55), mea = vMat('#7a4020', .1, 6, .45);
+  vPush(); vRX(-1.45);
+  vCyl(-1.2, -.3, 3.4, 3.4, 12, bun2, 1, 1); // sotto
+  vCyl(-.3, .1, 3.5, 3.5, 12, mea, 0); vCyl(.1, .35, 3.7, 3.7, 12, sal, 0, 1, 0, vMat('#6ad05a', .1, 6, .5)); vCyl(.35, .6, 3.2, 3.2, 12, tom, 0);
+  vBox(-3, -3, .6, 3, 3, .85, che);
+  vCyl(.85, 1.6, 3.4, 3.3, 12, bun2, 0); vSph(0, 0, 1.6, 3.3, 3.3, 2.1, bun, 12, 3); // sopra, col semi di sesamo
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, r = 1 + (i % 3) * .7; vSph(Math.cos(a) * r, Math.sin(a) * r, 1.6 + Math.sqrt(Math.max(0, 1 - (r / 3.3) ** 2)) * 2.05, .22, .13, .1, vMat('#fff4d8', 0, 4, .7), 4, 2); }
+  vPop();
+  vPush(); vT(2.6, -2.2, -1); vRZ(-.9); vRY(-.6); vT(0, -.6, -1.2); vHand(S, 'hold'); vPop();
+};
+VM.acqua = (S, A) => {
+  const gl = vMat('#d8f0ff', .9, 30, .7, .22), wat = vMat('#2a8ad8', .6, 20, .5, .7), lab = vMat('#f4f6f8', .1, 6, .55), lab2 = vMat('#2a6ad8', .2, 8, .5), cap = vMat('#1a5ac8', .4, 12, .45);
+  vPush(); vRX(-1.5);
+  vCyl(-5, 3.2, 1.9, 1.9, 12, wat, 1); vCyl(-1.5, 1.5, 1.98, 1.98, 12, lab, 0, 1, 0, lab2);
+  vCyl(-5.2, 3.5, 2, 2, 12, gl, 1); vCyl(3.5, 5.3, 2, .75, 12, gl, 0); vCyl(5.3, 6.6, .8, .8, 10, cap, 2, 1, 0, vMat('#3a7ae8', .4, 12, .45));
+  vPop();
+  vPush(); vT(2.3, -1.5, -.3); vRZ(-1.4); vRY(-.2); vT(0, -.4, -1.4); vHand(S, 'cup'); vPop();
+};
+VM.benda = (S, A) => {
+  const w = vMat('#f4f2ec', .05, 4, .55), w2 = vMat('#dedad0', .05, 4, .5), red = vMat('#d8343a', .1, 6, .5);
+  vPush(); vRY(1.57); vCyl(-1.6, 1.6, 2.2, 2.2, 12, w, 3, 1, 0, w2); vCyl(-1.62, 1.62, .9, .9, 8, vMat('#c8b890', 0, 4, .4), 3); vPop();
+  vPush(); vT(0, -2.2, 0); vBox(-1.5, -.08, 0, 1.5, .08, 5, w); vBox(-.4, -.1, 1.5, .4, .1, 2.3, red); vBox(-1.1, -.1, 1.7, 1.1, .1, 2.1, red); vPop();
+  vPush(); vT(2.6, -2.2, -1.5); vRZ(-1.1); vRY(-.5); vT(0, -.6, -1.2); vHand(S, 'hold'); vPop();
+};
+VM.antidoto = (S, A) => {
+  const gl = vMat('#d8f4e4', .9, 30, .6, .45), liq = vMat('#3ae07a', .5, 16, .6, .8), cork = vMat('#b88a50', .1, 6, .5);
+  vPush(); vRX(-1.5); vCyl(-2.5, 1.5, 1.1, 1.1, 10, liq, 1); vCyl(-2.7, 2.6, 1.2, 1.2, 10, gl, 1); vCyl(2.6, 3.4, 1.2, .5, 10, gl, 0); vCyl(3.4, 4.6, .55, .5, 8, cork, 2); vPop();
+  vPush(); vT(1.6, -1.4, -.5); vRZ(-1.3); vT(0, -.4, -1.4); vHand(S, 'hold'); vPop();
+};
+// un oggetto qualunque: il suo disegno su una tavoletta tenuta in mano
+VM.card = (S, A) => {
+  A.card = [vP(-2.5, 5.4, 0), vP(2.5, 5.4, 0), vP(-2.5, .4, 0)].map(vSc); // si disegna sopra con drawImage
+  vPush(); vT(1.2, -1.2, .6); vRZ(-1.25); vRY(.3); vRX(-1.2); vT(0, -.6, -1.2); vHand(S, 'hold'); vPop();
+};
+// mani vuote: tutte e due giù, rilassate
+VM.none = (S, A) => {
+  vPush(); vT(5.2, -.6 - A.swing2, 0); vRY(-.12); vRX(-.3); vRZ(-.38); vHand(S, 'relax'); vPop();
+  vPush(); vT(-5.2, -.6 + A.swing2, 0); vMX(); vRY(-.12); vRX(-.3); vRZ(-.38); vHand(S, 'relax'); vPop();
+};
+const VM_OF = k => {
+  if (!k) return 'none';
+  if (VM[k] && k !== 'card' && k !== 'none' && k !== 'blade' && k !== 'rifle') return k;
+  if (k === 'spada' || k === 'spada_argento' || k === 'spada_diamante' || k === 'lancia' || k === 'spadone') return 'blade';
+  if (k === 'mitra' || k === 'assalto' || k === 'fucile_tattico') return 'rifle';
+  return 'card';
+};
+// dove sta il modellino davanti agli occhi (x a destra, y in su, z avanti) e com'è girato
+const VM_POSE = {
+  fucile: [4.0, -2.9, 9.6, -.07, -.15, .08], pistola: [3.0, -3.0, 11.5, -.03, -.12, 0], rifle: [4.0, -2.9, 9.6, -.07, -.15, .08], minigun: [3.6, -5.2, 8, -.08, -.12, 0],
+  blade: [4.6, -5.2, 9, -.55, -.25, -.35], motosega: [3.4, -5.0, 9.5, -.12, -.12, .08], trivella: [3.6, -3.4, 12.5, -.1, -.22, .05], canna: [4.6, -5.6, 9, -.1, -.2, -.2],
+  panino: [4.2, -4.6, 13, .3, -.4, .15], acqua: [3.4, -4.4, 11, .1, -.3, .1], benda: [3.6, -4.4, 11, .25, -.35, .1], antidoto: [3.2, -3.9, 10, .1, -.3, .1], card: [3.6, -4.6, 12, .1, -.3, .08], none: [0, -4.4, 7.6, 0, 0, 0],
+};
+// disegna tutto: S = com'è il personaggio e cosa tiene, A = le animazioni
+function fpvDraw(g, RW, RH, S, A) {
+  const kind = VM_OF(S.item), P0 = VM_POSE[kind] || VM_POSE.card;
+  V3.f = Math.min(RW * 1.15, RH) * .95; V3.cx = RW / 2; V3.cy = RH / 2; V3.F.length = 0; V3.st.length = 0;
+  V3.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0];
+  const eq = A.eq, bob = A.bob, gun = kind === 'fucile' || kind === 'pistola' || kind === 'rifle' || kind === 'minigun';
+  let x = P0[0] + A.bobX * .35 + A.swayX, y = P0[1] - Math.abs(bob) * .45 + Math.sin(A.t * 1.7) * .12 + A.swayY - (1 - eq) * 9 + A.up, z = P0[2];
+  let rx = P0[3] - (1 - eq) * .6, ry = P0[4] + A.swayX * .02, rz = P0[5];
+  if (gun) { z -= A.kick * (kind === 'pistola' ? 1.6 : 2.6); rx -= A.kick * (kind === 'pistola' ? .3 : .2); y += A.kick * .3; }
+  if (gun && A.rl > 0) { const r = Math.sin(Math.min(1, A.rl) * Math.PI); rz -= r * .5; y -= r * 1.6; rx += r * .25; }
+  if (kind === 'blade' || kind === 'canna') { const s = A.sw; x -= s * 6; y += s * 2.2; rz += s * 1.3; ry += s * .9; rx += s * .5; }
+  if (kind === 'motosega' || kind === 'trivella') { z += A.sw * 1.5; }
+  if (A.eat > 0) { const e = Math.sin(Math.min(1, A.eat) * Math.PI); x -= e * 4.5; y += e * 3.2; z -= e * 3.4; rx -= e * (kind === 'acqua' || kind === 'antidoto' ? 1.1 : .5); rz -= e * .3; }
+  if (A.dbg) { vT(0, 0, A.dbg[0]); vRX(A.dbg[2]); vRY(A.dbg[1]); vT(0, 0, -10); } else { vT(x, y, z); vRY(ry); vRX(rx); vRZ(rz); }
+  V3.arms.length = 0;
+  (VM[kind] || VM.card)(S, A, S.item);
+  V3.m = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0]; vArms(S);
+  vDraw(g, S.lk);
+  return kind;
+}
+// lo stato delle animazioni della prima persona
+const FPV = { k: undefined, eq: 1, t: 0, last: 0, kick: 0, pump: 0, sw: 0, use: 0, eat: 0, eatK: null, a: null, p: 0, sx: 0, sy: 0, mv: 0, spin: 0 };
+const fpvKick = () => { FPV.kick = 1; FPV.pump = 1; };
+const fpvSwing = () => { FPV.sw = 1; FPV.use = .5; };
+const fpvEat = k => { FPV.eat = 1; FPV.eatK = k; };
+const fpvMats = {};
+const fpvMat = (hex, s, p, a, al) => { const key = hex + s + p + a + al; return fpvMats[key] || (fpvMats[key] = vMat(hex, s, p, a, al)); };
+const fpvDark = (h, k) => { const n = parseInt(h.slice(1), 16), f = c => clamp(Math.round(c * k), 0, 255).toString(16).padStart(2, '0'); return '#' + f((n >> 16) & 255) + f((n >> 8) & 255) + f(n & 255); };
+// la mano (o le mani) e l'oggetto scelto, in 3D
 function fpHands(g, RW, RH, hz) {
-  const it = P.sel && ITEMS[P.sel] ? P.sel : null; if (!it) return;
-  const L = lookOf(P.skin), skin = (PG_SKIN[L.pe] || PG_SKIN[2])[1], sleeve = (PG_COL[L.mc] || PG_COL[0])[1], dk = darkness();
-  const lk = 1 - dk * .35, U = Math.min(RW * .75, RH) / 100, gun = ITEMS[it].k === 'gun', sw = clamp(P.swing || 0, 0, 1);
-  const bob = P.moving ? Math.sin(P.anim * 1.1) : 0, bob2 = P.moving ? Math.cos(P.anim * .55) : 0;
-  const tch = document.body.classList.contains('touch'), up = tch ? Math.min(RH * .2, 46 * U) : 0; // sul telefono sopra i bottoni
-  const cx = RW * .5 + Math.min(RW * (tch ? .1 : .22), 30 * U) + bob2 * 2.5 * U - (gun ? 0 : sw * 18 * U), cy = RH - 20 * U - up + Math.abs(bob) * 2.5 * U + (gun ? sw * 5 * U : -sw * 12 * U);
-  const S2 = 36 * U;
-  g.save(); g.imageSmoothingEnabled = false; g.translate(cx, cy); g.rotate(gun ? -.06 - sw * .25 : -.4 - sw * .9);
-  // la manica
-  g.fillStyle = fpShadeHex(sleeve, .8 * lk); g.beginPath(); g.ellipse(7 * U, 30 * U, 13 * U, 22 * U, -.35, 0, Math.PI * 2); g.fill();
-  g.fillStyle = fpShadeHex(sleeve, 1.05 * lk); g.beginPath(); g.ellipse(4 * U, 27 * U, 10 * U, 18 * U, -.35, 0, Math.PI * 2); g.fill();
-  // l'oggetto
-  g.drawImage(fpIconHi(it), -S2 * .5, -S2 * .82, S2, S2);
-  // la mano: palmo e dita che stringono
-  const gr = g.createRadialGradient(-2 * U, 4 * U, 1 * U, 0, 8 * U, 14 * U); gr.addColorStop(0, fpShadeHex(skin, 1.12 * lk)); gr.addColorStop(1, fpShadeHex(skin, .78 * lk));
-  g.fillStyle = gr; g.beginPath(); g.ellipse(1 * U, 10 * U, 9 * U, 10.5 * U, -.3, 0, Math.PI * 2); g.fill();
-  for (let i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-6 * U + i * 3.6 * U, 2.5 * U + i * .9 * U, 2.4 * U, 3.4 * U, -.3, 0, Math.PI * 2); g.fillStyle = fpShadeHex(skin, (1.04 - i * .05) * lk); g.fill(); g.strokeStyle = fpShadeHex(skin, .62 * lk); g.lineWidth = Math.max(1, .5 * U); g.stroke(); }
-  const RJ = P.jr && JW[P.jr]; // l'anello che porti, sul dito medio
-  if (RJ) {
-    const rx = -2.4 * U, ry = 4.4 * U;
-    g.fillStyle = fpShadeHex(RJ.m[0], lk); g.fillRect(rx - 2.5 * U, ry, 5 * U, 1.4 * U); g.fillStyle = fpShadeHex(RJ.m[2], lk); g.fillRect(rx - 2.3 * U, ry, 4.6 * U, .55 * U);
-    if (RJ.g) { g.fillStyle = RJ.g[0]; g.beginPath(); g.arc(rx, ry - .2 * U, 1.5 * U, 0, Math.PI * 2); g.fill(); g.fillStyle = RJ.g[1]; g.beginPath(); g.arc(rx - .3 * U, ry - .5 * U, .9 * U, 0, Math.PI * 2); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(rx - .8 * U, ry - 1.1 * U, .6 * U, .6 * U); }
+  const now = performance.now(), dt = clamp((now - (FPV.last || now)) / 1000, 0, .05); FPV.last = now; FPV.t += dt;
+  let it = P.sel && ITEMS[P.sel] && has(P.sel) ? P.sel : null;
+  if (FPV.eat > 0) { FPV.eat = Math.max(0, FPV.eat - dt * 1.5); if (FPV.eatK) it = FPV.eatK; }
+  if (it !== FPV.k) { if (FPV.k !== undefined && !(FPV.eat > 0)) FPV.eq = 0; FPV.k = it; }
+  FPV.eq = Math.min(1, FPV.eq + dt * 3.5);
+  FPV.kick = Math.max(0, FPV.kick - dt * 7); FPV.pump = Math.max(0, FPV.pump - dt * 2.2);
+  FPV.sw = Math.max(0, FPV.sw - dt * 3); FPV.use = Math.max(0, FPV.use - dt);
+  // girare lo sguardo fa restare indietro le mani
+  const a = FP.a || 0, p = FP.p || 0;
+  if (FPV.a === null) { FPV.a = a; FPV.p = p; }
+  let da = a - FPV.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+  const dp = p - FPV.p; FPV.a = a; FPV.p = p;
+  const k8 = Math.min(1, dt * 9);
+  FPV.sx += (clamp(-da / Math.max(dt, .008) * .35, -2.2, 2.2) - FPV.sx) * k8;
+  FPV.sy += (clamp(dp / Math.max(dt, .008) * 2.5, -1.6, 1.6) - FPV.sy) * k8;
+  FPV.mv += ((P.moving ? 1 : 0) - FPV.mv) * Math.min(1, dt * 6);
+  const L = lookOf(P.skin), skin = (PG_SKIN[L.pe] || PG_SKIN[2])[1], sleeve = (PG_COL[L.mc] || PG_COL[0])[1];
+  const RJ = P.jr && JW[P.jr], m = it ? gmods(it) : {}, kind = VM_OF(it), gun = it && ITEMS[it].k === 'gun';
+  if (kind === 'minigun') FPV.spin += dt * (FPV.kick > 0 || P.cd > 0 ? 30 : 0);
+  const S = {
+    item: it, lk: 1 - darkness() * .35,
+    mods: { sil: m.sil === 1, mag: m.mag === 1, sight: m.sight === 1, laser: m.laser === 1, grip: m.grip === 1 },
+    tint: SKINS[m.skin]?.[2] || null,
+    mSkin: fpvMat(skin, .12, 8, .48), mNail: fpvMat(fpvDark(skin, 1.12), .3, 10, .6),
+    mSleeve: fpvMat(sleeve, .05, 6, .45), mCuff: fpvMat(fpvDark(sleeve, .72), .05, 6, .42),
+    ring: RJ && RJ.s === 'r' ? fpvMat(RJ.m[1], .85, 18, .5) : null, gem: RJ && RJ.s === 'r' && RJ.g ? fpvMat(RJ.g[1], .9, 24, .55) : null,
+  };
+  const tch = document.body.classList.contains('touch'), an = P.anim || 0;
+  const rlT = P.rl > 0 && P.rlk === it ? (gunStat(it)?.rl || 1) : 0;
+  const A = {
+    t: FPV.t, eq: 1 - (1 - FPV.eq) ** 3, bob: Math.sin(an * 1.1) * FPV.mv, bobX: Math.cos(an * .55) * 1.6 * FPV.mv,
+    swayX: FPV.sx, swayY: FPV.sy, up: tch ? 1.4 : 0,
+    kick: gun ? FPV.kick * FPV.kick : 0, pump: gun && FPV.pump > 0 && FPV.pump < .75 ? Math.sin((.75 - FPV.pump) / .75 * Math.PI) : 0,
+    rl: rlT ? clamp(1 - P.rl / rlT, .001, 1) : 0, sw: FPV.sw > 0 ? Math.sin((1 - FPV.sw) * Math.PI) : 0,
+    eat: FPV.eat > 0 ? 1 - FPV.eat : 0, use: FPV.use > 0 || (FPV.sw > 0), spin: FPV.spin, swing2: Math.sin(an * .55) * .5 * FPV.mv,
+  };
+  fpvDraw(g, RW, RH, S, A);
+  // la cosa in mano disegnata sulla tavoletta
+  if (A.card && it) {
+    const [p0, p1, p2] = A.card, ic = fpIconHi(it);
+    g.save(); g.imageSmoothingEnabled = false; g.globalAlpha = .98;
+    g.setTransform((p1[0] - p0[0]) / ic.width, (p1[1] - p0[1]) / ic.width, (p2[0] - p0[0]) / ic.height, (p2[1] - p0[1]) / ic.height, p0[0], p0[1]);
+    g.drawImage(ic, 0, 0); g.restore(); A.card = null;
   }
-  g.beginPath(); g.ellipse(-8 * U, 8 * U, 2.6 * U, 5 * U, .5, 0, Math.PI * 2); g.fillStyle = fpShadeHex(skin, .95 * lk); g.fill(); g.strokeStyle = fpShadeHex(skin, .62 * lk); g.stroke();
-  g.restore();
-  // il lampo dello sparo
-  if (gun && sw > .3) {
-    const fx = cx - S2 * .42, fy = cy - S2 * .55, rg = g.createRadialGradient(fx, fy, 0, fx, fy, 14 * U);
-    rg.addColorStop(0, 'rgba(255,255,230,1)'); rg.addColorStop(.35, 'rgba(255,214,90,.85)'); rg.addColorStop(1, 'rgba(255,140,30,0)');
-    g.fillStyle = rg; g.beginPath(); g.arc(fx, fy, 14 * U, 0, Math.PI * 2); g.fill();
+  // il laser rosso fino al mirino
+  if (A.laser) {
+    const [lx, ly] = A.laser, tx = RW >> 1, ty = Math.round(hz - (FP.p || 0) * RH);
+    g.save(); g.strokeStyle = 'rgba(255,40,40,.75)'; g.lineWidth = Math.max(1, RH / 300); g.beginPath(); g.moveTo(lx, ly); g.lineTo(tx, ty); g.stroke();
+    g.fillStyle = '#ff4040'; g.beginPath(); g.arc(tx, ty, Math.max(1.5, RH / 220), 0, Math.PI * 2); g.fill(); g.restore();
   }
+  // il filo della canna da pesca
+  if (A.tip) { const [fx, fy] = A.tip; g.save(); g.strokeStyle = 'rgba(240,240,240,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(fx, fy); g.quadraticCurveTo(fx + RW * .02, fy + RH * .25, fx - RW * .02, RH * .92); g.stroke(); g.restore(); A.tip = null; }
+  // il lampo dello sparo davanti alla canna
+  if (gun && A.muzzle && FPV.kick > .55 && !S.mods.sil) {
+    const mz = A.muzzle, [fx, fy] = vSc(mz), r = Math.max(6, V3.f * 3.2 / Math.max(4, mz[2])) * (.7 + FPV.kick * .5);
+    const rg = g.createRadialGradient(fx, fy, 0, fx, fy, r);
+    rg.addColorStop(0, 'rgba(255,255,235,1)'); rg.addColorStop(.3, 'rgba(255,216,96,.9)'); rg.addColorStop(1, 'rgba(255,140,30,0)');
+    g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rg; g.beginPath(); g.arc(fx, fy, r, 0, Math.PI * 2); g.fill(); g.restore();
+  }
+  A.muzzle = A.laser = null;
 }
 // ── disegno: un raggio per ogni colonna dello schermo ──
 function fpRender() {
@@ -16799,8 +17253,29 @@ function lookHintTick() {
 }
 setInterval(lookHintTick, 250);
 
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Una cosa per tipo: di tutto quello che fa la stessa funzione resta un
+//  esemplare solo, così si lavora su una cosa alla volta (poi se ne aggiungono).
+//  Le cose del giocatore (case, macchine, mobili, zaino) restano tutte.
+// ════════════════════════════════════════════════════════════════════════════
+const ONE_SHOP = {
+  super: ['panino', 'acqua', 'benda', 'antidoto', 'canna', 'barca'],
+  armi: ['fucile', 'munizioni', 'spada', 'motosega', 'trivella', 'falo', 'giubbotto'],
+  gioielli: ['anello_oro', 'collana_cuore'],
+};
+const ONE_MOB = ['letto:0', 'comodino', 'armadio', 'scrivania:0', 'divano:0', 'tv', 'lampada', 'tappeto:0', 'quadro:0', 'specchio', 'scaffale', 'camino', 'orologio',
+  'frigo', 'cucina', 'lavello', 'tavolo', 'sedia', 'wc', 'lavandino', 'doccia', 'lavatrice', 'pianoforte', 'acquario', 'biliardo', 'statua', 'pianta', 'cassaforte'];
+if (NOMON) { $('teamBtn').style.display = 'none'; for (let i = WEB.length - 1; i >= 0; i--) if (WEB[i][0] === 'mostrilli') WEB.splice(i, 1); SHOP_ST.super = SHOP_ST.super.filter(r => r[0] !== 'sx_sfere'); }
+if (ONE1) {
+  const wa = WEB.find(w => w[0] === 'auto'); if (wa) wa[3] = `<ul><li>Per ora in città c'è <b>un solo concessionario</b> con <b>un solo modello</b>: la Supercar (125.000 monete). Poi ne aggiungiamo altri, uno alla volta.</li><li>In strada gira <b>una sola macchina</b>: puoi anche rubarla… ma la reputazione scende.</li><li>Parcheggia nel garage della tua villa: lì la macchina è al sicuro.</li><li>Con il <b>telefono</b> (app Auto) ti fai portare una tua macchina.</li></ul>`;
+  WEB.unshift(['una', 'Novità: una cosa per tipo', 'novita novità una cosa per tipo pulizia vuota città dove sono tutti',
+    `<p>Per lavorare meglio, in città è rimasta <b>una cosa sola per tipo</b>: una casa da comprare (una villa con piscina), un supermercato, un'armeria, un arredamento, una gioielleria, una banca, una questura, un ospedale, un grattacielo, un concessionario con una macchina, un albero per tipo, un passante, un ladro e una macchina che gira.</p><p>Nei negozi c'è un oggetto per funzione: un fucile, una spada, un anello, una collana, un cibo, l'acqua... Le cose che avevi già sono rimaste tue.</p>`]);
+  for (const [k, keep] of Object.entries(ONE_SHOP)) if (SHOPS[k]) SHOPS[k] = SHOPS[k].map(([t, L]) => { const seen = new Set(); return [t, L.filter(it => keep.includes(it[0]) && !seen.has(it[0]) && seen.add(it[0]))]; }).filter(([, L]) => L.length);
+  for (let i = MOB_CAT.length - 1; i >= 0; i--) { const L = MOB_CAT[i][3].filter(it => ONE_MOB.includes(it[0])); if (L.length) MOB_CAT[i][3] = L; else MOB_CAT.splice(i, 1); }
+}
 window.__ultimo = { GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
-Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER });
+Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);
 if (hot?.ready) hot.ready(boot); else boot(hot?.data);

@@ -5,7 +5,7 @@ Tutte le armi rifatte in 3D con più dettagli e proporzioni vere: 22 armi da fuo
 - `armi3d.js` (~80 KB): il codice da incollare. Usa solo il `THREE` globale e, se ci sono, `g3Pho` / `g3Lam` / `g3Mat` / `a3Flash` / `SKINS` del gioco. Nessuna texture, nessun file esterno.
 - `anteprima.html`: tutte le armi girabili (prende three.js da `../../index.html`; va aperta da un server, es. GitHub Pages o `python3 -m http.server`). Tasti: Tutte, scegli arma, Muovi i pezzi, Accessori, colore.
 - `foto/`: `tutte.jpg`, `tutte_con_accessori.jpg`, `arma_<chiave>.jpg` per ogni modello, `terza_persona_*.jpg` e `prima_persona_*.jpg` fatte dentro il gioco.
-- `prova_integrazione.py`: lo script che ho usato per applicare i 5 ritocchi qui sotto su una copia di `index.html` (utile come riferimento esatto).
+- `prova_integrazione.py`: lo script che ho usato per applicare i 5 ritocchi qui sotto su una copia di `index.html` (utile come riferimento esatto). Attenzione: aggiunge anche una riga `window.__ev` che serve SOLO alle prove con Playwright, da non mettere nel gioco.
 
 ## Le regole dei modelli (uguali a quelli vecchi)
 
@@ -62,7 +62,7 @@ if (gun && typeof g3Arma3DAnima === 'function') g3Arma3DAnima(r.hm, { kick: o.fl
 
 (`sup` serve soprattutto al mitra a tamburo e alla mitraglietta: senza, la mano sinistra finisce dentro il caricatore.)
 
-Facoltativo: dopo l'integrazione `g3GunModel` e `g3ToolModel` non servono più (restano solo come riserva se `g3Arma3D` torna `null`); si possono togliere per risparmiare spazio, tenendo però `G3_GUN`, `G3_GCOL` non serve, `a3Flash`, `a3Mods`, `a3ModKey`, `g3MergeByMat`.
+Facoltativo: dopo l'integrazione `g3GunModel` e `g3ToolModel` non servono più (restano solo come riserva se `g3Arma3D` torna `null`); si possono togliere per risparmiare spazio. Vanno però tenuti `G3_GUN`, `a3Flash`, `a3Mods`, `a3ModKey` e `g3MergeByMat`.
 
 ## Cosa ho provato
 

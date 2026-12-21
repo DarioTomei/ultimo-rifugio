@@ -144,6 +144,10 @@ body.touch #keysHelp{display:none}
 .dv.ped{width:56px;height:86px;font-size:13px;border-radius:10px;background:repeating-linear-gradient(180deg,#2f8a4a 0 9px,#26743c 9px 12px);box-shadow:inset 0 -5px 0 #1a5a2c,inset 0 3px 0 #6ad08a}
 #dvGas{right:calc(110px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
 body.cock #speedo{display:none}
+.dv.air{display:none;width:64px;height:64px;font-size:22px;line-height:1;background:#2a5a9a;box-shadow:inset 0 -5px 0 #1a3a6a,inset 0 3px 0 #7ab0f0}.dv.air small{display:block;font-size:10px;margin-top:2px}
+body.flying .dv.air{display:block}body.flying #dvCam{display:none}
+#dvUp{left:calc(12px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom))}#dvDn{left:calc(88px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom))}
+@media (max-height:520px){.dv.air{width:56px;height:56px;font-size:19px}#dvUp{bottom:calc(84px + env(safe-area-inset-bottom))}#dvDn{left:calc(80px + env(safe-area-inset-left));bottom:calc(84px + env(safe-area-inset-bottom))}}
 #dvCam{right:calc(14px + env(safe-area-inset-right));top:calc(38% + env(safe-area-inset-top));width:52px;height:52px;font-size:24px;border-radius:50%}
 #arrBar .arot{padding:4px 9px;font-size:17px;min-width:34px}
 #dvBrk{right:calc(174px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));height:62px;background:repeating-linear-gradient(180deg,#b83c32 0 9px,#9a3028 9px 12px);box-shadow:inset 0 -5px 0 #7a221c,inset 0 3px 0 #f08070}
@@ -416,7 +420,8 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <button class="tb" id="btnB">Usa</button>
   <button class="tb" id="btnA">Colpisci</button>
   <button class="tb" id="btnRun" aria-label="Scatta">🏃</button>
-  <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button></div>
+  <button class="tb" id="btnWheel" aria-label="Ruota delle armi">🔫</button>
+  <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button><button class="dv air" id="dvUp" aria-label="Sali">▲<small>SALI</small></button><button class="dv air" id="dvDn" aria-label="Scendi">▼<small>GIÙ</small></button></div>
 </div>
 
 <div id="craft" class="modal panel hidden" role="dialog" aria-label="Crea">
@@ -491,7 +496,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Clic destro o E: usa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>1-9 o Q: scegli l'oggetto<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>Rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona a casa tua sì / no<br>G: messaggi agli amici (online)<br>P o Esc: pausa · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -3311,7 +3316,7 @@ function rebuildSolids() {
     if (e.t === 'stall') { e.sr = 12; solids.push(e); continue; }
     if (e.t === 'furn') { if (FURN_SOLID[e.k] && !((e.k === 'vaso' || e.k === 'cella') && e.open)) { e.sr = 8; solids.push(e); } continue; }
     const r = SR[e.t];
-    if (r) { e.sr = (e.t === 'tree' || e.t === 'pine') && e.stump ? 3 : r; solids.push(e); }
+    if (r) { e.sr = (e.t === 'tree' || e.t === 'pine') && e.stump ? 3 : e.t === 'car' && isAir(e.m) ? 22 : r; solids.push(e); }
   }
   NET.plDirty = true;
   for (const e of solids) { const k = sgKey(Math.floor(e.x / 64), Math.floor(e.y / 64)); let a = SG.get(k); if (!a) SG.set(k, a = []); a.push(e); }
@@ -3593,7 +3598,7 @@ function drink() {
 function action() {
   if (P.cd > 0 || P.dead) return;
   if (SEAT) { seatAct(); return; }
-  if (P.car) { if (bossNear() && canSellCar()) { sellCar(); return; } const g = garageNear(); if (g) parkCar(g); else if (bodyNear()) paintCar(); else exitCar(); return; }
+  if (P.car) { const air = isAir(P.car.m); if (!air && bossNear() && canSellCar()) { sellCar(); return; } const g = !air && garageNear(); if (g) parkCar(g); else if (!air && bodyNear()) paintCar(); else exitCar(); return; }
   if (P.boat && P.sel === 'canna') { fishAction(); return; }
   if (P.swim || P.boat) { if (P.water < 99) drink(); else { P.cd = .5; if (!P.swimMsg) { P.swimMsg = 1; toast(P.boat ? 'Sei in barca: torna a riva per usare gli oggetti' : 'Stai nuotando: torna a riva per usare gli oggetti'); } } return; }
   const df = NET.role ? deadFriendNear() : null;
@@ -3895,7 +3900,7 @@ function update(dt) {
   else g3AimTick();
   updateSwim(dt);
   updateCar(dt);
-  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); shopCircleTick();
+  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); shopCircleTick();
   updateMons(dt);
   exploreTick();
   if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); else aptDoorTick(); }
@@ -8460,7 +8465,7 @@ $('jobsBody').addEventListener('click', e => {
   else if (t.dataset.done != null) { const j = P.jobs[+t.dataset.done]; if (j && jobReady(j, b)) payJob(j, b); }
   else if (t.dataset.quit != null) { P.jobs.splice(+t.dataset.quit, 1); }
   else if (t.dataset.ex) { const n = t.dataset.ex === 'all' ? inv.oro || 0 : 1; if (n > 0 && has('oro', n)) { take('oro', n); give('monete', n * 60, true); sfx('pickup'); } }
-  else if (t.dataset.go != null) { const h = ents[+t.dataset.go]; if (h && h.mine) { const [dx, dy] = houseDoor(h); closeJobs(); P.car = null; P.boat = false; P.swim = false; P.x = dx; P.y = dy + 12; P.dir = 0; sfx('door'); toast('Sei tornato a casa tua!'); } return; }
+  else if (t.dataset.go != null) { const h = ents[+t.dataset.go]; if (h && h.mine) { const [dx, dy] = houseDoor(h); closeJobs(); if (P.car) trunkBack(P.car); P.car = null; P.boat = false; P.swim = false; P.x = dx; P.y = dy + 12; P.dir = 0; sfx('door'); toast('Sei tornato a casa tua!'); } return; }
   renderJobs();
 });
 $('jobsClose').onclick = closeJobs;
@@ -9218,16 +9223,23 @@ function enterCar(e) {
   if (e.burn) { toast('Questa macchina è bruciata: non parte più'); return; }
   if (e.pol && P.career !== 'pol') { toast('È una macchina della polizia: è chiusa a chiave!'); P.cd = .5; return; }
   if (e.sale) { openBuyCar(e); return; }
+  if (isAir(e.m)) {
+    P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), z: 0, v: 0, rpm: 0 }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
+    removeEnt(e); sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true;
+    toast(e.m === 'heli' ? 'Elicottero Libellula 🚁 SALI (▲ / Shift) per alzarti, GAS per andare avanti, ◀ ▶ per girare' : 'Aereo Rondine ✈️ GAS per correre sulla pista, poi SALI (▲ / Shift) per decollare');
+    return;
+  }
   if (e.m && !P.drove2) { P.drove2 = 1; setTimeout(() => toast(`${carName(e.m)}: ${CAR_MODELS[e.m].d} Parcheggiala in un garage per tenerla al sicuro`), 600); }
-  P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), stolen: e.stolen, pol: e.pol }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
+  P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), stolen: e.stolen, pol: e.pol, trunk: e.trunk }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
   removeEnt(e); sfx('door'); setTimeout(() => sfx('engine'), 200);
   if (!P.drove) { P.drove = 1; toast('Sei in macchina! Sulle strade vai velocissimo. Premi Scendi per uscire'); }
   hudDirty = true;
 }
 function exitCar() {
+  if (!airCanExit()) return;
   for (const [ox, oy] of [[0, 14], [0, -14], [-18, 0], [18, 0], [-16, 12], [16, 12], [0, 22]]) {
     if (blocked(P.x + ox, P.y + oy, 4, null)) continue;
-    ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir, ang: P.car.ang, stolen: P.car.stolen, pol: P.car.pol });
+    ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, stolen: P.car.stolen, pol: P.car.pol });
     P.car = null; P.x += ox; P.y += oy; P.cd = .4; rebuildSolids(); sfx('door'); hudDirty = true;
     return;
   }
@@ -9264,6 +9276,7 @@ function carMax(C) {
   return vm * Math.min(1, (k === SAND || k === SNOW ? .44 : k === FOREST ? .41 : .59) * (M ? M.off / M.sp : 1));
 }
 function driveCar(dt, off) {
+  if (P.car && isAir(P.car.m)) { flyAir(dt, off); return; }
   const C = P.car, perf = CAR_PERF[C.m] || CAR_PERF.base;
   let gas = 0, brk = 0, st = 0;
   if (!off) {
@@ -9305,8 +9318,8 @@ function drawSpeedo() {
   const cv = $('speedo');
   if (!on) { if (!cv.classList.contains('hidden')) { cv.classList.add('hidden'); spdLast = ''; } return; }
   if (cv.classList.contains('hidden')) cv.classList.remove('hidden');
-  const C = P.car, v = C.v || 0, kmh = Math.round(Math.abs(v) * KMH), top = Math.ceil(((CAR_PERF[C.m] || CAR_PERF.base)[0] * KMH + 15) / 20) * 20;
-  const gear = v < -1 ? 'R' : kmh < 1 ? 'N' : 'D', key = kmh + gear + top + (C.m || '');
+  const C = P.car, v = C.v || 0, kmh = Math.round(Math.abs(v) * KMH), top = Math.ceil(((isAir(C.m) ? AIR[C.m].vmax : (CAR_PERF[C.m] || CAR_PERF.base)[0]) * KMH + 15) / 20) * 20;
+  const gear = isAir(C.m) ? '↑' + Math.round((C.z || 0) / AIR_M) + 'm' : v < -1 ? 'R' : kmh < 1 ? 'N' : 'D', key = kmh + gear + top + (C.m || '');
   if (key === spdLast) return; spdLast = key;
   const g = cv.getContext('2d'), W = cv.width, cx = W / 2, cy = W / 2, R = W / 2 - 4, a0 = Math.PI * 5 / 6, a1 = Math.PI * 13 / 6;
   g.clearRect(0, 0, W, W);
@@ -9331,6 +9344,13 @@ function drawSpeedo() {
   g.beginPath(); g.moveTo(cx - Math.cos(a) * 8, cy - Math.sin(a) * 8); g.lineTo(cx + Math.cos(a) * (R - 12), cy + Math.sin(a) * (R - 12));
   g.lineWidth = 3.5; g.strokeStyle = '#ff4a3a'; g.lineCap = 'round'; g.stroke(); g.lineCap = 'butt';
   g.beginPath(); g.arc(cx, cy, 6, 0, 7); g.fillStyle = '#d8dce2'; g.fill(); g.beginPath(); g.arc(cx, cy, 3, 0, 7); g.fillStyle = '#3a3f48'; g.fill();
+}
+for (const [id, k] of [['dvUp', 'up'], ['dvDn', 'dn']]) {
+  const b = $(id);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); AIRC[k] = e.pointerId + 1; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) { } });
+  const up = e => { if (AIRC[k] === e.pointerId + 1) { AIRC[k] = 0; b.classList.remove('on'); } };
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, up);
+  b.addEventListener('contextmenu', e => e.preventDefault());
 }
 $('dvCam').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (typeof g3CockToggle === 'function') g3CockToggle(); });
 for (const [id, k] of [['dvL', 'l'], ['dvR', 'r'], ['dvGas', 'gas'], ['dvBrk', 'brk']]) {
@@ -9694,13 +9714,13 @@ function garageNear() { if (P.inside) return null; for (const g of GARAGES) if (
 function parkCar(g) {
   if (!garageOk(g)) return;
   if (g.car) { toast('In questo garage c\'è già una macchina'); return; }
-  g.car = { c: P.car.c, m: P.car.m, stolen: P.car.stolen, pol: P.car.pol }; P.car = null; P.x = g.x + 12; P.y = g.y + 18; P.dir = 0; P.cd = .5;
+  g.car = { c: P.car.c, m: P.car.m, stolen: P.car.stolen, pol: P.car.pol, trunk: P.car.trunk }; P.car = null; P.x = g.x + 12; P.y = g.y + 18; P.dir = 0; P.cd = .5;
   sfx('door'); hudDirty = true; toast('Macchina parcheggiata nel garage: qui è al sicuro');
 }
 function takeCar(g) {
   if (!garageOk(g)) return;
   if (!g.car) { toast('Il garage è vuoto: arriva con una macchina per parcheggiarla'); return; }
-  P.car = { c: g.car.c, m: g.car.m, stolen: g.car.stolen, pol: g.car.pol }; g.car = null; P.x = g.x; P.y = g.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .5; P.fish = null;
+  P.car = { c: g.car.c, m: g.car.m, stolen: g.car.stolen, pol: g.car.pol, trunk: g.car.trunk }; g.car = null; P.x = g.x; P.y = g.y + 16; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .5; P.fish = null;
   sfx('door'); setTimeout(() => sfx('engine'), 200); hudDirty = true; toast(`Sei sulla tua ${carName(P.car.m)}!`);
 }
 // comprare una macchina al concessionario
@@ -10167,7 +10187,7 @@ function arrest() {
   for (const e of ents) if (e.t === 'landmark' && e.k === 'questura') { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; q = e; } }
   let parked = false;
   if (P.car) {
-    if (q) for (const [ox, oy] of [[70, 30], [70, 50], [100, 40], [40, 40], [-70, 30]]) if (!blocked(q.x + ox, q.y + oy, 8, null)) { ents.push({ t: 'car', x: q.x + ox, y: q.y + oy, c: P.car.c, m: P.car.m, dir: 1 }); parked = true; break; }
+    if (q) for (const [ox, oy] of [[70, 30], [70, 50], [100, 40], [40, 40], [-70, 30]]) if (!blocked(q.x + ox, q.y + oy, 8, null)) { ents.push({ t: 'car', x: q.x + ox, y: q.y + oy, c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: 1 }); parked = true; break; }
     P.car = null;
   }
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = [];
@@ -10278,7 +10298,7 @@ function hospitalOut() {
   $('dead').classList.add('hidden');
   const lost = Math.min(P.lostH || 0, cash()); if (lost) take('monete', lost); P.lostH = 0;
   const [ox, oy] = P.inside ? outPos() : [P.x, P.y];
-  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir }); P.car = null; }
+  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir }); P.car = null; }
   P.boat = null; P.swim = false; P.fish = null; P.inside = 0; P.jail = null; JAIL.on = false; JAIL.saw = null;
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = []; wantedHUD();
   let c = null, bd = 1e9;
@@ -10709,7 +10729,7 @@ function phoneCar(g) {
   if (!P.creative) take('monete', cost);
   const car = g ? g.car : { c: Math.floor(rnd() * CAR_COLS.length), m: null };
   if (g) g.car = null;
-  ents.push({ t: 'car', x: Math.round(P.x + sp[0]), y: Math.round(P.y + sp[1]), c: car.c, m: car.m, dir: 2 }); rebuildSolids();
+  ents.push({ t: 'car', x: Math.round(P.x + sp[0]), y: Math.round(P.y + sp[1]), c: car.c, m: car.m, trunk: car.trunk, dir: 2 }); rebuildSolids();
   closePhone(); sfx('engine'); emit(P.x + sp[0], P.y + sp[1] - 8, ['#ffffff', '#dcdee4'], 10, 40);
   toast(g ? `Ecco la tua ${carName(car.m)}! Te l'hanno portata qui: premi Guida` : 'La macchina a noleggio è arrivata: avvicinati e premi Guida');
 }
@@ -10772,6 +10792,12 @@ function lev1(a, b) { // le parole uguali o con un solo errore di battitura
 }
 WEB.push(['antiproiettile', 'Giubbotto antiproiettile e tenuta tattica', 'giubbotto antiproiettile armatura barra blu protezione colpi casco tattico tenuta tattica gilet passamontagna mimetici berretto camicia fiori',
     `<p>All'<b>Armeria</b> (reparto Armature) trovi il <b>giubbotto antiproiettile</b>: <b>leggero</b> (1.500 monete, riempie metà barra) e <b>pesante</b> (3.000 monete, barra piena).</p><ul><li>Sceglilo nella barra in basso e premi <b>E</b> (o il pulsante usa): si accende la <b>barra grigio-azzurra</b> sotto la salute.</li><li>Quando ti colpiscono, i colpi tolgono prima la barra del giubbotto e poi la salute.</li><li>Quando la barra finisce il giubbotto è consumato: ne serve un altro. Gli amici online te lo vedono addosso.</li></ul><p>Al <b>Negozio di vestiti</b> c'è anche la <b>tenuta tattica</b>: il gilet coi guanti (Giacche), i pantaloni tattici con le ginocchiere e i mimetici (Pantaloni), il casco con gli occhiali e il berretto di lana (Caschi e berretti). Sono solo vestiti: per la protezione serve il giubbotto antiproiettile.</p>`]);
+WEB.push(['volare', 'Elicottero e aereo: come si vola', 'elicottero aereo volare volo pilota decollare atterrare aeroporto pista sali scendi altezza cielo',
+    `<p>All'<b>aeroporto a nord</b> della città ci sono sempre l'<b>Elicottero Libellula</b> (sul piazzale) e l'<b>Aereo Rondine</b> (all'inizio della pista). Avvicinati e premi <b>Spazio</b> (o il pulsante azione) per salire.</p><ul><li><b>Elicottero</b>: tieni <b>SALI</b> (▲ sul telefono, <b>Shift</b> o <b>R</b> sul computer) per alzarti, poi <b>GAS</b> per andare avanti e ◀ ▶ per girare. <b>SCENDI</b> (▼, <b>C</b> o <b>X</b>) per atterrare. In aria sta fermo da solo.</li><li><b>Aereo</b>: tieni <b>GAS</b> sulla pista finché vai veloce (sopra 160 km/h), poi <b>SALI</b> per decollare. In aria non può fermarsi: per atterrare <b>SCENDI</b> piano piano e poi <b>FRENO</b>.</li><li>Il tachimetro ti dice la velocità e l'<b>altezza in metri</b>.</li><li>Si scende solo quando sei a terra e fermo. Se lo lasci in giro, il giorno dopo torna all'aeroporto.</li><li>Volando basso sbatti contro i palazzi: stai in alto!</li></ul>`]);
+WEB.push(['ruota', 'La ruota delle armi', 'ruota armi arma cambiare scegliere pistola fucile mitra mischia pesanti inventario tab selezionare mani rallentatore',
+    `<p>Con la <b>ruota delle armi</b> scegli subito l'arma che vuoi, come nei giochi di città moderni.</p><ul><li><b>Computer</b>: tieni premuto <b>Tab</b>, muovi il mouse sullo spicchio e lascia Tab. La <b>rotella</b> (o Q ed E) cambia arma dello stesso tipo. I tasti <b>1-8</b> scelgono uno spicchio al volo.</li><li><b>Telefono</b>: tocca il pulsante <b>🔫</b> e poi lo spicchio. Con <b>‹ ›</b> cambi arma dello stesso tipo.</li><li>Gli spicchi sono 8: corpo a corpo, pistole, mitragliette, fucili a pompa, fucili d'assalto, precisione, armi pesanti e «altro» (cibo, cure e attrezzi). In mezzo c'è <b>✋ Mani</b> per mettere via le armi.</li><li>Quando sei da solo, con la ruota aperta il gioco va <b>al rallentatore</b>.</li></ul>`]);
+WEB.push(['bagagliaio', 'Il bagagliaio delle macchine', 'bagagliaio baule macchina auto inventario lasciare mettere oggetti armi garage zaino pieno spazio',
+    `<p>Ogni macchina ha un <b>bagagliaio</b> con <b>10 posti</b>. Scendi, avvicinati alla macchina e premi <b>🧳 Bagagliaio</b> (al computer anche il tasto <b>B</b>).</p><ul><li>Tocca un oggetto del tuo <b>zaino</b> per metterlo nel bagagliaio, tocca un oggetto del <b>bagagliaio</b> per riprenderlo. Con «Sposta: tutti» li sposti tutti insieme.</li><li>Le cose restano nella macchina anche quando la <b>parcheggi in garage</b> o la fai arrivare col telefono.</li><li>Se vendi la macchina, le cose del bagagliaio tornano a te.</li><li>Lo <b>zaino</b> adesso ha <b>24 posti</b>.</li></ul>`]);
 function webSearch(q) {
   const words = q.toLowerCase().split(/[^a-z0-9àèéìòù]+/).filter(w => w.length > 1 && !STOP.has(w));
   if (!words.length) return WEB.slice(0, 4);
@@ -12133,6 +12159,7 @@ addEventListener('keydown', e => {
     else if (ARR.on && (k === 'q' || k === 'e')) arrRot(k === 'q' ? -15 : 15); // gira il mobile
     else if (k === 'z' && P.creative && !G3.on) summonZombies(3);
     else if (k === 'f') openPhone();
+    else if ((k === 'r' || k === 'c' || k === 'x') && P.car && isAir(P.car.m)) { /* sali e scendi */ }
     else if (k === 'r') startReload();
     else if (k === 'e' || k === 'k') useItem();
     else if (k === 'c') openCraft('inv');
@@ -13418,7 +13445,7 @@ let last = performance.now(), menuT = 0;
 function frame(now) {
   const dt = Math.min(.05, (now - last) / 1000); last = now;
   NET.lastFrame = now;
-  if (state === 'play') { update(dt); updateHUD(dt); }
+  if (state === 'play') { update(WHEEL.on && !NET.role ? dt * .25 : dt); updateHUD(dt); }
   else if (NET.role && !NET.joining && NET_BG.has(state)) { NET.bg = 1; try { update(dt); } finally { NET.bg = 0; } }
   else if (state === 'menu') {
     menuT += dt;
@@ -13541,7 +13568,7 @@ function drawBullet(b) {
 //  oggetti per terra
 // ════════════════════════════════════════════════════════════════════════════
 const COUNTERS = new Set(['monete', 'munizioni', ...BILLS.map(bk)]);
-const BAG_N = 16, BAR_N = 8;
+const BAG_N = 24, BAR_N = 8;
 const bagCap = () => P.creative ? Math.max(BAG_N, Math.ceil(Object.keys(inv).filter(k => !COUNTERS.has(k) && ITEMS[k]).length / 8) * 8) : BAG_N;
 let GROUND = [];
 function syncSlots(dropExtra) {
@@ -13746,7 +13773,7 @@ const NET_GV = (() => { const s = (document.currentScript && document.currentScr
 const SLOT_COL = ['#ffd23b', '#4ab0ff', '#ff6a8a', '#7ce05a', '#c08aff', '#ff9a3a'];
 const ZK = ['base', 'corridore', 'sputatore', 'esplosivo', 'bruto', 'scheletro', 're'];
 const GUNS = Object.keys(ITEMS).filter(k => ITEMS[k].k === 'gun');
-const NET_BG = new Set(['bag', 'shop', 'jobs', 'buy', 'team', 'craft', 'pause', 'map', 'starter', 'battle', 'won']);
+const NET_BG = new Set(['trunk', 'bag', 'shop', 'jobs', 'buy', 'team', 'craft', 'pause', 'map', 'starter', 'battle', 'won']);
 const NET = { role: null, code: '', slot: 0, name: '', peers: new Map(), tr: null, ghosts: new Map(), dead: new Map(), hits: [], shots: [], ev: [], seq: 1, lastHit: {}, slots: {}, attr: 0, bg: 0, sendT: 0, listT: 0, plDirty: true, plStr: '', gone: new Map(), hostId: null, hostSeen: 0, lastEv: 0, joining: 0, lost: 0, myId: null, lastFrame: 0, out: 0, staleT: 0, say: { id: 0, i: -1, at: 0, t: 0 }, gifts: [], rev: null };
 const b36 = (n, w) => { const m = 36 ** w - 1; n = Math.max(0, Math.min(m, Math.round(n) || 0)); return n.toString(36).padStart(w, '0'); };
 const nowMs = () => performance.now();
@@ -14028,6 +14055,7 @@ function netState() {
   };
   if (NET.say.id && t - NET.say.at < 6000) st.m = [NET.say.id, NET.say.i];
   if (P.spr) st.sp = 1;
+  if (P.car && isAir(P.car.m)) { st.az = Math.round(P.car.z || 0); st.ab = Math.round((P.car.bank || 0) * 100); }
   if (P.arm > 0) st.ar = Math.round(P.arm);
   st.ow = netOwnStr(); // le case che ho comprato
   { const oa = aptOwnStr(), ak = aptCurKey(); if (oa) st.oa = oa; if (ak) st.ak = ak; } // gli appartamenti
@@ -14355,7 +14383,7 @@ function netTick(dt) {
 function netDie() {
   if (P.dead) return;
   P.dead = 1; P.hp = 0; P.deadT = 8; P.moving = false; holdA = false; P.fish = null;
-  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, dir: P.dir, ang: P.car.ang }); P.car = null; rebuildSolids(); }
+  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang }); P.car = null; rebuildSolids(); }
   const lost = Math.floor(cash() * .1);
   if (lost > 0) take('monete', lost);
   sfx('death'); shakeT = .4; emit(P.x, P.y - 6, ['#c0303a', '#7a1a1a'], 14, 50, 8);
@@ -15894,7 +15922,7 @@ function sellCar() {
   const n = STOLEN_P[P.car.m] || 9500;
   for (const [ox, oy] of [[0, 16], [-18, 0], [18, 0], [0, -16]]) {
     if (blocked(P.x + ox, P.y + oy, 4, null)) continue;
-    P.car = null; P.x += ox; P.y += oy; P.cd = .5; hudDirty = true;
+    trunkBack(P.car); P.car = null; P.x += ox; P.y += oy; P.cd = .5; hudDirty = true;
     giveBills(n); P.carsSold = (P.carsSold || 0) + 1; sfx('fanfare');
     emit(P.x, P.y - 12, ['#ffe27a', '#5ad06a'], 16, 50);
     addRep(-3, `Il Barone ti ha pagato ${fmtN(n)} monete per la macchina rubata 🦹`);
@@ -18238,7 +18266,8 @@ function g3SetCam() {
     return cam;
   }
   if (g3Chase()) {
-    const z = P._iz ?? zAt(P.x, P.y), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz, cp = G3.cp, f = g3Fwd();
+    const air = car0 => car0 && isAir(car0.m) ? car0 : null, A = air(P.car); // in volo: la telecamera sale con te e sta più lontana
+    const z = (P._iz ?? zAt(P.x, P.y)) + (A ? A.z || 0 : 0), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz * (A ? (A.m === 'aereo' ? 1.75 : 1.4) : 1), cp = G3.cp, f = g3Fwd();
     const px = P.x, py = P.y, pz = z + (car ? G3_CH.hCar : G3_CH.h), ch = Math.cos(cp) * D;
     const sh = shakeT > 0 ? 1.2 : 0, jx = (rnd() - .5) * sh, jy = (rnd() - .5) * sh;
     if (cam.fov !== G3_CH.fov) cam.fov = G3_CH.fov; // come GTA: la telecamera non si allarga e non si stringe
@@ -23561,12 +23590,551 @@ function openCatalog(d, i) {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  Elicottero e aereo da guidare (modelli e nomi inventati)
+//  Si prendono all'aeroporto a nord. Si guidano come la macchina (stessi tasti e pulsanti),
+//  più SALI (Shift o R) e SCENDI (C o X); sul telefono i pulsanti ▲ e ▼.
+// ════════════════════════════════════════════════════════════════════════════
+const AIR = {
+  heli: { n: 'Elicottero Libellula', d: 'Sale dritto in alto, sta fermo in aria e atterra dove vuoi.', vmax: 230, acc: 95, climb: 70, top: 620 },
+  aereo: { n: 'Aereo Rondine', d: 'Corre sulla pista, decolla veloce e vola sopra tutta la città.', vmax: 400, acc: 70, take: 150, climb: 85, top: 900 },
+};
+const isAir = m => m === 'heli' || m === 'aereo';
+const AIR_M = 7.3; // unità del gioco in un metro (per l'altimetro)
+const AIRC = { up: 0, dn: 0 }; // i pulsanti ▲ e ▼ sul telefono
+if (typeof CAR_MI !== 'undefined' && !CAR_MI.includes('heli')) CAR_MI.push('heli', 'aereo'); // anche online gli altri lo vedono
+
+// ── il volo (al posto della guida quando sei su un elicottero o un aereo) ──
+function flyAir(dt, off) {
+  const C = P.car, A = AIR[C.m], heli = C.m === 'heli';
+  let fw = 0, st = 0, up = 0;
+  if (!off) {
+    if (keys.has('w') || keys.has('arrowup') || DRV.gas) fw += 1;
+    if (keys.has('s') || keys.has('arrowdown') || DRV.brk) fw -= 1;
+    if (keys.has('a') || keys.has('arrowleft') || DRV.l) st -= 1;
+    if (keys.has('d') || keys.has('arrowright') || DRV.r) st += 1;
+    if (stick.id !== null) { st += clamp(stick.dx * 1.5, -1, 1); if (stick.dy < -.35) fw = 1; else if (stick.dy > .35) fw = -1; }
+    if (keys.has('shift') || keys.has('r') || AIRC.up) up += 1;
+    if (keys.has('c') || keys.has('x') || AIRC.dn) up -= 1;
+  }
+  st = clamp(st, -1, 1); fw = clamp(fw, -1, 1);
+  let v = C.v || 0, z = C.z || 0, vz = C.vz || 0;
+  C.rpm = Math.min(1, (C.rpm || 0) + dt * .6); // il motore (e le pale) partono piano piano
+  const ground = z <= .5;
+  if (heli) {
+    // su e giù: si ferma in aria quando lasci i pulsanti
+    const tz = C.rpm < .7 ? Math.min(0, up) * A.climb : up * A.climb;
+    vz += (tz - vz) * Math.min(1, dt * 3);
+    if (ground) { // a terra non va avanti: prima si sale
+      v += (0 - v) * Math.min(1, dt * 6);
+      if (fw && !up && C.rpm >= .7 && !C.hintT) { C.hintT = 1; toast('Per decollare tieni premuto SALI (▲ / Shift)'); }
+    } else {
+      const tv = fw > 0 ? A.vmax : fw < 0 ? -A.vmax * .35 : 0;
+      v += clamp(tv - v, -A.acc * 1.4 * dt, A.acc * dt);
+    }
+    C.ang = (C.ang ?? dirAng(P.dir)) + st * 1.9 * dt;
+    C.bank = (C.bank || 0) + (st * .32 - (C.bank || 0)) * Math.min(1, dt * 4);
+    C.pitch = (C.pitch || 0) + ((ground ? 0 : clamp((fw > 0 ? .22 : fw < 0 ? -.16 : 0) * Math.min(1, Math.abs(v - (C.pv || 0)) / (A.acc * dt + .01) * .6 + Math.abs(v) / A.vmax * .7), -.2, .26)) - (C.pitch || 0)) * Math.min(1, dt * 3);
+    C.pv = v;
+  } else {
+    // l'aereo: corre sulla pista, decolla sopra la velocità giusta, in aria non va mai troppo piano
+    if (ground) {
+      if (fw > 0) v = Math.min(A.vmax * .62, v + A.acc * dt * (1.15 - .6 * Math.max(0, v) / A.vmax));
+      else if (fw < 0) v = v > 3 ? Math.max(0, v - 160 * dt) : Math.max(-30, v - 40 * dt);
+      else { const d = (12 + Math.abs(v) * .08) * dt; v = Math.abs(v) <= d ? 0 : v - Math.sign(v) * d; }
+      C.ang = (C.ang ?? dirAng(P.dir)) + st * 1.6 * Math.min(1, Math.abs(v) / 30) * (1 - .5 * Math.min(1, Math.abs(v) / A.vmax)) * (v < 0 ? -1 : 1) * dt;
+      vz = 0;
+      if (up > 0 && v >= A.take) { vz = A.climb * .6; z = 1; toast('Decollato! ✈️ SALI e SCENDI per l\'altezza, ◀ ▶ per girare'); }
+      else if (up > 0 && v > 20 && !C.hintT) { C.hintT = 1; toast(`Prendi velocità sulla pista: sopra ${Math.round(A.take * KMH)} km/h tieni SALI per decollare`); }
+      C.bank = (C.bank || 0) * (1 - Math.min(1, dt * 4));
+      C.pitch = (C.pitch || 0) + ((up > 0 && v > A.take * .8 ? -.12 : 0) - (C.pitch || 0)) * Math.min(1, dt * 4);
+    } else {
+      const tv = fw > 0 ? A.vmax : fw < 0 ? A.take * .9 : Math.max(A.take * 1.1, Math.min(v, A.vmax * .7));
+      v += clamp(tv - v, -60 * dt, A.acc * dt);
+      const stall = v < A.take * .95;
+      const tz = stall ? -45 : up * A.climb * Math.min(1, v / A.vmax + .35);
+      vz += (tz - vz) * Math.min(1, dt * 2);
+      C.ang = (C.ang ?? dirAng(P.dir)) + st * 1.05 * dt;
+      C.bank = (C.bank || 0) + (st * .6 - (C.bank || 0)) * Math.min(1, dt * 3);
+      C.pitch = (C.pitch || 0) + (clamp(-vz / 160, -.35, .3) - (C.pitch || 0)) * Math.min(1, dt * 3);
+    }
+  }
+  // altezza
+  z = clamp(z + vz * dt, 0, A.top);
+  if (z <= 0 && vz < 0) { // tocca terra
+    if (vz < -70 && !heli) { sfx('hit'); shakeT = .35; toast('Atterraggio duro! Scendi più piano'); v *= .4; }
+    else if (!ground) { sfx('door'); if (!heli) toast('Atterrato! Frena per fermarti'); else toast('Atterrato! Puoi scendere'); }
+    vz = 0;
+  }
+  if (z <= 0) z = 0;
+  // avanti: sopra i palazzi si vola, in basso si sbatte
+  const ca = Math.cos(C.ang), sa = Math.sin(C.ang), s = v * dt;
+  if (s) {
+    const nx = P.x + ca * s, ny = P.y + sa * s;
+    const gz = zAt(P.x, P.y) + z + 6, low = z < 45;
+    const okLow = p => !low || (z < 3 ? canGo(p[0], p[1]) : !blocked(p[0], p[1], 7, null));
+    const okHigh = () => typeof fillRay !== 'function' || fillRay(P.x, P.y, gz, nx + ca * 10, ny + sa * 10, gz) >= 1;
+    const inMap = (x, y) => x > TS * 3 && y > TS * 3 && x < MW * TS - TS * 3 && y < MH * TS - TS * 3;
+    if (inMap(nx, ny) && okLow([nx, ny]) && okHigh()) { P.x = nx; P.y = ny; }
+    else {
+      const sp = Math.abs(v);
+      if (sp > 90) { sfx('hit'); shakeT = .3; toast(inMap(nx, ny) ? 'Bum! Hai sbattuto: vola più in alto' : 'Fine della città: torna indietro'); }
+      v = -v * .25; if (!heli && z > 0) C.ang += Math.PI * .5; // l'aereo vira da solo
+    }
+  }
+  C.v = v; C.z = z; C.vz = vz;
+  if (!off && z < 3) runOver(Math.abs(v));
+  P.moving = Math.abs(v) > 4 || z > 0;
+  P.dir = dirOfAngle(isoView() ? scrAng(C.ang) : C.ang); P.fx = ca; P.fy = sa;
+  if (P.moving) P.anim += dt * 9;
+  // il rumore del motore
+  if ((C.snd = (C.snd || 0) - dt) <= 0) { C.snd = heli ? .14 : .2 - .1 * Math.min(1, Math.abs(v) / A.vmax); sfx('engine'); }
+  const fl = z > 0 || Math.abs(v) > 2;
+  if (document.body.classList.contains('flying') !== true) document.body.classList.add('flying');
+  return fl;
+}
+// scendere solo a terra e fermi
+function airCanExit() {
+  const C = P.car; if (!C || !isAir(C.m)) return true;
+  if ((C.z || 0) > 1) { toast(C.m === 'heli' ? 'Prima atterra: tieni premuto SCENDI (▼ / C)' : 'Prima atterra: tieni premuto SCENDI (▼ / C) e poi frena'); return false; }
+  if (Math.abs(C.v || 0) > 25) { toast('Prima fermati: tieni premuto FRENO'); return false; }
+  return true;
+}
+// all'aeroporto ci sono sempre un elicottero e un aereo (se li hai lasciati in giro, tornano lì il giorno dopo)
+function airSpots() {
+  const S = typeof siteGeo === 'function' ? siteGeo() : null; if (!S) return null;
+  const A = S.A;
+  return { aereo: { x: (A.x0 + 6) * TS, y: Math.round((A.r0 + 1.6) * TS), ang: 0 }, heli: { x: (A.ax1 - 6) * TS, y: (A.ay0 + 5) * TS, ang: Math.PI } };
+}
+function airEnsure() {
+  if (state !== 'play' || !isC1() || !tiles) return;
+  const sp = airSpots(); if (!sp) return;
+  const day = Math.floor(time / DAY);
+  for (const m of ['heli', 'aereo']) {
+    if (P.car && P.car.m === m) continue;
+    const here = ents.find(e => e.t === 'car' && e.m === m && Math.hypot(e.x - sp[m].x, e.y - sp[m].y) < 60);
+    if (here) continue;
+    const any = ents.some(e => e.t === 'car' && e.m === m);
+    if (any && AIR_DAY[m] === day) continue; // lasciato in giro: torna domani
+    if (any) for (let i = ents.length - 1; i >= 0; i--) if (ents[i].t === 'car' && ents[i].m === m) ents.splice(i, 1);
+    ents.push({ t: 'car', m, c: m === 'heli' ? 5 : 1, x: sp[m].x, y: sp[m].y, ang: sp[m].ang, dir: m === 'heli' ? 2 : 1, air: 1 });
+    AIR_DAY[m] = day; rebuildSolids();
+  }
+}
+const AIR_DAY = {};
+let airT = 0;
+function airTick(dt) {
+  if ((airT -= dt) <= 0) { airT = 2; airEnsure(); }
+  if (!(P.car && isAir(P.car.m)) && document.body.classList.contains('flying')) document.body.classList.remove('flying');
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I modelli 3D
+// ════════════════════════════════════════════════════════════════════════════
+function g3AirModel(m, c) {
+  const K = h => new THREE.Color(h), heli = m === 'heli';
+  const BODY = K(heli ? (CAR_COLS[(c | 0) % CAR_COLS.length] || CAR_COLS[0])[1] : '#f4f4f2'), BODd = BODY.clone().lerp(K('#000000'), .25);
+  const STR = K(heli ? '#f4f4f2' : (CAR_COLS[(c | 0) % CAR_COLS.length] || CAR_COLS[0])[1]), GL = K('#1e2a38'), GLl = K('#5a7a9a'), DK = K('#26282c'), MT = K('#9aa0a8'), RD = K('#e8343a');
+  const L = [], grp = new THREE.Group();
+  if (heli) {
+    // la cabina e la coda in un pezzo solo
+    const R = [[21.5, .5, .5, .5, 9.6], [20.5, 3.6, 4, 2.6, 9.6], [18, 6.2, 7.6, 4.4, 10.2], [13, 7.4, 9, 5, 10.6], [5, 7.8, 9.6, 5.2, 10.6], [-3, 7.3, 9.2, 5, 10.8], [-9, 5.4, 7, 3.6, 11.4], [-13, 2.6, 3.2, 2.2, 12.8], [-24, 1.7, 1.9, 1.5, 13.6], [-39, 1.1, 1.3, 1, 14.2], [-41, .6, .6, .6, 14.2]];
+    L.push(g3bLoft(R, { ax: 'x', n: 28, c: (t, s) => {
+      const up = Math.cos(t), sd = Math.abs(Math.sin(t));
+      if (s > 9 && s < 21 && up > -.25 && !(s < 12 && up > .75)) return s > 19.5 ? GLl : GL; // il vetro davanti
+      if (s > -2 && s <= 9 && up > .05 && up < .62 && sd > .55) return GL; // i finestrini
+      if (Math.abs(up + .12) < .12 && s < 12) return STR; // la riga
+      if (s < -30 && s > -33) return STR;
+      return up < -.6 ? BODd : BODY;
+    } }));
+    // pattini
+    for (const sY of [-1, 1]) {
+      L.push(g3bTube(-13, sY * 7.2, 1, 15, sY * 7.2, 1, .75, .75, MT, 8));
+      L.push(g3bTube(15, sY * 7.2, 1, 17.5, sY * 7.2, 2.6, .75, .6, MT, 8));
+      for (const x of [-7, 9]) L.push(g3bTube(x, sY * 7.2, 1.2, x, sY * 4.6, 6.6, .55, .55, MT, 6));
+    }
+    // motore sopra, albero del rotore, deriva, piano di coda
+    L.push(g3bSph(9, 4.2, 3, BODd, -3, 0, 19.6));
+    L.push(g3bTube(0, 0, 20, 0, 0, 24.2, .8, .7, DK, 8));
+    L.push(g3bBox(5.5, .7, 7.5, BODY, -39.5, 0, 18.4, [0, -.35, 0]));
+    L.push(g3bBox(3.4, 9, .6, BODY, -33, 0, 14.2));
+    L.push(g3bSph(1.1, .5, 1.1, RD, -33, 4.6, 14.2)); L.push(g3bSph(.6, .6, .6, RD, 1, 0, 3.8));
+    const body = new THREE.Mesh(g3bMerge(L), g3bMat()); body.castShadow = true; body.receiveShadow = true; grp.add(body);
+    // le pale grandi (girano intorno all'albero) e il disco sfocato quando vanno forte
+    const rot = new THREE.Group(); rot.position.set(0, 0, 24.4);
+    const BL = []; for (const a of [0, Math.PI / 2]) BL.push(g3bBox(76, 2.6, .35, DK, 0, 0, 0, [0, 0, a])); BL.push(g3bSph(1.8, 1.8, .9, MT, 0, 0, .3));
+    const bl = new THREE.Mesh(g3bMerge(BL), g3bMat()); bl.castShadow = true; rot.add(bl);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(38, 40), new THREE.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide })); disc.position.z = .1; disc.visible = false; rot.add(disc);
+    grp.add(rot);
+    // le pale piccole della coda
+    const tr = new THREE.Group(); tr.position.set(-40, 1.6, 17.2);
+    const TB = [g3bBox(1.2, .3, 12, DK, 0, 0, 0), g3bBox(12, .3, 1.2, DK, 0, 0, 0)];
+    tr.add(new THREE.Mesh(g3bMerge(TB), g3bMat())); grp.add(tr);
+    grp.userData.air = { rot, disc, tail: tr, heli: true };
+  } else {
+    // aereo piccolo ad ala alta, con l'elica davanti
+    const R = [[37.2, .6, .6, .6, 9.2], [36.6, 2.2, 2.2, 2.2, 9.2], [35.4, 3.6, 3.8, 3.4, 9.3], [33, 4.7, 5, 4.4, 9.5], [26, 5.6, 6.2, 5, 9.9], [16, 5.8, 8.6, 5, 10], [6, 5.6, 8.3, 5, 10.2], [-6, 4.6, 6.2, 4.4, 10.6], [-20, 2.8, 3.8, 2.6, 11.6], [-35, 1.2, 1.8, 1, 13], [-38, .5, .6, .5, 13]];
+    L.push(g3bLoft(R, { ax: 'x', n: 28, c: (t, s) => {
+      const up = Math.cos(t), sd = Math.abs(Math.sin(t));
+      if (s > 35.8) return DK; // l'ogiva
+      if (s > 9 && s < 21 && up > .3) return s > 19 ? GLl : GL; // il parabrezza
+      if (s > -4 && s <= 9 && up > .12 && up < .7 && sd > .55) return GL; // i finestrini
+      if (Math.abs(up + .05) < .13) return STR; // la riga lungo il fianco
+      return up < -.6 ? K('#d8d8d6') : BODY;
+    } }));
+    // ali (sopra la cabina), punte rosse, montanti
+    L.push(g3bBox(12, 94, 1.3, BODY, 8, 0, 18.8)); L.push(g3bBox(12.2, 30, .2, STR, 8, 0, 19.55));
+    for (const sY of [-1, 1]) {
+      L.push(g3bSph(6, 1.6, .7, sY < 0 ? RD : K('#3ac85a'), 8, sY * 47, 18.8));
+      L.push(g3bTube(10, sY * 5, 6, 10, sY * 26, 18.2, .5, .5, MT, 6));
+    }
+    // coda: piano orizzontale e deriva
+    L.push(g3bBox(8, 30, .8, BODY, -33, 0, 13.4)); L.push(g3bBox(8.2, 8, .2, STR, -33, 0, 13.9));
+    L.push(g3bLoft([[-38.5, .4, 13, 0, 13.4], [-35, .45, 12.5, 0, 13.4], [-31, .4, 4, 0, 13.4], [-28, .3, .8, 0, 13.4]], { ax: 'x', n: 10, c: (t, s) => s < -35 ? STR : BODY }));
+    // carrello: due ruote sotto, una davanti
+    for (const sY of [-1, 1]) { L.push(g3bTube(10, sY * 4, 5, 11, sY * 9.5, 2.6, .55, .55, MT, 6)); L.push(g3bSph(2.4, 1.1, 2.4, DK, 11, sY * 9.8, 2.4, null, 12)); }
+    L.push(g3bTube(28, 0, 5.5, 28, 0, 2.6, .55, .55, MT, 6)); L.push(g3bSph(2, 1, 2, DK, 28, 0, 2, null, 12));
+    const body = new THREE.Mesh(g3bMerge(L), g3bMat()); body.castShadow = true; body.receiveShadow = true; grp.add(body);
+    const rot = new THREE.Group(); rot.position.set(37.6, 0, 9.2);
+    const BL = [g3bBox(.5, 1.6, 18, DK, 0, 0, 0), g3bSph(1, 1, 1, MT, .2, 0, 0)];
+    rot.add(new THREE.Mesh(g3bMerge(BL), g3bMat()));
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(9, 28), new THREE.MeshBasicMaterial({ color: 0x1a1c20, transparent: true, opacity: .2, depthWrite: false, side: THREE.DoubleSide })); disc.rotation.y = Math.PI / 2; disc.visible = false; rot.add(disc);
+    grp.add(rot);
+    grp.userData.air = { rot, disc, heli: false };
+  }
+  return grp;
+}
+// mette in scena l'elicottero o l'aereo (tuo o di un amico): altezza, inclinazione, pale che girano
+function g3AirPose(r, C, iz, moving) {
+  const u = r.o.userData.air; if (!u) return;
+  const z = C.z || 0, rpm = C.rpm != null ? C.rpm : z > 0 || moving ? 1 : 0;
+  r.o.position.z = iz + z;
+  r.o.rotation.order = 'ZYX';
+  r.o.rotation.set(-(C.bank || 0) * (u.heli ? 1 : 1), C.pitch || 0, r.o.rotation.z);
+  const w = rpm * (u.heli ? 34 : 60);
+  r.spin = ((r.spin || 0) + w * (G3.dt || .016)) % (Math.PI * 2);
+  if (u.heli) { u.rot.rotation.z = r.spin; if (u.tail) u.tail.rotation.y = r.spin * 1.7; }
+  else u.rot.rotation.x = r.spin;
+  if (u.disc) u.disc.visible = rpm > .75;
+}
+
+// ═════════════════════════════════════════════════════════════════
+//  Inventario stile città moderna:
+//   • la RUOTA DELLE ARMI (computer: tieni premuto Tab; telefono: il pulsante 🔫)
+//     8 spicchi per tipo di arma, in mezzo «Mani». Mentre è aperta il gioco va al rallentatore
+//   • il BAGAGLIAIO delle macchine: ci lasci dentro le cose e restano lì (anche in garage)
+// ═════════════════════════════════════════════════════════════════
+const WH_CAT = [
+  ['melee', 'Corpo a corpo', 'Mischia', ['spada_diamante', 'spadone', 'spada_argento', 'spada', 'lancia', 'motosega', 'ascia', 'piccone_diamante', 'piccone_ferro', 'piccone']],
+  ['pist', 'Pistole', 'Pistole', ['revolver', 'pistolone', 'pistola_auto', 'pistola_silenziata', 'pistola']],
+  ['smg', 'Mitragliette', 'Mitragliette', ['mitra_tamburo', 'mitraglietta', 'mitra']],
+  ['pompa', 'Fucili a pompa', 'A pompa', ['pompa_carica', 'fucile_tattico', 'fucile']],
+  ['assalto', 'Fucili d\'assalto', 'Assalto', ['assalto_pesante', 'mitragliatrice', 'assalto', 'carabina']],
+  ['prec', 'Fucili di precisione', 'Precisione', ['cecchino_pesante', 'fucile_precisione', 'fucile_mirino', 'fucile_caccia']],
+  ['pesanti', 'Armi pesanti', 'Pesanti', ['minigun', 'lanciarazzi', 'lanciagranate']],
+  ['altro', 'Cibo, cure e attrezzi', 'Altro', ['benda', 'antidoto', 'canna', 'trivella']],
+];
+const WHEEL = { on: false, hi: -1, mode: '', t0: 0, el: null, down: 0 };
+const TRUNK_N = 10; // tipi di oggetti nel bagagliaio
+const TR = { car: null, all: false, el: null, btn: null, near: null, nt: 0 };
+
+function whCatOf(k) {
+  for (let i = 0; i < WH_CAT.length; i++) if (WH_CAT[i][3].includes(k)) return i;
+  const d = ITEMS[k]; if (!d) return -1;
+  if (d.k === 'gun') { if (d.boom || d.heavy) return 6; if (d.pellets > 1) return 3; if (d.pierce || d.fx === 'sniper') return 5; if (/pistol|revolver/.test(k)) return 1; if (d.cd <= .09) return 2; return 4; }
+  if (d.k === 'tool') return 0;
+  if (d.k === 'food' || d.k === 'heal' || d.k === 'cure' || d.k === 'place') return 7;
+  return -1;
+}
+function whList(ci) {
+  const ord = WH_CAT[ci][3], L = Object.keys(inv).filter(k => inv[k] > 0 && ITEMS[k] && !COUNTERS.has(k) && whCatOf(k) === ci);
+  const pos = k => { const i = ord.indexOf(k); return i < 0 ? 99 : i; };
+  return L.sort((a, b) => pos(a) - pos(b) || ITEMS[a].n.localeCompare(ITEMS[b].n));
+}
+function whPick(ci) {
+  const L = whList(ci); if (!L.length) return null;
+  if (P.sel && L.includes(P.sel)) return P.sel;
+  const p = (P.whPick || {})[WH_CAT[ci][0]];
+  return L.includes(p) ? p : L[0];
+}
+function whEquip(k) {
+  if (k && !(inv[k] > 0)) return;
+  if (P.sel !== k) { P.sel = k; sfx('pickup'); }
+  if (k) { const ci = whCatOf(k); if (ci >= 0) (P.whPick || (P.whPick = {}))[WH_CAT[ci][0]] = k; }
+  P.cd = Math.max(P.cd || 0, .15); hudDirty = true;
+}
+function whCycle(dir) {
+  const ci = WHEEL.hi; if (ci < 0 || ci === 8) return;
+  const L = whList(ci); if (!L.length) return;
+  const cur = whPick(ci), i = L.indexOf(cur), k = L[(i + dir + L.length) % L.length];
+  (P.whPick || (P.whPick = {}))[WH_CAT[ci][0]] = k;
+  if (P.sel && whCatOf(P.sel) === ci || WHEEL.mode === 'touch') whEquip(k);
+  sfx('pickup'); whRender();
+}
+// ── disegno della ruota ──
+const WH_R = 156, WH_r = 54;
+function whBuild() {
+  if (WHEEL.el) return WHEEL.el;
+  const st = document.createElement('style');
+  st.textContent = `
+#wheel{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle,#0007 0,#000a 70%);touch-action:none;user-select:none;-webkit-user-select:none}
+#wheel.hidden{display:none}
+#whBox{position:relative;width:min(76vmin,380px);height:min(76vmin,380px)}
+#whBox svg{width:100%;height:100%;overflow:visible;display:block}
+.whS path{fill:#1a1d24d8;stroke:#ffffff30;stroke-width:1.5}
+.whS.cur path{stroke:#ffd166;stroke-width:2.5}
+.whS.hi path{fill:#e8a03ae8;stroke:#fff4df;stroke-width:3}
+.whS.empty{opacity:.45}
+.whS text{fill:#fff4df;font:700 10px system-ui,sans-serif;text-anchor:middle;dominant-baseline:middle;paint-order:stroke;stroke:#000a;stroke-width:2px}
+.whS .cnt{font-size:9px;fill:#ffd166}
+.whS image{image-rendering:pixelated}
+#whMid{position:absolute;left:50%;top:50%;width:31%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;color:#fff4df;text-shadow:1px 1px 0 #000}
+#whMid b{display:block;font-size:13px;line-height:1.15}
+#whMid small{display:block;font-size:11px;opacity:.85;margin-top:2px}
+#whMid i{font-style:normal;font-size:22px;display:block}
+#whRow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+#whRow button{min-height:38px;padding:0 12px;font-size:15px}
+#whTip{font-size:12px;opacity:.75;color:#fff4df;text-align:center}
+body.touch #whTip{display:none}
+#btnWheel{right:calc(26px + env(safe-area-inset-right));bottom:calc(178px + env(safe-area-inset-bottom));width:58px;height:58px;font-size:26px;background:#3a3f4a;box-shadow:inset 0 -4px 0 #20242c,inset 0 3px 0 #6a7280}
+body.driving #btnWheel{display:none}
+@media (max-height:520px){#btnWheel{width:46px;height:46px;font-size:21px;right:calc(28px + env(safe-area-inset-right));bottom:calc(100px + env(safe-area-inset-bottom))}#whBox{width:min(70vmin,340px);height:min(70vmin,340px)}#wheel{flex-direction:row;gap:14px}#whRow{flex-direction:column}}
+#trunkBtn{position:fixed;z-index:12;right:calc(18px + env(safe-area-inset-right));bottom:calc(120px + env(safe-area-inset-bottom));font:700 15px system-ui,sans-serif;padding:8px 14px;min-height:44px;border-radius:10px}
+#trunkBtn.hidden{display:none}
+body.touch #trunkBtn{right:calc(172px + env(safe-area-inset-right));bottom:calc(150px + env(safe-area-inset-bottom))}
+@media (max-height:520px){body.touch #trunkBtn{right:calc(158px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));font-size:13px;padding:6px 10px;min-height:40px}}
+#trunk{position:fixed;inset:0;z-index:40;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+#trunk.hidden{display:none}
+#trunk.open .bagIn{transform:none}
+.trCols{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-start}
+.trCols>div>b{display:block;font-size:13px;margin-bottom:4px}
+.trGrid{display:grid;grid-template-columns:repeat(5,44px);gap:4px}
+#trBag{grid-template-columns:repeat(8,44px)}
+.trGrid .bslot.no{opacity:.35}
+#trTip{font-size:12px;opacity:.8;margin:0 0 6px}
+@media (max-width:640px){#trBag{grid-template-columns:repeat(6,44px)}}
+`;
+  document.head.appendChild(st);
+  const el = document.createElement('div'); el.id = 'wheel'; el.className = 'hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Ruota delle armi');
+  el.innerHTML = `<div id="whBox"><svg viewBox="-170 -170 340 340" aria-hidden="true"><g id="whG"></g><circle r="${WH_r - 4}" fill="#101218e8" stroke="#ffffff40" stroke-width="2" id="whC"></circle></svg><div id="whMid"></div></div>
+<div id="whRow"><button class="mk" id="whHands">✋ Mani</button><button class="mk" id="whPrev" aria-label="Arma prima">‹</button><button class="mk" id="whNext" aria-label="Arma dopo">›</button><button class="mk alt" id="whX" aria-label="Chiudi">✕</button></div>
+<div id="whTip">Muovi il mouse sull'arma e lascia Tab · rotella o Q/E: cambia arma dello stesso tipo · 1-8: scelta veloce</div>`;
+  document.body.appendChild(el); WHEEL.el = el;
+  const box = el.querySelector('#whBox');
+  const where = e => {
+    const r = box.getBoundingClientRect(), s = r.width / 340, dx = (e.clientX - r.left - r.width / 2) / s, dy = (e.clientY - r.top - r.height / 2) / s, d = Math.hypot(dx, dy);
+    if (d < WH_r) return 8; // il centro = mani
+    if (d > WH_R + 40) return -1;
+    return ((Math.round((Math.atan2(dy, dx) * 180 / Math.PI + 90) / 45) % 8) + 8) % 8;
+  };
+  el.addEventListener('pointermove', e => { if (e.pointerType === 'touch' && !WHEEL.down) return; const w = where(e); if (w >= 0 && w !== WHEEL.hi) { WHEEL.hi = w; whRender(); } });
+  el.addEventListener('pointerdown', e => {
+    if (e.target.closest('#whRow')) return;
+    e.preventDefault(); const w = where(e);
+    if (w < 0) { whClose(); return; } // tocco fuori dalla ruota: chiude
+    WHEEL.down = e.pointerId + 1; WHEEL.hi = w; whRender();
+  });
+  el.addEventListener('pointerup', e => {
+    if (!WHEEL.down) return; WHEEL.down = 0;
+    const w = where(e); if (w < 0) return;
+    WHEEL.hi = w; whChoose();
+  });
+  el.addEventListener('pointercancel', () => { WHEEL.down = 0; });
+  el.addEventListener('contextmenu', e => e.preventDefault());
+  el.addEventListener('wheel', e => { e.preventDefault(); if (performance.now() - (WHEEL.wt || 0) < 120) return; WHEEL.wt = performance.now(); whCycle(e.deltaY > 0 ? 1 : -1); }, { passive: false });
+  el.querySelector('#whHands').onclick = () => { WHEEL.hi = 8; whChoose(); };
+  el.querySelector('#whPrev').onclick = () => { if (WHEEL.hi < 0 || WHEEL.hi === 8) WHEEL.hi = P.sel ? whCatOf(P.sel) : -1; whCycle(-1); };
+  el.querySelector('#whNext').onclick = () => { if (WHEEL.hi < 0 || WHEEL.hi === 8) WHEEL.hi = P.sel ? whCatOf(P.sel) : -1; whCycle(1); };
+  el.querySelector('#whX').onclick = () => whClose();
+  return el;
+}
+function whRender() {
+  if (!WHEEL.el) return;
+  const g = WHEEL.el.querySelector('#whG'), rad = a => a * Math.PI / 180, pt = (r, a) => `${(r * Math.cos(rad(a))).toFixed(1)} ${(r * Math.sin(rad(a))).toFixed(1)}`;
+  const curC = P.sel ? whCatOf(P.sel) : 8;
+  let h = '';
+  for (let i = 0; i < 8; i++) {
+    const a = -90 + i * 45, a0 = a - 21.5, a1 = a + 21.5, L = whList(i), k = whPick(i);
+    const cx = 104 * Math.cos(rad(a)), cy = 104 * Math.sin(rad(a));
+    h += `<g class="whS${!L.length ? ' empty' : ''}${i === WHEEL.hi ? ' hi' : ''}${i === curC ? ' cur' : ''}"><path d="M ${pt(WH_r, a0)} L ${pt(WH_R, a0)} A ${WH_R} ${WH_R} 0 0 1 ${pt(WH_R, a1)} L ${pt(WH_r, a1)} A ${WH_r} ${WH_r} 0 0 0 ${pt(WH_r, a0)} Z"></path>`;
+    if (k) h += `<image href="${iconUrl(k)}" x="${(cx - 19).toFixed(1)}" y="${(cy - 26).toFixed(1)}" width="38" height="38"></image>`;
+    h += `<text x="${cx.toFixed(1)}" y="${(cy + (k ? 22 : 0)).toFixed(1)}">${WH_CAT[i][2]}</text>`;
+    if (L.length > 1) h += `<text class="cnt" x="${(cx + 22).toFixed(1)}" y="${(cy - 24).toFixed(1)}">${L.indexOf(k) + 1}/${L.length}</text>`;
+    h += '</g>';
+  }
+  g.innerHTML = h;
+  WHEEL.el.querySelector('#whC').setAttribute('stroke', WHEEL.hi === 8 ? '#ffd166' : '#ffffff40');
+  // in mezzo: il nome dell'arma
+  const hi = WHEEL.hi, k = hi === 8 ? null : hi >= 0 ? whPick(hi) : P.sel;
+  let mid;
+  if (hi === 8 || (!k && hi < 0)) mid = `<i>✋</i><b>Mani</b><small>${hi === 8 ? 'metti via le armi' : ''}</small>`;
+  else if (!k) mid = `<b>${WH_CAT[hi][1]}</b><small>non ne hai ancora</small>`;
+  else {
+    const d = ITEMS[k]; let info = '';
+    if (d.k === 'gun') info = `🔹 ${clipOf(k)}/${gunStat(k).mag} · ${P.creative ? '∞' : inv.munizioni || 0}`;
+    else if (inv[k] > 1 && !P.creative) info = '×' + inv[k];
+    mid = `<b>${d.n}</b><small>${info}</small><small>${hi >= 0 ? WH_CAT[hi][1] : ''}</small>`;
+  }
+  WHEEL.el.querySelector('#whMid').innerHTML = mid;
+}
+function whOpen(mode) {
+  if (state !== 'play' || P.dead) return;
+  if (P.car) { toast('Scendi dal mezzo per cambiare arma'); return; }
+  whBuild(); WHEEL.on = true; WHEEL.mode = mode; WHEEL.t0 = performance.now(); WHEEL.down = 0;
+  WHEEL.hi = P.sel ? whCatOf(P.sel) : 8;
+  holdA = false; keys.delete(' '); keys.delete('j');
+  whRender(); WHEEL.el.classList.remove('hidden'); sfx('pickup');
+  const watch = () => { if (!WHEEL.on) return; if (state !== 'play' || P.dead || P.car) { whClose(); return; } requestAnimationFrame(watch); };
+  requestAnimationFrame(watch);
+}
+function whClose() { if (!WHEEL.on) return; WHEEL.on = false; WHEEL.down = 0; if (WHEEL.el) WHEEL.el.classList.add('hidden'); hudDirty = true; }
+function whChoose() {
+  const hi = WHEEL.hi;
+  if (hi === 8) { if (P.sel) { P.sel = null; sfx('pickup'); hudDirty = true; } whClose(); return; }
+  if (hi < 0) { whClose(); return; }
+  const k = whPick(hi);
+  if (!k) { toast(`${WH_CAT[hi][1]}: non ne hai ancora. Le trovi all'armeria!`); whRender(); return; }
+  whEquip(k); whClose();
+}
+// tastiera: Tab tenuto premuto = ruota (lasciato = prendi l'arma); un colpetto = resta aperta
+addEventListener('keydown', e => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'tab') {
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (e.repeat) return;
+    if (WHEEL.on) whChoose(); else if (state === 'play') whOpen('key');
+    return;
+  }
+  if (state === 'trunk') { if (k === 'escape' || k === 'b' || k === 'i') { e.preventDefault(); e.stopImmediatePropagation(); closeTrunk(); } return; }
+  if (state === 'play' && k === 'b' && !e.repeat && !WHEEL.on && !(typeof myRoom === 'function' && myRoom()) && trunkNear()) { e.stopImmediatePropagation(); openTrunk(trunkNear()); return; }
+  if (!WHEEL.on) return;
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'shift'].includes(k)) return; // ci si muove anche con la ruota aperta (al rallentatore)
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (k === 'escape') whClose();
+  else if (/^[1-8]$/.test(k)) { WHEEL.hi = +k - 1; whChoose(); }
+  else if (k === 'q') whCycle(-1);
+  else if (k === 'e') whCycle(1);
+  else if (k === ' ' || k === 'enter') whChoose();
+}, true);
+addEventListener('keyup', e => {
+  if (e.key !== 'Tab' || !WHEEL.on || WHEEL.mode !== 'key') return;
+  e.preventDefault();
+  if (performance.now() - WHEEL.t0 < 260) { WHEEL.mode = 'toggle'; return; } // colpetto: la ruota resta aperta
+  whChoose();
+}, true);
+
+// ── il bagagliaio ──
+function trunkOk(e) { return e && e.t === 'car' && !e.sale && !e.burn && !isAir(e.m) && !(e.pol && P.career !== 'pol'); }
+function trunkNear() {
+  if (P.car || P.inside || P.dead || P.jail || P.swim || P.boat) return null;
+  let best = null, bd = 40;
+  for (const e of ents) { if (e.t !== 'car' || Math.abs(e.x - P.x) > 40 || Math.abs(e.y - P.y) > 40 || !trunkOk(e)) continue; const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; best = e; } }
+  return best;
+}
+const trunkKinds = c => Object.keys(c.trunk || {}).filter(k => c.trunk[k] > 0).length;
+function trunkCan(k) {
+  const d = ITEMS[k];
+  if (!d || k === 'monete' || d.bill || k === 'contanti') return 'I soldi tienili nel portafoglio (o in banca)';
+  if (P.armor === k && inv[k] <= 1) return 'Prima toglitelo di dosso';
+  if (typeof jwWorn === 'function' && jwWorn(k) && inv[k] <= 1) return 'Prima toglitelo di dosso';
+  return '';
+}
+function trunkBuild() {
+  if (TR.el) return TR.el;
+  whBuild(); // carica anche lo stile
+  const el = document.createElement('div'); el.id = 'trunk'; el.className = 'hidden'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', 'Bagagliaio');
+  el.innerHTML = `<div class="bagIn panel"><div class="bagTop"><b class="bagT">🧳 Bagagliaio</b><div id="trMoney" style="flex:1"></div><button class="mk" id="trAll">Sposta: 1</button><button class="sq close" id="trClose" aria-label="Chiudi il bagagliaio">▼</button></div>
+<p id="trTip">Tocca un oggetto per spostarlo: dallo zaino al bagagliaio e viceversa. Le cose restano nella macchina, anche in garage.</p>
+<div class="trCols"><div><b id="trT">Nel bagagliaio</b><div id="trGrid" class="trGrid"></div></div><div><b>Nel tuo zaino</b><div id="trBag" class="trGrid"></div></div></div></div>`;
+  document.body.appendChild(el); TR.el = el;
+  el.querySelector('#trClose').onclick = closeTrunk;
+  el.querySelector('#trAll').onclick = () => { TR.all = !TR.all; trunkRender(); };
+  el.addEventListener('pointerdown', e => { if (e.target === el) closeTrunk(); });
+  el.querySelector('#trGrid').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) trunkOut(b.dataset.k); });
+  el.querySelector('#trBag').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) trunkIn(b.dataset.k); });
+  const btn = document.createElement('button'); btn.id = 'trunkBtn'; btn.className = 'mk hidden'; btn.textContent = '🧳 Bagagliaio'; btn.setAttribute('aria-label', 'Apri il bagagliaio');
+  btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); const c = trunkNear(); if (c && state === 'play') openTrunk(c); });
+  document.body.appendChild(btn); TR.btn = btn;
+  return el;
+}
+function openTrunk(c) {
+  if (!c || state !== 'play') return;
+  trunkBuild(); whClose();
+  TR.car = c; if (!c.trunk) c.trunk = {};
+  state = 'trunk'; holdA = false; keys.clear(); syncSlots();
+  trunkRender(); TR.el.classList.remove('hidden'); requestAnimationFrame(() => TR.el.classList.add('open'));
+  sfx('door'); if (TR.btn) TR.btn.classList.add('hidden');
+}
+function closeTrunk() { if (!TR.el) return; TR.el.classList.remove('open'); TR.el.classList.add('hidden'); if (state === 'trunk') state = 'play'; TR.car = null; hudDirty = true; sfx('door'); }
+function trunkRender() {
+  const c = TR.car; if (!c || !TR.el) return;
+  const T = c.trunk || {}, tk = Object.keys(T).filter(k => T[k] > 0 && ITEMS[k]);
+  const slot = (k, n, no) => `<button class="bslot${no ? ' no' : ''}${rarCol(k) ? ' rar' : ''}" style="--rar:${rarCol(k)}" data-k="${k}" title="${ITEMS[k].n}"><img src="${iconUrl(k)}" alt="${ITEMS[k].n}">${n > 1 || P.creative ? `<small>${P.creative && !T[k] ? '∞' : n}</small>` : ''}</button>`;
+  let h = tk.map(k => slot(k, T[k])).join('');
+  for (let i = tk.length; i < TRUNK_N; i++) h += '<button class="bslot" disabled></button>';
+  TR.el.querySelector('#trGrid').innerHTML = h;
+  const S = syncSlots().slice(0, bagCap()), mine = [...(inv.munizioni > 0 && !P.creative ? ['munizioni'] : []), ...S.filter(k => k && inv[k] > 0)];
+  TR.el.querySelector('#trBag').innerHTML = mine.map(k => slot(k, inv[k], !!trunkCan(k))).join('') || '<p class="small">Lo zaino è vuoto</p>';
+  TR.el.querySelector('#trT').textContent = `Nel bagagliaio (${tk.length}/${TRUNK_N})`;
+  TR.el.querySelector('#trAll').textContent = TR.all ? 'Sposta: tutti' : 'Sposta: 1';
+  TR.el.querySelector('#trMoney').innerHTML = `<small>${carName(c.m)}</small>`;
+}
+function trunkIn(k) {
+  const c = TR.car; if (!c || !(inv[k] > 0)) return;
+  const why = trunkCan(k); if (why) { toast(why); return; }
+  const T = c.trunk || (c.trunk = {});
+  if (!(T[k] > 0) && trunkKinds(c) >= TRUNK_N) { toast('Il bagagliaio è pieno'); return; }
+  let n = TR.all ? inv[k] : k === 'munizioni' ? Math.min(30, inv[k]) : 1;
+  if (P.armor === k || (typeof jwWorn === 'function' && jwWorn(k))) n = Math.min(n, inv[k] - 1);
+  if (P.creative) n = TR.all ? 10 : 1;
+  if (n <= 0) return;
+  T[k] = (T[k] || 0) + n;
+  if (!P.creative) { inv[k] -= n; if (inv[k] <= 0) { delete inv[k]; if (P.sel === k) P.sel = null; } }
+  syncSlots(); sfx('pickup'); hudDirty = true; trunkRender();
+}
+function trunkOut(k) {
+  const c = TR.car; if (!c || !c.trunk || !(c.trunk[k] > 0)) return;
+  if (!COUNTERS.has(k) && !(inv[k] > 0) && !P.creative && !bagFree()) { toast('Lo zaino è pieno: lascia qualcosa nel bagagliaio o buttalo'); return; }
+  const n = TR.all ? c.trunk[k] : k === 'munizioni' ? Math.min(30, c.trunk[k]) : 1;
+  c.trunk[k] -= n; if (c.trunk[k] <= 0) delete c.trunk[k];
+  give(k, n, true); sfx('pickup'); trunkRender();
+}
+// se il mezzo sparisce (venduto, rubato…) le cose del bagagliaio tornano a te
+function trunkBack(c) {
+  if (!c || !c.trunk) return;
+  let any = 0;
+  for (const [k, n] of Object.entries(c.trunk)) if (n > 0 && ITEMS[k]) { give(k, n, true); any++; }
+  c.trunk = {};
+  if (any) toast('Hai ripreso le cose che erano nel bagagliaio');
+}
+// ogni fotogramma: il pulsante del bagagliaio quando sei vicino a una macchina
+function invTick(dt) {
+  if ((TR.nt -= dt) > 0) return; TR.nt = .2;
+  trunkBuild();
+  const c = state === 'play' && !WHEEL.on ? trunkNear() : null;
+  TR.near = c;
+  const on = !!c;
+  if (TR.btn.classList.contains('hidden') === on) TR.btn.classList.toggle('hidden', !on);
+  if (on) { const t = document.body.classList.contains('touch') ? '🧳 Bagagliaio' : '🧳 Bagagliaio (B)'; if (TR.btn.textContent !== t) TR.btn.textContent = t; }
+}
+setInterval(() => { if (TR.btn && state !== 'play' && !TR.btn.classList.contains('hidden')) TR.btn.classList.add('hidden'); }, 250);
+// il pulsante 🔫 sul telefono
+{
+  const b = document.getElementById('btnWheel');
+  if (b) {
+    b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (WHEEL.on) whClose(); else whOpen('touch'); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Prima persona in macchina: sei seduto al posto di guida e vedi il cruscotto,
 //  il volante che gira, il contachilometri con la lancetta, i montanti, lo
 //  specchietto e il cofano colorato davanti a te. Tasto O (computer) o 👁 (telefono).
 // ════════════════════════════════════════════════════════════════════════════
 function g3CockToggle() {
   if (!P || !P.car || !G3.want) return;
+  if (isAir(P.car.m)) { toast('In volo la visuale è da fuori'); return; }
   G3.cock = !G3.cock;
   if (G3.cock && P.car.ang != null) G3.yaw = P.car.ang + Math.PI;
   toast(G3.cock ? 'Visuale da dentro la macchina 👁 (premi di nuovo per uscire)' : 'Visuale da fuori la macchina');
@@ -24015,6 +24583,7 @@ function g3CarGeo(c, m, opt, burnt) {
 }
 function g3CarMake(c, m, burnt) {
   const pol = m === 'pol', key = 'car' + (c | 0) + (m || '') + (burnt ? 'b' : '');
+  if (typeof isAir === 'function' && isAir(m)) { const k = 'air' + m + (c | 0); return [k, g3Make(k, () => g3AirModel(m, c))]; } // elicottero e aereo (g3_air.js)
   if (typeof C3_SPEC !== 'undefined' && C3_SPEC[m]) return [key, g3Make(key, () => c3Car(c | 0, m, burnt))]; // le 10 macchine nuove (g3_cars.js)
   return [key, g3Make(key, () => {
     const grp = new THREE.Group(), mat = g3Mat('carPaint', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x6a6a6a }));
@@ -24125,6 +24694,7 @@ function g3PutEnt(e) {
   }
   if (t === 'car') {
     const r = g3Put(e, g3EntModel(e), e.x, e.y, g3Movers(e, e.x, e.y), e.ang ?? dirAng(e.dir || 1)); if (!r) return;
+    if (isAir(e.m)) { g3AirPose(r, e, r.o.position.z, false); return; } // parcheggiato all'aeroporto
     mtnTilt(r, e.x, e.y, e.ang ?? dirAng(e.dir || 1));
     const pl = r.o.userData.pl; if (pl && pl.length === 3) { const k = e.npc ? Math.floor(time * 6) % 2 : 2; pl.forEach((m, i) => m.visible = i === k); }
     return;
@@ -24191,6 +24761,7 @@ function g3PutPlayer(id, o) {
   if (o.dead) { g3Put(id, ['grave', g3Grave], o.x, o.y, o.iz, 0); return; }
   if (o.car) {
     const r = g3Put(id, o.car.pol ? g3CarMake(4, 'pol') : g3CarMake(o.car.c || 0, o.car.m), o.x, o.y, o.iz, o.car.ang ?? dirAng(o.dir || 0)); if (!r) return;
+    if (isAir(o.car.m)) { g3AirPose(r, o.car, o.iz, o.moving); return; } // in volo
     mtnTilt(r, o.x, o.y, o.car.ang ?? dirAng(o.dir || 0));
     const pl = r.o.userData.pl; if (pl && pl.length === 3) { const k = Math.floor(time * 6) % 2; pl.forEach((m, i) => m.visible = i === k); }
     if (o.moving) r.o.position.z += Math.floor((o.anim || 0) * 3) % 2 ? .25 : 0;
@@ -24265,7 +24836,7 @@ function g3SyncPlayers() {
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
     if (!P.inside && r.x < 0) continue;
     r._iz = G3.inR ? 0 : isoZ(r, r.x, r.y, G3.dt);
-    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined } : null;
+    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined, z: r.st.az || 0, bank: (r.st.ab || 0) / 100 } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
     const LJ = isLook(look) ? lookOf(look) : null; // i gioielli degli amici: scritti nel loro aspetto
     g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, arm: r.st.ar, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
@@ -24301,7 +24872,7 @@ function g3Render() {
   G3.fr++;
   const fp = !!(FP.on && FP.zone && state !== 'menu');
   G3.fp = fp; G3.inR = !!room;
-  const cock = !fp && !room && !!P.car && !!G3.cock && !P.dead && typeof g3CockCam === 'function'; G3.inCock = cock;
+  const cock = !fp && !room && !!P.car && !isAir(P.car.m) && !!G3.cock && !P.dead && typeof g3CockCam === 'function'; G3.inCock = cock;
   if (!cock && (G3.cockG || G3.cockCar)) g3CockHide();
   if (document.body.classList.contains('cock') !== cock) document.body.classList.toggle('cock', cock); // dentro la macchina il tachimetro è sul cruscotto
   // entri: guardi dentro la stanza (la porta alle spalle); esci: guardi la strada (la casa alle spalle)
@@ -24540,7 +25111,7 @@ WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite b
   `<p>A <b>est</b> di Nuova Fortuna, oltre il <b>ponte sul mare</b>, c'è il <b>Monte Pinolo</b> con la <b>Valle delle Baite</b>.</p><ul><li>Prendi la <b>macchina</b> e segui il viale verso est: la strada passa sul ponte e poi sale a <b>tornanti</b> tra i prati e i boschi di pini.</li><li>Lungo la strada ci sono <b>5 baite in vendita</b>: Chalet Alpino, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo e Casa Nordica.</li><li>In cima la strada finisce al <b>belvedere</b>: da lì vedi tutta la città. Più in alto c'è la <b>neve</b>.</li></ul>`]);
 WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
   `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
-window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
+window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
 Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => (state === 'play' || state === 'pause' || state === 'craft') ? serialize() : null);

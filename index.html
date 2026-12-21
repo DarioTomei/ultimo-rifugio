@@ -58,6 +58,7 @@ body.touch #hint{display:none}
 .bar b{position:relative;height:16px;border-radius:8px;background:#1a1210;border:2px solid #0b0705;box-shadow:inset 0 3px 4px #000c,0 1px 0 #fff2;overflow:hidden}
 .bar b span{position:relative;border-radius:6px 4px 4px 6px;box-shadow:inset 0 2px 0 #ffffff70,inset 0 -3px 0 #0004;transition:width .3s}
 .bar b span::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#0003 calc(10% - 1px) 10%)}
+.bar.arm span{background:linear-gradient(#f0f4fa,#9ab0cc 45%,#4a6080)}
 .bar.hp span{background:linear-gradient(#ff9a9a,#e8343a 45%,#a8181e)}
 .bar.food span{background:linear-gradient(#ffd08a,#e8902a 45%,#a85a10)}
 .bar.water span{background:linear-gradient(#a8e0ff,#2a98e8 45%,#1460a8)}
@@ -162,7 +163,7 @@ body.touch #touch{display:block}
 #stamBar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));width:140px;height:8px;margin-left:-70px;border-radius:5px;background:#0008;border:2px solid #000a;overflow:hidden;pointer-events:none;z-index:3}#stamBar i{display:block;height:100%;width:100%;background:linear-gradient(#ffe27a,#e8a82a);border-radius:3px}#stamBar.tired i{background:linear-gradient(#d8d0c0,#8a8478)}
 #btnB{right:calc(112px + env(safe-area-inset-right));bottom:calc(72px + env(safe-area-inset-bottom));width:62px;height:62px;background:#3f86b5;box-shadow:inset 0 -4px 0 #24577d,inset 0 3px 0 #7fbfe6;font-size:14px}
 .tb.on{filter:brightness(1.25);transform:scale(.95)}
-#lookHint{position:fixed;right:calc(40px + env(safe-area-inset-right));top:38%;width:96px;height:96px;margin-top:-48px;border-radius:50%;border:3px dashed #fff4df44;display:none;place-items:center;font-size:11px;line-height:1.15;color:#fff4df99;pointer-events:none;text-align:center;transition:opacity .2s}#lookHint.on{opacity:.25}
+#lookHint{position:fixed;right:calc(150px + env(safe-area-inset-right));top:44%;width:96px;height:96px;margin-top:-48px;border-radius:50%;border:3px dashed #fff4df44;display:none;place-items:center;font-size:11px;line-height:1.15;color:#fff4df99;pointer-events:none;text-align:center;transition:opacity .2s}#lookHint.on{opacity:.25}
 #stick{position:fixed;width:116px;height:116px;margin:-58px 0 0 -58px;border-radius:50%;border:3px solid #fff4df55;background:#0004;pointer-events:none;display:none}
 #knob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff4dfaa;border:3px solid var(--dark)}
 #stickHint{position:fixed;left:calc(26px + env(safe-area-inset-left));bottom:calc(96px + env(safe-area-inset-bottom));width:96px;height:96px;border-radius:50%;border:3px dashed #fff4df44;display:grid;place-items:center;font-size:12px;color:#fff4df88;pointer-events:none;text-align:center}
@@ -378,6 +379,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
 
 <div id="hud" class="panel hidden">
   <div class="bar hp" id="barHp" title="Salute"><img id="icHp" alt="Salute"><b><span id="hpB"></span><em id="hpT"></em></b></div>
+  <div class="bar arm hidden" id="barArm" title="Giubbotto antiproiettile"><img id="icArm" alt="Giubbotto"><b><span id="armB"></span><em id="armT"></em></b></div>
   <div class="bar food" id="barFood" title="Fame"><img id="icFood" alt="Fame"><b><span id="foodB"></span><em id="foodT"></em></b></div>
   <div class="bar water" id="barWater" title="Sete"><img id="icWater" alt="Sete"><b><span id="waterB"></span><em id="waterT"></em></b></div>
   <div id="res"></div>
@@ -1036,6 +1038,8 @@ const ICON_FN = {
   antidoto: g => { px(g, 6, 2, '#8d939b', 4, 2); px(g, 5, 4, '#e8f4f8', 6, 10); px(g, 6, 7, '#4ae07a', 4, 6); px(g, 6, 7, '#9affb0', 1, 5); px(g, 5, 4, '#ffffff', 1, 10); px(g, 7, 9, '#ffffff', 2, 1); px(g, 7, 8, '#ffffff', 1, 3); },
   giubbotto: g => { px(g, 3, 3, '#6e4424', 10, 11); px(g, 3, 3, '#94643a', 3, 11); px(g, 7, 3, '#2a1a10', 2, 11); px(g, 1, 3, '#6e4424', 2, 5); px(g, 13, 3, '#4a2c14', 2, 5); px(g, 3, 10, '#3a2414', 10, 1); px(g, 5, 6, '#c9a14a'); px(g, 10, 6, '#c9a14a'); },
   maglia: g => { for (let y = 3; y < 14; y++) for (let x = 3; x < 13; x++) px(g, x, y, (x + y) % 2 ? '#8d939b' : '#c4c9ce'); px(g, 1, 3, '#8d939b', 2, 5); px(g, 13, 3, '#767b84', 2, 5); px(g, 6, 3, '#4e5158', 4, 2); },
+  antiproiettile: g => { px(g, 3, 4, '#2a2c30', 10, 10); px(g, 3, 4, '#3c3e44', 2, 10); px(g, 5, 2, '#2a2c30', 2, 3); px(g, 9, 2, '#2a2c30', 2, 3); px(g, 6, 4, '#16171a', 4, 2); for (const x of [4, 7, 10]) px(g, x, 10, '#16171a', 2, 3); px(g, 5, 7, '#e8e8ea', 6, 1); },
+  antiproiettile_l: g => { px(g, 3, 5, '#4a5a6a', 10, 8); px(g, 3, 5, '#5c6e80', 2, 8); px(g, 5, 3, '#4a5a6a', 2, 3); px(g, 9, 3, '#4a5a6a', 2, 3); px(g, 6, 5, '#2a3440', 4, 2); px(g, 5, 9, '#2a3440', 6, 2); },
   militare: g => { px(g, 3, 6, '#4a5a30', 10, 9); px(g, 3, 6, '#66783e', 2, 9); for (const x of [4, 7, 10]) px(g, x, 10, '#2e3820', 2, 3); px(g, 4, 1, '#4a5a30', 8, 1); px(g, 3, 2, '#4a5a30', 10, 3); px(g, 2, 4, '#2e3820', 12, 1); px(g, 5, 1, '#7e9050', 3, 2); },
   tuta: g => { px(g, 4, 1, '#d8a828', 8, 6); px(g, 5, 3, '#2a2a30', 6, 3); px(g, 5, 3, '#9ad0f0', 2, 1); px(g, 9, 3, '#9ad0f0', 2, 1); px(g, 7, 5, '#6a7079', 2, 2); px(g, 3, 7, '#d8a828', 10, 8); px(g, 3, 7, '#f4cc48', 2, 8); px(g, 3, 11, '#2a2a30', 10, 1); },
   oro: g => { for (const [x, y] of [[4, 11], [10, 11], [7, 8], [5, 5], [11, 6]]) { px(g, x - 3, y - 1, '#8a5a10', 6, 3); px(g, x - 3, y - 2, '#e0a830', 6, 2); px(g, x - 2, y - 2, '#ffe27a', 2, 1); } },
@@ -1139,6 +1143,8 @@ const ITEMS = {
   muro: { n: 'Palizzata', k: 'place', d: 'Blocca il passaggio.' },
   benda: { n: 'Benda', k: 'heal', hp: 30, d: 'Recupera 30 di salute.' },
   antidoto: { n: 'Antidoto', k: 'cure', d: 'Cura il veleno e ridà 10 di salute.' },
+  antiproiettile_l: { n: 'Giubbotto antiproiettile leggero', k: 'kevlar', arm: 50, d: 'Riempie metà della barra blu: prende i colpi al posto tuo finché non si consuma.' },
+  antiproiettile: { n: 'Giubbotto antiproiettile', k: 'kevlar', arm: 100, d: 'Riempie tutta la barra blu: prende i colpi al posto tuo finché non si consuma. Si vede addosso.' },
   giubbotto: { n: 'Giubbotto di cuoio', k: 'armor', d: 'Armatura semplice: -20% di danni.' },
   maglia: { n: 'Cotta di maglia', k: 'armor', d: 'Armatura di ferro: -35% di danni.' },
   militare: { n: 'Armatura militare', k: 'armor', d: 'Giubbotto antiproiettile ed elmetto: -55% di danni. Si trova solo nelle case.' },
@@ -3504,6 +3510,11 @@ function sparkle(x, y, col = '#ffffff') { parts.push({ x, y, z: 6 + rnd() * 8, v
 function hurt(n, silent) {
   if (P.dead) return;
   if (P.creative) { if (!silent) { shakeT = .15; emit(P.x, P.y, '#c0303a', 4, 40, 8); } return; }
+  if (!silent && P.arm > 0) { // il giubbotto antiproiettile prende il colpo per primo
+    const a = Math.min(P.arm, n); P.arm = Math.max(0, P.arm - a); n -= a; hudDirty = true;
+    if (P.arm <= 0) { P.arm = 0; toast('Il giubbotto antiproiettile si è consumato!'); sfx('break'); }
+    if (n <= 0) { sfx('clink'); shakeT = .12; emit(P.x, P.y - 8, ['#6a8aca', '#c8d0e0', '#2a2c30'], 5, 40, 8); return; }
+  }
   if (!silent && P.armor && ARMOR[P.armor]) n = Math.max(1, Math.round(n * (1 - ARMOR[P.armor])));
   P.hp -= n;
   if (!silent) { sfx('hurt'); $('hurt').style.opacity = 1; setTimeout(() => $('hurt').style.opacity = 0, 120); shakeT = .25; emit(P.x, P.y, '#c0303a', 6, 40, 8); }
@@ -3759,6 +3770,10 @@ function useItem() {
     if (d.water) P.water = Math.min(100, P.water + d.water);
     if (d.hp) { if (d.hp < 0) { hurt(-d.hp, true); toast('Il cibo crudo fa male: cuocilo vicino al falò'); } else P.hp = Math.min(100, P.hp + d.hp); }
     texts.push({ x: P.x, y: P.y - 22, txt: d.food ? '+Cibo' : '+Acqua', life: 1, col: d.food ? '#ffcf8a' : '#9ad6ff' });
+  } else if (d.k === 'kevlar') {
+    const mx = d.arm || 100;
+    if ((P.arm || 0) >= mx) { toast('Il giubbotto che hai addosso è già pieno 🛡️'); return; }
+    take(k); P.arm = mx; sfx('armor'); hudDirty = true; toast(`Ti sei messo il ${d.n.toLowerCase()} 🛡️ (barra blu: ${mx})`); emit(P.x, P.y - 10, ['#ffffff', '#6a9aff', '#2a2c30'], 10, 30);
   } else if (d.k === 'armor') {
     if (P.armor === k) { P.armor = null; toast('Ti sei tolto: ' + d.n); }
     else { P.armor = k; sfx('armor'); toast('Indossi: ' + d.n); emit(P.x, P.y - 10, ['#ffffff', '#ffd166'], 8, 30); }
@@ -4707,9 +4722,9 @@ const PG_OPT = {
   ca: ['Corti', 'Spettinati', 'Lunghi', 'Coda', 'Chignon', 'Ricci', 'Rasati', 'Cresta', 'Caschetto', 'Calvo'],
   oo: ['Normali', 'Ciglia lunghe', 'Grandi'],
   ba: ['Niente', 'Barba', 'Baffi', 'Pizzetto'],
-  ac: ['Niente', 'Occhiali da sole', 'Occhiali', 'Cappellino', 'Collana d\'oro', 'Cuffie', 'Orecchini'],
-  ma: ['Maglietta', 'Felpa', 'Camicia', 'Giacca elegante', 'Canottiera', 'Giacchetto', 'Felpa con zip', 'Felpa sportiva', 'Giubbotto di pelle', 'Piumino', 'Maglia a righe', 'Polo'],
-  pa: ['Pantaloni', 'Pantaloncini', 'Gonna', 'Tuta', 'Jeans strappati', 'Cargo', 'Pantaloni della tuta', 'Bermuda'],
+  ac: ['Niente', 'Occhiali da sole', 'Occhiali', 'Cappellino', 'Collana d\'oro', 'Cuffie', 'Orecchini', 'Casco tattico', 'Berretto di lana'],
+  ma: ['Maglietta', 'Felpa', 'Camicia', 'Giacca elegante', 'Canottiera', 'Giacchetto', 'Felpa con zip', 'Felpa sportiva', 'Giubbotto di pelle', 'Piumino', 'Maglia a righe', 'Polo', 'Giubbotto tattico', 'Camicia a fiori'],
+  pa: ['Pantaloni', 'Pantaloncini', 'Gonna', 'Tuta', 'Jeans strappati', 'Cargo', 'Pantaloni della tuta', 'Bermuda', 'Pantaloni tattici', 'Mimetici'],
 };
 const PG_F = ['pe', 'ca', 'cc', 'oc', 'oo', 'ba', 'ac', 'ma', 'mc', 'pa', 'pc', 'sc'];
 const PG_N = { pe: PG_SKIN.length, ca: PG_OPT.ca.length, cc: PG_HAIR.length, oc: PG_EYES.length, oo: PG_OPT.oo.length, ba: PG_OPT.ba.length, ac: PG_OPT.ac.length, ma: PG_OPT.ma.length, mc: PG_COL.length, pa: PG_OPT.pa.length, pc: PG_COL.length, sc: PG_COL.length };
@@ -4726,6 +4741,7 @@ function randLook(R = Math.random) {
   if (R() < .8) L.oc = Math.floor(R() * 6);
   if (R() < .6) L.ba = 0;
   if (R() < .45) L.ac = 0;
+  if (L.ac === 7) L.ac = 0; if (L.ma === 12) L.ma = 1; if (L.pa === 8) L.pa = 5;
   return lookStr(L);
 }
 function pgShade(hex, t) { // t<0 scurisce, t>0 schiarisce
@@ -4833,11 +4849,19 @@ function pgExtra(k, L, T, eh) {
   } else if (a === 6) { // orecchini
     if (F) { px(g, CX - 7, hy + 7, GO[1]); px(g, CX + 6, hy + 7, GO[1]); }
     else if (S) px(g, CX - 1, hy + 8, GO[1]);
+  } else if (a === 7) { // casco tattico, occhiali e passamontagna
+    const HL = ['#2c3026', '#3e4434', '#566048'], MK = '#1e2024';
+    px(g, CX - 6, hy - 3, HL[1], S ? 11 : 12, dir === 3 ? 7 : 5); px(g, CX - 5, hy - 4, HL[2], S ? 9 : 10, 1); px(g, CX - 6, hy + 2, HL[0], S ? 11 : 12, 1);
+    if (F) { px(g, CX - 5, hy, MK, 10, 2); px(g, CX - 4, hy, '#6a8a9a', 3, 1); px(g, CX + 1, hy, '#6a8a9a', 3, 1); px(g, CX - 5, hy + 8, MK, 10, 4); }
+    else if (S) { px(g, CX + 1, hy, MK, 5, 2); px(g, CX + 3, hy, '#6a8a9a', 2, 1); px(g, CX - 1, hy + 8, MK, 7, 4); }
+    else px(g, CX - 5, hy + 7, MK, 10, 5);
+  } else if (a === 8) { // berretto di lana col pon pon
+    px(g, CX - 6, hy - 3, T[1], S ? 11 : 12, dir === 3 ? 6 : 5); px(g, CX - 6, hy + 1, T[0], S ? 11 : 12, 1); px(g, CX - 1, hy - 5, T[2], 2, 2);
   }
 }
 function drawLook(k, s) {
   const L = lookOf(s), { g, dir, yb, hy } = k, F = dir === 0, B = dir === 3, S = dir === 2;
-  const SK = tone3(PG_SKIN[L.pe][1]), H = tone3(PG_HAIR[L.cc][1]), T = tone3(PG_COL[L.mc][1]), PA = tone3(PG_COL[L.pc][1]), SH = tone3(pgShade(PG_COL[L.sc][1], -.08));
+  const SK = tone3(PG_SKIN[L.pe][1]), H = tone3(PG_HAIR[L.cc][1]), T = tone3(PG_COL[L.mc][1]), PA = tone3(PG_COL[L.pc][1]), SH = tone3(L.pa === 8 ? '#2c2824' : pgShade(PG_COL[L.sc][1], -.08));
   const tank = L.ma === 4, over = L.ma === 1 || L.ma === 3 || L.ma === 5 || L.ma === 6 || L.ma === 8 || L.ma === 9, W = '#f4f4f6';
   pArmsFar(k, tank ? SK : T, SK);
   // gambe e pantaloni
@@ -4854,9 +4878,13 @@ function drawLook(k, s) {
     const ky = Math.round((yb - 6 + CY - 3) / 2);
     if (S) { px(g, CX - 1, ky, W, 2, 1); px(g, CX - 1, ky + 1, SK[1], 2, 1); }
     else for (const x of [CX - 3, CX + 2]) { px(g, x, ky, W, 1, 1); px(g, x, ky + 1, SK[1], 1, 1); }
-  } else if (L.pa === 5) { // cargo coi tasconi
+  } else if (L.pa === 5 || L.pa === 8 || L.pa === 9) { // cargo coi tasconi (anche i tattici e i mimetici)
     if (S) { px(g, CX - 1, yb - 4, PA[0], 3, 3); px(g, CX - 1, yb - 4, PA[2], 3, 1); }
     else { px(g, CX - 4, yb - 4, PA[0], 1, 3); px(g, CX + 3, yb - 4, PA[0], 1, 3); px(g, CX - 4, yb - 4, PA[2], 2, 1); px(g, CX + 2, yb - 4, PA[2], 2, 1); }
+    if (L.pa === 8 || L.pa === 9) { g.save(); g.globalCompositeOperation = 'source-atop'; // solo sopra le gambe
+      if (L.pa === 9) { const h = Math.max(1, CY - 4 - (yb - 6)); for (let i = 0; i < 10; i++) px(g, CX - 5 + (i * 3) % 10, yb - 6 + (i * 5) % h, i % 3 === 0 ? '#3a4430' : i % 3 === 1 ? '#6a5434' : '#202418', 2, 1); }
+      else { const ky = Math.round((yb - 6 + CY - 3) / 2) + 1; if (S) px(g, CX - 2, ky, '#26282c', 5, 2); else { px(g, CX - 5, ky, '#26282c', 4, 2); px(g, CX + 1, ky, '#26282c', 4, 2); } }
+      g.restore(); }
   } else if (L.pa === 3 || L.pa === 6) { // tuta con la riga
     const len = CY - 4 - (yb - 6);
     if (S) { const s = k.f === 1 ? 2 : k.f === 3 ? -2 : 0; px(g, CX - 1 + s, yb - 6, W, 1, len); }
@@ -4865,7 +4893,7 @@ function drawLook(k, s) {
   }
   const belt = over || L.pa === 2 ? null : L.pa === 3 || L.pa === 6 ? PA[2] : '#3a2a1e';
   const { x0, w } = pTorso(k, T, belt, belt && L.pa !== 3 && L.pa !== 6 ? '#c9a14a' : null);
-  const bagT = L.ma === 1 || L.ma === 6 || L.ma === 7; // felpa larga: più larga del corpo e scende sui fianchi
+  const bagT = L.ma !== 4, shortT = L.ma === 0 || L.ma === 11 || L.ma === 13; // vestiti larghi e voluminosi: più larghi del corpo
   if (bagT) { px(g, x0 - 1, yb - 12, T[1], 1, 7); px(g, x0 + w, yb - 12, T[0], 1, 7); px(g, x0 - 1, yb - 6, T[0], w + 2, 1); px(g, x0, yb - 6, T[1], w, 1); }
   if (L.pa === 2) { // gonna
     if (S) { px(g, CX - 3, yb - 7, PA[1], 7, 1); px(g, CX - 4, yb - 6, PA[1], 9, 2); px(g, CX - 5, yb - 4, PA[1], 10, 2); px(g, CX - 5, yb - 4, PA[2], 1, 2); px(g, CX - 1, yb - 5, PA[0], 1, 3); }
@@ -4930,6 +4958,17 @@ function drawLook(k, s) {
       for (let y = yb - 12; y < yb - 6; y += 2) px(g, x0, y, W, w, 1);
       if (F) px(g, CX - 1, yb - 13, SK[1], 2, 1);
       break;
+    case 12: { // giubbotto tattico: il gilet con le tasche
+      const V = ['#343a2c', '#4a5240', '#5a6450'];
+      px(g, x0, yb - 13, V[1], w, 7); px(g, x0, yb - 13, V[2], w, 1); px(g, x0, yb - 7, V[0], w, 1);
+      if (F) { for (const x of [x0 + 1, CX - 1, x0 + w - 3]) { px(g, x, yb - 10, V[0], 2, 2); px(g, x, yb - 10, V[2], 2, 1); } px(g, CX - 2, yb - 12, V[0], 4, 1); }
+      else if (S) px(g, CX, yb - 10, V[0], 2, 2);
+      break;
+    }
+    case 13: // camicia a fiori
+      for (let i = 0; i < 7; i++) px(g, x0 + (i * 3 + (i % 2) * 2) % Math.max(1, w), yb - 12 + (i * 5) % 6, i % 3 ? '#ffe27a' : '#ffffff');
+      if (F) { px(g, CX - 1, yb - 13, SK[1], 2, 2); px(g, CX - 3, yb - 13, T[2], 2, 1); px(g, CX + 1, yb - 13, T[2], 2, 1); }
+      break;
     case 11: // polo col colletto
       if (F) { px(g, CX - 3, yb - 13, T[2], 2, 1); px(g, CX + 1, yb - 13, T[2], 2, 1); px(g, CX - 1, yb - 13, SK[1], 2, 1); px(g, CX - 1, yb - 12, T[0], 1, 3); px(g, CX - 1, yb - 11, W); }
       else if (S) px(g, CX, yb - 13, T[2], 2, 1);
@@ -4937,9 +4976,9 @@ function drawLook(k, s) {
       break;
   }
   if (tank) pArmsNear(k, SK, SK, null, false);
-  else if (L.ma === 0 || L.ma === 11) pArmsNear(k, T, SK, null, true);
-  else pArmsNear(k, T, SK, L.ma === 3 || L.ma === 7 || L.ma === 10 ? W : L.ma === 2 ? T[2] : T[0], false);
-  if (bagT) { const sw = armSwing(k); if (S) { const x = CX - 1 + sw * 2; px(g, x - 1, yb - 12, T[1], 1, 4); px(g, x + 3, yb - 12, T[0], 1, 4); } else { px(g, CX - 7, yb - 12 + sw, T[1], 1, 4); px(g, CX + 6, yb - 12 - sw, T[0], 1, 4); } } // maniche larghe
+  else if (L.ma === 0 || L.ma === 11 || L.ma === 13) pArmsNear(k, T, SK, null, true);
+  else pArmsNear(k, T, L.ma === 12 ? tone3('#2a2c30') : SK, L.ma === 3 || L.ma === 7 || L.ma === 10 ? W : L.ma === 2 ? T[2] : T[0], false);
+  if (bagT) { const sw = armSwing(k); if (S) { const x = CX - 1 + sw * 2; const sl2 = shortT ? 3 : 4; px(g, x - 1, yb - 12, T[1], 1, sl2); px(g, x + 3, yb - 12, T[0], 1, sl2); } else { const sl2 = shortT ? 3 : 4; px(g, CX - 7, yb - 12 + sw, T[1], 1, sl2); px(g, CX + 6, yb - 12 - sw, T[0], 1, sl2); } } // maniche larghe
   // testa
   pHead(k, SK);
   const eh = L.oo === 2 ? 3 : 2;
@@ -8500,7 +8539,7 @@ const SHOPS = {
     ['Armi da mischia', [['lancia', 300], ['spada', 600], ['spada_argento', 2400], ['spada_diamante', 9000]]],
     ['Attrezzi', [['motosega', 3500], ['trivella', 5000]]],
     ['Campeggio', [['falo', 100]]],
-    ['Armature', [['giubbotto', 900], ['maglia', 1800], ['armatura_rame', 2200], ['tuta', 2500], ['militare', 6000], ['armatura_diamante', 22000]]],
+    ['Armature', [['antiproiettile_l', 1500], ['antiproiettile', 3000], ['giubbotto', 900], ['maglia', 1800], ['armatura_rame', 2200], ['tuta', 2500], ['militare', 6000], ['armatura_diamante', 22000]]],
   ],
 };
 const SELL = { pesce: 25, carne: 16, uovo: 12, funghi: 8, bacche: 4, mela: 8, carota: 8, pesce_cotto: 32, cotta: 28 };
@@ -10731,6 +10770,8 @@ function lev1(a, b) { // le parole uguali o con un solo errore di battitura
   while (i < a.length && j < b.length) { if (a[i] === b[j]) { i++; j++; continue; } if (++e > 1) return false; if (a.length > b.length) i++; else if (b.length > a.length) j++; else { i++; j++; } }
   return e + (a.length - i) + (b.length - j) <= 1;
 }
+WEB.push(['antiproiettile', 'Giubbotto antiproiettile e tenuta tattica', 'giubbotto antiproiettile armatura barra blu protezione colpi casco tattico tenuta tattica gilet passamontagna mimetici berretto camicia fiori',
+    `<p>All'<b>Armeria</b> (reparto Armature) trovi il <b>giubbotto antiproiettile</b>: <b>leggero</b> (1.500 monete, riempie metà barra) e <b>pesante</b> (3.000 monete, barra piena).</p><ul><li>Sceglilo nella barra in basso e premi <b>E</b> (o il pulsante usa): si accende la <b>barra grigio-azzurra</b> sotto la salute.</li><li>Quando ti colpiscono, i colpi tolgono prima la barra del giubbotto e poi la salute.</li><li>Quando la barra finisce il giubbotto è consumato: ne serve un altro. Gli amici online te lo vedono addosso.</li></ul><p>Al <b>Negozio di vestiti</b> c'è anche la <b>tenuta tattica</b>: il gilet coi guanti (Giacche), i pantaloni tattici con le ginocchiere e i mimetici (Pantaloni), il casco con gli occhiali e il berretto di lana (Caschi e berretti). Sono solo vestiti: per la protezione serve il giubbotto antiproiettile.</p>`]);
 function webSearch(q) {
   const words = q.toLowerCase().split(/[^a-z0-9àèéìòù]+/).filter(w => w.length > 1 && !STOP.has(w));
   if (!words.length) return WEB.slice(0, 4);
@@ -11904,7 +11945,7 @@ function drawDoorHints() {
 //  Interfaccia
 // ════════════════════════════════════════════════════════════════════════════
 let hudDirty = true, lastLabels = '';
-$('icHp').src = iconUrl('hp'); $('icFood').src = iconUrl('food'); $('icWater').src = iconUrl('water');
+$('icHp').src = iconUrl('hp'); $('icArm').src = iconUrl('antiproiettile'); $('icFood').src = iconUrl('food'); $('icWater').src = iconUrl('water');
 function showUI(on) {
   for (const id of ['hud', 'topr', 'hotbar', 'touch', 'hint']) $(id).classList.toggle('hidden', !on);
 }
@@ -12073,6 +12114,7 @@ function drawMini() {
   m.restore();
 }
 function updateHUD(dt) {
+  { const a = Math.max(0, Math.round(P.arm || 0)), bA = $('barArm'); if (bA.classList.contains('hidden') !== (a <= 0)) bA.classList.toggle('hidden', a <= 0); if (a > 0) { $('armB').style.width = a + '%'; const t = $('armT'); if (t._v !== a) { t._v = a; t.textContent = a + ' / 100'; } } }
   for (const [b, v, id] of [['hp', P.hp, 'barHp'], ['food', P.food, 'barFood'], ['water', P.water, 'barWater']]) { const r = Math.max(0, Math.round(v)); $(b + 'B').style.width = Math.max(0, v) + '%'; const t = $(b + 'T'); if (t._v !== r) { t._v = r; t.textContent = r + ' / 100'; $(id).classList.toggle('low', r <= 25); } }
   const h = Math.floor((6 + phase() * 24) % 24), mm = Math.floor(((6 + phase() * 24) % 1) * 60 / 10) * 10;
   $('clock').textContent = `${darkness() > .4 ? 'Notte' : 'Ore'} ${String(h).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
@@ -13331,7 +13373,7 @@ function renderCreator() {
     case 'maglia': h = `<h3>Maglia</h3>${st('ma', 0)}<p class="small">🔒 I vestiti col lucchetto si comprano al <b>Negozio di vestiti</b> in città (insegna rosa VESTITI).</p><h3>Colore ${name(PG_COL, 'mc')}</h3>${sw('mc', PG_COL)}`; break;
     case 'pantaloni': h = `<h3>Pantaloni</h3>${st('pa', 0)}<p class="small">🔒 I jeans strappati, i cargo, i pantaloni della tuta e le bermuda si comprano al <b>Negozio di vestiti</b>.</p><h3>Colore ${name(PG_COL, 'pc')}</h3>${sw('pc', PG_COL)}`; break;
     case 'scarpe': h = `<h3>Colore delle scarpe ${name(PG_COL, 'sc')}</h3>${sw('sc', PG_COL)}`; break;
-    default: h = `<h3>Accessori</h3>${st('ac', 1)}<p class="small">Il cappellino e le cuffie hanno il colore della maglia.</p>`;
+    default: h = `<h3>Accessori</h3>${st('ac', 1)}<p class="small">Il cappellino, le cuffie e il berretto hanno il colore della maglia. 🔒 Il casco tattico e il berretto di lana si comprano al <b>Negozio di vestiti</b>.</p>`;
   }
   $('pgOpts').innerHTML = h;
   $('pgOpts').querySelectorAll('canvas[data-tile]').forEach(c => {
@@ -13986,6 +14028,7 @@ function netState() {
   };
   if (NET.say.id && t - NET.say.at < 6000) st.m = [NET.say.id, NET.say.i];
   if (P.spr) st.sp = 1;
+  if (P.arm > 0) st.ar = Math.round(P.arm);
   st.ow = netOwnStr(); // le case che ho comprato
   { const oa = aptOwnStr(), ak = aptCurKey(); if (oa) st.oa = oa; if (ak) st.ak = ak; } // gli appartamenti
   st.fu = netFurnOut() || 0; // i mobili per l'amico che è a casa mia
@@ -18176,8 +18219,18 @@ function g3SetCam() {
   }
   if (G3.inR && !G3.fp) {
     const D = G3_RC.d * G3.rz, cp = G3.rp, f = g3Fwd(), px = P.x, py = P.y, pz = G3_RC.h, ch = Math.cos(cp) * D;
-    G3.sprK = g3SprK(); cam.fov = G3_RC.fov + G3.sprK * 5;
-    cam.position.set(px - f[0] * ch, -(py - f[1] * ch), Math.min(G3_RH - 2.5, pz + Math.sin(cp) * D));
+    if (cam.fov !== G3_RC.fov) cam.fov = G3_RC.fov; // niente zoom: la visuale resta ferma anche quando scatti
+    // la telecamera resta dentro la stanza (come in GTA: non passa dietro i muri, si avvicina)
+    const rm = curRoom(); let t = 1;
+    if (rm) {
+      const m = 3, xL = rm.ox + 12 + m, xR = rm.ox + rm.w - 12 - m, yN = rm.oy + 32 + m, yS = rm.oy + rm.hh - 4 - m;
+      if (f[0] > .001) t = Math.min(t, (px - xL) / (f[0] * ch)); else if (f[0] < -.001) t = Math.min(t, (xR - px) / (-f[0] * ch));
+      if (f[1] > .001) t = Math.min(t, (py - yN) / (f[1] * ch)); else if (f[1] < -.001) t = Math.min(t, (yS - py) / (-f[1] * ch));
+      t = clamp(t, .12, 1);
+    }
+    G3.rK = G3.rK == null || t < G3.rK ? t : G3.rK + (t - G3.rK) * Math.min(1, (G3.dt || .016) * 4);
+    const kk = G3.rK;
+    cam.position.set(px - f[0] * ch * kk, -(py - f[1] * ch * kk), Math.min(G3_RH - 2.5, pz + Math.sin(cp) * D));
     cam.lookAt(px + f[0] * G3_RC.look, -(py + f[1] * G3_RC.look), pz - 2);
     cam.near = 1; cam.far = 900;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -18188,7 +18241,7 @@ function g3SetCam() {
     const z = P._iz ?? zAt(P.x, P.y), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz, cp = G3.cp, f = g3Fwd();
     const px = P.x, py = P.y, pz = z + (car ? G3_CH.hCar : G3_CH.h), ch = Math.cos(cp) * D;
     const sh = shakeT > 0 ? 1.2 : 0, jx = (rnd() - .5) * sh, jy = (rnd() - .5) * sh;
-    G3.sprK = g3SprK(); cam.fov = G3_CH.fov + G3.sprK * (car ? 0 : 8);
+    if (cam.fov !== G3_CH.fov) cam.fov = G3_CH.fov; // come GTA: la telecamera non si allarga e non si stringe
     // la telecamera non entra nei palazzi: se c'è un muro tra te e lei, si avvicina (e poi torna piano piano)
     const tr = fillRay(px, py, pz, px - f[0] * ch, py - f[1] * ch, pz + Math.sin(cp) * D), tw = Math.max(.2, tr < 1 ? tr - .05 : 1);
     G3.camK = G3.camK == null || tw < G3.camK ? tw : G3.camK + (tw - G3.camK) * Math.min(1, (G3.dt || .016) * 3);
@@ -18247,10 +18300,10 @@ function g3Lights(room) {
   G3.sun.position.set(tx + sd[0] / L * 900, -(ty + sd[1] / L * 900), tz + sd[2] / L * 900);
   G3.sun.target.position.set(tx, -ty, tz); G3.sun.target.updateMatrixWorld();
   const sunC = new THREE.Color(0xfff2dc).lerp(new THREE.Color(0xffa060), dusk * .7).lerp(new THREE.Color(0x8aa4ff), k);
-  G3.sun.color.copy(sunC); G3.sun.intensity = (room ? .5 : .95) * G3_LK * (1 - k * .82) * (sunUp || k > .5 ? 1 : .5);
+  G3.sun.color.copy(sunC); G3.sun.intensity = (room ? .4 : .95) * G3_LK * (1 - k * .82) * (sunUp || k > .5 ? 1 : .5);
   G3.hemi.color.copy(new THREE.Color(0xd4e8ff).lerp(new THREE.Color(0x3a4a7a), k));
   G3.hemi.groundColor.copy(new THREE.Color(0x7a6a52).lerp(new THREE.Color(0x14141c), k));
-  G3.hemi.intensity = (room ? .9 : .62) * G3_LK * (1 - k * .55);
+  G3.hemi.intensity = (room ? .74 : .62) * G3_LK * (1 - k * .55);
   const sky = new THREE.Color(0x9ccbef).lerp(new THREE.Color(0xf0a070), dusk * .55).lerp(new THREE.Color(0x0a1024), k);
   if (bloodMoon() && !room) sky.lerp(new THREE.Color(0x3a0610), k);
   S.background = room ? new THREE.Color(0x120c0a) : sky;
@@ -18532,7 +18585,7 @@ function g3GaitPar(v, spr) {
     return { run: 0, f: v / S, duty, xa: hs, xb: hs, lift: .8 + Math.min(1, v / 40) * 1.1, lean: .02 + v * .001, arm: .24 + v * .008, H: 10.74, C: 0, F: 0 };
   }
   const f = 1.45 + (v - 44) * .008 + (spr ? .12 : 0), S = v / f, xa = 3.9, xb = 5.2 + Math.min(1.3, (v - 44) * .014), duty = Math.min(.45, (xa + xb) / S);
-  return { run: 1, f, duty, xa, xb, lift: Math.min(7, 3.4 + (v - 44) * .03) + (spr ? .8 : 0), lean: Math.min(.3, .1 + (v - 44) * .0011) + (spr ? .07 : 0), arm: Math.min(1.05, .55 + (v - 44) * .0035) + (spr ? .12 : 0), H: 10.3 - (spr ? .12 : 0), C: .3 + (spr ? .08 : 0), F: .45 + (spr ? .15 : 0) };
+  return { run: 1, f, duty, xa, xb, lift: Math.min(7, 3.4 + (v - 44) * .03) + (spr ? .8 : 0), lean: Math.min(.18, .08 + (v - 44) * .0009) + (spr ? .06 : 0), arm: Math.min(.82, .5 + (v - 44) * .003) + (spr ? .12 : 0), H: 10.3 - (spr ? .12 : 0), C: .3 + (spr ? .08 : 0), F: .45 + (spr ? .15 : 0) };
 }
 const g3SS = t => t * t * (3 - 2 * t);
 // quanto alzare il punto sotto la caviglia perché la scarpa (girata con lo stinco) non entri nel pavimento
@@ -18577,7 +18630,7 @@ function g3Loco(u, g) {
       const al = a0 + ka, gm = al - kf; // coscia e stinco (avanti = positivo)
       const need = g3Clear(gm);
       if (it === 0 && fz < need) { fz = need; continue; }
-      u.legs[i].rotation.y = -al - lean; u.legs[i].rotation.x = (i ? -1 : 1) * .025;
+      u.legs[i].rotation.y = -al - lean; u.legs[i].rotation.x = (i ? -1 : 1) * (.025 + (u.legOut || 0));
       if (K && K[i]) K[i].rotation.y = kf;
       break;
     }
@@ -18592,7 +18645,7 @@ function g3Loco(u, g) {
     const back = fw[i], fwd = Math.max(0, -back), A = G.arm * w;
     u.arms[i].rotation.y = back * A + lean * .85 - (G.run ? .12 * w : 0);
     u.arms[i].rotation.x = (i ? -1 : 1) * ((G.run ? .13 - .12 * fwd * w : .07 + .02 * w) + (u.armOut || 0));
-    if (El && El[i]) El[i].rotation.y = G.run ? -(.12 + (1.15 + .45 * fwd - .2 * Math.max(0, back)) * w) : -(.12 + (.1 + .4 * fwd) * w);
+    if (El && El[i]) El[i].rotation.y = G.run ? -(.12 + (1.28 + .18 * fwd - .14 * Math.max(0, back)) * w) : -(.12 + (.1 + .4 * fwd) * w); // corsa da città: gomiti piegati ad angolo
   }
   u.head.rotation.z = 0; u.head.rotation.y = -lean * .75 + (G.run ? .03 : 0) * w;
 }
@@ -18604,7 +18657,7 @@ function g3Pose(o, st) {
   if (st.g && !st.sit && !st.lie && st.roll == null) g3Loco(u, st.g);
   else {
   const ph = st.anim * 1.55, w = st.moving ? Math.sin(ph) : 0, a = w * (run ? .95 : .55);
-  u.legs[0].rotation.y = a; u.legs[1].rotation.y = -a; u.legs[0].rotation.x = u.legs[1].rotation.x = 0;
+  u.legs[0].rotation.y = a; u.legs[1].rotation.y = -a; u.legs[0].rotation.x = u.legOut || 0; u.legs[1].rotation.x = -(u.legOut || 0); // gambe un po' aperte coi pantaloni larghi
   u.arms[0].rotation.y = -a * (run ? .9 : .75); u.arms[1].rotation.y = a * (run ? .9 : .75);
   u.arms[0].rotation.x = .06 + (u.armOut || 0); u.arms[1].rotation.x = -.06 - (u.armOut || 0); // braccia appena staccate dai fianchi (di più con la felpa larga)
   // ginocchia: si piegano quando la gamba torna avanti; gomiti piegati di più quando corri
@@ -18707,6 +18760,11 @@ function g3bAt(R, s) {
   const a = A[i], b = A[i + 1], k = (s - a[0]) / (b[0] - a[0]);
   return [0, 1, 2, 3, 4, 5].map(j => j === 0 ? s : (a[j] || 0) + ((b[j] || 0) - (a[j] || 0)) * k);
 }
+// più anelli in mezzo (per le pieghe morbide: la stoffa resta un pezzo unico, niente anelli staccati)
+function g3bDense(R, st) { const out = []; for (let k = 0; k < R.length - 1; k++) { const a = R[k], b = R[k + 1], m = Math.max(1, Math.round(Math.abs(b[0] - a[0]) / st)); for (let i = 0; i < m; i++) out.push(g3bAt(R, a[0] + (b[0] - a[0]) * i / m)); } out.push(g3bAt(R, R[R.length - 1][0])); return out; }
+// una piega della stoffa: un'onda morbida un po' storta (0 = incavo, 1 = cresta)
+function g3bWave(s, t, f, ph) { return .5 + .5 * Math.sin(s * f + ph + .8 * Math.cos(t + ph * 1.7) + .3 * Math.sin(2 * t - ph)); }
+const g3bSS = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
 // forma ad anelli. R = [[s, w, f, b, cx, cy]]: s quota (o posizione lungo x se ax 'x'), w mezza larghezza,
 // f davanti (o sopra), b dietro (o sotto), cx/cy centro. o.p > 2 = più squadrata; o.a0/o.a1 = solo un pezzo di giro;
 // o.d(t, s, k) = quanto gonfiare (negativo = rientra sotto la pelle); o.c colore o funzione; o.dbl = anche il dentro
@@ -18792,32 +18850,63 @@ const G3B_HEAD = [[-.02, .3, .32, .2, .62], [.12, .5, .45, .45, .45], [.35, .7, 
 const G3B_UA = [[.55, .4, .48, .48, -.02], [.25, .62, .68, .66, 0], [-.35, .67, .7, .67, 0], [-1.1, .6, .66, .62, .02], [-1.9, .55, .64, .6, .05], [-2.9, .5, .56, .56, .02], [-3.6, .45, .5, .5, 0], [-4.05, .44, .48, .48, 0]];
 const G3B_TH = [[.7, 1.0, 1.1, 1.25, -.08], [.15, 1.1, 1.2, 1.36, -.1], [-.6, 1.1, 1.18, 1.26, -.06], [-1.6, 1.0, 1.1, 1.08, 0], [-2.7, .88, .98, .93, .03], [-3.8, .77, .86, .79, .04], [-4.5, .71, .8, .72, .05], [-4.95, .7, .79, .7, .06]];
 const G3B_HIP = 10.9, G3B_SHZ = 17.35, G3B_SHY = 2.45, G3B_NZ = 18.95;
+// il giubbotto con le piastre e le tasche (quello tattico e quello antiproiettile)
+function g3bVest(VC, VCd, e = 0) {
+  const L = [], R = [[12.45, 2.42, 1.86, 1.8, -.05], [13.4, 2.45, 1.9, 1.82, -.02], [14.6, 2.44, 1.96, 1.78, 0], [15.8, 2.46, 2.06, 1.8, .03], [16.8, 2.42, 2.02, 1.78, .02], [17.35, 2.2, 1.82, 1.64, -.02]].map(r => [r[0], r[1] + e, r[2] + e, r[3] + e, r[4]]);
+  L.push(g3bLoft(g3bDense(R, .3), { n: 22, p: 2.6, c: (t, s) => s < 12.75 || s > 17.1 ? VCd : VC, cap0: false, cap1: false }));
+  L.push(g3bLoft([[17.3, 2.14 + e, 1.76 + e, 1.58 + e, -.02], [17.5, 1.5, 1.2, 1.1, -.02]], { n: 22, p: 2.6, c: VCd, cap0: false, cap1: false })); // il bordo in alto
+  for (const sY of [1, -1]) { // gli spallacci
+    L.push(g3bTube(1.5 + e, sY * 1.45, 17.2, .3, sY * 1.5, 18.25, .3, .3, VC, 8));
+    L.push(g3bTube(.3, sY * 1.5, 18.25, -1.35 - e, sY * 1.45, 17.2, .3, .3, VC, 8));
+  }
+  for (const y of [-1.05, 0, 1.05]) { L.push(g3bBox(.44, .84, 1.05, VCd, 2.02 + e, y, 13.5)); L.push(g3bBox(.48, .88, .22, VC, 2.05 + e, y, 14.05)); } // le tasche
+  L.push(g3bBox(.12, 1.7, .52, VCd, 2.12 + e, 0, 16.3)); // la targhetta sul petto
+  for (const sY of [1, -1]) L.push(g3bBox(1.4, .14, 1.0, VCd, .15, sY * (2.5 + e), 13.7)); // le fasce sui fianchi
+  L.push(g3bBox(.28, 1.1, .28, VCd, -1.86 - e, 0, 16.95)); // la maniglia dietro
+  return L;
+}
+// i pantaloni mimetici: macchie scure e marroni sul colore scelto
+function g3bCamo(t, s, base) {
+  const v = Math.sin(t * 2.1 + s * 1.3) + Math.sin(t * 3.7 - s * 2.1 + 1.7) + Math.sin(s * .9 + t + 2.3);
+  return v > 1.05 ? new THREE.Color('#3a4430') : v < -1.0 ? new THREE.Color('#6a5434') : v > .3 && v < .55 ? new THREE.Color('#202418') : base;
+}
+// la camicia a fiori: fiorellini bianchi, rosa e gialli sparsi sul colore scelto
+const G3B_FL = [new THREE.Color('#ffd23a'), new THREE.Color('#ffffff'), new THREE.Color('#ff8ab8'), new THREE.Color('#ffe8a0')];
+function g3bFlower(t, s, base, nu = 12) {
+  const u = t / (Math.PI * 2) * nu, v = (s + 20) / .7, iu = Math.floor(u), iv = Math.floor(v);
+  const h = Math.sin(iu * 12.9898 + iv * 78.233) * 43758.5453, fr = h - Math.floor(h), f2 = (fr * 7.13) % 1;
+  const d = Math.hypot((u - iu - .3 - .4 * fr) * 1.1, v - iv - .3 - .4 * f2);
+  return d < .17 ? G3B_FL[0] : d < .44 ? G3B_FL[fr > .55 ? 1 : fr > .25 ? 2 : 3] : base;
+}
 function g3Body(s, jn, jr, jb) {
   const L = g3LookOf(s), zom = L.zombie, K = c => new THREE.Color(c);
-  const skH = zom ? '#7aa86a' : (PG_SKIN[L.pe] || PG_SKIN[2])[1], haH = (PG_HAIR[L.cc] || PG_HAIR[0])[1], tH = (PG_COL[L.mc] || PG_COL[0])[1], paH = (PG_COL[L.pc] || PG_COL[0])[1], shH = pgShade((PG_COL[L.sc] || PG_COL[0])[1], -.08);
+  const skH = zom ? '#7aa86a' : (PG_SKIN[L.pe] || PG_SKIN[2])[1], haH = (PG_HAIR[L.cc] || PG_HAIR[0])[1], tH = (PG_COL[L.mc] || PG_COL[0])[1], paH = (PG_COL[L.pc] || PG_COL[0])[1], shH = L.pa === 8 ? '#2c2824' : pgShade((PG_COL[L.sc] || PG_COL[0])[1], -.08);
   const PAl = K(pgShade(paH, .16)), ZIP = K('#c8ccd4');
   const SK = K(skH), SKd = K(pgShade(skH, -.14)), SKl = K(pgShade(skH, .06)), LIP = K(skH).lerp(K('#b03a48'), .55), BLUSH = K(skH).lerp(K('#e07a78'), .14);
   const HA = K(haH), HAd = K(pgShade(haH, -.2)), HAl = K(pgShade(haH, .1)), T = K(tH), Td = K(pgShade(tH, -.18)), Tl = K(pgShade(tH, .14)), PA = K(paH), PAd = K(pgShade(paH, -.18));
   const SH = K(shH), SHd = K(pgShade(shH, -.3)), lum = SH.r * .3 + SH.g * .59 + SH.b * .11, SOLE = K(lum < .25 ? '#e4e0d8' : '#3a3634'), LACE = K(lum < .25 ? '#e8e8ea' : pgShade(shH, -.4));
   const WH = K('#f2f2f4'), DK = K('#1c1c22'), EYEc = K(zom ? '#d83a3a' : (PG_EYES[L.oc] || PG_EYES[0])[1]), EYEd = K(zom ? '#7a1010' : '#141014'), EYEW = K(zom ? '#e8e0b0' : '#f4f2ee');
-  const tank = L.ma === 4, polo = L.ma === 11, shortS = L.ma === 0 || tank || polo, jacket = L.ma === 3 || L.ma === 5 || L.ma === 8 || L.ma === 9, hood = L.ma === 1 || L.ma === 6, shirt = L.ma === 2;
+  const tac = L.ma === 12, flower = L.ma === 13, tacP = L.pa === 8, camo = L.pa === 9;
+  const tank = L.ma === 4, polo = L.ma === 11 || flower, shortS = L.ma === 0 || tank || polo, jacket = L.ma === 3 || L.ma === 5 || L.ma === 8 || L.ma === 9, hood = L.ma === 1 || L.ma === 6, shirt = L.ma === 2;
   const puff = L.ma === 9, leather = L.ma === 8, sport = L.ma === 7, stripe = L.ma === 10, zipH = L.ma === 6;
-  const shorts = L.pa === 1, skirt = L.pa === 2, track = L.pa === 3, ripped = L.pa === 4, cargo = L.pa === 5, jog = L.pa === 6, berm = L.pa === 7, bareLeg = shorts || skirt || berm;
-  const bagT = hood || sport, bagL = !bareLeg; // felpe e pantaloni larghi (oversize): il corpo non si vede
+  const shorts = L.pa === 1, skirt = L.pa === 2, track = L.pa === 3, ripped = L.pa === 4, cargo = L.pa === 5 || tacP || camo, jog = L.pa === 6, berm = L.pa === 7, bareLeg = shorts || skirt || berm;
+  const bagT = hood || sport || tac, bagL = !bareLeg; // felpe e pantaloni larghi (oversize): il corpo non si vede
+  const VOL = tank ? .06 : puff ? .12 : bagT ? .14 : jacket ? .3 : shirt ? .22 : .26, PV = bagL ? (cargo ? .2 : .14) : 0; // quanto sono voluminosi
   const M = g3bMat(), gold = g3Pho('#e8c040', 90, { specular: 0xffe8a0 });
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
   const parts = new Map(), add = (grp, g) => { let a = parts.get(grp); if (!a) parts.set(grp, a = []); a.push(g); };
   const golds = []; const addG = (grp, geo, x, y, z) => golds.push([grp, geo, x, y, z]); let ringAt = null, braceAt = null;
   // ── bacino (pantaloni) e busto (maglia) ──
-  add(body, g3bLoft(G3B_PEL, { n: 16, p: 2.3, c: PA, d: bagL ? (t, s) => s > 11.9 ? 0 : s > 10.2 ? .1 : .05 : undefined }));
+  add(body, g3bLoft(G3B_PEL, { n: 16, p: 2.3, c: PA, d: bagL ? (t, s) => s > 11.9 ? 0 : s > 10.2 ? .18 : .1 : undefined }));
   const fab = puff ? .2 : jacket ? .06 : bagT ? .03 : .03; // spessore della stoffa
   let TR;
   if (shirt) TR = [[12.55, 1.84, 1.12, 1.12, -.02]].concat(G3B_TOR); // camicia dentro i pantaloni
   else if (bagT) TR = [[11.0, 2.16, 1.44, 1.56, -.07], [11.42, 2.22, 1.5, 1.64, -.07], [11.56, 2.3, 1.6, 1.74, -.07], [12.4, 2.32, 1.64, 1.72, -.05], [13.4, 2.28, 1.66, 1.62, -.02], [14.6, 2.26, 1.72, 1.58, 0], [15.8, 2.28, 1.82, 1.6, .03], [16.8, 2.32, 1.78, 1.58, .02], [17.5, 2.3, 1.56, 1.44, -.03], [17.9, 2.05, 1.3, 1.24, -.05], [18.15, 1.6, 1.08, 1.08, -.07], [18.35, 1.05, .84, .9, -.06], [18.45, .78, .67, .73, -.04]]; // felpa larga: spalle scese, scende sui fianchi
   else if (jacket) TR = [[11.25, 2.22, 1.42, 1.62, -.08], [11.9, 2.15, 1.36, 1.5, -.06], [12.6, 1.99, 1.27, 1.3, -.03]].concat(G3B_TOR);
   else TR = [[12.05, 2.13, 1.33, 1.5, -.06], [12.6, 1.99, 1.27, 1.3, -.03]].concat(G3B_TOR);
-  const torC = tank ? ((t, s) => { const y = Math.sin(t); return (s > 16.2 && Math.abs(y) > .66) || (s > 17.3 && Math.abs(y) < .42 && Math.cos(t) > 0) ? SK : T; }) : T;
-  add(body, g3bLoft(TR, { n: 18, p: 2.4, c: torC, d: (t, s) => s > 18.2 ? 0 : fab }));
+  TR = TR.map(r => { const k = r[0] > 18.2 ? 0 : r[0] > 17.95 ? .45 : 1; return [r[0], r[1] + VOL * k * .85, r[2] + VOL * k, r[3] + VOL * k, r[4]]; }); // stoffa abbondante
+  const torC = tank ? ((t, s) => { const y = Math.sin(t); return (s > 16.2 && Math.abs(y) > .66) || (s > 17.3 && Math.abs(y) < .42 && Math.cos(t) > 0) ? SK : T; }) : flower ? (t, s) => s > 18.1 ? T : g3bFlower(t, s, T, 13) : T;
+  add(body, g3bLoft(flower ? g3bDense(TR, .16) : TR, { n: flower ? 60 : 18, p: 2.4, c: torC, d: (t, s) => s > 18.2 ? 0 : fab }));
   // orlo in fondo alla maglia (un po' più scuro)
   if (!shirt) { const h0 = TR[0][0]; add(body, g3bLoft([g3bAt(TR, h0), g3bAt(TR, h0 + (bagT ? .4 : .28))], { n: 18, p: 2.4, c: jacket && L.ma === 5 ? Td : g3bMix(T, Td, .5), d: () => fab + .025, cap0: false, cap1: false })); }
   // collo
@@ -18881,30 +18970,47 @@ function g3Body(s, jn, jr, jb) {
   for (const sY of [1, -1]) {
     const lg = new THREE.Group(); lg.position.set(0, sY * .98, G3B_HIP); body.add(lg); legs.push(lg);
     const kn = new THREE.Group(); kn.position.set(0, 0, -4.8); lg.add(kn); knees.push(kn);
-    const legC = bareLeg ? SK : PA, TH = bagL ? [[.7, 1.08, 1.18, 1.33, -.08], [.15, 1.2, 1.3, 1.44, -.1], [-.6, 1.2, 1.3, 1.38, -.06], [-1.6, 1.13, 1.24, 1.24, -.02], [-2.7, 1.05, 1.14, 1.12, 0], [-3.8, .98, 1.06, 1.02, .02], [-4.5, .94, 1.02, .98, .03], [-4.95, .92, 1.0, .96, .04]].map((r, i) => cargo && i ? [r[0], r[1] + .06, r[2] + .06, r[3] + .06, r[4]] : r) : G3B_TH;
-    add(lg, g3bLoft(TH, { n: 14, c: ripped ? ((t, s) => Math.cos(t) > .55 && s < -.6 && s > -4.3 ? PAl : PA) : legC, cap0: false, d: () => bareLeg ? 0 : .03 }));
-    if (berm) add(lg, g3bLoft([[.7, 1.16, 1.26, 1.42, -.08], [-.6, 1.3, 1.38, 1.46, -.06], [-2.3, 1.24, 1.32, 1.28, 0], [-3.5, 1.16, 1.24, 1.16, .03], [-4.05, 1.12, 1.2, 1.12, .04], [-4.2, 1.09, 1.17, 1.1, .04]], { n: 14, c: (t, s) => s < -3.95 ? PAd : PA, cap0: false, dbl: .05 }));
+    const legC = bareLeg ? SK : PA, TH = bagL ? [[.7, 1.08, 1.18, 1.33, -.08], [.15, 1.2, 1.3, 1.44, -.1], [-.6, 1.2, 1.3, 1.38, -.06], [-1.6, 1.13, 1.24, 1.24, -.02], [-2.7, 1.05, 1.14, 1.12, 0], [-3.8, .98, 1.06, 1.02, .02], [-4.5, .94, 1.02, .98, .03], [-4.95, .92, 1.0, .96, .04]].map((r, i) => [r[0], r[1] + PV * (i ? .7 : .4), r[2] + PV * (i ? 1 : .5), r[3] + PV * (i ? 1 : .5), r[4]]) : G3B_TH;
+    // pantaloni: un pezzo unico con le pieghe morbide (più fitte verso il ginocchio e in fondo)
+    const pA = bagL ? (jog ? .035 : .045) : 0, pph = sY > 0 ? .4 : 2.3, thW = (t, s) => g3bWave(s, t, 4.6, pph);
+    const thD = bagL ? (t, s) => .03 + pA * (.3 + .7 * g3bSS(-2.2, -4.3, s)) * (1 - g3bSS(-4.35, -4.9, s)) * thW(t, s) ** 2 : () => bareLeg ? 0 : .03; // in fondo liscia: il polpaccio comincia uguale
+    const THr = bagL ? g3bDense(TH, .2) : TH;
+    const thC0 = ripped ? ((t, s) => Math.cos(t) > .55 && s < -.6 && s > -4.3 ? PAl : PA) : camo ? ((t, s) => g3bCamo(t, s + sY * 3, PA)) : (() => legC);
+    add(lg, g3bLoft(THr, { n: 14, c: bagL ? (t, s) => g3bMix(thC0(t, s), PAd, .22 * (1 - thW(t, s))) : thC0, cap0: false, cap1: !bagL, d: thD })); // senza tappo in fondo: niente riga scura al ginocchio
+    if (berm) add(lg, g3bLoft([[.7, 1.22, 1.32, 1.48, -.08], [-.6, 1.4, 1.48, 1.56, -.06], [-2.3, 1.34, 1.44, 1.4, 0], [-3.5, 1.27, 1.36, 1.28, .03], [-4.05, 1.23, 1.32, 1.24, .04], [-4.2, 1.2, 1.29, 1.22, .04]], { n: 14, c: (t, s) => s < -3.95 ? PAd : PA, cap0: false, dbl: .05 }));
     if (ripped) { // gli strappi: la pelle che si vede e i fili bianchi
       const zr = sY > 0 ? -3.7 : -2.6;
-      add(lg, g3bLoft([g3bAt(TH, zr - .32), g3bAt(TH, zr + .32)], { n: 3, a0: -.42, a1: .42, c: SK, d: () => .046, cap0: false, cap1: false }));
-      for (const dz of [-.36, -.12, .12, .36]) add(lg, g3bLoft([g3bAt(TH, zr + dz - .035), g3bAt(TH, zr + dz + .035)], { n: 3, a0: -.46, a1: .46, c: WH, d: () => .056, cap0: false, cap1: false }));
+      add(lg, g3bLoft(g3bDense([g3bAt(TH, zr - .32), g3bAt(TH, zr + .32)], .08), { n: 3, a0: -.42, a1: .42, c: SK, d: (t, s) => thD(t, s) + .016, cap0: false, cap1: false }));
+      for (const dz of [-.36, -.12, .12, .36]) add(lg, g3bLoft([g3bAt(TH, zr + dz - .035), g3bAt(TH, zr + dz + .035)], { n: 3, a0: -.46, a1: .46, c: WH, d: (t, s) => thD(t, s) + .026, cap0: false, cap1: false }));
     }
     if (cargo) { const r = g3bAt(TH, -2.3); add(lg, g3bBox(1.25, .24, 1.5, PAd, .05, sY * (r[1] + .12), -2.35)); add(lg, g3bBox(1.3, .28, .3, PA, .05, sY * (r[1] + .15), -1.55)); add(lg, g3bSph(.06, .05, .06, ZIP, .05, sY * (r[1] + .3), -1.6, null, 5)); }
-    if (shorts) add(lg, g3bLoft([[.7, 1.12, 1.22, 1.38, -.08], [-.6, 1.2, 1.28, 1.36, -.06], [-2.3, 1.1, 1.2, 1.16, 0], [-2.45, 1.04, 1.14, 1.1, 0]], { n: 14, c: (t, s) => s < -2.2 ? PAd : PA, cap0: false, dbl: .05 }));
-    if (track || jog) { const sd = sY * Math.PI / 2, wd = jog ? .07 : .14; add(lg, g3bLoft(TH.slice(1), { n: 2, a0: sd - wd, a1: sd + wd, c: WH, d: () => .055, cap0: false, cap1: false })); }
+    if (shorts) add(lg, g3bLoft([[.7, 1.2, 1.3, 1.46, -.08], [-.6, 1.32, 1.4, 1.48, -.06], [-2.3, 1.24, 1.34, 1.3, 0], [-2.45, 1.18, 1.28, 1.24, 0]], { n: 14, c: (t, s) => s < -2.2 ? PAd : PA, cap0: false, dbl: .05 }));
+    if (track || jog) { const sd = sY * Math.PI / 2, wd = jog ? .07 : .14; add(lg, g3bLoft(THr.filter(r => r[0] <= .16), { n: 2, a0: sd - wd, a1: sd + wd, c: WH, d: (t, s) => thD(t, s) + .022, cap0: false, cap1: false })); }
     // ginocchio (riempie quando si piega)
-    add(kn, bagL ? g3bSph(.9, .92, .92, PA, .04, 0, 0, null, 10) : g3bSph(.72, .72, .74, legC, .06, 0, 0, null, 10));
+    const te = g3bAt(TH, -4.95); // la fine della coscia: il polpaccio comincia uguale (niente scalino)
+    add(kn, bagL ? g3bSph((te[2] + te[3]) / 2 - .04, te[1] - .03, te[1] - .03, PA, te[4], 0, 0, null, 12) : g3bSph(.72, .72, .74, legC, .06, 0, 0, null, 10));
+    if (tacP) { // le ginocchiere: guscio scuro con la cinghia
+      add(kn, g3bSph(.36, .7, .74, K('#26282c'), te[4] + te[2] + .1, 0, -.3, null, 12));
+      add(kn, g3bSph(.2, .5, .5, K('#3a3c42'), te[4] + te[2] + .34, 0, -.3, null, 10));
+      add(kn, g3bLoft([[-.1, te[1] + .08, te[2] + .1, te[3] + .08, te[4]], [-.35, te[1] + .08, te[2] + .1, te[3] + .08, te[4]]], { n: 14, c: K('#1e2024'), cap0: false, cap1: false }));
+    }
     let SHN;
     if (bareLeg) {
       SHN = [[.3, .7, .8, .7, .05], [-.2, .68, .78, .72, .03], [-.9, .66, .62, .9, -.05], [-1.8, .68, .58, 1.0, -.1], [-2.8, .55, .52, .72, -.05], [-3.9, .42, .45, .48, 0], [-4.3, .41, .44, .45, 0], [-4.32, .45, .48, .5, 0], [-4.9, .46, .5, .52, 0], [-5.1, .45, .5, .5, 0]];
       add(kn, g3bLoft(SHN, { n: 14, c: (t, s) => s < -4.31 ? WH : SK, cap0: false }));
     } else {
       // larghi e dritti: in fondo fanno le pieghe sopra la scarpa (la tuta stretta solo alla caviglia)
-      SHN = jog ? [[.3, .9, .98, .96, .04], [-.5, .88, .96, .96, .02], [-1.8, .84, .9, .92, -.02], [-3.2, .78, .84, .84, 0], [-3.9, .74, .8, .8, 0], [-4.15, .6, .64, .64, 0], [-4.25, .57, .62, .62, 0], [-4.32, .6, .64, .64, 0], [-4.95, .6, .64, .64, 0]]
-        : [[.3, .9, .98, .96, .04], [-.5, .88, .97, .97, .02], [-1.8, .85, .94, .95, -.01], [-3.2, .83, .92, .92, 0], [-4.2, .82, .91, .91, 0], [-4.5, .86, .95, .95, 0], [-4.62, .84, .93, .93, 0], [-4.78, .88, .96, .96, 0], [-5.08, .85, .93, .93, 0]].map(r => cargo ? [r[0], r[1] + .05, r[2] + .05, r[3] + .05, r[4]] : r);
-      add(kn, g3bLoft(SHN, { n: 14, c: (t, s) => s < (jog ? -4.25 : -4.92) ? PAd : (!jog && s < -4.4 && s > -4.7) ? g3bMix(PA, PAd, .45) : ripped && Math.cos(t) > .55 && s > -2.6 ? PAl : PA, cap0: false }));
-      if (ripped && sY > 0) { add(kn, g3bLoft([g3bAt(SHN, -1.2), g3bAt(SHN, -.7)], { n: 3, a0: -.4, a1: .4, c: SK, d: () => .02, cap0: false, cap1: false })); for (const z of [-1.25, -.65]) add(kn, g3bLoft([g3bAt(SHN, z - .03), g3bAt(SHN, z + .03)], { n: 3, a0: -.44, a1: .44, c: WH, d: () => .03, cap0: false, cap1: false })); }
-      if (track || jog) { const sd = sY * Math.PI / 2, wd = jog ? .06 : .12; add(kn, g3bLoft(SHN.slice(0, jog ? 4 : 6), { n: 2, a0: sd - wd, a1: sd + wd, c: WH, d: () => .02, cap0: false, cap1: false })); }
+      const tY = te[1] + .03, tF = te[2] + .03, tB = te[3] + .03, tX = te[4] || 0, top = r => [[.3, tY - .05, tF - .05, tB - .05, tX], [-.15, tY, tF, tB, tX], [-.9, (tY + r[1]) / 2, (tF + r[2]) / 2, (tB + r[3]) / 2, (tX + r[4]) / 2]];
+      SHN = jog ? [[.3, .95, 1.1, 1.08, .04], [-.5, .93, 1.08, 1.08, .02], [-1.8, .9, 1.02, 1.04, -.02], [-3.2, .84, .96, .96, 0], [-3.9, .8, .92, .92, 0], [-4.15, .6, .64, .64, 0], [-4.25, .57, .62, .62, 0], [-4.32, .6, .64, .64, 0], [-4.95, .6, .64, .64, 0]]
+        : [[.3, .95, 1.1, 1.08, .04], [-.5, .93, 1.09, 1.09, .02], [-1.8, .9, 1.06, 1.07, -.01], [-3.2, .88, 1.04, 1.04, 0], [-4.2, .87, 1.03, 1.03, 0], [-4.5, .92, 1.08, 1.08, 0], [-4.62, .9, 1.05, 1.05, 0], [-4.78, .93, 1.09, 1.09, 0], [-5.08, .9, 1.05, 1.05, 0]].map(r => cargo ? [r[0], r[1] + .04, r[2] + .06, r[3] + .06, r[4]] : r);
+      SHN = top(SHN[2]).concat(SHN.slice(2)); // in alto uguale alla coscia
+      const lim = jog ? -3.95 : -4.4, shW = (t, s) => g3bWave(s, t, 5.2, pph + 1);
+      const shD = (t, s) => s > lim ? pA * (.3 + .7 * g3bSS(-2.4, lim, s)) * g3bSS(-.2, -.95, s) * shW(t, s) ** 2 : 0; // le pieghe si ammucchiano in fondo
+      const SHr = g3bDense(SHN, .2);
+      const shC0 = (t, s) => s < (jog ? -4.25 : -4.92) ? PAd : ripped && Math.cos(t) > .55 && s > -2.6 ? PAl : camo ? g3bCamo(t, s - 7 + sY * 3, PA) : PA;
+      add(kn, g3bLoft(SHr, { n: 14, c: (t, s) => s > lim ? g3bMix(shC0(t, s), PAd, .22 * (1 - shW(t, s))) : shC0(t, s), d: shD, cap0: false }));
+      if (ripped && sY > 0) { add(kn, g3bLoft(g3bDense([g3bAt(SHN, -1.2), g3bAt(SHN, -.7)], .08), { n: 3, a0: -.4, a1: .4, c: SK, d: (t, s) => shD(t, s) + .02, cap0: false, cap1: false })); for (const z of [-1.25, -.65]) add(kn, g3bLoft([g3bAt(SHN, z - .03), g3bAt(SHN, z + .03)], { n: 3, a0: -.44, a1: .44, c: WH, d: (t, s) => shD(t, s) + .03, cap0: false, cap1: false })); }
+      if (track || jog) { const sd = sY * Math.PI / 2, wd = jog ? .06 : .12; add(kn, g3bLoft(SHr.filter(r => r[0] >= (jog ? -3.2 : -4.2)), { n: 2, a0: sd - wd, a1: sd + wd, c: WH, d: (t, s) => shD(t, s) + .022, cap0: false, cap1: false })); }
     }
     // scarpa: tallone, collo del piede, punta tonda, suola e lacci
     const SHO = [[-.85, .36, .3, .3, -5.75], [-.7, .45, .55, .38, -5.68], [-.35, .5, .72, .42, -5.65], [.2, .53, .6, .45, -5.65], [.8, .55, .45, .45, -5.66], [1.45, .56, .36, .44, -5.66], [2.0, .52, .3, .4, -5.7], [2.35, .4, .22, .33, -5.75], [2.5, .2, .12, .25, -5.8]];
@@ -18916,28 +19022,40 @@ function g3Body(s, jn, jr, jb) {
   for (const sY of [1, -1]) {
     const ag = new THREE.Group(); ag.position.set(-.05, sY * G3B_SHY, G3B_SHZ); body.add(ag); arms.push(ag);
     const el = new THREE.Group(); el.position.set(0, 0, -4.05); ag.add(el); elbows.push(el);
-    let UA = G3B_UA.slice(), uaC = T, uaD = () => fab;
+    let UA = G3B_UA.slice(), uaC = T, uaD = () => fab, fA = 0; // fA = quanto sono profonde le pieghe
     if (tank) { uaC = SK; uaD = () => 0; }
-    else if (puff) uaD = () => .16;
-    else if (bagT) uaD = (t, s) => s > .1 ? .1 : .18; // maniche larghe
-    else if (shortS) { UA = [G3B_UA[0], G3B_UA[1], G3B_UA[2], G3B_UA[3], [-1.84, .6, .68, .64, .05], [-1.86, .54, .62, .58, .05]].concat(G3B_UA.slice(5)); uaC = (t, s) => s > -1.85 ? T : SK; uaD = (t, s) => s > -1.85 ? .025 : 0; }
-    add(ag, g3bLoft(UA, { n: 14, c: uaC, d: uaD, cap1: false }));
-    if (stripe) for (let z = .05; z > -3.9; z -= .62) add(ag, g3bLoft([g3bAt(UA, z), g3bAt(UA, z - .3)], { n: 14, c: WH, d: () => fab + .012, cap0: false, cap1: false }));
-    if (sport) { const sd = sY * Math.PI / 2; add(ag, g3bLoft(UA.slice(1, 7), { n: 2, a0: sd - .2, a1: sd + .2, c: WH, d: () => fab + .018, cap0: false, cap1: false })); }
-    if (puff) for (let z = -.6; z > -3.9; z -= 1.0) add(ag, g3bLoft([g3bAt(UA, z), g3bAt(UA, z - .12)], { n: 14, c: Td, d: () => .17, cap0: false, cap1: false }));
+    else if (puff) uaD = () => .26;
+    else if (bagT) { uaD = (t, s) => .16 + .12 * g3bSS(.25, -.4, s); fA = .055; } // maniche larghe
+    else if (shortS) { UA = [G3B_UA[0], G3B_UA[1], G3B_UA[2], G3B_UA[3], [-1.84, .6, .68, .64, .05], [-1.86, .54, .62, .58, .05]].concat(G3B_UA.slice(5)); uaC = flower ? (t, s) => s > -1.85 ? g3bFlower(t, s, T, 5) : SK : (t, s) => s > -1.85 ? T : SK; uaD = (t, s) => s > -1.85 ? .17 : 0; }
+    else { uaD = (t, s) => fab + .08 + .09 * g3bSS(.25, -.4, s); fA = .045; } // maniche lunghe abbondanti
+    // la manica è un pezzo unico con le pieghe morbide, più fitte verso il gomito
+    const ph = sY > 0 ? 0 : 1.9, uaW = (t, s) => g3bWave(s, t, 5.4, ph);
+    const uaF = fA ? (t, s) => uaD(t, s) + fA * (.35 + .65 * g3bSS(-.6, -3.2, s)) * uaW(t, s) ** 2 : uaD;
+    if (fA) UA = g3bDense(UA, .18);
+    add(ag, g3bLoft(UA, { n: 14, c: fA ? (t, s) => g3bMix(T, Td, .24 * (1 - uaW(t, s))) : uaC, d: uaF, cap1: false }));
+    if (stripe) for (let z = .05; z > -3.9; z -= .62) add(ag, g3bLoft(g3bDense([g3bAt(UA, z), g3bAt(UA, z - .3)], .1), { n: 14, c: WH, d: (t, s2) => uaF(t, s2) + .014, cap0: false, cap1: false }));
+    if (sport) { const sd = sY * Math.PI / 2; add(ag, g3bLoft(UA.filter(r => r[0] <= .26 && r[0] >= -2.9), { n: 2, a0: sd - .2, a1: sd + .2, c: WH, d: (t, s2) => uaF(t, s2) + .02, cap0: false, cap1: false })); }
+    if (puff) for (let z = -.6; z > -3.9; z -= 1.0) add(ag, g3bLoft([g3bAt(UA, z), g3bAt(UA, z - .12)], { n: 14, c: Td, d: () => .27, cap0: false, cap1: false }));
     const longS = !shortS;
-    { const er = .47 + (bagT ? .17 : longS ? fab : 0); add(el, g3bSph(er, er, er + .03, longS ? T : SK, 0, 0, 0, null, 8)); }
+    { const er = .45 + (longS && !tank ? uaD(0, -4) : 0); add(el, g3bSph(er, er, er + .03, longS ? T : SK, 0, 0, 0, null, 8)); }
+    const fad = puff ? (s2 => s2 > -2.55 ? .2 : 0) : longS && !tank ? (s2 => s2 > -2.3 ? (bagT ? .24 : .17) : s2 > -2.55 ? (bagT ? .1 : .07) : 0) : (() => 0); // avambraccio: largo e stretto al polsino
     const FA = longS ? [[.25, .5, .54, .54], [-.4, .55, .6, .6], [-1.2, .53, .56, .55], [-2.2, .47, .5, .47], [-2.54, .45, .47, .45], [-2.56, .46, .48, .46], [-2.94, .44, .46, .44], [-2.96, .31, .33, .29], [-3.25, .3, .32, .28]]
       : [[.25, .44, .48, .48], [-.4, .5, .55, .56], [-1.2, .48, .52, .5], [-2.2, .4, .42, .38], [-3.0, .32, .34, .3], [-3.25, .3, .32, .28]];
-    add(el, g3bLoft(FA, { n: 12, c: longS ? ((t, s) => s > -2.55 ? T : s > -2.95 ? (jacket && L.ma === 3 ? WH : Td) : SK) : SK, cap0: false, cap1: false, d: puff ? ((t, s) => s > -2.55 ? .12 : 0) : bagT ? ((t, s) => s > -2.3 ? .15 : s > -2.55 ? .07 : 0) : undefined }));
-    if (stripe) for (let z = .0; z > -2.5; z -= .62) add(el, g3bLoft([g3bAt(FA, z), g3bAt(FA, Math.max(-2.5, z - .3))], { n: 12, c: WH, d: () => .012, cap0: false, cap1: false }));
-    if (sport) { const sd = sY * Math.PI / 2; add(el, g3bLoft(FA.slice(0, 5), { n: 2, a0: sd - .2, a1: sd + .2, c: WH, d: () => .018, cap0: false, cap1: false })); }
+    // avambraccio: la stoffa si ammucchia in pieghe sopra il polsino
+    const faW = (t, s2) => g3bWave(s2, t, 5.8, ph + 1), faF = fA && longS ? (t, s2) => fad(s2) + (s2 > -2.25 ? fA * (.5 + .5 * g3bSS(-.2, -2.0, s2)) * faW(t, s2) ** 2 : 0) : (t, s2) => fad(s2);
+    const FAr = fA && longS ? g3bDense(FA.slice(0, 4), .16).concat(FA.slice(4)) : FA;
+    add(el, g3bLoft(FAr, { n: 12, c: longS ? ((t, s) => s > -2.55 ? (fA && s > -2.25 ? g3bMix(T, Td, .24 * (1 - faW(t, s))) : T) : s > -2.95 ? (jacket && L.ma === 3 ? WH : Td) : SK) : SK, cap0: false, cap1: false, d: faF }));
+    if (stripe) for (let z = .0; z > -2.5; z -= .62) add(el, g3bLoft(g3bDense([g3bAt(FA, z), g3bAt(FA, Math.max(-2.5, z - .3))], .1), { n: 12, c: WH, d: (t, s2) => faF(t, s2) + .014, cap0: false, cap1: false }));
+    if (sport) { const sd = sY * Math.PI / 2; add(el, g3bLoft(FAr.filter(r => r[0] >= -2.55), { n: 2, a0: sd - .2, a1: sd + .2, c: WH, d: (t, s2) => faF(t, s2) + .02, cap0: false, cap1: false })); }
+    // la spalla: la manica entra nel busto senza stacco (un pezzo unico)
+    if (!tank) { const ex = puff ? .2 : uaD(0, .25) - .06; add(body, g3bSph(.74 + ex, .64 + ex * .8, .7 + ex * .6, T, -.05, sY * (G3B_SHY - .1), G3B_SHZ - .02, null, 14)); }
     // mano: palmo verso la gamba, dorso fuori, pollice avanti
     const hz = -3.15, inw = -sY;
-    add(el, g3bLoft([[hz, .2, .31, .29, .02], [hz - .25, .21, .4, .38, .03], [hz - .75, .22, .47, .44, .05], [hz - 1.2, .19, .47, .43, .06], [hz - 1.3, .16, .42, .38, .06]], { n: 12, p: 2.6, c: SK, cap0: false }));
+    const HSK = tac ? K('#2a2c30') : SK, HSKl = tac ? K('#34363a') : SKl; // col giubbotto tattico: i guanti
+    add(el, g3bLoft([[hz, .2, .31, .29, .02], [hz - .25, .21, .4, .38, .03], [hz - .75, .22, .47, .44, .05], [hz - 1.2, .19, .47, .43, .06], [hz - 1.3, .16, .42, .38, .06]], { n: 12, p: 2.6, c: HSK, cap0: false }));
     const fx = [.34, .12, -.1, -.3], fl = [.72, .82, .76, .6];
-    for (let i = 0; i < 4; i++) { const x0 = .06 + fx[i], z0 = hz - 1.2; add(el, g3bTube(x0, inw * .02, z0, x0 + .14 + i * .02, inw * .07, z0 - fl[i], .1, .085, i % 2 ? SK : SKl, 6)); }
-    add(el, g3bTube(.36, inw * .1, hz - .35, .62, inw * .2, hz - 1.05, .13, .1, SK, 6));
+    for (let i = 0; i < 4; i++) { const x0 = .06 + fx[i], z0 = hz - 1.2; add(el, g3bTube(x0, inw * .02, z0, x0 + .14 + i * .02, inw * .07, z0 - fl[i], .1, .085, i % 2 ? HSK : HSKl, 6)); }
+    add(el, g3bTube(.36, inw * .1, hz - .35, .62, inw * .2, hz - 1.05, .13, .1, HSK, 6));
     if (sY < 0 && jr) ringAt = [el, .18, inw * .07, hz - 1.62]; // l'anello (si mette dopo, coi suoi colori)
     if (sY > 0 && jb) braceAt = [el, 0, 0, -3.02]; // il bracciale sull'altro polso
     if (sY > 0) { hand = new THREE.Group(); hand.position.set(.05, 0, -4.25); el.add(hand); } // la mano che tiene le cose
@@ -18988,7 +19106,7 @@ function g3Body(s, jn, jr, jb) {
     const hl = t => { const x = Math.cos(t); return x > 0 ? sz + (fz - sz) * Math.pow(x, 1.4) : sz + (bz - sz) * Math.pow(-x, .9); };
     add(head, g3bLoft(zs.map(z => HD(z)), { n, p: 2.2, c, cap0: false, d: (t, s, k) => s < hl(t) ? -.06 : th + (extra ? extra(t, s) : 0) }));
   };
-  const ac = L.ac, ca = zom ? 6 : L.ca, mixBuzz = g3bMix(HA, SK, .45);
+  const ac = L.ac, ca = zom ? 6 : ac === 7 || ac === 8 ? (L.ca === 9 ? 9 : 6) : L.ca, mixBuzz = g3bMix(HA, SK, .45);
   switch (ca) {
     case 0: shell(2.42, 1.95, .85, .09, HA, (t, s) => s > 2.5 ? .05 : 0); break;
     case 1: shell(2.3, 1.92, .8, .12, (t, s) => (Math.sin(t * 7 + s * 9) > .3 ? HAl : HA), (t, s) => s > 2.2 ? .09 * Math.abs(Math.sin(t * 5 + s * 7)) : 0);
@@ -19014,6 +19132,7 @@ function g3Body(s, jn, jr, jb) {
       break;
     default: break; // calvo
   }
+  if (tac) for (const g of g3bVest(K('#4a5240'), K('#343a2c'))) add(body, g); // il giubbotto tattico
   // accessori sulla testa
   if (ac === 1 || ac === 2) {
     const fc = ac === 1 ? DK : K('#2a2a30');
@@ -19042,6 +19161,23 @@ function g3Body(s, jn, jr, jb) {
     for (const sY of [1, -1]) { const cg = new THREE.CylinderGeometry(.34, .34, .22, 12); g3bPaint(cg, DK); add(head, g3bXf(cg, -.08, sY * 1.03, 1.5)); const cu = new THREE.CylinderGeometry(.24, .24, .05, 10); g3bPaint(cu, K('#e8343a')); add(head, g3bXf(cu, -.08, sY * 1.15, 1.5)); }
   }
   if (ac === 6) for (const sY of [1, -1]) addG(head, new THREE.SphereGeometry(.07, 6, 5), -.06, sY * .98, 1.12);
+  if (ac === 7) { // casco tattico con gli occhiali sopra e il passamontagna
+    const HL = K('#3e4434'), HLd = K('#2c3026'), MK = K('#1e2024');
+    add(head, g3bLoft([1.95, 2.15, 2.45, 2.75, 3.0, 3.18, 3.26].map(z => HD(Math.min(z, 3.19))), { n: 22, p: 2.2, c: (t, s) => s < 2.0 ? HLd : HL, d: (t, s) => .2 + (s < 2.05 ? .05 : 0) + (Math.cos(t) < -.3 && s < 2.4 ? .06 : 0) }));
+    add(head, g3bSph(.16, .16, .16, HL, 0, 0, 3.44, null, 6));
+    const gz = 2.32, gx = faceX(gz, 0) + .2; // gli occhiali sul casco
+    add(head, g3bLoft([gz - .1, gz + .14].map(z => HD(z)), { n: 22, p: 2.2, c: MK, d: () => .27, cap0: false, cap1: false }));
+    for (const sY of [1, -1]) { add(head, g3bBox(.16, .42, .3, MK, gx + .05, sY * .27, gz + .05)); add(head, g3bBox(.04, .34, .22, K('#5a7a8a'), gx + .14, sY * .27, gz + .05)); }
+    add(head, g3bBox(.12, .3, .3, HLd, gx + .08, 0, 2.95)); // l'attacco davanti
+    // il passamontagna: copre la bocca, il naso e il collo (si vedono solo gli occhi)
+    add(head, g3bLoft([-.15, .15, .5, .85, 1.2, 1.45].map(z => HD(Math.max(z, .1))), { n: 22, p: 2.2, c: MK, d: (t, s) => .07 + (s < .2 ? .05 : 0), cap0: false, cap1: false }));
+    add(head, g3bLoft([1.95, 2.15].map(z => HD(z)), { n: 22, p: 2.2, c: MK, d: () => .05, cap0: false, cap1: false, a0: 1.05, a1: Math.PI * 2 - 1.05 }));
+  }
+  if (ac === 8) { // berretto di lana col risvolto
+    add(head, g3bLoft([2.05, 2.3, 2.6, 2.9, 3.12, 3.24].map(z => HD(Math.min(z, 3.19))), { n: 20, p: 2.2, c: (t, s) => Math.sin(t * 18) > .2 ? T : Td, d: (t, s) => .13 + (s > 3.15 ? .03 : 0) }));
+    add(head, g3bLoft([2.0, 2.42].map(z => HD(z)), { n: 20, p: 2.2, c: Td, d: () => .2, cap0: false, cap1: false }));
+    add(head, g3bSph(.28, .28, .24, Tl, 0, 0, 3.5, null, 8)); // il pon pon
+  }
   if (ac === 4 && !jn) { const tg = new THREE.TorusGeometry(.72, .05, 5, 20); tg.scale(1.05, 1.15, 1); tg.rotateY(.35); addG(body, tg, .02, 0, 18.45); addG(body, new THREE.SphereGeometry(.1, 6, 5), .82, 0, 18.0); }
   // ── unisco i pezzi: una forma per ogni parte che si muove ──
   let torso = null;
@@ -19051,7 +19187,7 @@ function g3Body(s, jn, jr, jb) {
   if (jn) { root.userData = { body, head, torso }; const nk = g3MergeByMat(g3NeckModel(jn, g3NeckFit(root))); nk.traverse(o => { if (o.isMesh) o.castShadow = false; }); body.add(nk); }
   if (ringAt && jr) { const r = g3RingModel(jr); r.position.set(ringAt[1], ringAt[2], ringAt[3]); r.rotation.z = Math.PI; ringAt[0].add(r); }
   if (braceAt && jb) { const b = g3BraceModel(jb); b.position.set(braceAt[1], braceAt[2], braceAt[3]); braceAt[0].add(b); }
-  root.userData = { body, legs, arms, head, hand, torso, knees, elbows, armOut: bagT ? .1 : puff ? .07 : 0 };
+  root.userData = { body, legs, arms, head, hand, torso, knees, elbows, armOut: tank ? 0 : bagT ? .13 : puff ? .1 : .045, legOut: bagL || shorts || berm ? .04 : 0 };
   return root;
 }
 function g3bMix(a, b, t) { return a.clone().lerp(b, t); }
@@ -19275,7 +19411,25 @@ function g3Room(rm) {
   for (const w of u.walls) { w.full.visible = true; w.low.visible = false; }
   for (const o of u.fpOnly) o.visible = true;
   if (u.lamp) u.lamp.visible = G3.fp;
-  if (u.glass) { const d = clamp(darkness() / .7, 0, 1); u.glass.color.setRGB(.81 - .7 * d, .91 - .76 * d, 1 - .72 * d); } // fuori fa buio
+  { const d = clamp(darkness() / .7, 0, 1); for (const m of [u.glass, u.door && u.door.material]) if (m) m.color.setRGB(1 - .78 * d, 1 - .76 * d, 1 - .62 * d); } // fuori fa buio
+}
+// quello che si vede fuori dalla porta e dalle finestre: cielo, alberi, prato (non più un vuoto azzurro)
+function g3OutTex(kind) {
+  const door = kind === 'door', W = door ? 96 : 64, H = door ? 112 : 64, c = C(W, H), g = c.getContext('2d');
+  const hz = Math.round(H * (door ? .52 : .62));
+  let gr = g.createLinearGradient(0, 0, 0, hz); gr.addColorStop(0, '#6eaee6'); gr.addColorStop(1, '#d6ecfa'); g.fillStyle = gr; g.fillRect(0, 0, W, hz);
+  g.fillStyle = 'rgba(255,255,255,.85)'; // nuvole
+  for (const [x, y, r] of [[.2, .18, .09], [.3, .15, .11], [.4, .19, .08], [.72, .3, .07], [.8, .27, .09]]) { g.beginPath(); g.arc(x * W, y * hz, r * W, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#b8c6d2'; for (const [x, w, h] of [[.05, .14, .22], [.62, .1, .3], [.74, .16, .16]]) g.fillRect(x * W, hz - h * hz, w * W, h * hz); // palazzi lontani
+  for (let i = 0; i < 9; i++) { const x = (i / 8) * W + Math.sin(i * 7.3) * 4, r = W * (.07 + .03 * Math.sin(i * 3.1)); g.fillStyle = i % 2 ? '#3f7a3a' : '#4c8a44'; g.beginPath(); g.arc(x, hz - r * .4, r, 0, Math.PI * 2); g.fill(); } // alberi
+  gr = g.createLinearGradient(0, hz, 0, H); gr.addColorStop(0, '#7cb85a'); gr.addColorStop(1, '#4f9038'); g.fillStyle = gr; g.fillRect(0, hz, W, H - hz);
+  if (door) {
+    g.fillStyle = '#f4f2ea'; for (let x = 2; x < W; x += 7) g.fillRect(x, hz - 7, 3, 9); g.fillRect(0, hz - 4, W, 2); // la staccionata
+    g.fillStyle = '#cdb894'; g.beginPath(); g.moveTo(W * .44, hz + 2); g.lineTo(W * .56, hz + 2); g.lineTo(W * .82, H); g.lineTo(W * .18, H); g.closePath(); g.fill(); // il vialetto
+    g.fillStyle = 'rgba(0,0,0,.08)'; for (let y = hz + 6; y < H; y += 8) g.fillRect(W * .2, y, W * .6, 1);
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
 }
 function g3BuildRoom(rm, rc) {
   const W = rm.w, HH = rm.hh, ox = rm.ox, oy = rm.oy, H = G3_RH, T = 5;
@@ -19337,7 +19491,7 @@ function g3BuildRoom(rm, rc) {
     for (const s of [-1, 1]) g3Box(fw, 1.6, T + 1, DH, rm.doorX + s * 12.8, -(yS + T / 2), 0, fr);
     g3Box(fw, 27.2, T + 1, 1.6, rm.doorX, -(yS + T / 2), DH, fr);
     g3Box(grp, 20, 6, .3, rm.doorX, -(yS - 4), 0, g3Lam('#8a5a3a'), false);
-    const out = new THREE.Mesh(new THREE.PlaneGeometry(26, DH + 2), new THREE.MeshBasicMaterial({ color: 0xcfe8ff, side: THREE.DoubleSide })); out.rotation.x = Math.PI / 2; out.position.set(rm.doorX, -(yS + T + 2), DH / 2); fw.add(out); grp.userData.door = out;
+    const out = new THREE.Mesh(new THREE.PlaneGeometry(26, DH + 2), own(new THREE.MeshBasicMaterial({ map: g3OutTex('door'), side: THREE.DoubleSide }))); out.rotation.x = Math.PI / 2; out.position.set(rm.doorX, -(yS + T + 2), DH / 2); fw.add(out); grp.userData.door = out;
   }
   // i dettagli delle case: fascia di legno a metà muro, finestre con la luce di fuori e le tende, termosifone, interruttore
   let glass = null;
@@ -19346,7 +19500,7 @@ function g3BuildRoom(rm, rc) {
     g3Box(wN, xR - xL, .7, .9, (xL + xR) / 2, -(yN + .35), 11, rail, false);
     g3Box(wW, .7, yS - yN, .9, xL + .35, -(yN + yS) / 2, 11, rail, false);
     g3Box(wE, .7, yS - yN, .9, xR - .35, -(yN + yS) / 2, 11, rail, false);
-    glass = new THREE.MeshBasicMaterial({ color: 0xcfe8ff }); glass.userData.own = 1;
+    glass = new THREE.MeshBasicMaterial({ map: g3OutTex('win') }); glass.userData.own = 1;
     const frm = g3Lam('#f4f0e8'), sill = g3Lam('#d8d2c4'), cur = g3Lam(['#b84a4a', '#4a7ab8', '#6a9a4a', '#c8a040'][(rm.i | 0) % 4]), rad = g3Lam('#eceae4');
     const win = (par, x, cy, s) => { // s = +1 muro a ovest (guarda a est), -1 muro a est
       const WW = 14, z0 = 14, z1 = 27, n = Math.max(1, Math.floor((yS - yN - 20) / 34));
@@ -22500,27 +22654,29 @@ function aptRoomFor(r) {
 //  Il negozio di vestiti: felpe, giacche, magliette e pantaloni (inventati)
 // ════════════════════════════════════════════════════════════════════════════
 SHOP_NAME.vestiti = 'Negozio di vestiti';
-SHOPS.vestiti = [['Felpe', []], ['Giacche', []], ['Magliette', []], ['Pantaloni', []]];
+SHOPS.vestiti = [['Felpe', []], ['Giacche', []], ['Magliette', []], ['Pantaloni', []], ['Caschi e berretti', []]];
 SHOP_ST.vestiti = [['sx_felpe', 'Felpe', 'b', 0, 'FELPE'], ['sx_giacche', 'Giacche', 'b', 1, 'GIACCHE'], ['sx_magliette', 'Magliette', 'b', 2, 'MAGLIETTE'], ['sx_pantaloni', 'Pantaloni', 'b', 3, 'PANTALONI'],
-  ['sx_stender', 'Felpe', 'f', 0], ['sx_tavolo_v', 'Pantaloni', 'f', 1], ['sx_cassa', 'cassa', 'f', 3]];
+  ['sx_stender', 'Felpe', 'f', 0], ['sx_tavolo_v', 'Pantaloni', 'f', 1], ['sx_cappelli', 'Caschi e berretti', 'f', 2], ['sx_cassa', 'cassa', 'f', 3]];
 SHOP_COL.vestiti = '#ff8ac8';
 SHOP_LOOK.vestiti = lookStr({ pe: 5, ca: 8, cc: 3, oc: 4, oo: 1, ba: 0, ac: 2, ma: 6, mc: 12, pa: 4, pc: 9, sc: 0 });
 MAP_CAT.splice(MAP_CAT.findIndex(c => c[0] === 'gioielli') + 1, 0, ['vestiti', '👕', 'Negozio di vestiti', e => e.t === 'shop' && e.k === 'vestiti']);
 // [campo, valore, prezzo, reparto, com'è fatto] (prezzo 0: ce l'hai già, si cambia anche nell'aspetto)
 const VES = [
   ['ma', 6, 350, 'Felpe', 'Col cappuccio e la cerniera davanti'], ['ma', 7, 420, 'Felpe', 'Girocollo, con le righe bianche sulle maniche'], ['ma', 1, 0, 'Felpe', 'Col cappuccio e il tascone'],
-  ['ma', 8, 1800, 'Giacche', 'Giubbotto di pelle con la cerniera e il colletto'], ['ma', 9, 1200, 'Giacche', 'Piumino imbottito, caldo per l\'inverno'], ['ma', 5, 0, 'Giacche', 'Giacchetto aperto sulla maglietta'], ['ma', 3, 0, 'Giacche', 'Giacca elegante con la cravatta'],
-  ['ma', 10, 180, 'Magliette', 'Maglia a maniche lunghe, a righe'], ['ma', 11, 240, 'Magliette', 'Polo col colletto e i bottoni'], ['ma', 0, 0, 'Magliette', 'Maglietta a maniche corte'], ['ma', 2, 0, 'Magliette', 'Camicia coi bottoni'], ['ma', 4, 0, 'Magliette', 'Canottiera senza maniche'],
-  ['pa', 4, 380, 'Pantaloni', 'Jeans strappati sulle ginocchia'], ['pa', 5, 300, 'Pantaloni', 'Larghi, coi tasconi sui lati'], ['pa', 6, 220, 'Pantaloni', 'Morbidi, stretti in fondo, con la riga'], ['pa', 7, 160, 'Pantaloni', 'Corti fino al ginocchio'],
+  ['ma', 12, 2400, 'Giacche', 'Tenuta tattica: gilet pesante con le tasche e i guanti neri'], ['ma', 8, 1800, 'Giacche', 'Giubbotto di pelle con la cerniera e il colletto'], ['ma', 9, 1200, 'Giacche', 'Piumino imbottito, caldo per l\'inverno'], ['ma', 5, 0, 'Giacche', 'Giacchetto aperto sulla maglietta'], ['ma', 3, 0, 'Giacche', 'Giacca elegante con la cravatta'],
+  ['ma', 13, 280, 'Magliette', 'Camicia a maniche corte coi fiori, da vacanza'], ['ma', 10, 180, 'Magliette', 'Maglia a maniche lunghe, a righe'], ['ma', 11, 240, 'Magliette', 'Polo col colletto e i bottoni'], ['ma', 0, 0, 'Magliette', 'Maglietta a maniche corte'], ['ma', 2, 0, 'Magliette', 'Camicia coi bottoni'], ['ma', 4, 0, 'Magliette', 'Canottiera senza maniche'],
+  ['pa', 8, 900, 'Pantaloni', 'Tattici coi tasconi, le ginocchiere e gli scarponi'], ['pa', 9, 450, 'Pantaloni', 'Mimetici a macchie, coi tasconi'], ['pa', 4, 380, 'Pantaloni', 'Jeans strappati sulle ginocchia'], ['pa', 5, 300, 'Pantaloni', 'Larghi, coi tasconi sui lati'], ['pa', 6, 220, 'Pantaloni', 'Morbidi, stretti in fondo, con la riga'], ['pa', 7, 160, 'Pantaloni', 'Corti fino al ginocchio'],
   ['pa', 0, 0, 'Pantaloni', 'Pantaloni lunghi'], ['pa', 1, 0, 'Pantaloni', 'Pantaloncini corti'], ['pa', 3, 0, 'Pantaloni', 'Tuta con la riga'], ['pa', 2, 0, 'Pantaloni', 'Gonna'],
+  ['ac', 7, 1500, 'Caschi e berretti', 'Casco tattico con gli occhiali e il passamontagna'], ['ac', 8, 150, 'Caschi e berretti', 'Berretto di lana col pon pon (del colore della maglia)'],
+  ['ac', 3, 0, 'Caschi e berretti', 'Cappellino (del colore della maglia)'], ['ac', 5, 0, 'Caschi e berretti', 'Cuffie'], ['ac', 0, 0, 'Caschi e berretti', 'Niente in testa'],
 ];
-const VES_KEY = 'ultimo-rifugio-vestiti', VES_SHOP = { ma: 6, pa: 4 }; // da qui in su si comprano
+const VES_KEY = 'ultimo-rifugio-vestiti', VES_SHOP = { ma: 6, pa: 4, ac: 7 }; // da qui in su si comprano
 let VES_OWN = new Set();
-try { for (const k of String(localStorage.getItem(VES_KEY) || '').split(',')) if (/^(ma|pa)\d{1,2}$/.test(k)) VES_OWN.add(k); } catch (e) { /* ignora */ }
+try { for (const k of String(localStorage.getItem(VES_KEY) || '').split(',')) if (/^(ma|pa|ac)\d{1,2}$/.test(k)) VES_OWN.add(k); } catch (e) { /* ignora */ }
 const vesSave = () => { try { localStorage.setItem(VES_KEY, [...VES_OWN].join(',')); } catch (e) { /* ignora */ } };
 const vesLocked = (f, v) => VES_SHOP[f] != null && v >= VES_SHOP[f] && !VES_OWN.has(f + v);
 // un aspetto senza i vestiti che non hai ancora comprato
-function vesFree(s) { const L = lookOf(s); if (vesLocked('ma', L.ma)) L.ma = 1; if (vesLocked('pa', L.pa)) L.pa = 0; return lookStr(L) + (isLook(s) && s.length > 13 ? s.slice(13) : ''); }
+function vesFree(s) { const L = lookOf(s); if (vesLocked('ma', L.ma)) L.ma = 1; if (vesLocked('pa', L.pa)) L.pa = 0; if (vesLocked('ac', L.ac)) L.ac = 0; return lookStr(L) + (isLook(s) && s.length > 13 ? s.slice(13) : ''); }
 APT.ves = { tryI: -1, mc: null, pc: null };
 function vesLook(i) { // il tuo aspetto con il vestito i (e i colori scelti)
   const L = lookOf(chosen), V = APT.ves;
@@ -22543,7 +22699,7 @@ function vesRender(part) {
     h += `<h3>${title}</h3>`;
     VES.forEach(([f, v, pr, dep, desc], i) => {
       if (dep !== title) return;
-      const own = !pr || VES_OWN.has(f + v), on = f === 'ma' ? cur.ma === v && cur.mc === V.mc : cur.pa === v && cur.pc === V.pc, ok = inf || money >= pr;
+      const own = !pr || VES_OWN.has(f + v), on = f === 'ma' ? cur.ma === v && cur.mc === V.mc : f === 'ac' ? cur.ac === v : cur.pa === v && cur.pc === V.pc, ok = inf || money >= pr;
       h += `<div class="job vjob${V.tryI === i ? ' vtry' : ''}" data-vtry="${i}"><canvas class="vsp" width="27" height="37" data-vspr="${vesLook(i)}:0"></canvas><div style="flex:1"><b>${PG_OPT[f][v]}</b> ${own ? '<span class="vown">✔ già tuo</span>' : `<span class="pay ${ok ? '' : 'no'}"><img src="${iconUrl('monete')}" alt="">${fmtN(pr)}</span>`}<p>${desc}</p></div>
         <div class="jbtn">${own ? `<button class="mk${on ? ' alt' : ''}" data-vwear="${i}" ${on ? 'disabled' : ''}>${on ? 'Indossato' : 'Mettilo'}</button>` : `<button class="mk" data-vbuy="${i}" ${ok ? '' : 'disabled'}>Compra</button>`}</div></div>`;
     });
@@ -22558,9 +22714,9 @@ function vesPaint() {
 }
 function vesWear(i) {
   const [f, v] = VES[i], V = APT.ves, L = lookOf(chosen);
-  L[f] = v; if (f === 'ma') L.mc = V.mc; else L.pc = V.pc;
+  L[f] = v; if (f === 'ma') L.mc = V.mc; else if (f === 'pa') L.pc = V.pc;
   setLook(lookStr(L)); sfx('armor');
-  emit(P.x, P.y - 14, ['#ffffff', '#ff8ac8', PG_COL[f === 'ma' ? V.mc : V.pc][1]], 10, 30);
+  emit(P.x, P.y - 14, ['#ffffff', '#ff8ac8', PG_COL[f === 'pa' ? V.pc : V.mc][1]], 10, 30);
 }
 function vesClick(t) {
   const V = APT.ves;
@@ -22627,6 +22783,17 @@ Object.assign(JAIL_FURN, {
     px(g, 2, 3, '#9aa0a8', 2, 24); px(g, W - 4, 3, '#9aa0a8', 2, 24); px(g, 2, 3, '#c8ccd0', W - 4, 2);
     ['#e8343a', '#f0f0f2', '#2e5ae0', '#ff8ac8', '#2a2a32'].forEach((col, i) => vesHang(g, 5 + i * 7, 4, col, 'f'));
     px(g, 0, 26, '#5a5e66', 8, 2); px(g, W - 8, 26, '#5a5e66', 8, 2); px(g, 1, 28, '#222', 2, 2); px(g, W - 3, 28, '#222', 2, 2);
+    return outline(c);
+  },
+  sx_cappelli() { // il bancone con i caschi e i berretti sulle teste di plastica
+    const W = 48, H = 24, c = C(W, H), g = c.getContext('2d'), CL = ['#3e4434', '#e8343a', '#2a2a32', '#3e4434', '#2e5ae0', '#e8c030'];
+    px(g, 0, 12, '#c89058', W, 4); px(g, 0, 12, '#e0b070', W, 1); px(g, 2, 16, '#8a5a32', 3, 8); px(g, W - 5, 16, '#8a5a32', 3, 8);
+    for (let i = 0; i < 6; i++) {
+      const x = 2 + Math.floor(i * 7.5), T = tone3(CL[i]);
+      px(g, x + 2, 9, '#d8d0c8', 3, 3);
+      if (i % 3 === 0) { px(g, x, 3, T[1], 7, 7); px(g, x + 1, 2, T[2], 5, 1); px(g, x, 6, '#1e2024', 7, 2); px(g, x + 1, 6, '#6a8a9a', 2, 1); px(g, x + 4, 6, '#6a8a9a', 2, 1); }
+      else { px(g, x, 5, T[1], 7, 5); px(g, x, 8, T[0], 7, 2); px(g, x + 2, 3, T[2], 3, 2); }
+    }
     return outline(c);
   },
   sx_tavolo_v() { // il tavolo con i pantaloni piegati
@@ -22752,6 +22919,21 @@ Object.assign(G3_SHELF, {
     for (const s of [-1, 1]) { g3Box(m, .7, .7, 22, s * (w / 2 - 2), d / 2, 1.2, bar); g3Box(m, 1.2, d - 1, .8, s * (w / 2 - 2), d / 2, .6, bar); for (const t of [-1, 1]) g3Box(m, 1, 1, 1, s * (w / 2 - 2), d / 2 + t * (d / 2 - 1), 0, g3Lam('#222'), false); }
     g3Box(m, w - 3, .7, .7, 0, d / 2, 22.6, bar);
     ['#e8343a', '#f0f0f2', '#2e5ae0', '#ff8ac8', '#2a2a32'].forEach((col, i) => vesGarment3(m, -w / 2 + 6 + i * (w - 12) / 4, d / 2, 22.4, col, 'f', .85));
+    return m;
+  },
+  sx_cappelli(w) { // il bancone con le teste di plastica: caschi tattici e berretti di lana
+    const m = new THREE.Group(), d = 14, top = g3Lam('#c89058'), leg = g3Lam('#8a5a32'), CL = ['#3e4434', '#e8343a', '#2a2a32', '#3e4434', '#2e5ae0', '#e8c030'];
+    for (const sx of [-1, 1]) for (const sy of [0, 1]) g3Box(m, 1.4, 1.4, 9, sx * (w / 2 - 2), 1.5 + sy * (d - 3), 0, leg);
+    g3Box(m, w, d, 1.4, 0, d / 2, 9, top);
+    const head = g3Lam('#e4dcd2'), dome = new THREE.SphereGeometry(2.7, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), ball = new THREE.SphereGeometry(2.1, 14, 10);
+    for (let i = 0; i < 6; i++) {
+      const x = -w / 2 + 5 + i * (w - 10) / 5, y = d / 2, mt = g3Lam(CL[i]);
+      g3Box(m, 1.2, 1.2, 1.6, x, y, 10.4, head, false);
+      const hb = new THREE.Mesh(ball, head); hb.position.set(x, y, 14); hb.scale.set(1, 1.1, 1.15); m.add(hb);
+      const h = new THREE.Mesh(dome, mt); h.rotation.x = Math.PI / 2; h.position.set(x, y, 14.3); h.scale.set(1, i % 3 === 0 ? 1.05 : .95, i % 3 === 0 ? .95 : 1.1); h.castShadow = true; m.add(h);
+      if (i % 3 === 0) { g3Box(m, 4.8, .8, 1.1, x, y - 2.3, 14.2, g3Lam('#1e2024'), false); g3Box(m, 1.4, .3, .8, x - 1.1, y - 2.75, 14.35, g3Pho('#6a8a9a', 90), false); g3Box(m, 1.4, .3, .8, x + 1.1, y - 2.75, 14.35, g3Pho('#6a8a9a', 90), false); }
+      else { const cf = new THREE.Mesh(new THREE.CylinderGeometry(2.8, 2.8, 1.3, 16), g3Lam(pgShade(CL[i], -.12))); cf.rotation.x = Math.PI / 2; cf.position.set(x, y, 14.4); m.add(cf); const pp = new THREE.Mesh(new THREE.SphereGeometry(.9, 8, 6), g3Lam(pgShade(CL[i], .15))); pp.position.set(x, y, 17.6); m.add(pp); }
+    }
     return m;
   },
   sx_tavolo_v(w) {
@@ -23551,6 +23733,237 @@ function g3CockHide() {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  Prima persona in 3D: le mani (con le maniche del tuo vestito) e la cosa in mano.
+//  Le armi e gli attrezzi sono gli stessi modelli 3D che si vedono in città;
+//  tutto il resto (cibo, bottiglie, oggetti...) diventa un modellino a cubetti fatto dal suo disegno.
+//  Si disegna sopra la stanza (così le mani non entrano mai nei muri).
+// ════════════════════════════════════════════════════════════════════════════
+const VM3 = { sc: null, cam: null, ax: null, pose: null, hold: null, key: '', own: [], A: null, model: null, fl: null, sp: null, vox: new Map() };
+function vm3Init() {
+  if (VM3.sc) return;
+  const sc = new THREE.Scene();
+  VM3.hemi = new THREE.HemisphereLight(0xfff4e6, 0x4c443c, 1.25); sc.add(VM3.hemi);
+  VM3.sun = new THREE.DirectionalLight(0xffffff, 1.55); VM3.sun.position.set(-2, 5, 3); sc.add(VM3.sun);
+  VM3.cam = new THREE.PerspectiveCamera(50, 1, .1, 80);
+  // dentro "ax": x = avanti, y = a sinistra, z = in su (come tutti i modelli del gioco)
+  VM3.ax = new THREE.Group(); VM3.ax.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, 0, -1), new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0)));
+  sc.add(VM3.ax);
+  VM3.pose = new THREE.Group(); VM3.pose.rotation.order = 'ZYX'; VM3.ax.add(VM3.pose);
+  VM3.hold = new THREE.Group(); VM3.pose.add(VM3.hold);
+  VM3.sc = sc;
+}
+// che tipo di cosa è (decide come si tiene)
+function vm3Kind(k) {
+  if (!k || !ITEMS[k]) return 'none';
+  const it = ITEMS[k];
+  if (it.k === 'gun') {
+    const g = typeof G3_GUN !== 'undefined' ? G3_GUN[k] : null, t = g ? g.t : /pistol|revolver/.test(k) ? 'pistol' : 'rifle';
+    return t === 'pistol' || t === 'revolver' ? 'pistol' : t === 'minigun' || t === 'gl' || t === 'rpg' ? 'heavy' : t === 'smg' ? 'smg' : 'rifle';
+  }
+  if (/^spada|^lancia|^spadone/.test(k)) return 'blade';
+  if (k === 'motosega' || k === 'trivella') return 'power';
+  if (k === 'canna') return 'rod';
+  return 'item';
+}
+// dove sta la cosa davanti agli occhi: [avanti, sinistra, su, giro, beccheggio, rollio]
+const VM3_POSE = {
+  pistol: [4.6, -1.55, -1.75, .07, -.02, 0], smg: [4.1, -1.7, -1.95, .06, -.02, 0], rifle: [3.2, -1.75, -2.05, .05, -.03, 0], heavy: [4.4, -1.85, -2.35, .06, -.02, 0],
+  blade: [4.6, -2.0, -2.5, .32, .62, -.22], power: [5.0, -1.85, -2.25, .32, -.05, -.32], rod: [4.4, -1.9, -2.4, .3, .82, -.12],
+  item: [4.6, -1.6, -1.85, .25, 0, 0], none: [4.0, 0, -2.35, 0, 0, 0],
+};
+// quanto è grande il modello in mano (le cose grosse più piccole, se no coprono tutto)
+const VM3_SC = { heavy: .5, power: .5, blade: .6, rod: .7 };
+const vm3Sc = (it, kind) => kind === 'rifle' && ((typeof G3_GUN !== 'undefined' && G3_GUN[it] || {}).L || 15) >= 17 ? .56 : VM3_SC[kind] || .72;
+const vm3C = h => new THREE.Color(h);
+// la mano chiusa intorno a una sbarra che va su e giù (lungo z) e passa per il punto (0,0,0)
+// il palmo sta a destra della sbarra (y negativa), le dita girano davanti, il pollice passa sopra
+function vm3Fist(sk, skD, r = .4) {
+  const L = [], f = r / .4;
+  L.push(g3bSph(.64 * f, .36, .74, sk, -.22 * f, -.46 * f, -.12, null, 12)); // il dorso e il palmo
+  L.push(g3bSph(.42, .3, .5, sk, -.62 * f, -.4 * f, -.2, null, 10)); // verso il polso
+  for (let i = 0; i < 4; i++) { // le quattro dita avvolte
+    const z = .42 - i * .3, rr = i === 3 ? .105 : .125, a = [.12 * f, -.5 * f, z], b = [.56 * f, -.2 * f, z - .02], c = [.5 * f, .24 * f, z - .04];
+    L.push(g3bTube(...a, ...b, rr, rr * .96, sk, 7)); L.push(g3bSph(rr, rr, rr, sk, ...b, null, 6));
+    L.push(g3bTube(...b, ...c, rr * .96, rr * .9, sk, 7)); L.push(g3bSph(rr * .9, rr * .9, rr * .9, skD, ...c, null, 6));
+  }
+  L.push(g3bTube(-.4 * f, -.18 * f, .44, .05 * f, .28 * f, .58, .15, .12, sk, 7)); L.push(g3bSph(.12, .12, .12, skD, .05 * f, .28 * f, .58, null, 6)); // il pollice
+  return L;
+}
+// la mano aperta e rilassata (palmo in giù, dita avanti)
+function vm3Open(sk, skD) {
+  const L = [];
+  L.push(g3bSph(.68, .5, .26, sk, 0, 0, 0, null, 12));
+  L.push(g3bSph(.4, .42, .24, sk, -.5, 0, -.02, null, 10));
+  const ys = [.33, .11, -.11, -.32], ln = [.66, .78, .72, .56];
+  for (let i = 0; i < 4; i++) { const a = [.55, ys[i], .02], b = [.55 + ln[i] * .62, ys[i] * 1.06, -.1], c = [.55 + ln[i], ys[i] * 1.08, -.32]; L.push(g3bTube(...a, ...b, .11, .1, sk, 6)); L.push(g3bTube(...b, ...c, .1, .085, sk, 6)); L.push(g3bSph(.085, .085, .085, skD, ...c, null, 5)); }
+  L.push(g3bTube(-.1, .45, -.05, .42, .78, -.22, .13, .11, sk, 6)); // il pollice
+  return L;
+}
+// il braccio dal polso fino fuori dallo schermo: la manica (o la pelle) con il polsino
+function vm3Arm(L, w, dir, S) {
+  const d = new THREE.Vector3(...dir).normalize(), at = k => [w[0] + d.x * k, w[1] + d.y * k, w[2] + d.z * k];
+  if (S.bare) { L.push(g3bTube(...at(-.1), ...at(7), .42, .58, S.sk, 10)); return; }
+  L.push(g3bTube(...at(-.05), ...at(.5), .38, .41, S.sk, 9)); // il polso
+  L.push(g3bTube(...at(.35), ...at(.85), .58, .6, S.cuff, 12)); // il polsino
+  L.push(g3bTube(...at(.75), ...at(7.5), .66, .86, S.sl, 12)); // la manica
+  for (const k of [1.7, 3.0]) L.push(g3bTube(...at(k), ...at(k + .35), .69 + k * .02, .7 + k * .02, S.slD, 12)); // le pieghe
+}
+// mette una mano (fatta intorno all'origine) in un punto, girata come serve
+function vm3Put(G, x, y, z, rx, ry, rz) { for (const g of G) g3bXf(g, x, y, z, rx, ry, rz); return G; }
+// specchia una mano (la sinistra è la destra allo specchio)
+function vm3Mirror(G) {
+  for (const g of G) {
+    g.scale(1, -1, 1);
+    const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const t = ix[i + 1]; ix[i + 1] = ix[i + 2]; ix[i + 2] = t; }
+    g.index.needsUpdate = true; g.computeVertexNormals();
+  }
+  return G;
+}
+// un oggetto qualsiasi a cubetti, dal suo disegno 16×16
+function vm3Voxel(k) {
+  let G = VM3.vox.get(k); if (G) return G;
+  const cv = icon(k), w = cv.width, h = cv.height, D = cv.getContext('2d').getImageData(0, 0, w, h).data;
+  const pos = [], col = [], nor = [], s = 1, dz = .55;
+  const op = (x, y) => x >= 0 && y >= 0 && x < w && y < h && D[(y * w + x) * 4 + 3] > 100;
+  const quad = (a, b, c, d, n, r, g, bl) => { for (const p of [a, b, c, a, c, d]) { pos.push(...p); nor.push(...n); col.push(r, g, bl); } };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (!op(x, y)) continue;
+    const i = (y * w + x) * 4, c = new THREE.Color(`rgb(${D[i]},${D[i + 1]},${D[i + 2]})`), r = c.r, g = c.g, b = c.b, X0 = x * s, X1 = X0 + s, Y0 = (h - 1 - y) * s, Y1 = Y0 + s;
+    quad([X0, Y0, dz], [X1, Y0, dz], [X1, Y1, dz], [X0, Y1, dz], [0, 0, 1], r, g, b); // davanti
+    quad([X1, Y0, -dz], [X0, Y0, -dz], [X0, Y1, -dz], [X1, Y1, -dz], [0, 0, -1], r * .8, g * .8, b * .8); // dietro
+    if (!op(x - 1, y)) quad([X0, Y0, -dz], [X0, Y0, dz], [X0, Y1, dz], [X0, Y1, -dz], [-1, 0, 0], r * .7, g * .7, b * .7);
+    if (!op(x + 1, y)) quad([X1, Y0, dz], [X1, Y0, -dz], [X1, Y1, -dz], [X1, Y1, dz], [1, 0, 0], r * .7, g * .7, b * .7);
+    if (!op(x, y - 1)) quad([X0, Y1, dz], [X1, Y1, dz], [X1, Y1, -dz], [X0, Y1, -dz], [0, 1, 0], r * .9, g * .9, b * .9);
+    if (!op(x, y + 1)) quad([X0, Y0, -dz], [X1, Y0, -dz], [X1, Y0, dz], [X0, Y0, dz], [0, -1, 0], r * .6, g * .6, b * .6);
+  }
+  G = new THREE.BufferGeometry();
+  G.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); G.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); G.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  G.translate(-w / 2, 0, 0); G.computeBoundingSphere();
+  VM3.vox.set(k, G);
+  return G;
+}
+// costruisce mani e oggetto (solo quando cambia qualcosa)
+function vm3Build(it, kind) {
+  const L0 = lookOf(P.skin || LOOK_DEF), mk = it && typeof a3ModKey === 'function' && typeof G3_GUN !== 'undefined' && G3_GUN[it] ? a3ModKey(it) : '';
+  const key = [it, kind, mk, P.skin || '', P.jr || '', P.jb || ''].join('|');
+  if (key === VM3.key) return;
+  VM3.key = key;
+  // le armi col cannocchiale stanno più giù e più avanti (se no il cannocchiale copre la vista)
+  const GG = typeof G3_GUN !== 'undefined' && G3_GUN[it] || {};
+  VM3.off = kind === 'rifle' && (GG.scope || GG.t === 'sniper') ? [1.9, -.05, -1.05] : [0, 0, 0];
+  const H = VM3.hold;
+  while (H.children.length) H.remove(H.children[0]);
+  for (const g of VM3.own) g.dispose(); VM3.own = [];
+  VM3.model = VM3.fl = VM3.sp = null;
+  const skH = (PG_SKIN[L0.pe] || PG_SKIN[2])[1], tH = (PG_COL[L0.mc] || PG_COL[0])[1];
+  const bare = L0.ma === 4 || L0.ma === 0 || L0.ma === 11 || L0.ma === 13; // canottiera, maglietta, polo e camicia a fiori: le braccia si vedono
+  const hH = L0.ma === 12 ? '#2a2c30' : skH; // con la tenuta tattica: i guanti neri
+  const S = { bare, sk: vm3C(hH), skD: vm3C(pgShade(hH, -.12)), sl: vm3C(tH), slD: vm3C(pgShade(tH, -.16)), cuff: vm3C(pgShade(tH, L0.ma === 3 ? .5 : -.22)) };
+  if (L0.ma === 3) S.cuff = vm3C('#f2f2f4');
+  const parts = [], R = [], Lh = [];
+  // la cosa in mano
+  if (kind !== 'item' && kind !== 'none') {
+    const m = g3HeldModel(it);
+    const s = vm3Sc(it, kind);
+    if (m) { m.scale.setScalar(s); if (kind === 'blade' || kind === 'rod') { m.rotation.set(kind === 'blade' ? .7 : 0, -Math.PI / 2, 0, 'YXZ'); m.position.z = (kind === 'rod' ? .6 : 0) * s; } H.add(m); VM3.model = m; VM3.fl = m.getObjectByName('flash') || null; VM3.sp = m.getObjectByName('spin') || null; if (VM3.fl) VM3.fl.visible = false; m.traverse(o => { if (o.isMesh) { o.castShadow = false; o.receiveShadow = false; } }); }
+  } else if (kind === 'item') {
+    const g = vm3Voxel(it), mat = VM3.vmat || (VM3.vmat = new THREE.MeshLambertMaterial({ vertexColors: true }));
+    const m = new THREE.Mesh(g, mat), sc = .15; m.scale.setScalar(sc);
+    // il disegno dritto davanti, un po' girato verso di te, appoggiato sul pugno
+    m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0, -1, 0), new THREE.Vector3(0, 0, 1), new THREE.Vector3(-1, 0, 0))); m.rotateY(-.3); m.position.set(.1, .05, -.35);
+    H.add(m); VM3.model = m;
+  }
+  // le mani
+  const s = vm3Sc(it, kind), gt = (typeof G3_GUN !== 'undefined' && G3_GUN[it] || {}).t;
+  const fistR = (x, z, ry, dir) => { R.push(...vm3Put(vm3Fist(S.sk, S.skD), x, 0, z, 0, ry, 0)); vm3Arm(R, [x - .75, -.55, z - .3], dir || [-1, -.35, -.5], S); };
+  if (kind === 'pistol' || kind === 'smg') {
+    fistR(0, -.55, -.28, [-1, -.32, -.55]);
+    // l'altra mano sotto, che tiene la prima
+    Lh.push(...vm3Put(vm3Mirror(vm3Fist(S.sk, S.skD, .48)), .25, .12, -1.05, .35, -.2, -.35)); vm3Arm(Lh, [-.5, .75, -1.35], [-.9, .55, -.6], S);
+  } else if (kind === 'rifle') {
+    const L = (G3_GUN[it] || {}).L || 15, fx = Math.min(7.2, L * s * .45);
+    fistR(0, -.55, -.28, [-1, -.38, -.5]);
+    // la mano davanti sotto la canna, col palmo in su
+    Lh.push(...vm3Put(vm3Mirror(vm3Fist(S.sk, S.skD, .45)), fx, .05, -.45, Math.PI / 2 - .25, 0, 0)); vm3Arm(Lh, [fx - .8, .55, -.95], [-.75, .6, -.55], S);
+  } else if (kind === 'heavy') {
+    // [impugnatura dietro x, z, impugnatura davanti x, z] nelle misure del modello
+    const g = gt === 'minigun' ? [-2.6, -1.2, 2.6, -1.9] : gt === 'gl' ? [-.3, -1.35, 5.4, -1] : [0, -1.3, 3.6, -.4];
+    fistR(g[0] * s, g[1] * s, -.12, [-1, -.38, -.5]);
+    const lx = g[2] * s, lz = g[3] * s;
+    Lh.push(...vm3Put(vm3Mirror(vm3Fist(S.sk, S.skD)), lx, 0, lz, 0, -.1, 0)); vm3Arm(Lh, [lx - .75, .55, lz - .3], [-.8, .6, -.5], S);
+  } else if (kind === 'blade' || kind === 'rod') {
+    fistR(0, 0, 0, [-1, -.35, -.55]);
+  } else if (kind === 'power') {
+    if (it === 'motosega') {
+      fistR(-2 * s, -.2 * s, 0, [-1, -.35, -.5]);
+    } else fistR(-.4 * s, -1.5 * s, -.15, [-1, -.35, -.5]);
+  } else if (kind === 'item') {
+    R.push(...vm3Put(vm3Fist(S.sk, S.skD), 0, 0, 0, 0, 0, 0)); vm3Arm(R, [-.75, -.5, -.3], [-1, -.3, -.6], S);
+  } else { // a mani vuote: tutte e due, rilassate
+    R.push(...vm3Put(vm3Open(S.sk, S.skD), .2, -2.2, 0, 0, .25, -.25)); vm3Arm(R, [-.55, -2.3, -.2], [-1, -.25, -.5], S);
+    Lh.push(...vm3Put(vm3Mirror(vm3Open(S.sk, S.skD)), .2, 2.2, 0, 0, .25, .25)); vm3Arm(Lh, [-.55, 2.3, -.2], [-1, .25, -.5], S);
+  }
+  // l'anello sulla mano sinistra e il bracciale sul polso destro
+  const RJ = P.jr && typeof JW !== 'undefined' && JW[P.jr], BJ = P.jb && typeof JW !== 'undefined' && JW[P.jb];
+  const M = g3bMat();
+  for (const L of [R, Lh]) if (L.length) { const g = g3bMerge(L); VM3.own.push(g); const m = new THREE.Mesh(g, M); H.add(m); }
+  if (RJ && RJ.m && Lh.length && kind !== 'none') { const r = new THREE.Mesh(new THREE.TorusGeometry(.15, .05, 6, 12), g3Pho(RJ.m[1], 140, { specular: 0xffffff })); VM3.own.push(r.geometry); r.position.set(kind === 'pistol' || kind === 'smg' ? .55 : 0, .35, -1.0); H.add(r); }
+  if (BJ && BJ.m) { const b = new THREE.Mesh(new THREE.TorusGeometry(.46, .07, 6, 16), g3Pho(BJ.m[1], 140, { specular: 0xffffff })); VM3.own.push(b.geometry); b.rotation.y = Math.PI / 2 - .4; b.position.set(kind === 'none' ? -.7 : -1.1, kind === 'none' ? -2.4 : -.75, kind === 'none' ? -.3 : -1.05); H.add(b); }
+}
+// ogni fotogramma: le stesse animazioni di prima (camminare, girarsi, sparare, mangiare...)
+function vm3Tick() {
+  const now = performance.now(), dt = clamp((now - (FPV.last || now)) / 1000, 0, .05); FPV.last = now; FPV.t += dt;
+  let it = P.sel && ITEMS[P.sel] && has(P.sel) ? P.sel : null;
+  if (FPV.eat > 0) { FPV.eat = Math.max(0, FPV.eat - dt * 1.5); if (FPV.eatK) it = FPV.eatK; }
+  if (it !== FPV.k) { if (FPV.k !== undefined && !(FPV.eat > 0)) FPV.eq = 0; FPV.k = it; }
+  FPV.eq = Math.min(1, FPV.eq + dt * 3.5);
+  FPV.kick = Math.max(0, FPV.kick - dt * 7); FPV.pump = Math.max(0, FPV.pump - dt * 2.2);
+  FPV.sw = Math.max(0, FPV.sw - dt * 3); FPV.use = Math.max(0, FPV.use - dt);
+  const a = FP.a || 0, p = FP.p || 0;
+  if (FPV.a === null) { FPV.a = a; FPV.p = p; }
+  let da = a - FPV.a; while (da > Math.PI) da -= Math.PI * 2; while (da < -Math.PI) da += Math.PI * 2;
+  const dp = p - FPV.p; FPV.a = a; FPV.p = p;
+  const k8 = Math.min(1, dt * 9);
+  FPV.sx += (clamp(-da / Math.max(dt, .008) * .35, -2.2, 2.2) - FPV.sx) * k8;
+  FPV.sy += (clamp(dp / Math.max(dt, .008) * 2.5, -1.6, 1.6) - FPV.sy) * k8;
+  FPV.mv += ((P.moving ? 1 : 0) - FPV.mv) * Math.min(1, dt * 6);
+  const kind = vm3Kind(it), gun = !!(it && ITEMS[it].k === 'gun');
+  if (kind === 'heavy') FPV.spin += dt * (FPV.kick > 0 || P.cd > 0 ? 30 : 0);
+  const an = P.anim || 0, rlT = gun && P.rl > 0 && P.rlk === it ? (gunStat(it)?.rl || 1) : 0, m = gun ? gmods(it) || {} : {};
+  VM3.A = {
+    it, kind, gun, sil: m.sil === 1, eq: 1 - (1 - FPV.eq) ** 3, bob: Math.sin(an * 1.1) * FPV.mv, bobX: Math.cos(an * .55) * FPV.mv, sx: FPV.sx, sy: FPV.sy,
+    kick: gun ? FPV.kick * FPV.kick : 0, flash: gun && FPV.kick > .55 && m.sil !== 1, pump: gun && FPV.pump > 0 && FPV.pump < .75 ? Math.sin((.75 - FPV.pump) / .75 * Math.PI) : 0,
+    rl: rlT ? clamp(1 - P.rl / rlT, .001, 1) : 0, sw: FPV.sw > 0 ? Math.sin((1 - FPV.sw) * Math.PI) : 0, eat: FPV.eat > 0 ? 1 - FPV.eat : 0, t: FPV.t,
+    up: document.body.classList.contains('touch') ? .35 : 0, drink: /acqua|bibita|succo|latte|antidoto|bottiglia|caff/.test(it || ''),
+  };
+}
+// mette in posa e disegna sopra la scena
+function vm3Render(fpc) {
+  const A = VM3.A; if (!A) return;
+  vm3Init();
+  vm3Build(A.it, A.kind);
+  const P0 = VM3_POSE[A.kind] || VM3_POSE.item, po = VM3.pose;
+  const O = VM3.off || [0, 0, 0];
+  let x = P0[0] + O[0], y = P0[1] + O[1], z = P0[2] + O[2], yaw = P0[3], pit = P0[4], rol = P0[5];
+  y -= A.bobX * .22 + A.sx * .42; z += -Math.abs(A.bob) * .2 + Math.sin(A.t * 1.7) * .05 + A.sy * .4 - (1 - A.eq) * 3.6 + A.up;
+  pit += (1 - A.eq) * .5;
+  if (A.gun) { x -= A.kick * (A.kind === 'pistol' ? .55 : .9); pit -= A.kick * (A.kind === 'pistol' ? .28 : .16); z += A.kick * .12; }
+  if (A.gun && A.rl > 0) { const r = Math.sin(Math.min(1, A.rl) * Math.PI); rol -= r * .55; z -= r * .75; pit += r * .3; }
+  if (A.kind === 'blade' || A.kind === 'rod') { const s = A.sw; y += s * 2.4; z += s * .7; yaw += s * .9; pit += s * 1.1; rol -= s * .7; }
+  if (A.kind === 'power') x += A.sw * .6;
+  if (A.eat > 0) { const e = Math.sin(Math.min(1, A.eat) * Math.PI); y += e * 1.6; z += e * 1.2; x -= e * 1.4; yaw += e * .3; pit -= e * (A.drink ? .9 : .3); }
+  po.position.set(x, y, z); po.rotation.set(rol, pit, yaw);
+  if (VM3.fl) { VM3.fl.visible = !!A.flash; if (A.flash) { VM3.fl.rotation.x = Math.random() * Math.PI; VM3.fl.scale.setScalar(.75 + Math.random() * .5); } }
+  if (VM3.sp) VM3.sp.rotation.x = FPV.spin;
+  // luce: più scura di notte (come la stanza)
+  const lk = 1 - (typeof darkness === 'function' ? darkness() : 0) * .4;
+  VM3.hemi.intensity = 1.25 * lk; VM3.sun.intensity = 1.55 * lk;
+  const cam = VM3.cam; cam.aspect = fpc.aspect; cam.fov = clamp(fpc.fov, 40, 62); cam.updateProjectionMatrix();
+  const R = G3.R, ac = R.autoClear, sh = R.shadowMap.autoUpdate;
+  R.autoClear = false; R.shadowMap.autoUpdate = false; R.clearDepth(); R.render(VM3.sc, cam); R.autoClear = ac; R.shadowMap.autoUpdate = sh;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
 //  Il mondo 3D nel gioco: ogni fotogramma si mettono a posto i modelli (case,
 //  persone, macchine, alberi...), si gira la telecamera e si disegna tutto.
 // ════════════════════════════════════════════════════════════════════════════
@@ -23652,7 +24065,11 @@ function g3SetHeld(r, k) {
   if (r.hm) { r.hm.scale.setScalar(.72); u.hand.add(r.hm); } // le persone ora sono più snelle: le cose in mano un po' più piccole
 }
 function g3CharRec(o, key, look, jn, jr, extra, jb) {
-  return [key || 'ch' + look + (jn ? 'n' + jn : '') + (jr ? 'r' + jr : '') + (jb ? 'b' + jb : '') + (extra || ''), () => { const m = g3CharModel(look, jn, jr, jb); if (extra === 'boss') g3BossHat(m.userData.head); return m; }];
+  return [key || 'ch' + look + (jn ? 'n' + jn : '') + (jr ? 'r' + jr : '') + (jb ? 'b' + jb : '') + (extra || ''), () => {
+    const m = g3CharModel(look, jn, jr, jb); if (extra === 'boss') g3BossHat(m.userData.head);
+    if (extra === 'vest' && m.userData.body) { const v = new THREE.Mesh(g3bMerge(g3bVest(new THREE.Color('#2a2c30'), new THREE.Color('#1a1b1e'), .07)), g3bMat()); v.castShadow = true; m.userData.body.add(v); } // il giubbotto antiproiettile
+    return m;
+  }];
 }
 // ── mettere a posto un oggetto della scena ──
 const G3_PS = .56; // persone fuori: alte come una persona vera vicino a una porta o a una macchina
@@ -23780,7 +24197,8 @@ function g3PutPlayer(id, o) {
     return;
   }
   const st = o.seat;
-  const r = g3Put(id, g3CharRec(null, null, o.look, o.jn, o.jr, undefined, o.jb), st ? st.x : o.x, st ? st.y : o.y, st ? st.z : o.iz - (o.swim ? 9 * (G3.inR ? 1 : G3_PS) : 0), 0); if (!r) return;
+  const vest = o.arm > 0 && !(isLook(o.look) && parseInt(o.look[8], 36) === 12) ? 'vest' : undefined; // col giubbotto antiproiettile addosso
+  const r = g3Put(id, g3CharRec(null, null, o.look, o.jn, o.jr, vest, o.jb), st ? st.x : o.x, st ? st.y : o.y, st ? st.z : o.iz - (o.swim ? 9 * (G3.inR ? 1 : G3_PS) : 0), 0); if (!r) return;
   if (st) { // seduto sul divano o sdraiato sul letto
     r.a = st.a; r.o.rotation.order = 'ZYX'; r.o.rotation.z = -st.a; r.o.rotation.y = st.lie ? -(Math.PI / 2 - .1) : 0;
     g3SetHeld(r, null);
@@ -23795,7 +24213,7 @@ function g3PutPlayer(id, o) {
   r.o.rotation.z = -a;
   g3SetHeld(r, o.swim || o.boat ? null : o.sel);
   const gg = g3Gait(r, o.x, o.y, o.moving && o.roll == null, G3.inR ? 1 : G3_PS, o.spr);
-  if (o.spr && r.gStep >= 0 && gg.v > 60 && !o.swim && !G3.inR && typeof parts !== 'undefined') { // la polvere sotto i piedi quando scatti
+  if (false) { // (niente polvere: la corsa è come nei giochi di città, pulita)
     const a = r.a || 0, s = r.gStep ? -1 : 1;
     for (let k = 0; k < 3; k++) parts.push({ x: o.x - Math.cos(a) * 2 + Math.sin(a) * s * 1.2 + (Math.random() - .5) * 2, y: o.y - Math.sin(a) * 2 - Math.cos(a) * s * 1.2 + (Math.random() - .5) * 2, z: .5, vx: -Math.cos(a) * 10 + (Math.random() - .5) * 8, vy: -Math.sin(a) * 10 + (Math.random() - .5) * 8, vz: 6 + Math.random() * 6, life: .35 + Math.random() * .2, col: '#d8d0c0', pf: 1 });
   }
@@ -23841,7 +24259,7 @@ function g3PutSign(h) {
 }
 function g3SyncPlayers() {
   P._iz = G3.inR ? 0 : isoZ(P, P.x, P.y, G3.dt);
-  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: P.skin || LOOK_DEF, jn: P.jn, jr: P.jr, jb: P.jb, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll, run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
+  if (!(G3.fp && !P.car)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: P.skin || LOOK_DEF, jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll, run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
   if (NET.role) for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
@@ -23850,7 +24268,7 @@ function g3SyncPlayers() {
     const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
     const LJ = isLook(look) ? lookOf(look) : null; // i gioielli degli amici: scritti nel loro aspetto
-    g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
+    g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, arm: r.st.ar, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
   }
 }
 function g3Sweep() { // via quello che non c'è più
@@ -23944,6 +24362,7 @@ function g3Render() {
   g3Sky(room, cam);
   // disegna (e misura quanto ci mette: se va piano, meno pixel)
   G3.R.render(G3.scene, cam);
+  if (fp && typeof vm3Render === 'function') vm3Render(cam); // le mani e la cosa in mano, sopra a tutto
   G3.vp = (G3.vpM || (G3.vpM = new THREE.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
   G3.vpe = G3.vp.elements; G3.vpw = true; G3.cam3 = cam;
   G3.ms = G3.ms ? G3.ms * .9 + dt * 1000 * .1 : 16;
@@ -24049,7 +24468,7 @@ function g3FPOver() {
       g.font = `600 ${fs}px "Tiny5", "Pixelify Sans", monospace`; g.lineWidth = Math.max(2, fs / 5); g.strokeStyle = '#1a110a'; g.strokeText(cleanName(r.st.n), sx * Q, sy * Q); g.fillStyle = SLOT_COL[r.slot % 6] || '#fff'; g.fillText(cleanName(r.st.n), sx * Q, sy * Q);
     }
   }
-  fpHands(g, RW, RH, hz);
+  if (typeof vm3Tick === 'function') vm3Tick(); else fpHands(g, RW, RH, hz); // le mani ora sono in 3D vero (g3_vm.js)
   const cx = RW >> 1, cy = RH >> 1, w = 1, L4 = 3 * Q, G4 = 2 * Q;
   for (const [cc, o] of [['rgba(26,17,10,.8)', w], ['#ffffff', 0]]) { g.fillStyle = cc; g.fillRect(cx - G4 - L4 + o, cy + o, L4, w); g.fillRect(cx + G4 + o, cy + o, L4, w); g.fillRect(cx + o, cy - G4 - L4 + o, w, L4); g.fillRect(cx + o, cy + G4 + o, w, L4); }
 }
@@ -24114,7 +24533,7 @@ function g3Input() {
 }
 
 // avvio del 3D
-try { G3.want = localStorage.getItem('ur-3d') !== '0'; } catch (err) { /* ignora */ }
+G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)
 if (!window.THREE) G3.want = false;
 g3Input(); g3ViewLbl();
 WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite baita valle monte pinolo neve chalet rifugio nordica triangolo lago ponte strada tornanti macchina comprare casa est',

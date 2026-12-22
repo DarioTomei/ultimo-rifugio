@@ -386,7 +386,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
 #radar{position:fixed;left:calc(12px + env(safe-area-inset-left));bottom:calc(12px + env(safe-area-inset-bottom));z-index:4;filter:drop-shadow(0 2px 4px #0008)}#radar canvas{display:block;border-radius:6px 6px 0 0;cursor:pointer;opacity:.93}.rb{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:3px}.rb i{height:8px;background:#0009;position:relative;overflow:hidden;border-radius:1px}.rb.s i{height:4px}.rb i::after{content:'';position:absolute;inset:0;width:var(--v,0%);transition:width .25s}.rb .h::after{background:#5fae5f}.rb .a::after{background:#58a6d8}.rb .f::after{background:#e8902a}.rb .w::after{background:#6ad0f0}.rb .low::after{background:#e8343a!important}.rb .low{animation:lowp .8s infinite alternate}
 body.hud2 #hud{background:#0007;border-color:#0000;box-shadow:none;border-radius:8px;width:min(214px,46vw)}body.hud2 #hud .bar,body.hud2 #mini{display:none!important}body.touch.hud2 #radar{top:calc(8px + env(safe-area-inset-top));bottom:auto;left:calc(8px + env(safe-area-inset-left))}body.touch.hud2 #hud{top:calc(120px + env(safe-area-inset-top));width:132px!important;padding:5px 7px;gap:2px}body.touch.hud2 #goal{font-size:11px;line-height:1.15;padding-top:3px}body.touch.hud2 #repu{display:none}@media(max-height:520px) and (hover:hover){body.hud2 #hud{width:180px!important}}.qg{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}.qf{display:flex;align-items:center;gap:6px;margin-top:4px}.qf span{flex:1}
 body.driving #radioSub{bottom:auto;top:calc(66px + env(safe-area-inset-top))}
-#amBar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:8px;max-width:min(520px,52vw);padding:6px 8px 9px 12px;border-radius:9px;background:#141008e0;border:1px solid #ffdc50;color:#ffeeb0;font-size:14px;line-height:1.2}#amBar.on{display:flex}#amBar i{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008;border-radius:0 0 9px 9px;overflow:hidden}#amBar u{display:block;height:100%;width:0;background:#ffdc50}#amBar button{background:#5a3a2a;border:0;border-radius:6px;color:#fff;width:28px;height:26px}#amBar.on~#toasts,body:has(#amBar.on) #toasts{top:calc(58px + env(safe-area-inset-top))}@media(max-height:500px){#amBar{font-size:12px;max-width:46vw}}.tabs .on3{background:#e8a030!important;color:#1a1008}.afBar{height:6px;border-radius:3px;background:#0006;margin:5px 0;overflow:hidden}.afBar i{display:block;height:100%;background:#7af09a}.bsv{width:100%;height:34px;display:block}.phCard small{display:block}.safeB{position:relative;height:34px;background:#2a1a10;border:2px solid #0b0705;border-radius:6px;margin:12px 0;overflow:hidden}.safeB b{position:absolute;top:0;bottom:0;background:#3ab05a}.safeB i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}
+#rapBar{position:fixed;top:calc(54px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;max-width:min(520px,60vw);padding:6px 12px 10px;border-radius:9px;background:#141008e8;border:1px solid #5ad06a;color:#eaffea;font-size:14px;line-height:1.2;text-align:center}#rapBar.on{display:flex}#rapBar.red{border-color:#ff6a4a;color:#ffe2da}#rapBar i{position:absolute;left:0;right:0;bottom:0;height:5px;background:#0008;border-radius:0 0 9px 9px;overflow:hidden}#rapBar u{display:block;height:100%;width:0;background:#5ad06a}#rapBar.red u{background:#ff6a4a}body.touch #rapBar{font-size:12px;top:calc(46px + env(safe-area-inset-top))}#amBar{position:fixed;top:calc(10px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:center;gap:8px;max-width:min(520px,52vw);padding:6px 8px 9px 12px;border-radius:9px;background:#141008e0;border:1px solid #ffdc50;color:#ffeeb0;font-size:14px;line-height:1.2}#amBar.on{display:flex}#amBar i{position:absolute;left:0;right:0;bottom:0;height:4px;background:#0008;border-radius:0 0 9px 9px;overflow:hidden}#amBar u{display:block;height:100%;width:0;background:#ffdc50}#amBar button{background:#5a3a2a;border:0;border-radius:6px;color:#fff;width:28px;height:26px}#amBar.on~#toasts,body:has(#amBar.on) #toasts{top:calc(58px + env(safe-area-inset-top))}@media(max-height:500px){#amBar{font-size:12px;max-width:46vw}}.tabs .on3{background:#e8a030!important;color:#1a1008}.afBar{height:6px;border-radius:3px;background:#0006;margin:5px 0;overflow:hidden}.afBar i{display:block;height:100%;background:#7af09a}.bsv{width:100%;height:34px;display:block}.phCard small{display:block}.safeB{position:relative;height:34px;background:#2a1a10;border:2px solid #0b0705;border-radius:6px;margin:12px 0;overflow:hidden}.safeB b{position:absolute;top:0;bottom:0;background:#3ab05a}.safeB i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 6px #fff}
 #cldBody textarea{width:100%;font:12px monospace;background:#140c08;color:#ffeeb0;border:2px solid #0b0705;border-radius:6px;padding:8px;word-break:break-all}#cldBody input{margin:8px 0;max-width:100%}#cldBody .big{margin-top:8px}
 .vprev canvas.v3b{width:auto;height:min(200px,34vh);image-rendering:auto;background:radial-gradient(#5a4030,#2a1a10);border-radius:8px}canvas.v3s{width:60px;height:80px;flex:none;image-rendering:auto;background:radial-gradient(#6a4c38,#2e1d12);border-radius:6px;margin-right:8px}
 #poBtn{position:fixed;z-index:12;right:calc(18px + env(safe-area-inset-right));bottom:calc(172px + env(safe-area-inset-bottom));font:700 15px system-ui,sans-serif;padding:8px 14px;min-height:44px;border-radius:10px;border:2px solid #ffdc50}#poBtn.hidden{display:none}body.touch #poBtn{right:50%;transform:translateX(50%);bottom:calc(96px + env(safe-area-inset-bottom))}.pow{grid-column:1/-1;column-span:all;width:100%;max-width:560px;margin:0 auto;text-align:center}.pow h2{margin:2px 0 6px}.porow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 4px;border-bottom:1px solid #ffffff1c;text-align:left}.porow .mk{min-height:44px;margin:0}.porow b{flex:1;text-align:center}.porow>span:first-child{flex:1}.pogrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.pogrid img{width:34px;height:34px;background:#e8c8a0;border-radius:6px}.pogrid .mk{margin:0;padding:6px 2px;font-size:13px;min-height:44px}.posel{outline:3px solid #ffdc50}.ponl{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.ponl button{width:36px;height:36px;border-radius:50%;border:2px solid #0008;color:#fff}.ponl .on{outline:3px solid #fff}#pgC{display:block;margin:6px auto;width:min(300px,78vw,52vh);height:auto;border-radius:8px;touch-action:none;image-rendering:auto}
@@ -3799,6 +3799,7 @@ function shoot() {
   if (P.clip[P.sel] <= 0) setTimeout(() => startReload(true), Math.max(60, g.cd * 1000));
   const base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
   P.aim = base; faceTo(Math.cos(base), Math.sin(base));
+  if (P.inside && typeof rapSparo === 'function') rapSparo(base);
   if (NET.role) netShot(base); shotKick(g);
   if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? (G3.on ? 'Per mirare gira la visuale col dito a destra: spari verso il mirino col tasto Spara' : 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare') : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
   for (let i = 0; i < g.pellets; i++) {
@@ -3971,7 +3972,7 @@ function update(dt) {
   else g3AimTick();
   updateSwim(dt);
   updateCar(dt);
-  killFlashTick(dt); hud2Tick(dt); afTick(dt); poTick(dt); audio2Tick(dt); updateGates(dt); updateTraffic(dt); polTick(dt); dmgTick(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
+  killFlashTick(dt); hud2Tick(dt); afTick(dt); poTick(dt); audio2Tick(dt); updateGates(dt); updateTraffic(dt); polTick(dt); dmgTick(dt); updateRob(dt); if (typeof rapTick === 'function') rapTick(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
   updateMons(dt);
   exploreTick();
   doorTick(dt);
@@ -14196,7 +14197,7 @@ function netState() {
   NET.gifts = NET.gifts.filter(g => t - g[4] < 8000);
   if (NET.gifts.length) st.g = [].concat(...NET.gifts.map(g => g.slice(0, 4)));
   if (NET.rev && t - NET.rev[2] < 5000) st.rv = NET.rev.slice(0, 2);
-  famOut(st);
+  famOut(st); if (typeof coOut === 'function') coOut(st);
   if (NET.role === 'host') {
     NET.ev = NET.ev.filter(e => t - e.t < 2500);
     Object.assign(st, { W: { s: seed, pr: PROC ? 1 : 0, mw: MW, mh: MH, gv: NET_GV, ly: LAY }, t: Math.round(time * 10) / 10, e: [].concat(...NET.ev.map(e => e.a)), sl: NET.slots, z: [] });
@@ -14264,7 +14265,7 @@ function netOnState(id, st) {
     const txt = SAYS[st.m[1] | 0];
     if (!fresh && txt && r.slot != null && !NET.joining) { r.msg = txt; r.msgT = 4.5; toast(`${cleanName(st.n)}: ${txt}`); sfx('clink'); }
   }
-  if (r.slot != null && !NET.joining) { netGiftsIn(r, st); famIn(r, st); }
+  if (r.slot != null && !NET.joining) { netGiftsIn(r, st); famIn(r, st); if (typeof coIn === 'function') coIn(r, st); }
   if (st.p[10] && !r.sw) r.swingT = .22;
   r.sw = st.p[10];
   if (r.slot == null || NET.joining) return;
@@ -14995,6 +14996,7 @@ function pedTick(e, dt) {
   if (e.say && (e.say.t -= dt) <= 0) e.say = null;
   const dP = Math.hypot(P.x - e.x, P.y - e.y);
   if (pedTick2(e, dt, dP)) return;
+  if ((e.imp || e.ally || e.wave) && coPed(e, dt, dP)) return;
   e.moving = false;
   if ((e.lk -= dt) <= 0) {
     e.lk = .4;
@@ -15133,7 +15135,7 @@ function gangLook(e, dP) {
   for (const c of PEOPLE) if (c.k === 'cop' && c.st !== 'dead' && c.st !== 'escort' && Math.hypot(c.x - e.x, c.y - e.y) < 110) { gangAggro(e, c, 'Gli sbirri!'); if (c.st !== 'chase') { c.st = 'chase'; c.tg = e; c.fast = 1; } return; }
 }
 function gangAggro(e, tg, say) {
-  for (const o of PEOPLE) if (o.k === 'gang' && o.st !== 'dead' && o.st !== 'cuffed' && Math.hypot(o.x - e.x, o.y - e.y) < 120) { o.st = 'fight'; o.tg = tg; o.cd = .6 + rnd() * .8; if (tg === 'P') o.mad = 1; }
+  for (const o of PEOPLE) if (o.k === 'gang' && !o.ally === !e.ally && o.st !== 'dead' && o.st !== 'cuffed' && Math.hypot(o.x - e.x, o.y - e.y) < 120) { o.st = 'fight'; o.tg = tg; o.cd = .6 + rnd() * .8; if (tg === 'P') o.mad = 1; }
   if (say) e.say = { txt: say, t: 2.2 };
   if (tg === 'P' && PED.gangMsg <= time) { PED.gangMsg = time + 60; toast('⚠️ Una banda ti sta sparando! Scappa, nasconditi o difenditi'); }
 }
@@ -15158,7 +15160,7 @@ function robPed(e) {
 // ── spari: chi colpisci può morire ──
 function pedShoot(e, tx, ty) {
   const a = Math.atan2(ty - e.y, tx - e.x) + (rnd() - .5) * (e.band != null ? .5 : .24);
-  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.sq ? 4 : e.band != null ? 3 : e.k === 'gang' ? 5 : 4 });
+  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.dmg || (e.sq ? 4 : e.band != null ? 3 : e.k === 'gang' ? 5 : 4) });
   setPedDir(e, tx - e.x, ty - e.y);
   if (Math.hypot(P.x - e.x, P.y - e.y) < 320) sfx('pistola');
   emit(e.x + Math.cos(a) * 9, e.y - 9 + Math.sin(a) * 6, ['#ffe27a', '#ffb02e'], 3, 25, 0);
@@ -15169,8 +15171,8 @@ function ebulletsTick(dt) {
     for (let bs = 0; bs < bn; bs++) {
     b.x += b.vx * bdt; b.y += b.vy * bdt; b.life -= bdt; b.t = (b.t || 0) + bdt;
     let hit = b.life <= 0 || blocked(b.x, b.y, 1, null, true);
-    if (!hit && !P.dead && !P.inside && Math.hypot(P.x - b.x, P.y - b.y) < (P.car ? 9 : hitR())) { if (!P.car && covStops(b)) sfx('clink'); else { if (P.car) { carHurt(P.car, b.dmg * .5, 0, 0, 0); if (rnd() < .05) tireHit(P.car); } hurt(P.car ? Math.ceil(b.dmg / 2) : b.dmg); } hit = true; }
-    if (!hit) for (const o of PEOPLE) if (o !== b.from && o.st !== 'dead' && !(b.from && b.from.k === o.k && o.k !== 'cit') && Math.hypot(o.x - b.x, o.y - b.y) < 7) { damagePed(o, b.dmg, b.from); hit = true; break; }
+    if (!hit && !P.dead && !P.inside && !(b.from && b.from.ally) && Math.hypot(P.x - b.x, P.y - b.y) < (P.car ? 9 : hitR())) { if (!P.car && covStops(b)) sfx('clink'); else { if (P.car) { carHurt(P.car, b.dmg * .5, 0, 0, 0); if (rnd() < .05) tireHit(P.car); } hurt(P.car ? Math.ceil(b.dmg / 2) : b.dmg); } hit = true; }
+    if (!hit) for (const o of PEOPLE) if (o !== b.from && o.st !== 'dead' && !(b.from && b.from.k === o.k && o.k !== 'cit' && !b.from.ally === !o.ally) && !(b.from && (o.imp && (b.from.guard || b.from.ally) || b.from.ally && o.k !== 'gang' && o.k !== 'cop')) && Math.hypot(o.x - b.x, o.y - b.y) < 7) { damagePed(o, b.dmg, b.from); hit = true; break; }
     if (!hit && b.from && b.from.k === 'gang') for (const u of POLICE) if (u.t === 'cop' && Math.hypot(u.x - b.x, u.y - b.y) < 7) { damageCop(u, b.dmg, b.from); hit = true; break; }
     if (hit) { emit(b.x, b.y, ['#ffe27a', '#999'], 3, 25, 9); ebullets.splice(i, 1); break; }
     }
@@ -15190,6 +15192,7 @@ const pedHitAt = (x, y) => { for (const e of PEOPLE) if (e.st !== 'dead' && Math
 const copHitAt = (x, y) => { for (const u of POLICE) if (u.t === 'cop' && Math.hypot(u.x - x, u.y - y) < 8) return u; return null; };
 function damagePed(e, dmg, by) {
   if (e.st === 'dead') return;
+  if (e.ally && by === 'P') { if (!e.say) e.say = { txt: 'Ehi, sono con te!', t: 1.5 }; return; }
   e.hp -= dmg; e.hitT = .2; if (by === 'P') hitMark(e.hp <= 0);
   emit(e.x, e.y - 8, ['#c0303a', '#8a1a22', '#e05050'], 6, 40, 8);
   texts.push({ x: e.x, y: e.y - 24, txt: `-${dmg}`, life: .7, col: '#ffb0a0' });
@@ -15213,7 +15216,7 @@ function killPed(e, me, active) {
   if (e.loot && rnd() < .9) dropItem('monete', 200 + Math.floor(rnd() * 400), e.x, e.y);
   if (!me) return;
   killFlash(); P.pedKills = (P.pedKills || 0) + 1;
-  if (e.k === 'cit') { addRep(-15, 'Hai ucciso un passante innocente! 😢'); setWanted(Math.max(2, (P.wanted || 0) + 1)); }
+  if (e.k === 'cit') { addRep(-15, e.imp ? 'Hai colpito un impiegato innocente! 😢' : 'Hai ucciso un passante innocente! 😢'); setWanted(Math.max(2, (P.wanted || 0) + 1)); if (e.imp && typeof AF !== 'undefined' && AF.m) AF.m.inn = (AF.m.inn || 0) + 1; }
   else if (e.k === 'cop') { addRep(-25, 'Hai ucciso un poliziotto!'); setWanted(Math.max(3, (P.wanted || 0) + 1)); if (P.career === 'pol') { P.career = null; repHUD(); setTimeout(() => toast('Sei stato cacciato dalla polizia!'), 1500); } }
   else if (e.k === 'crim') { if (active) { addRep(4, 'Hai fermato un ladro'); copBonus(700); } else { addRep(-10, 'Hai ucciso una persona!'); setWanted(Math.max(1, P.wanted || 0)); } }
   else if (e.guard) guardLoot(e);
@@ -15351,6 +15354,9 @@ const GAME_FACTS = `
 - Online: le case comprate dall'amico hanno il cartello AMICO e ci si può entrare a vedere i suoi mobili.
 - Regali online: si tocca (o si clicca) il personaggio dell'amico vicino, si apre «Regala a …», si sceglie l'oggetto dello zaino (anche monete) e quanti; l'amico lo riceve subito.
 - Schermo intero: pulsante nel menu e nella pausa. Su iPhone: Condividi → Aggiungi alla schermata Home, poi aprire il gioco dall'icona.
+- Rapine ai negozi: si entra con un'arma in mano e si punta al commesso (tasto destro del mouse o pulsante 🎯): alza le mani e riempie il sacco finché lo tieni sotto tiro. Supermercato e mobili danno 700–2.000 monete, armeria 1.800–3.000, gioielleria 2.600–4.400. Scatta l'allarme: 2 stelle (3 in gioielleria e armeria). Un colpo d'avvertimento lo fa sbrigare, ma se esageri si nasconde e prendi meno. Qualche commesso tira fuori un'arma; quello dell'armeria sempre. Far male al commesso fa perdere il sacco e la reputazione e dà più stelle. A viso scoperto (o sempre con la stessa maschera) ogni rapina nello stesso giorno dà una stella in più; cambiando maschera no. Ogni negozio si rapina una volta al giorno. Nel negozio di vestiti non c'è niente da rapinare.
+- Colpi grandi (telefono → Affari → Colpi): museo, deposito dell'oro e torre del Barone. Si paga il piano, si sceglie furtivo, trucco o forza, si fanno 3 preparazioni e si parte. Sul posto ci sono guardie e impiegati: gli impiegati alzano le mani se gli punti l'arma, se no scappano o corrono al pulsante rosso dell'allarme; dopo l'allarme arrivano rinforzi. La squadra (autista, tecnico, vedetta, uomo armato) aiuta ma prende una parte. Il primo colpo di ogni tipo in 7 giorni vale il 50% in più; rifare subito lo stesso colpo vale il 20% in meno. Con la maschera c'è una stella in meno. Ogni impiegato ferito toglie il 10% del bottino.
+- Colpi con gli amici online: chi organizza, dalla scheda del colpo, dà una parte (10–50%) a ogni amico. Gli amici ricevono l'invito, vedono le guardie e aiutano; il bottino cresce del 10% per amico (fino a 3) e alla fine la parte arriva da sola.
 - Obiettivo: diventare il Re della città con 2.000.000 di monete di patrimonio.`;
 const NAMES_M = ['Luca', 'Marco', 'Paolo', 'Andrea', 'Giorgio', 'Davide', 'Simone', 'Matteo', 'Nico', 'Tommaso'];
 const NAMES_F = ['Giulia', 'Sara', 'Marta', 'Elena', 'Chiara', 'Anna', 'Laura', 'Sofia', 'Irene', 'Bianca'];
@@ -16312,6 +16318,7 @@ for (const k of Object.keys(FURN_SOLID)) if (k.startsWith('sx_')) { SPECIAL_FURN
 SPECIAL_FURN.add('cerchio'); JAIL_USE.cerchio = e => shopAt(e); JAIL_LBL.cerchio = () => 'Compra';
 function shopAt(e) {
   const h = shopOf(); if (!h) return;
+  if (typeof rapChiuso === 'function' && rapChiuso()) return;
   openShop(h, e.cat ?? 'cassa');
 }
 // cammini sopra un cerchietto: si apre il reparto (si riapre solo dopo che sei uscito dal cerchio)
@@ -16321,7 +16328,7 @@ function shopCircleTick() {
   if (!SHOPC.list.length || state !== 'play') return;
   let on = null;
   for (const e of SHOPC.list) if (Math.abs(P.x - e.x) < 11 && Math.abs(P.y - e.y) < 7) { on = e; break; }
-  if (on && on !== SHOPC.last) { const h = shopOf(); if (h) { sfx('pickup'); openShop(h, on.cat); } }
+  if (on && on !== SHOPC.last && !(typeof rapChiuso === 'function' && rapChiuso())) { const h = shopOf(); if (h) { sfx('pickup'); openShop(h, on.cat); } }
   SHOPC.last = on;
 }
 function drawShopCircle(e, sx, sy) {
@@ -20716,9 +20723,10 @@ function g3PutFurn(e, rm, id) {
   const npc = (typeof staffOf === 'function' && staffOf(e, k)) || (k === 'sx_cassa' ? [SHOP_LOOK[SHOPC.kind] || SHOP_LOOK.super, -8, -11] : (k === 'banco' && !P.jail) ? ['poliziotto', 1, -11] : k === 'impdesk' ? [IMP_LOOK, 10, -11] : k === 'detenuto' ? ['carcerato', 0, 0] : null);
   if (npc) {
     let id = G3_NPC.get(e); if (!id) { id = {}; G3_NPC.set(e, id); }
-    const rr = g3Put(id, g3CharRec(null, null, npc[0]), e.x + npc[1], e.y + npc[2], 0, Math.PI / 2);
-    if (rr) g3Pose(rr.o, npc[3] || { seed: e.x });
+    const rr = g3Put(id, g3CharRec(null, null, npc[0]), e.x + npc[1], e.y + npc[2], npc[4] || 0, npc[6] ?? Math.PI / 2);
+    if (rr) { if (npc[5] !== undefined) g3SetHeld(rr, npc[5]); g3Pose(rr.o, npc[3] || { seed: e.x }); }
   }
+  if (k === 'sx_cassa' && typeof rapDisegna === 'function') rapDisegna(e, r);
 }
 // ════════════════════════════════════════════════════════════════════════════
 //  I mobili, uno per uno. Ogni modello ha il davanti verso sud (y = 0 qui è il
@@ -20801,6 +20809,7 @@ function g3FurnModel(e) {
   if (k === 'tappeto' || FLAT_FURN.has(k)) return s ? ['frug' + g3BBKey(s), g3Make('frug' + g3BBKey(s), () => { const m = new THREE.Group(), q = new THREE.Mesh(new THREE.PlaneGeometry(s.width, s.height), new THREE.MeshLambertMaterial({ map: g3CanvasTex(s), alphaTest: .5 })); q.receiveShadow = true; m.add(q); return m; })] : null;
   if (WALL_FURN.has(k)) return s ? ['fwall' + k + v + (gold ? 'g' : ''), g3Make('fwall' + k + v + (gold ? 'g' : ''), () => g3WallItem(k, s, gold))] : null;
   const key = 'fu' + k + v + (gold ? 'g' : '') + (e.off ? 'o' : '') + (e.open ? 'O' : '') + (e.on && k === 'tv' ? 'n' : '');
+  if (k === 'sx_cassa' && typeof rapBanco === 'function') { const kk = 'fsxcassa' + (SHOPC.kind || ''); return [kk, g3Make(kk, () => rapBanco(SHOPC.kind))]; } // il bancone basso con la cassa sopra (g3_rapine.js)
   if (s && typeof G3_SHELF !== 'undefined' && G3_SHELF[k]) { const kk = 'fsx' + k + s.width; return [kk, g3Make(kk, () => { return g3MergeByMat(G3_SHELF[k](s.width, e)); })]; } // armeria e gioielleria: scaffali veri con dentro le armi e i gioielli 3D
   if (G3_FD[k]) return [key, g3Make(key, () => { const m = g3MkFurn(k, v, gold, s ? s.width : 16, e); m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } }); return m; })];
   return s ? ['fsb' + g3BBKey(s), g3Make('fsb' + g3BBKey(s), () => g3SpriteBox(s, k))] : null;
@@ -27411,7 +27420,9 @@ function g3Over(room) {
     if (e.st === 'dead') continue;
     const sx = Math.round(SX(e.x, e.y)), sy = Math.round(SY(e.x, e.y, e._iz)); if (sx < -40 || sx > VW + 40 || sy < -20 || sy > VH + 60) continue;
     const top = Math.round(g3sy(e.x, e.y, (e._iz ?? (G3.inR ? 0 : zAt(e.x, e.y))) + g3HeadH())) - 2;
-    if (e.st === 'run' || e.st === 'steal') { const b = Math.round(Math.sin(time * 8) * 1.5); px(ctx, sx - 3, top - 10 + b, '#1a110a', 7, 11); px(ctx, sx - 2, top - 9 + b, e === PED.call ? '#3a8aff' : '#e83a3a', 5, 9); px(ctx, sx, top - 8 + b, '#ffffff', 1, 5); px(ctx, sx, top - 2 + b, '#ffffff', 1, 1); }
+    if (e.ally) { px(ctx, sx - 3, top - 8, '#1a110a', 7, 6); px(ctx, sx - 2, top - 7, '#5ad06a', 5, 4); px(ctx, sx, top - 6, '#ffffff', 1, 2); }
+    else if (e.imp && e.is === 'all') { const b = Math.round(Math.sin(time * 10) * 1.5); px(ctx, sx - 3, top - 10 + b, '#1a110a', 7, 11); px(ctx, sx - 2, top - 9 + b, '#ffd23b', 5, 9); px(ctx, sx, top - 8 + b, '#1a110a', 1, 5); px(ctx, sx, top - 2 + b, '#1a110a', 1, 1); }
+    else if (e.st === 'run' || e.st === 'steal') { const b = Math.round(Math.sin(time * 8) * 1.5); px(ctx, sx - 3, top - 10 + b, '#1a110a', 7, 11); px(ctx, sx - 2, top - 9 + b, e === PED.call ? '#3a8aff' : '#e83a3a', 5, 9); px(ctx, sx, top - 8 + b, '#ffffff', 1, 5); px(ctx, sx, top - 2 + b, '#ffffff', 1, 1); }
     else if (e.st === 'fight') { px(ctx, sx - 3, top - 7, '#1a110a', 7, 5); px(ctx, sx - 2, top - 6, '#e83a3a', 5, 3); }
     if (e.say) pedBubble(e.say.txt, sx, top - (e.st === 'run' || e.st === 'steal' ? 12 : 2));
     if (e.hp < e.mh) { px(ctx, sx - 8, sy + 3, '#1a110a', 16, 3); px(ctx, sx - 7, sy + 4, e.hp / e.mh > .5 ? '#5ad06a' : '#e8443a', Math.max(1, Math.round(14 * e.hp / e.mh)), 1); }
@@ -28964,12 +28975,12 @@ const ATT = { // p prezzo · r incasso al giorno · c spese al giorno
   officina: { n: 'Officina Turbo', ic: '🔧', p: 150000, r: 8600, c: 1600, s: 'pezzi di ricambio' }, giochi: { n: 'Sala Giochi Pixel', ic: '🕹️', p: 220000, r: 12500, c: 2300, s: 'gettoni e premi' }, club: { n: 'Club Onda', ic: '🎧', p: 450000, r: 25000, c: 4800, s: 'bibite e luci' },
 };
 const COLPI = {
-  museo: { n: 'La Notte del Diamante', ic: '💎', d: 'Il diamante più grande della città è in mostra al museo.', cost: 6000, take: 65000, g: 3, safe: 3 },
-  treno: { n: 'Il Carico d\'Oro', ic: '🚚', d: 'Un carico di lingotti si ferma una notte sola in un deposito.', cost: 12000, take: 125000, g: 5, safe: 4 },
-  torre: { n: 'La Torre del Barone', ic: '👑', d: 'La cassaforte del Barone, il capo di tutte le bande. Lui è lì, con le sue guardie.', cost: 25000, take: 260000, g: 6, safe: 5, boss: 1 },
+  museo: { n: 'La Notte del Diamante', ic: '💎', d: 'Il diamante più grande della città è in mostra al museo.', cost: 6000, take: 65000, g: 3, safe: 3, imp: 3 },
+  treno: { n: 'Il Carico d\'Oro', ic: '🚚', d: 'Un carico di lingotti si ferma una notte sola in un deposito.', cost: 12000, take: 125000, g: 5, safe: 4, imp: 2 },
+  torre: { n: 'La Torre del Barone', ic: '👑', d: 'La cassaforte del Barone, il capo di tutte le bande. Lui è lì, con le sue guardie.', cost: 25000, take: 260000, g: 6, safe: 5, boss: 1, imp: 3 },
 };
 const MODI = { silenzio: { n: '🤫 Furtivo', d: 'Pochi agenti dopo. Se una guardia ti vede scatta l\'allarme.', pre: ['Tute scure', 'Chiavi copiate', 'Codice dell\'allarme'], st: 1, g: 1 }, trucco: { n: '🎭 Trucco', d: 'Entri travestito: le guardie non sospettano finché non apri la cassaforte.', pre: ['Divise da tecnici', 'Furgone anonimo', 'Tesserini finti'], st: 2, g: 1 }, forza: { n: '💥 Forza', d: 'Si entra sparando: più soldi, ma arrivano tante volanti.', pre: ['Giubbotti pesanti', 'Attrezzi da scasso', 'Auto veloce'], st: 3, g: 1.5, k: 1.15 } };
-const SQUAD = { autista: { n: '🚗 Autista', d: ['Una stella in meno nella fuga', 'Due stelle in meno'] }, tecnico: { n: '💻 Tecnico', d: ['Cassaforte più facile', 'Cassaforte facilissima'] }, vedetta: { n: '🔭 Vedetta', d: ['Una guardia in meno', 'Due guardie in meno'] } };
+const SQUAD = { autista: { n: '🚗 Autista', d: ['Una stella in meno nella fuga', 'Due stelle in meno'] }, tecnico: { n: '💻 Tecnico', d: ['Cassaforte più facile', 'Cassaforte facilissima'] }, vedetta: { n: '🔭 Vedetta', d: ['Una guardia in meno', 'Due guardie in meno'] }, armato: { n: '🔫 Uomo armato', d: ['Combatte con te contro le guardie', 'Più forte e più preciso'] } };
 const BORSA = [['Bolla & Co', 120, 1.3], ['Volt Motori', 340, 2.1], ['Mare Blu Navi', 90, 1.7], ['Pixel Giochi', 210, 2.9]];
 const AF = { m: null, t: 0, tab: 'att', el: null, sel: null };
 function afD() { const A = P.af || (P.af = {}); A.a = A.a || {}; A.sp = A.sp || {}; A.b = A.b || [0, 0, 0, 0]; A.c = A.c || {}; A.w = A.w || null; return A; }
@@ -28994,17 +29005,18 @@ function borsaP(i, t = time) { const [, b, v] = BORSA[i], d = t / DAY, h = Math.
 // ── missioni a passi: vai lì, resta un attimo, torna ──
 function amStart(k, steps, o = {}) { if (AF.m) { toast('Finisci prima la missione che stai facendo (✕ per lasciarla)'); return false; } if (P.inside || P.car && isAir(P.car.m) && 0) { toast('Esci prima all\'aperto'); return false; } AF.m = Object.assign({ k, S: steps, i: 0, h: 0, g: [], loud: 0, hit: 0 }, o); amGo(); return true; }
 function amGo() { const m = AF.m, s = m.S[m.i]; if (!s) { AF.m = null; amBar(); return; } m.h = 0; m.sp = 0; if (!s.x) { const q = s.at ? s.at() : afSpot(s.d0 || 320, s.d1 || 900); if (!q) { amEnd('Non trovo il posto: riprova'); return; } s.x = q[0]; s.y = q[1]; } if (s.lim) m.lim = s.lim; else if (!m.lim) m.lim = 0; gpsSet(s.x, s.y, s.n); toast(s.t); sfx('beep'); amBar(); }
-function amEnd(msg, ok) { const m = AF.m; AF.m = null; gpsOff(true); if (m) for (const e of PEOPLE) if (e.guard && e.st !== 'dead') { e.guard = 0; e.st = 'flee'; e.tm = 6; e.from = [P.x, P.y]; } if (msg) toast(msg); if (!ok && m && m.fail) m.fail(); amBar(); }
+function amEnd(msg, ok) { const m = AF.m; AF.m = null; gpsOff(true); if (m) for (const e of PEOPLE) if (e.guard && e.st !== 'dead') { e.guard = 0; e.st = 'flee'; e.tm = 6; e.from = [P.x, P.y]; } if (m) coEnd(m, ok); if (msg) toast(msg); if (!ok && m && m.fail) m.fail(); amBar(); }
 function amGuards(s) { // guardie intorno al posto
   const m = AF.m, n = s.g; for (let k = 0, t = 0; k < n && t < 160; t++) { const a = rnd() * 6.283, r = 16 + rnd() * 46, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r; if (blocked(x, y, 5, null) || isWater(x, y) || polInView(x, y) && t < 110) continue; const e = newPed('gang', x, y), L = lookOf(e.look), boss = s.boss && k === 0; L.ma = boss ? 3 : 2; L.mc = boss ? 3 : 1; L.pa = 0; L.pc = 1; L.ac = boss ? 1 : 4; L.ba = boss ? 2 : 0; e.look = lookStr(L); e.guard = 1; e.hx = s.x; e.hy = s.y; e.hp = e.mh = boss ? 190 : 34; if (boss) { e.boss = 2; e.name = 'Il Barone'; } PEOPLE.push(e); m.g.push(e); k++; }
 }
 function amAlarm(why) { const m = AF.m; if (!m || m.loud) return; m.loud = 1; toast('🚨 ' + why); sfx('siren'); for (const e of m.g) if (e.st !== 'dead' && e.st !== 'fall') { e.st = 'fight'; e.tg = 'P'; e.mad = 1; e.cd = .5 + rnd(); } }
 function guardLook(e, dP) { const m = AF.m; if (!m || P.inside || P.dead) return; if (m.loud) { if (dP < 190) { e.st = 'fight'; e.tg = 'P'; e.mad = 1; } return; } if (m.mode === 'trucco') { if (time < (WANT.noiseT > 0 ? time + 1 : 0) && WANT.noise > 0 && dP < 160) amAlarm('Hanno sentito gli spari!'); return; } const f = Math.atan2(e.fy || 0, e.fx || 1), a = Math.atan2(P.y - e.y, P.x - e.x), da = Math.abs(((a - f + 9.4248) % 6.2832) - 3.1416); if (dP < (m.mode === 'silenzio' ? 105 : 150) * seeK() && (da < .85 || dP < 16) && fillRay(e.x, e.y, zAt(e.x, e.y) + 13, P.x, P.y, zAt(P.x, P.y) + 10) >= 1) amAlarm(m.mode === 'silenzio' ? 'Ti hanno visto! È scattato l\'allarme' : 'Le guardie ti hanno visto!'); }
 function amTick(dt) {
-  const m = AF.m; if (!m) return; if (P.dead || jailRoom() && P.inside) { amEnd('Missione fallita. Puoi riprovarla dal telefono'); return; } const s = m.S[m.i]; if (m.lim > 0 && (m.lim -= dt) <= 0) { amEnd('⏱️ Tempo scaduto!'); return; }
-  if (P.hp < (m.hp ?? 100) - .5) m.hit += (m.hp ?? 100) - P.hp; m.hp = P.hp; const d = P.inside ? 1e4 : Math.hypot(P.x - s.x, P.y - s.y); if (s.g && !m.sp && d < 430) { m.sp = 1; amGuards(s); } for (const e of m.g) if (e.st === 'walk' && Math.hypot(e.x - e.hx, e.y - e.hy) > 60) e.hd = Math.abs(e.hx - e.x) > Math.abs(e.hy - e.y) ? [Math.sign(e.hx - e.x), 0] : [0, Math.sign(e.hy - e.y)];
+  const m = AF.m; if (!m) return; if (P.dead || jailRoom() && P.inside) { amEnd(m.k === 'aiuto' ? 'Sei a terra: appena ti rialzi torni ad aiutare' : 'Missione fallita. Puoi riprovarla dal telefono'); return; } const s = m.S[m.i]; if (m.lim > 0 && (m.lim -= dt) <= 0) { amEnd('⏱️ Tempo scaduto!'); return; }
+  if (P.hp < (m.hp ?? 100) - .5) m.hit += (m.hp ?? 100) - P.hp; m.hp = P.hp; const d = P.inside ? 1e4 : Math.hypot(P.x - s.x, P.y - s.y); if (s.g && !m.sp && d < 430) { m.sp = 1; amGuards(s); if (m.k === 'colpo' || m.k === 'aiuto') coSpawn(m, s); } for (const e of m.g) if (e.st === 'walk' && Math.hypot(e.x - e.hx, e.y - e.hy) > 60) e.hd = Math.abs(e.hx - e.x) > Math.abs(e.hy - e.y) ? [Math.sign(e.hx - e.x), 0] : [0, Math.sign(e.hy - e.y)];
   let ok = d < (s.r || 26) && !(P.car && isAir(P.car.m) && (P.car.z || 0) > 12), why = ''; if (ok && s.calm && P.wanted) { ok = false; why = 'Prima semina la polizia'; } if (ok && s.foot && P.car) { ok = false; why = 'Scendi dalla macchina'; } if (ok && s.kill && m.g.some(e => e.boss && e.st !== 'dead')) { ok = false; why = 'Prima batti ' + s.kill; }
   m.why = why; if (ok) { m.h += dt; if (m.h >= (s.h || .3)) { if (s.safe && !m.open) { m.h = 0; if (state === 'play') safeOpen(s.safe); } else { m.open = 0; if (s.on) s.on(m); m.i++; if (AF.m === m) amGo(); } } } else m.h = Math.max(0, m.h - dt * 2);
+  if (m.k === 'colpo' || m.k === 'aiuto') coTick(m, dt);
   if ((m.ui = (m.ui || 0) - dt) <= 0) { m.ui = .2; amBar(); }
 }
 function amBar() { let b = AF.el; const m = AF.m; if (!b) { b = AF.el = document.createElement('div'); b.id = 'amBar'; b.innerHTML = '<span></span><i><u></u></i><button aria-label="Lascia la missione">✕</button>'; document.body.appendChild(b); b.querySelector('button').onclick = () => amEnd('Missione lasciata'); } b.classList.toggle('on', !!m); if (!m) return; const s = m.S[m.i]; if (!s) return; const t = m.why || s.t, x = (m.lim > 0 ? `⏱️ ${Math.floor(m.lim / 60)}:${String(Math.floor(m.lim % 60)).padStart(2, '0')} · ` : '') + (m.S.length > 1 ? `${m.i + 1}/${m.S.length} · ` : '') + t; const sp = b.firstChild; if (sp.textContent !== x) sp.textContent = x; b.querySelector('u').style.width = Math.round(clamp(m.h / (s.h || .3), 0, 1) * 100) + '%'; }
@@ -29027,10 +29039,10 @@ function doPrep(id) { const C = afD().c[id], M = MODI[C.m], n = C.p; amStart('pr
 const sqCut = C => Object.values(C.sq || {}).reduce((s, v) => s + (v ? 5 + v * 4 : 0), 0);
 function doColpo(id) {
   const K = COLPI[id], C = afD().c[id], M = MODI[C.m], sq = C.sq || {}, g = Math.max(1, Math.round(K.g * M.g) - (sq.vedetta || 0));
-  const S = [{ n: K.n, t: C.m === 'silenzio' ? 'Arriva piano (Q per abbassarti) e non farti vedere' : C.m === 'trucco' ? 'Entra travestito: niente spari' : 'Sfonda e batti le guardie', at: () => afPlace('colpo_' + id), h: .5, r: 34, g, boss: K.boss, foot: 1 }, { n: 'Cassaforte', t: 'Resta qui e apri la cassaforte', at: () => afPlace('colpo_' + id), h: 1.4, r: 34, safe: K.safe, foot: 1, on: m => { const w = clamp(M.st + (m.loud ? 1 : 0) + (K.boss ? 1 : 0) - (sq.autista || 0), 0, 5); if (C.m !== 'silenzio') amAlarm('Allarme! Prendi tutto e scappa!'); if (w && !P.creative) setWanted(w, 'Hanno chiamato la polizia! ' + '★'.repeat(w)); } }];
+  const S = [{ n: K.n, t: C.m === 'silenzio' ? 'Arriva piano (Q per abbassarti) e non farti vedere' : C.m === 'trucco' ? 'Entra travestito: niente spari' : 'Sfonda e batti le guardie', at: () => afPlace('colpo_' + id), h: .5, r: 34, g, boss: K.boss, foot: 1 }, { n: 'Cassaforte', t: 'Resta qui e apri la cassaforte', at: () => afPlace('colpo_' + id), h: 1.4, r: 34, safe: K.safe, foot: 1, on: m => coAperta(id, m, C, M) }];
   if (K.boss) S.push({ n: 'Il Barone', t: 'Batti il Barone!', at: () => afPlace('colpo_' + id), h: .3, r: 120, kill: 'il Barone' });
-  S.push({ n: 'Covo', t: 'Semina la polizia e torna al covo', at: () => afPlace('covo'), h: 1, calm: 1, on: m => { const lost = Math.min(.35, m.hit * .0015), tot = K.take * (M.k || 1) * (1 - lost) * (m.loud && C.m === 'silenzio' ? .9 : 1), mine = Math.round(tot * (1 - sqCut(C) / 100) / 10) * 10; delete afD().c[id]; afD().cd = Object.assign(afD().cd || {}, { [id]: time + DAY }); P.colpi = (P.colpi || 0) + 1; afGet(mine); addRep(-4); amEnd(null, 1); sfx('fanfare'); emit(P.x, P.y - 14, ['#ffe27a', '#ffffff', '#5ad06a'], 40, 80); toast(`🏆 COLPO RIUSCITO! +${fmtN(mine)} monete in banca${lost > .02 ? ` (persi ${Math.round(lost * 100)}% per i colpi presi)` : ''}`); save(); } });
-  amStart('colpo', S, { mode: C.m, sq });
+  S.push({ n: 'Covo', t: 'Semina la polizia e torna al covo', at: () => afPlace('covo'), h: 1, calm: 1, on: m => coFine(id, m) });
+  if (amStart('colpo', S, { mode: C.m, sq, cid: id, run: 1 + Math.floor(Math.random() * 1e9), fr: coFr(C), g0: g })) { const fr = AF.m.fr, L = Object.keys(fr).map(k => NET.peers.get(k)).filter(Boolean).map(r => `${cleanName(r.st.n)} (${fr[r.id]}%)`); if (L.length) setTimeout(() => toast('👥 Con te nel colpo: ' + L.join(', ') + '. Aspettali vicino al posto!'), 1800); }
 }
 function guardLoot(e) { dropItem('munizioni', 6 + Math.floor(rnd() * 10), e.x, e.y); if (e.boss) { dropItem('monete', 6000, e.x, e.y); dropItem('lingotto', 1, e.x, e.y); dropItem('assalto', 1, e.x, e.y); toast('👑 Hai battuto il Barone!'); } else if (rnd() < .4) dropItem('monete', 100 + Math.floor(rnd() * 5) * 100, e.x, e.y); }
 // ── la app nel telefono ──
@@ -29039,7 +29051,7 @@ function afHTML() {
   let h = `<h3>💼 Affari</h3><div class="qg tabs">${tab.map(([k, n]) => `<button class="phBtn${T === k ? ' on3' : ''}" data-af="tab:${k}">${n}</button>`).join('')}</div>`; if (AF.m) h += `<div class="phCard"><b>▶️ ${AF.m.S[AF.m.i]?.t || ''}</b>${B('stop', 'Lascia la missione')}</div>`;
   if (T === 'att') { const tot = Object.values(A.a).reduce((s, q) => s + Math.floor(q.c), 0); if (tot > 0) h += `<div class="phCard big"><b>In cassa: ${fmtN(tot)}</b>${B('coll', 'Incassa tutto')}</div>`; for (const id in ATT) { const D = ATT[id], S = A.a[id]; h += `<div class="phCard"><b>${D.ic} ${D.n}${S ? ' · liv. ' + S.l : ''}</b>${S ? `<small>Incasso ${fmtN(D.r * (1 + .6 * (S.l - 1)))} al giorno · spese ${fmtN(D.c)}</small><small>Cassa ${fmtN(S.c)} · scorte ${Math.round(S.sc)}%</small><div class="afBar"><i style="width:${Math.round(S.sc)}%"></i></div><div class="qg">${B('sco:' + id, 'Vai a prendere scorte', S.sc < 90)}${B('buys:' + id, 'Falle arrivare · ' + fmtN(D.r * .35), S.sc < 90)}${S.l < 3 ? B('up:' + id, 'Migliora · ' + fmtN(D.p * .6 * S.l)) : ''}</div>` : `<small>Rende ${fmtN(D.r - D.c)} al giorno da sola. Servono scorte ogni 2 giorni</small>${B('buy:' + id, 'Compra · ' + fmtN(D.p))}`}</div>`; } }
   else if (T === 'mag') { const W = A.w; h += W ? `<div class="phCard big"><b>📦 ${W.n}/${W.max} casse</b><small>Oggi ogni cassa vale ${fmtN(cassaP())}. Più ne vendi insieme, più vale ognuna</small><div class="qg">${B('cassa', 'Prendi altre casse', W.n < W.max)}${B('vendi', `Vendi tutto · ${fmtN(cassaP() * W.n)}`, W.n > 0)}${W.max < 45 ? B('wup', 'Più grande · 60.000') : ''}</div></div><p class="phNote">In macchina porti 3 casse alla volta, a piedi 2. Se nella vendita scade il tempo perdi qualche cassa.</p>` : `<div class="phCard"><b>📦 Magazzino</b><small>Raccogli casse in giro per la città e vendile quando il prezzo è alto</small>${B('wbuy', 'Compra · 50.000')}</div>`; }
-  else if (T === 'colpi') for (const id in COLPI) { const K = COLPI[id], C = A.c[id], cd = A.cd && A.cd[id] > time; h += `<div class="phCard"><b>${K.ic} ${K.n}</b><small>${K.d}</small><small>Bottino: circa ${fmtN(K.take)}</small>`; if (cd) h += `<small>⏳ Troppa polizia in giro: torna tra ${Math.max(1, Math.ceil((A.cd[id] - time) / DAY * 24))} ore di gioco</small>`; else if (!C) h += `<div class="qg">${Object.keys(MODI).map(m => B('plan:' + id + ':' + m, MODI[m].n)).join('')}</div><small>Il piano costa ${fmtN(K.cost)}. ${Object.values(MODI).map(m => m.n + ': ' + m.d).join(' ')}</small>`; else { h += `<small>Piano: ${MODI[C.m].n} · preparazione ${C.p}/3</small><div class="afBar"><i style="width:${C.p / 3 * 100}%"></i></div>${Object.keys(SQUAD).map(q => { const v = (C.sq || {})[q] || 0; return `<div class="qf"><span>${SQUAD[q].n}: ${v ? (v === 2 ? 'esperto' : 'alle prime armi') : 'nessuno'}<br><small>${v ? SQUAD[q].d[v - 1] + ' · prende il ' + (5 + v * 4) + '%' : 'Tutto da solo'}</small></span>${B('sq:' + id + ':' + q, 'Cambia')}</div>`; }).join('')}<div class="qg">${C.p < 3 ? B('prep:' + id, `Prepara: ${MODI[C.m].pre[C.p]}`) : B('go:' + id, '💥 Fai partire il colpo!')}${B('noplan:' + id, 'Butta il piano')}</div>`; } h += '</div>'; }
+  else if (T === 'colpi') for (const id in COLPI) { const K = COLPI[id], C = A.c[id], cd = A.cd && A.cd[id] > time; h += `<div class="phCard"><b>${K.ic} ${K.n}</b><small>${K.d}</small>${coCard(id)}`; if (cd) h += `<small>⏳ Troppa polizia in giro: torna tra ${Math.max(1, Math.ceil((A.cd[id] - time) / DAY * 24))} ore di gioco</small>`; else if (!C) h += `<div class="qg">${Object.keys(MODI).map(m => B('plan:' + id + ':' + m, MODI[m].n)).join('')}</div><small>Il piano costa ${fmtN(K.cost)}. ${Object.values(MODI).map(m => m.n + ': ' + m.d).join(' ')}</small>`; else { h += `<small>Piano: ${MODI[C.m].n} · preparazione ${C.p}/3</small><div class="afBar"><i style="width:${C.p / 3 * 100}%"></i></div>${Object.keys(SQUAD).map(q => { const v = (C.sq || {})[q] || 0; return `<div class="qf"><span>${SQUAD[q].n}: ${v ? (v === 2 ? 'esperto' : 'alle prime armi') : 'nessuno'}<br><small>${v ? SQUAD[q].d[v - 1] + ' · prende il ' + (5 + v * 4) + '%' : 'Tutto da solo'}</small></span>${B('sq:' + id + ':' + q, 'Cambia')}</div>`; }).join('')}${coCardFr(id, C)}<div class="qg">${C.p < 3 ? B('prep:' + id, `Prepara: ${MODI[C.m].pre[C.p]}`) : B('go:' + id, '💥 Fai partire il colpo!')}${B('noplan:' + id, 'Butta il piano')}</div>`; } h += '</div>'; }
   else { const w = BORSA.reduce((s, _, i) => s + A.b[i] * borsaP(i), 0); h += `<div class="phCard big"><b>Le tue azioni: ${fmtN(w)}</b><small>Compra quando il prezzo è basso, vendi quando è alto. Può anche scendere!</small></div>`; BORSA.forEach(([n, b], i) => { const p = borsaP(i), q = borsaP(i, time - DAY * .5), up = p >= q, pts = []; for (let k = 0; k <= 24; k++) pts.push(borsaP(i, time - DAY * 2 * (1 - k / 24))); const lo = Math.min(...pts), hi = Math.max(...pts); h += `<div class="phCard"><b>${n} · ${fmtN(p)} <span style="color:${up ? '#7af09a' : '#ff8a8a'}">${up ? '▲' : '▼'} ${Math.abs(Math.round((p / q - 1) * 100))}%</span></b><svg viewBox="0 0 120 26" class="bsv"><polyline fill="none" stroke="${up ? '#7af09a' : '#ff8a8a'}" stroke-width="1.6" points="${pts.map((v, k) => (k * 5) + ',' + (24 - (v - lo) / (hi - lo || 1) * 22).toFixed(1)).join(' ')}"/></svg><small>Ne hai ${A.b[i]}</small><div class="qg">${B(`bb:${i}:10`, 'Compra 10', afRich(p * 10))}${B(`bb:${i}:100`, 'Compra 100', afRich(p * 100))}${B(`bs:${i}:10`, 'Vendi 10', A.b[i] >= 10)}${B(`bs:${i}:all`, 'Vendi tutto', A.b[i] > 0)}</div></div>`; }); }
   return h;
 }
@@ -29053,13 +29065,13 @@ function afAct(q) { // true = chiudi il telefono
   else if (k === 'sco') { closePhone(); doScorte(a); return true; } else if (k === 'wbuy') { if (!A.w && afPay(50000)) { A.w = { n: 0, max: 15 }; afPlace('magazzino'); sfx('fanfare'); save(); } } else if (k === 'wup') { if (A.w && A.w.max < 45 && afPay(60000)) { A.w.max += 15; sfx('fanfare'); save(); } }
   else if (k === 'cassa') { closePhone(); doCassa(); return true; } else if (k === 'vendi') { closePhone(); doVendi(); return true; }
   else if (k === 'plan') { if (!A.c[a] && afPay(COLPI[a].cost)) { A.c[a] = { m: b, p: 0, sq: {} }; sfx('fanfare'); save(); } } else if (k === 'noplan') { if (AF.m && (AF.m.k === 'colpo' || AF.m.k === 'prep')) amEnd('Missione lasciata'); delete A.c[a]; save(); }
-  else if (k === 'sq') { const C = A.c[a]; if (C && !(AF.m && AF.m.k === 'colpo')) { C.sq = C.sq || {}; C.sq[b] = ((C.sq[b] || 0) + 1) % 3; } } else if (k === 'prep') { closePhone(); if (A.c[a] && A.c[a].p < 3) doPrep(a); return true; } else if (k === 'go') { closePhone(); if (A.c[a] && A.c[a].p >= 3) doColpo(a); return true; }
+  else if (k === 'sq') { const C = A.c[a]; if (C && !(AF.m && AF.m.k === 'colpo')) { C.sq = C.sq || {}; C.sq[b] = ((C.sq[b] || 0) + 1) % 3; } } else if (k === 'fr') coFrAct(a, +b); else if (k === 'prep') { closePhone(); if (A.c[a] && A.c[a].p < 3) doPrep(a); return true; } else if (k === 'go') { closePhone(); if (A.c[a] && A.c[a].p >= 3) doColpo(a); return true; }
   else if (k === 'bb') { const n = +b, p = borsaP(+a); if (afPay(p * n)) { A.b[a] += n; sfx('clink'); save(); } } else if (k === 'bs') { const n = b === 'all' ? A.b[a] : +b; if (n > 0 && A.b[a] >= n) { A.b[a] -= n; afGet(borsaP(+a) * n * .99); sfx('clink'); save(); } }
   return false;
 }
 // ── la luce che segna il posto, visibile da lontano ──
 let AMG = null; function g3AfSync() {
-  const m = AF.m, s = m && m.S[m.i]; if (!AMG) { if (!s) return; AMG = new THREE.Group(); const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const g = cv.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,220,80,0)'); q.addColorStop(1, 'rgba(255,220,80,.75)'); g.fillStyle = q; g.fillRect(0, 0, 4, 64); const c = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 1, true), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, side: THREE.DoubleSide, depthWrite: false })); c.rotation.x = Math.PI / 2; AMG.add(c); const r = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 36), new THREE.MeshBasicMaterial({ color: 0xffdc50, transparent: true, opacity: .8, depthWrite: false })); AMG.add(r); G3.scene.add(AMG); }
+  coSync(); const m = AF.m, s = m && m.S[m.i]; if (!AMG) { if (!s) return; AMG = new THREE.Group(); const cv = document.createElement('canvas'); cv.width = 4; cv.height = 64; const g = cv.getContext('2d'), q = g.createLinearGradient(0, 0, 0, 64); q.addColorStop(0, 'rgba(255,220,80,0)'); q.addColorStop(1, 'rgba(255,220,80,.75)'); g.fillStyle = q; g.fillRect(0, 0, 4, 64); const c = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1, 28, 1, true), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(cv), transparent: true, side: THREE.DoubleSide, depthWrite: false })); c.rotation.x = Math.PI / 2; AMG.add(c); const r = new THREE.Mesh(new THREE.RingGeometry(.86, 1, 36), new THREE.MeshBasicMaterial({ color: 0xffdc50, transparent: true, opacity: .8, depthWrite: false })); AMG.add(r); G3.scene.add(AMG); }
   AMG.visible = !!s && !G3.inR && s.x != null; if (!AMG.visible) return; const R = (s.r || 26) > 60 ? 26 : s.r || 26, d = Math.hypot(s.x - P.x, s.y - P.y), H = 30 + Math.min(150, d * .22); AMG.position.set(s.x, -s.y, zAt(s.x, s.y) + .3); AMG.children[0].scale.set(R, H, R); AMG.children[0].position.z = H / 2; AMG.children[1].scale.setScalar(R * (1 + .04 * Math.sin(time * 4)));
 }
 $('phBody').addEventListener('click', ev => { const t = ev.target.closest('button'); if (!t || t.disabled || !t.dataset.af) return; const y = $('phBody').scrollTop; if (afAct(t.dataset.af)) return; renderPhone(); $('phBody').scrollTop = t.dataset.af.startsWith('tab') ? 0 : y; });
@@ -30501,6 +30513,7 @@ const STAFF_L = {
 const STAFF = { L: [], k: '', t: 0, said: 0 };
 // chi sta dietro (o accanto) a un mobile: [aspetto, spostamento x, y, posa]
 function staffOf(e, k) {
+  if (k === 'sx_cassa') return typeof rapStaff === 'function' ? rapStaff(e) : null; // il commesso del negozio (g3_rapine.js)
   if (k === 'sportello') return [Math.round(e.x / 8) % 2 ? STAFF_L.cassA : STAFF_L.cassB, 0, -11, ROB ? { hands: 1, seed: e.x } : null];
   if (k === 'caveau') { if (ROB && STAFF.said !== ROB) { STAFF.said = ROB; setTimeout(() => toast('💂 Guardia: «FERMO! Ho dato l\'allarme, la polizia sta arrivando!»'), 700); } return [STAFF_L.guardia, -27, 13, null]; }
   return null;
@@ -30539,6 +30552,465 @@ function useClinic() {
   P.hp = 100; P.infected = 0; hudDirty = true; sfx('heal'); emit(P.x, P.y - 12, ['#ffffff', '#ff8a9a', '#e8343a'], 14, 40);
   toast('🏥 Dottoressa Serra: «Ecco fatto, come nuovo!»' + (cost > 0 ? ' −' + fmtN(cost) + ' monete' : ''));
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Le rapine ai negozi. Tieni la mira sul commesso: alza le mani e riempie il
+//  sacco. Scatta l'allarme; i colpi d'avvertimento lo fanno sbrigare (ma può
+//  andare nel panico); qualche commesso tira fuori un'arma. Sparando alla
+//  cassa prendi gli spiccioli. Più rapine di fila senza cambiarti = più stelle.
+// ════════════════════════════════════════════════════════════════════════════
+const RAP_K = { // a-b bottino · t secondi per il sacco · st stelle · arm quante volte il commesso è armato · g la sua arma · dm danno
+  super: { a: 700, b: 1500, t: 8, st: 2, arm: .12, g: 'pistola', dm: 8 },
+  mobili: { a: 1000, b: 2000, t: 9, st: 2, arm: .1, g: 'pistola', dm: 8 },
+  gioielli: { a: 2600, b: 4400, t: 11, st: 3, arm: .2, g: 'revolver', dm: 11 },
+  armi: { a: 1800, b: 3000, t: 9, st: 3, arm: 1, g: 'fucile', dm: 14 },
+  vestiti: { no: 1 }, // qui il commesso si nasconde e basta: la cassa è chiusa a chiave
+};
+const RAP = { h: null, e: null, st: '', pose: '', t: 0, el: null, mem: new WeakMap(), idS: {} };
+const rapD = () => { const D = P.rap || (P.rap = {}); D.s = D.s || {}; D.n = D.n || {}; return D; };
+const rapKey = h => h.k + ':' + Math.round(h.x) + ':' + Math.round(h.y);
+const rapGun = () => !!(ITEMS[P.sel] && ITEMS[P.sel].k === 'gun');
+const rapPos = () => [RAP.e.x - 8, RAP.e.y - 11]; // dove sta il commesso
+const rapReg = () => [RAP.e.x + 7, RAP.e.y - 3]; // la cassa sul bancone
+const rapHash = (h, n) => { const v = Math.sin(h.x * 12.9898 + h.y * 78.233 + n * 37.719) * 43758.5453; return v - Math.floor(v); };
+const rapR10 = n => Math.max(0, Math.round(n / 10) * 10);
+const rapOn = () => !!RAP.h && (RAP.st === 'mani' || RAP.st === 'arma' || (RAP.st === 'fatto' && !RAP.calmo));
+// tra due punti del negozio non c'è uno scaffale in mezzo (il bancone del commesso non conta)
+function rapVede(x0, y0, x1, y1) { const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 5); for (let i = 1; i < n; i++) if (blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1, RAP.e, true)) return false; return true; }
+// stai puntando l'arma verso quel punto?
+function rapPunta(cx, cy, d, k) {
+  if (d > 135) return false;
+  const a = P.aim ?? Math.atan2(facing()[1], facing()[0]);
+  let df = Math.abs(Math.atan2(cy - P.y, cx - P.x) - a) % 6.2832; if (df > Math.PI) df = 6.2832 - df;
+  return df < (k || (AIM.on ? .5 : .62)) && rapVede(P.x, P.y - 2, cx, cy);
+}
+function rapPaga(n) { n = rapR10(n); if (n > 0) { giveBills(n, true); RAP.got += n; hudDirty = true; } return n; }
+function rapEntra(h) {
+  const R = RAP, m = R.mem.get(h), day = Math.floor(time / DAY), ok = m && m.day === day;
+  R.e = ents.find(e => e.t === 'furn' && e.k === 'sx_cassa' && roomAtX(e.x) && roomAtX(e.x).h === h) || null;
+  Object.assign(R, { st: 'calmo', pose: ok && m.pose === 'terra' ? 'terra' : '', t: 0, mira: 0, hint: 0, p: 0, tot: 0, got: 0, reg: 0, regDone: ok ? m.regDone : 0, vet: ok ? m.vet : {}, calmo: 1, away: 0, boost: 0, shots: 0, w: 0, drawn: 0, tv: 0, lin: 0, spari: 0 });
+}
+function rapEsci() {
+  const R = RAP; if (!R.h) return;
+  if (R.st === 'mani') toast('Sei scappato prima che il sacco fosse pieno!');
+  R.mem.set(R.h, { day: Math.floor(time / DAY), pose: R.pose === 'terra' ? 'terra' : '', regDone: R.regDone, vet: R.vet });
+  R.st = ''; R.pose = ''; R.e = null; rapBar();
+}
+// comincia la rapina (shot: è partita con uno sparo)
+function rapStart(shot) {
+  const R = RAP, h = R.h, K = RAP_K[h.k], D = rapD(), key = rapKey(h), day = Math.floor(time / DAY);
+  if (R.st !== 'calmo' || R.pose === 'terra') return false;
+  if (K.no) { R.st = 'fatto'; R.pose = 'giu'; R.t = 0; R.calmo = 0; R.nolin = 1; sfx('alarm'); toast('🫣 Il commesso si è nascosto dietro al bancone: qui la cassa è chiusa a chiave e non c\'è niente da prendere'); if (!P.creative) setWanted(Math.max(1, P.wanted || 0), 'Ha chiamato la polizia! ★'); return true; }
+  if (D.s[key] === day) { if (time > R.tv) { R.tv = time + 6; toast('La cassa è vuota: l\'hai già svuotata oggi. Torna domani'); } return false; }
+  const L = lookOf(chosen), masked = !!(L.mk || L.ac === 7), sig = [L.mk | 0, L.ac | 0, L.ma | 0, L.mc | 0].join('.'), prev = D.n[key] || 0;
+  const chain = D.ct != null && time >= D.ct && time - D.ct < DAY && (!masked || sig === D.sig);
+  D.c = chain ? (D.c || 0) + 1 : 0; D.ct = time; D.sig = sig; D.s[key] = day; D.n[key] = prev + 1; D.tot = (D.tot || 0) + 1;
+  Object.assign(R, { st: 'mani', pose: '', t: 0, p: 0, got: 0, away: 0, boost: shot ? 2.6 : 0, shots: 0, w: 0, drawn: 0, calmo: 0, nolin: 0, lin: 0, slow: 0, bell: 0, regDone: 0 });
+  R.tot = rapR10(K.a + rapHash(h, day + 3) * (K.b - K.a)); R.reg = rapR10(R.tot * .25);
+  R.stars = Math.min(4, K.st + Math.min(2, D.c)); R.rec = chain ? D.c + 1 : 0; R.masked = masked;
+  R.armed = K.arm >= 1 || rapHash(h, day * 7 + 1) < Math.min(.7, K.arm + prev * .18); R.brave = R.armed && prev > 0; R.bp = .35 + rapHash(h, day * 3 + 5) * .35;
+  R.hp = K.arm >= 1 ? 3 : R.armed ? 2 : 1; R.ammo = K.arm >= 1 ? 5 : 6;
+  sfx('alarm'); addRep(-6);
+  toast(K.arm >= 1 ? '😠 Armaiolo: «Hai scelto il negozio sbagliato!»' : '😱 Commesso: «Non sparare! Ti do tutto!» — Tieni l\'arma puntata mentre riempie il sacco');
+  return true;
+}
+function rapArma() {
+  const R = RAP; if (R.st === 'arma' || R.pose === 'terra') return;
+  R.st = 'arma'; R.drawn = 1; R.t = 0; R.cd = .95; R.pose = ''; sfx('reload');
+  toast('⚠️ Il commesso ha tirato fuori un\'arma! Colpiscilo, mettiti al riparo o scappa dal negozio');
+}
+// il sacco non è stato finito: quello che c'è dentro te lo prendi, il resto resta nella cassa
+function rapMezzo() { const R = RAP, n = rapPaga(R.p * R.tot * .8 - R.got); R.reg += rapR10((R.tot - R.got) * .4); return n; }
+// il commesso spara
+function rapFuoco(cx, cy, d) {
+  const R = RAP, K = RAP_K[R.h.k], a = Math.atan2(P.y - cy, P.x - cx);
+  let ch = rapVede(cx, cy, P.x, P.y - 2) ? .6 : 0; if (P.roll) ch = 0; else if (P.moving && (P.run || P.spr)) ch *= .6; if (d > 120) ch *= .7; if (P.cov) ch *= .35;
+  const hit = rnd() < ch, a2 = a + (hit ? 0 : (rnd() < .5 ? -1 : 1) * (.14 + rnd() * .2));
+  sfx(K.g === 'fucile' ? 'fucile' : 'pistola'); R.flash = time;
+  emit(cx + Math.cos(a) * 12, cy + Math.sin(a) * 12, ['#ffe27a', '#ffb02e'], 3, 25, 14);
+  bullets.push({ x: cx + Math.cos(a2) * 16, y: cy + Math.sin(a2) * 16, vx: Math.cos(a2) * 640, vy: Math.sin(a2) * 640, life: .3, l0: .3, t: 0, dmg: 0, pierce: 0, boom: 0, ghost: 1, fr3: G3_NPC.get(R.e) });
+  if (hit && !P.dead) { hurt(K.dm); if (P.dead) toast('Il commesso ti ha steso…'); }
+}
+// ogni fotogramma
+function rapTick(dt) {
+  const R = RAP, h = typeof shopOf === 'function' && P && !P.dead ? shopOf() : null;
+  if (h !== R.h) { if (R.h) rapEsci(); R.h = h; if (h) rapEntra(h); }
+  if (!h || !R.e) { if (R.el) rapBar(); return; }
+  const K = RAP_K[h.k]; if (!K || state !== 'play') return;
+  const [cx, cy] = rapPos(), d = Math.hypot(P.x - cx, P.y - cy), pt = rapGun() && rapPunta(cx, cy, d);
+  R.t += dt; R.pt = pt;
+  if (P.wanted && rapOn()) WANT.seen = 0; // l'allarme suona: la polizia sa dove sei
+  if (R.st === 'calmo') {
+    if (R.pose === 'terra') return;
+    R.mira = pt && AIM.on && rapPunta(cx, cy, d, .28) ? R.mira + dt : Math.max(0, R.mira - dt * 2);
+    if (R.mira > .8) { R.mira = 0; rapStart(false); }
+    else if (!R.hint && rapGun() && d < 110 && rapD().s[rapKey(h)] !== Math.floor(time / DAY)) { R.hint = 1; toast(K.no ? '😨 Commesso: «Metti via quell\'arma, per favore!»' : '😨 Commesso: «Ehi… metti via quell\'arma!» — Per rapinare il negozio tieni la MIRA sul commesso (tasto destro o 🎯)'); }
+  } else if (R.st === 'mani') {
+    R.bell -= dt; if (R.bell <= 0 && R.t < 14) { R.bell = 1.1; sfx('alarm'); }
+    if (!R.w && R.t > 1.5) { R.w = 1; if (!P.creative) setWanted(Math.max(R.stars, P.wanted || 0), (R.rec ? `Ti hanno riconosciuto: è la rapina n. ${R.rec} di oggi${R.masked ? ' con la stessa maschera' : ' a viso scoperto'}! ` : 'È scattato l\'allarme! ') + '★'.repeat(R.stars)); }
+    R.boost = Math.max(0, R.boost - dt);
+    if (pt) { R.away = 0; R.p += dt * (R.boost > 0 ? 2.2 : 1) / K.t; } else R.away += dt;
+    if (R.armed && (K.arm >= 1 ? R.t > .9 : R.away > 1.3 || (R.brave && R.p > R.bp))) { rapArma(); return; }
+    if (R.p >= 1) { R.p = 1; const n = rapPaga(R.tot - R.got); R.st = 'fatto'; R.pose = 'mani'; R.t = 0; R.done = time; sfx('fanfare'); emit(cx + 14, cy + 8, ['#ffe27a', '#e0b030', '#5ad06a'], 18, 60, 14); toast(`💰 Sacco pieno: +${fmtN(n)} monete! Ora scappa (c'è anche la seconda cassa: sparale per aprirla)`); save(); return; }
+    if (R.away > 5) { R.st = 'fatto'; R.pose = 'giu'; R.t = 0; const n = rapMezzo(); toast(n ? `Il commesso si è nascosto: hai preso solo mezzo sacco (+${fmtN(n)}). Spara alla cassa per gli spiccioli` : 'Non lo tenevi sotto tiro: il commesso si è nascosto col sacco! Spara alla cassa per gli spiccioli'); return; }
+    if (R.t > 45 && !R.slow) { R.slow = 1; if (!P.creative) setWanted(Math.min(5, (P.wanted || 0) + 1), 'Ci stai mettendo troppo: arrivano altre volanti!'); }
+  } else if (R.st === 'arma') {
+    R.cd -= dt;
+    if (R.cd <= 0) {
+      R.cd = (K.arm >= 1 ? 1.3 : 1.05) + rnd() * .4; R.ammo--; rapFuoco(cx, cy, d);
+      if (R.ammo <= 0 && R.st === 'arma') { R.st = 'fatto'; R.pose = 'giu'; R.t = 0; rapMezzo(); toast('Il commesso ha finito i colpi e si è nascosto. Spara alla cassa per aprirla!'); }
+    }
+    if (!R.w) { R.w = 1; if (!P.creative) setWanted(Math.max(R.stars, P.wanted || 0), 'È scattato l\'allarme! ' + '★'.repeat(R.stars)); }
+  } else if (R.st === 'fatto' && !R.nolin && !R.calmo) { // non restare al bancone dopo l'ultimo sacco
+    if (R.lin === 0 && R.t > 8) { R.lin = 1; toast('⏱️ Non restare qui: stanno arrivando le volanti!'); }
+    if (R.lin === 1 && R.t > 14) { R.lin = 2; if (!P.creative) setWanted(Math.min(5, (P.wanted || 0) + 1), 'Sei rimasto troppo nel negozio: una stella in più! '); }
+  }
+  if ((R.ui = (R.ui || 0) - dt) <= 0) { R.ui = .12; rapBar(); }
+}
+// hai colpito il commesso
+function rapColpito() {
+  const R = RAP, K = RAP_K[R.h.k], D = rapD(), key = rapKey(R.h), [cx, cy] = rapPos();
+  if (R.st === 'calmo') { // nessuna rapina in corso: da adesso sì
+    const day = Math.floor(time / DAY), fresh = D.s[key] !== day && !K.no; D.s[key] = day; D.n[key] = (D.n[key] || 0) + 1;
+    R.calmo = 0; R.nolin = 0; R.lin = 0; R.tot = fresh ? rapR10(K.a + rapHash(R.h, day + 3) * (K.b - K.a)) : 0; R.got = 0; R.p = 0; R.reg = fresh ? rapR10(R.tot * .25) : 0; R.regDone = fresh ? 0 : R.regDone; R.stars = K.st || 2;
+    R.armed = K.arm >= 1; R.hp = K.arm >= 1 ? 3 : 1; R.ammo = 5; sfx('alarm');
+  }
+  emit(cx, cy, ['#ffffff', '#ffd9a0'], 6, 40, 14); R.hp--;
+  if (R.hp > 0) { if (R.armed) { if (R.st !== 'arma') rapArma(); else R.cd = Math.max(R.cd, .8); } return; }
+  const un = !R.drawn; if (R.st === 'mani' || R.st === 'arma' || R.st === 'calmo') rapMezzo();
+  R.st = 'fatto'; R.pose = 'terra'; R.t = 0; addRep(un ? -15 : -8); sfx('hit');
+  if (!P.creative) setWanted(Math.min(5, Math.max(3, (P.wanted || 0) + (un ? 2 : 1))), un ? 'Hai colpito un commesso disarmato! La polizia arriva in forze' : 'Hai steso il commesso armato: arrivano altre volanti!');
+  else toast('Il commesso è a terra');
+  if (R.reg > 0 && !R.regDone) setTimeout(() => toast('La cassa è rimasta chiusa: sparale per aprirla'), 1400);
+}
+// hai sparato alla cassa: si apre e saltano fuori i soldi
+function rapCassa() {
+  const R = RAP, K = RAP_K[R.h.k], [rx, ry] = rapReg();
+  if (R.st === 'calmo') { // senza rapina: parte adesso, e il commesso si butta a terra
+    if (K.no) { if (R.regDone) return; R.regDone = 1; const n = 150 + Math.floor(rnd() * 16) * 10; giveBills(n, true); hudDirty = true; rapStart(true); emit(rx, ry, ['#ffe27a', '#e0b030'], 12, 60, 14); sfx('clink'); toast(`💥 Hai rotto la cassa: +${n} monete di spiccioli`); return; }
+    if (!rapStart(true)) return;
+  }
+  if (R.regDone || R.reg <= 0) { if (time > R.tv) { R.tv = time + 4; toast('La cassa è già vuota'); } return; }
+  let n = R.reg, msg;
+  if (R.st === 'mani') { n += Math.max(0, rapR10(R.p * R.tot * .8 - R.got)); R.st = 'fatto'; R.pose = 'giu'; R.t = 0; msg = 'Il commesso si è buttato a terra: il resto del sacco è perso'; }
+  else msg = R.done ? 'Era la seconda cassa. Ora via!' : 'Ora via!';
+  R.reg = 0; R.regDone = 1; giveBills(n, true); R.got += n; hudDirty = true;
+  emit(rx, ry, ['#ffe27a', '#e0b030', '#5ad06a'], 16, 70, 14); sfx('clink'); shakeT = .12;
+  toast(`💥 Cassa aperta: +${fmtN(n)} monete. ${msg}`);
+}
+// le vetrine della gioielleria: un colpo e prendi un gioiello (una volta al giorno per vetrina)
+function rapVetrina(e) {
+  const R = RAP; if (R.vet[e.k] || R.st === 'calmo' && !rapStart(true)) return;
+  R.vet[e.k] = 1; const L = e.k === 'sx_vetro_a' ? ['anello_argento', 'anello_argento', 'anello_oro'] : ['collana_argento', 'collana_argento', 'bracciale_argento'], k = L[Math.floor(rnd() * L.length)];
+  give(k, 1); sfx('break'); emit(e.x, e.y - 4, ['#dff4ff', '#ffffff', '#9ad0ff'], 16, 70, 12); shakeT = .12;
+  toast(`💎 Vetrina rotta: hai preso ${ITEMS[k] ? ITEMS[k].n || k : k}`);
+  if (R.st === 'mani') R.boost = Math.max(R.boost, 1.5);
+}
+// hai sparato dentro al negozio (a = direzione del colpo)
+function rapSparo(a) {
+  const R = RAP; if (!R.h || !R.e || state !== 'play') return; const K = RAP_K[R.h.k]; if (!K) return;
+  const ca = Math.cos(a), sa = Math.sin(a), ray = (x, y, r) => { const dx = x - P.x, dy = y - P.y, t = dx * ca + dy * sa; return t > 4 && t < 260 && Math.abs(dy * ca - dx * sa) < r && rapVede(P.x, P.y - 2, x, y); };
+  const [cx, cy] = rapPos(), [rx, ry] = rapReg();
+  if (R.pose !== 'giu' && R.pose !== 'terra' && ray(cx, cy, 5.5)) { rapColpito(); return; }
+  if (ray(rx, ry, 6.5)) { rapCassa(); return; }
+  if (R.h.k === 'gioielli') for (const e of ents) if (e.t === 'furn' && (e.k === 'sx_vetro_a' || e.k === 'sx_vetro_c') && roomAtX(e.x) && roomAtX(e.x).h === R.h && ray(e.x, e.y - 3, 9)) { rapVetrina(e); return; }
+  const sil = typeof modOn === 'function' && modOn(P.sel, 'sil');
+  if (R.st === 'calmo') { if (R.pose === 'terra') return; if (!rapStart(true) && !R.spari) { R.spari = 1; R.pose = 'giu'; R.calmo = 0; R.nolin = 1; R.st = 'fatto'; R.t = 0; if (!P.creative) setWanted(Math.max(1, P.wanted || 0), 'Spari nel negozio: hanno chiamato la polizia!'); } return; }
+  if (R.st === 'arma') { R.cd = Math.max(R.cd, .7); return; } // un colpo vicino: abbassa la testa un attimo
+  if (R.st !== 'mani') return;
+  R.shots++; R.boost = sil ? 1.5 : 2.6;
+  if (R.armed && rnd() < .5) { rapArma(); return; }
+  if (rnd() < (sil ? .06 : R.shots === 1 ? .1 : .26)) { R.st = 'fatto'; R.pose = 'giu'; R.t = 0; const n = rapMezzo(); toast(`😱 Troppa paura! Il commesso si è buttato sotto il bancone${n ? `: hai preso mezzo sacco (+${fmtN(n)})` : ''}. Spara alla cassa per il resto`); return; }
+  if (R.shots === 1) toast('💥 Colpo d\'avvertimento: il commesso si sbriga! (se esageri va nel panico)');
+}
+// il negozio non ti serve mentre lo rapini (e nemmeno dopo, finché sei ricercato)
+function rapChiuso() {
+  const R = RAP; if (!R.h) return false;
+  const now = rapOn() || R.pose === 'terra', dopo = !now && P.wanted && rapD().s[rapKey(R.h)] === Math.floor(time / DAY);
+  if (!now && !dopo) return false;
+  if (time > (R.tc || 0)) { R.tc = time + 5; toast(R.pose === 'terra' ? 'Il commesso è a terra: oggi qui non si compra' : dopo ? '😨 Il commesso ha paura di te: torna quando non sei più ricercato' : 'Adesso il commesso non ti vende niente!'); }
+  return true;
+}
+// la scritta in alto con la barra del sacco
+function rapBar() {
+  const R = RAP, on = !!(R.h && R.e && (R.st === 'mani' || R.st === 'arma' || (R.st === 'fatto' && !R.calmo && !R.nolin && R.t < 15) || (R.st === 'calmo' && R.mira > .15 && R.pose !== 'terra')));
+  let b = R.el; if (!b) { if (!on) return; b = R.el = document.createElement('div'); b.id = 'rapBar'; b.innerHTML = '<span></span><i><u></u></i>'; document.body.appendChild(b); }
+  if (b._on !== on) { b._on = on; b.classList.toggle('on', on); } if (!on) return;
+  const x = R.st === 'calmo' ? '🔫 Tieni la mira sul commesso per rapinare…' : R.st === 'mani' ? (R.pt ? (R.boost > 0 ? '💥 Si sbriga! ' : '💰 Riempie il sacco… ') : '🔫 Tieni l\'arma puntata sul commesso! ') + Math.round(R.p * 100) + '%' : R.st === 'arma' ? '⚠️ Il commesso spara! Colpiscilo, riparati o scappa' : R.reg > 0 && !R.regDone ? '🏃 Scappa! (spara alla cassa per gli spiccioli)' : '🏃 Scappa prima che arrivino le volanti!';
+  const sp = b.firstChild; if (sp.textContent !== x) sp.textContent = x;
+  b.querySelector('u').style.width = Math.round((R.st === 'calmo' ? clamp(R.mira / .8, 0, 1) : R.st === 'mani' ? R.p : R.st === 'fatto' ? clamp(1 - R.t / 14, 0, 1) : 1) * 100) + '%'; b.classList.toggle('red', R.st === 'arma' || R.st === 'fatto');
+}
+// come si disegna il commesso: [aspetto, dx, dy, posa, quota, arma in mano, verso]
+function rapStaff(e) {
+  const R = RAP; if (R.e !== e || !R.h) return null;
+  const look = SHOP_LOOK[SHOPC.kind] || SHOP_LOOK.super, K = RAP_K[R.h.k] || {};
+  if (R.pose === 'terra') return [look, -16, -13, { lie: 1, seed: e.x }, 0, null, -Math.PI / 2];
+  if (R.pose === 'giu') return [look, -8, -12, { sit: 2.4, seed: e.x }, -7.5, null, Math.PI / 2];
+  if (R.st === 'arma') return [look, -8, -11, { gun: K.g, gk: 1, seed: e.x }, 0, K.g, Math.atan2(P.y - (e.y - 11), P.x - (e.x - 8))];
+  if (R.st === 'mani' || R.st === 'fatto' && R.pose === 'mani') return [look, -8, -11, { hands: 1, seed: e.x }, 0, null, Math.PI / 2];
+  return [look, -8, -11, null, 0, null, Math.PI / 2];
+}
+// il sacco sul bancone, la luce rossa dell'allarme, il cassetto aperto, le mani del commesso che lavorano
+function rapDisegna(e, rc) {
+  const R = RAP, mine = R.e === e && !!R.h;
+  if (rc) { // il cassetto della cassa e la lucina dell'allarme fanno parte del bancone
+    if (!rc.dr) { rc.dr = rc.o.getObjectByName('dr') || {}; rc.al = rc.o.getObjectByName('al') || {}; rc.y0 = rc.dr.position ? rc.dr.position.y : 0; }
+    if (rc.dr.position) rc.dr.position.y = rc.y0 - (mine && R.regDone ? 2.4 : 0);
+    if (rc.al.position) rc.al.visible = mine && (R.st === 'mani' || rapOn() && R.pose !== 'terra') && Math.floor(time * 5) % 2 === 0;
+  }
+  if (!mine) return;
+  const fill = R.st === 'mani' && R.pt && R.t > .9, bag = R.st === 'mani' && R.p > .04 ? R.p : R.st === 'fatto' && R.done && time - R.done < 1.2 ? 1 : 0;
+  const rr = G3.objs.get(G3_NPC.get(e)), u = rr && rr.o.userData;
+  if (u && u.arms) {
+    if (R.pose === 'terra') { u.body.rotation.x = Math.PI / 2; u.body.position.z = 3.3; }
+    else if (fill) { const El = u.elbows || [], s = Math.sin(time * 9); u.arms[0].rotation.set(.1, -.95 + s * .28, 0); u.arms[1].rotation.set(-.1, -1.05 - s * .28, 0); if (El.length) { El[0].rotation.y = -.5; El[1].rotation.y = -.5; } u.head.rotation.y = .32; }
+    else if (R.pose === 'giu') { const s = Math.sin(time * 17) * .05; u.arms[0].rotation.set(.3, Math.PI * .9 + s, 0); u.arms[1].rotation.set(-.3, Math.PI * .9 - s, 0); u.head.rotation.y = .45; }
+    if (R.st === 'arma' && R.flash != null && time - R.flash < .09) u.body.position.x -= .5;
+  }
+  const sb = g3Put(R.idS, bag ? ['rapSacco', rapSaccoM] : null, e.x - 1, e.y - 3.4, 11.3, 0); if (sb) sb.o.scale.setScalar(.5 + .5 * bag);
+}
+function rapSaccoM() { const m = new THREE.Group(), c = g3Lam('#a8845a'), d = g3Lam('#7a5c3a'); g3Box(m, 5.4, 4.6, 4.6, 0, 0, 0, c); g3Box(m, 3.4, 3, 1.6, 0, 0, 4.6, c); g3Box(m, 2, 2, .7, 0, 0, 6.2, d); g3Box(m, 4.2, 3.6, 1, 0, 0, 6.9, c); g3Box(m, 1.6, .3, 2.2, 0, -2.4, 1.4, g3Lam('#3a6a3a'), false); return m; }
+// il bancone: basso, col ripiano chiaro, la cassa col cassetto, il lettore delle carte, la lucina dell'allarme
+function rapBanco(kind) {
+  const m = new THREE.Group(), col = SHOP_COL[kind] || '#ffd166', body = g3Lam('#2c2f38'), top = g3Lam('#d8d2c4'), acc = g3Lam(col), dk = g3Lam('#16181d'), met = g3Lam('#9aa0ac');
+  g3Box(m, 44, 7, 10.4, 0, 4.5, 0, body); g3Box(m, 44.4, .5, 1.2, 0, .9, .2, dk, false); g3Box(m, 44.4, .5, 2, 0, .9, 7, acc, false); g3Box(m, 45.4, 8.4, .9, 0, 4.5, 10.4, top);
+  const sg = mkSign('CASSA', '#16181d'), q = new THREE.PlaneGeometry(sg.width * .62, sg.height * .62); q.rotateX(Math.PI / 2); const pl = new THREE.Mesh(q, new THREE.MeshLambertMaterial({ map: g3CanvasTex(sg), alphaTest: .5 })); pl.position.set(-9, .6, 4); m.add(pl);
+  g3Box(m, 7.4, 5.4, 3, 7, 4.8, 11.3, dk); g3Box(m, 6.4, 1.3, 3.2, 7, 6.9, 14.3, dk); g3Box(m, 5, .25, 2, 7, 6.2, 14.9, new THREE.MeshBasicMaterial({ color: 0x7dffa0 }), false); g3Box(m, 5.2, 2.6, .5, 7, 3.6, 14.3, g3Lam('#3a3e48'), false);
+  const dr = g3Box(m, 6.6, 3.2, 1.3, 7, 3.2, 11.6, met, false); dr.name = 'dr';
+  g3Box(m, 2.2, 3, 1.1, 16, 3.4, 11.3, dk, false); g3Box(m, 1.6, 1.2, .2, 16, 3, 12.4, new THREE.MeshBasicMaterial({ color: 0x6ab8ff }), false);
+  g3Box(m, 13, 5.4, .5, -12, 4.5, 11.3, g3Lam('#3a3e48'), false);
+  g3Box(m, 2.6, 2.6, 1, -20, 6.4, 11.3, dk, false); const al = new THREE.Mesh(g3BoxGeo(2, 2, 1.8), new THREE.MeshBasicMaterial({ color: 0xff3a2a })); al.position.set(-20, 6.4, 12.3); al.name = 'al'; al.visible = false; m.add(al);
+  return m;
+}
+// la pagina della guida (telefono → internet)
+WEB.push(['rapine', 'Rapine ai negozi', 'rapina rapine rapinare negozio negozi commesso cassiere cassa supermercato gioielleria armeria mobili sacco allarme stelle maschera puntare arma avvertimento vetrina vetrine', '<p>Entra in un negozio con un\'arma in mano e <b>punta al commesso</b>: tasto destro del mouse, oppure il pulsante 🎯 sul telefono.</p><ul><li>Il commesso alza le mani e <b>riempie il sacco</b> finché lo tieni sotto tiro. La barra in alto ti dice a che punto è.</li><li>Scatta l\'<b>allarme</b>: 2 stelle (3 in gioielleria e in armeria). Preso il sacco, scappa: se resti lì arriva un\'altra stella.</li><li>Un <b>colpo d\'avvertimento</b> (non a lui!) lo fa sbrigare. Se esageri si nasconde e prendi solo una parte.</li><li>Qualche commesso <b>tira fuori un\'arma</b>, soprattutto se smetti di puntarlo o se l\'hai già rapinato. Quello dell\'armeria sempre.</li><li>Dopo il sacco puoi sparare alla <b>cassa</b> per gli spiccioli; in gioielleria anche alle <b>vetrine</b>.</li><li><b>Non fare del male al commesso</b>: perdi il resto del sacco, la reputazione scende e arrivano più stelle.</li><li>A viso scoperto ogni rapina nello stesso giorno dà <b>una stella in più</b>. Con una <b>maschera</b> non ti riconoscono: cambiala tra una rapina e l\'altra.</li><li>Ogni negozio si può rapinare una volta al giorno, e finché sei ricercato lì non ti vendono niente.</li></ul><p>Bottino: supermercato e mobili 700–2.000 monete, armeria 1.800–3.000, gioielleria 2.600–4.400.</p>']);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I colpi grandi: gli impiegati (si arrendono, scappano o corrono all'allarme),
+//  i rinforzi a ondate, l'uomo armato della squadra, il premio della settimana,
+//  e il colpo insieme agli amici online (bottino diviso).
+// ════════════════════════════════════════════════════════════════════════════
+const CO = { idB: {}, run: 0, from: null, on: 0, no: 0, told: 0, fin: null };
+const CO_IDS = ['museo', 'treno', 'torre'], CO_MODI = ['silenzio', 'trucco', 'forza'], CO_PCT = [0, 10, 15, 20, 25, 30, 40, 50];
+const CO_L = [STAFF_L.cassA, STAFF_L.cassB, lookStr({ pe: 2, ca: 2, cc: 4, oc: 1, oo: 0, ba: 0, ac: 0, ma: 3, mc: 0, pa: 2, pc: 1, sc: 1 })]; // gli impiegati
+const CO_UA = lookStr({ pe: 3, ca: 1, cc: 0, oc: 0, oo: 0, ba: 1, ac: 4, ma: 12, mc: 8, pa: 8, pc: 1, sc: 1 }); // l'uomo armato
+const coWeek = () => Math.floor(time / DAY / 7);
+// il premio: il primo colpo della settimana vale di più, rifare lo stesso colpo vale di meno
+function coBonus(id) { const A = afD(), first = !A.wk || A.wk[id] !== coWeek(), rep = A.ul === id; return { first, rep, k: (first ? 1.5 : 1) * (rep ? .8 : 1) }; }
+const coMasked = () => { const L = lookOf(chosen); return !!(L.mk || L.ac === 7); };
+const coPeers = () => NET.role ? [...NET.peers.values()].filter(r => r.slot != null && r.st) : [];
+// le parti degli amici collegati adesso (mai più del 90% tra squadra e amici)
+function coFr(C) { const fr = {}; let tot = sqCut(C); for (const r of coPeers()) { const v = (C.fr || {})[r.id] | 0; if (v > 0 && tot + v <= 90 && Object.keys(fr).length < 5) { fr[r.id] = v; tot += v; } } return fr; }
+function coFrAct(id, slot) {
+  const C = afD().c[id], r = netPeerBySlot(slot); if (!C || !r || AF.m && AF.m.k === 'colpo') return;
+  C.fr = C.fr || {}; const fr = coFr(C), oth = sqCut(C) + Object.keys(fr).reduce((s, k) => s + (k === r.id ? 0 : fr[k]), 0); let v = CO_PCT[(CO_PCT.indexOf(C.fr[r.id] | 0) + 1) % CO_PCT.length]; if (oth + v > 90) v = 0;
+  if (v) C.fr[r.id] = v; else delete C.fr[r.id];
+}
+// le righe in più nella scheda del colpo (telefono)
+function coCard(id) {
+  const K = COLPI[id], B = coBonus(id); let h = `<small>Bottino: circa ${fmtN(Math.round(K.take * B.k / 100) * 100)}</small>`;
+  h += B.first ? '<small>⭐ Primo colpo della settimana: +50%</small>' : `<small>Questa settimana l'hai già fatto: premio pieno tra ${7 - Math.floor(time / DAY) % 7} giorni</small>`;
+  if (B.rep) h += '<small>🔁 È lo stesso dell\'ultima volta: −20%. Cambia colpo!</small>'; return h;
+}
+function coCardFr(id, C) {
+  const K = COLPI[id], L = coPeers(), fr = coFr(C); let h = '';
+  for (const r of L) { const v = fr[r.id] || 0; h += `<div class="qf"><span>👤 ${cleanName(r.st.n)}: ${v ? 'prende il ' + v + '%' : 'non partecipa'}<br><small>${v ? 'Deve starti vicino durante il colpo' : 'Tocca Cambia per dargli una parte'}</small></span><button class="phBtn" data-af="fr:${id}:${r.slot}">Cambia</button></div>`; }
+  const n = Math.min(3, Object.keys(fr).length), tot = K.take * coBonus(id).k * (MODI[C.m].k || 1) * (1 + .1 * n), cut = sqCut(C) + Object.values(fr).reduce((s, v) => s + v, 0);
+  h += L.length ? '<small>👥 Ogni amico che ti aiuta fa crescere il bottino del 10% (fino a 3 amici)</small>' : '<small>👥 Online puoi farlo con gli amici e dividere il bottino</small>';
+  h += `<small>A te restano circa ${fmtN(Math.round(tot * (1 - cut / 100) / 100) * 100)}${coMasked() ? ' · 🎭 hai la maschera: una stella in meno' : ' · 🎭 con una maschera: una stella in meno'}</small>`; return h;
+}
+// ── quando arrivi sul posto: gli impiegati, il pulsante dell'allarme, l'uomo armato ──
+function coSpawn(m, s) {
+  const K = COLPI[m.cid] || {}; m.gs = 1; m.imp = []; m.ab = null;
+  for (let t = 0; t < 80 && !m.ab; t++) { const a = rnd() * 6.283, r = 38 + rnd() * 18, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r; if (!blocked(x, y, 5, null) && !isWater(x, y)) m.ab = [Math.round(x), Math.round(y)]; }
+  if (!m.ab) m.ab = [s.x + 30, s.y];
+  for (let k = 0, t = 0; k < (K.imp || 2) && t < 140; t++) {
+    const a = rnd() * 6.283, r = 14 + rnd() * 40, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r; if (blocked(x, y, 5, null) || isWater(x, y)) continue;
+    const e = newPed('cit', x, y); e.look = CO_L[k % CO_L.length]; e.imp = 1; e.hx = s.x; e.hy = s.y; e.cor = k === 0 ? .6 + rnd() * .4 : k === 1 ? rnd() * .45 : rnd(); e.hp = e.mh = 12; PEOPLE.push(e); m.imp.push(e); k++;
+  }
+}
+function coVede(x0, y0, x1, y1) { if (fillRay(x0, y0, zAt(x0, y0) + 13, x1, y1, zAt(x1, y1) + 10) < 1) return false; const d = Math.hypot(x1 - x0, y1 - y0), n = Math.ceil(d / 6); for (let i = 1; i < n; i++) if (blocked(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1, null, true)) return false; return true; }
+// stai puntando l'arma verso questa persona?
+function coPunta(e, dP) {
+  if (dP > 135 || P.inside || P.dead || P.car || !rapGun()) return false;
+  const a = P.aim ?? Math.atan2(facing()[1], facing()[0]); let df = Math.abs(Math.atan2(e.y - P.y, e.x - P.x) - a) % 6.2832; if (df > Math.PI) df = 6.2832 - df;
+  return df < (AIM.on ? .5 : .62) && coVede(P.x, P.y, e.x, e.y);
+}
+function coMani(e) { e.is = 'mani'; e.il = 0; e.say = { txt: pick1(['Non sparare!', 'Va bene, va bene!', 'Mi arrendo!']), t: 1.6 }; }
+function coVia(e, m) {
+  if (e.cor > .5 && !e.ipr) { e.is = 'all'; e.ip = 0; e.say = { txt: 'Do l\'allarme!', t: 1.4 }; if (!m.impA) { m.impA = 1; toast('🏃 Un impiegato corre al pulsante dell\'allarme: puntagli l\'arma per fermarlo!'); } }
+  else { e.is = 'via'; e.iv = 0; e.say = { txt: pick1(['Scappo!', 'Aiuto!', 'Via di qui!']), t: 1.4 }; }
+}
+// la gente del colpo: true = ci ho pensato io
+function coPed(e, dt, dP) { const m = AF.m; return e.ally ? coUomo(e, dt, dP, m) : e.imp ? coImp(e, dt, dP, m) : coOnda(e, dt, dP, m); }
+function coOnda(e, dt, dP, m) { // i rinforzi: di corsa fino al posto, poi sono guardie come le altre
+  if (!m || !e.guard || e.st === 'fight' || e.st === 'cuffed') return false; const d = Math.hypot(e.x - e.hx, e.y - e.hy);
+  if (d < 60) { e.wave = 0; return false; } if (m.loud && dP < 190 && !P.inside && !P.dead) { e.st = 'fight'; e.tg = 'P'; e.mad = 1; return false; }
+  e.st = 'idle'; e.moving = false; pedMove(e, e.hx, e.hy, 58, dt); e.fast = 1; e.anim += dt * 11;
+  if (e.wd == null || d < e.wd - 4) { e.wd = d; e.wt = 0; } else if ((e.wt += dt) > 2.2) { // bloccato dietro qualcosa: riparte da un punto libero più vicino
+    e.wt = 0; e.wd = null; for (let t = 0; t < 60; t++) { const a = rnd() * 6.283, r = 80 + rnd() * 60, x = e.hx + Math.cos(a) * r, y = e.hy + Math.sin(a) * r; if (!blocked(x, y, 5, null) && !isWater(x, y) && pedOK(x, y) && (!polInView(x, y) || t > 45)) { e.x = x; e.y = y; break; } }
+  }
+  return true;
+}
+function coImp(e, dt, dP, m) {
+  if (!m || !m.imp || !m.imp.includes(e)) { if (e.is) { e.st = 'flee'; e.tm = 6; e.fast = 1; e.from = [P.x, P.y]; } e.imp = 0; e.is = null; return false; }
+  const out = !P.inside && !P.dead;
+  if (!e.is) { // lavora tranquillo, finché non si accorge di te
+    if (e.st === 'walk' && Math.hypot(e.x - e.hx, e.y - e.hy) > 44) e.hd = Math.abs(e.hx - e.x) > Math.abs(e.hy - e.y) ? [Math.sign(e.hx - e.x), 0] : [0, Math.sign(e.hy - e.y)];
+    let see = !!m.loud && dP < 300;
+    if (!see && out && m.mode === 'silenzio' && dP < 78 * seeK()) { const f = Math.atan2(e.fy || 0, e.fx || 1), a = Math.atan2(P.y - e.y, P.x - e.x), da = Math.abs(((a - f + 9.4248) % 6.2832) - 3.1416); see = (da < 1 || dP < 14) && coVede(e.x, e.y, P.x, P.y); }
+    if (!see && out && m.mode !== 'trucco' && e.st === 'flee' && dP < 260) see = true; // ha sentito gli spari
+    if (!see) return false;
+    e.is = 'oh'; e.io = .7 + e.cor * .8; e.il = 0; e.act = null; e.say = { txt: pick1(['Oh no!', 'Una rapina!', 'Aiuto!']), t: 1.5 };
+    if (!m.loud && !m.impT) { m.impT = 1; toast('👀 Un impiegato ti ha visto! Puntagli l\'arma prima che dia l\'allarme'); }
+  }
+  const aim = out && coPunta(e, dP); e.moving = false; e.act = null;
+  if (e.is === 'oh') { e.st = 'idle'; setPedDir(e, P.x - e.x, P.y - e.y); if (aim) coMani(e); else if ((e.io -= dt) <= 0) coVia(e, m); }
+  else if (e.is === 'mani') { e.st = 'hands'; e.tm = 9; setPedDir(e, P.x - e.x, P.y - e.y); if (aim || out && dP < 60) e.il = 0; else e.il += dt * (dP > 190 ? 2 : 1); if (e.il > 3.5 + e.cor * 2) coVia(e, m); }
+  else if (e.is === 'all') { // corre al pulsante dell'allarme
+    if (aim) coMani(e);
+    else {
+      const q = m.ab, d = Math.hypot(q[0] - e.x, q[1] - e.y); e.st = 'idle';
+      if (d > 8) { pedMove(e, q[0], q[1], 60, dt); e.fast = 1; e.anim += dt * 11; e.ip = 0; }
+      else if ((e.ip += dt) > 1.6) {
+        e.ipr = 1; sfx('beep');
+        if (!m.loud) amAlarm('Un impiegato ha premuto l\'allarme!'); else if (m.k === 'colpo' && m.wv && !m.wx) { m.wx = 1; m.wv.n++; m.wv.t = Math.min(m.wv.t, 4); toast('📞 L\'impiegato ha chiamato altri rinforzi!'); }
+        e.is = 'via'; e.iv = 0;
+      } else setPedDir(e, q[0] - e.x, q[1] - e.y);
+    }
+  } else { // scappa
+    e.st = 'flee'; e.tm = 6; e.from = [P.x, P.y]; pedMove(e, P.x, P.y, 56, dt, true); e.fast = 1; e.anim += dt * 11; e.iv = (e.iv || 0) + dt;
+    if (aim && !e.ipr && dP < 110) coMani(e);
+    else { if (!m.loud && (dP > 200 || e.iv > 4.5)) amAlarm('Un impiegato è scappato e ha dato l\'allarme!'); if (dP > 400 || e.iv > 16) e.gone = 1; }
+  }
+  return true;
+}
+// ── l'uomo armato della squadra: ti segue e spara alle guardie ──
+function coUomoIn(m) {
+  const lv = (m.sq && m.sq.armato) || 0; if (!lv) { m.uaD = 1; return; }
+  for (let t = 0; t < 90; t++) {
+    const a = rnd() * 6.283, r = 26 + rnd() * 30, x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r; if (blocked(x, y, 5, null) || isWater(x, y)) continue;
+    const e = newPed('gang', x, y); e.look = CO_UA; e.ally = 1; e.lv = lv; e.hp = e.mh = lv > 1 ? 170 : 110; e.dmg = lv > 1 ? 10 : 7; e.st = 'idle'; e.tm = 99; e.cd = .6; e.say = { txt: pick1(['Ci sono!', 'Ti copro io!', 'Andiamo!']), t: 2 };
+    PEOPLE.push(e); m.ua = e; toast('🔫 Il tuo uomo armato è arrivato: combatte con te'); return;
+  }
+}
+function coUomo(e, dt, dP, m) {
+  if (e.tg === 'P' || e.tg === e) { e.tg = null; if (e.st === 'fight') e.st = 'idle'; } e.mad = 0;
+  if (!m || m.ua !== e) { // finito: se ne va per conto suo
+    e.st = 'idle'; e.moving = false; e.iv = (e.iv || 0) + dt; pedMove(e, P.x, P.y, 60, dt, true); e.fast = 1; e.anim += dt * 11; if (e.iv > 7 || dP > 330) e.gone = 1; return true;
+  }
+  if ((e.lk2 = (e.lk2 || 0) - dt) <= 0) { // sceglie la guardia più vicina
+    e.lk2 = .35; let b = null, bd = 210; if (m.loud || m.g.some(g => g.st === 'fight')) for (const g of m.g) { if (g.st === 'dead' || g.gone) continue; const d = Math.hypot(g.x - e.x, g.y - e.y); if (d < bd) { bd = d; b = g; } }
+    const cur = e.st === 'fight' && e.tg && e.tg.st !== 'dead' && !e.tg.gone ? e.tg : null;
+    if (b && (!cur || cur.guard && b !== cur && bd + 30 < Math.hypot(cur.x - e.x, cur.y - e.y))) { e.tg = b; e.st = 'fight'; }
+  }
+  if (e.st === 'fight' && e.tg) { if (dP > 260 && !P.dead) { e.st = 'idle'; e.tg = null; } else { if (e.lv > 1 && e.cd > .85) e.cd = .85; return false; } } // sparare lo sa già fare
+  e.st = 'idle'; e.moving = false;
+  if (dP > 30) { const sp = dP > 140 ? 96 : dP > 70 ? 70 : 44; pedMove(e, P.x, P.y, sp, dt); e.fast = sp > 50 ? 1 : 0; e.anim += dt * (sp > 50 ? 11 : 7); }
+  return true;
+}
+// ── i rinforzi: arrivano a ondate quando è scattato l'allarme ──
+function coRinforzi(m, n) {
+  const s = m.S[0]; let k = 0;
+  for (let t = 0; k < n && t < 240; t++) {
+    const a = rnd() * 6.283, r = 150 + rnd() * 90, x = s.x + Math.cos(a) * r, y = s.y + Math.sin(a) * r; if (blocked(x, y, 5, null) || isWater(x, y) || !pedOK(x, y) && t < 170 || polInView(x, y) && t < 130) continue;
+    const e = newPed('gang', x, y), L = lookOf(e.look); L.ma = 2; L.mc = 1; L.pa = 0; L.pc = 1; L.ac = 4; e.look = lookStr(L); e.guard = 1; e.wave = 1; e.hx = s.x; e.hy = s.y; e.hp = e.mh = 26; e.st = 'fight'; e.tg = 'P'; e.mad = 1; e.fast = 1; e.cd = 1 + rnd(); PEOPLE.push(e); m.g.push(e); k++;
+  }
+  return k;
+}
+const coMask = m => m.g.slice(0, 40).map(e => e.st === 'dead' ? 1 : 0).join('');
+// le guardie battute da un amico cadono anche da te
+function coKill(m, mask) { if (typeof mask !== 'string' || !/^[01]{0,40}$/.test(mask)) return; for (let i = 0; i < mask.length && i < m.g.length; i++) { const e = m.g[i]; if (mask[i] === '1' && e.st !== 'dead' && !e.gone) { if (e.nw) e.gone = 1; else killPed(e, false, true); } } for (const e of m.g) e.nw = 0; }
+function coTick(m, dt) {
+  const last = m.i >= m.S.length - 1, s0 = m.S[0], out = !P.inside && !P.dead;
+  if (m.k === 'aiuto') { const r = NET.peers.get(m.from); if (!NET.role || !r || nowMs() - r.seen > 12000) { CO.on = 0; CO.from = null; amEnd('Il colpo è finito: il tuo amico non c\'è più', 1); } return; }
+  if (NET.role && m.fr && m.gs && !last) for (const id in m.fr) { const r = NET.peers.get(id); if (r && r.st && !r.st.p[5] && Math.hypot(r.x - s0.x, r.y - s0.y) < 420 && Array.isArray(r.st.ch) && r.st.ch[1] === m.run) (m.part || (m.part = {}))[id] = 1; }
+  if (!m.gs) return;
+  // l'uomo armato: con la forza entra con te, se no arriva quando scatta l'allarme
+  const U = m.ua;
+  if (!U && !m.uaD && !last && out && (m.mode === 'forza' || m.loud)) coUomoIn(m);
+  else if (U) {
+    if (U.st === 'dead') { if (!m.uaD) { m.uaD = 1; toast('🔫 Il tuo uomo armato è a terra! Adesso sei da solo'); } }
+    else if (!PEOPLE.includes(U)) { m.ua = null; } // rimasto troppo indietro: torna
+    else if (last && (P.car || (m.uaT = (m.uaT || 0) + dt) > 5)) { m.ua = null; m.uaD = 1; U.say = { txt: 'Ci vediamo al covo!', t: 2.2 }; }
+    else { // le guardie sparano a chi è più vicino
+      const F = m.g.filter(g => g.st === 'fight' && (g.tg === U || g.tg === 'P')); for (const g of F) { g.dp = Math.hypot(P.x - g.x, P.y - g.y); const du = Math.hypot(U.x - g.x, U.y - g.y); if (g.tg === U && g.dp + 40 < du && out) g.tg = 'P'; else if (g.tg === 'P' && du + 60 < g.dp) g.tg = U; }
+      if (out) { const su = F.filter(g => g.tg === U).sort((a, b) => a.dp - b.dp), max = Math.ceil(F.length / 2); for (let i = 0; i < su.length - max; i++) su[i].tg = 'P'; } // al massimo metà delle guardie su di lui
+    }
+  }
+  if (m.loud && !last) { // i rinforzi
+    if (!m.wv) { const K = COLPI[m.cid] || {}; m.wv = { n: 1 + (K.boss ? 1 : 0), i: 0, t: m.mode === 'forza' ? 14 : 17 }; }
+    const W = m.wv; if (W.i < W.n && (W.t -= dt) <= 0) { W.t = 21; if (coRinforzi(m, (COLPI[m.cid] || {}).boss ? 3 : 2)) { W.i++; toast(`📢 Arrivano i rinforzi! (${W.i} di ${W.n})`); sfx('siren'); } else W.t = 3; }
+  }
+}
+function coEnd(m, ok) { if (m.k === 'colpo') CO.fin = [m.run | 0, ok ? 1 : 0, nowMs()]; }
+// ── la cassaforte è aperta: quante stelle ──
+function coAperta(id, m, C, M) {
+  const K = COLPI[id], sq = C.sq || {}, mk = coMasked(), w = clamp(M.st + (m.loud ? 1 : 0) + (K.boss ? 1 : 0) - (sq.autista || 0) - (mk ? 1 : 0), 0, 5);
+  m.saf = 1; m.w = w; m.covo = afPlace('covo'); if (C.m !== 'silenzio') amAlarm('Allarme! Prendi tutto e scappa!');
+  if (w && !P.creative) setWanted(w, 'Hanno chiamato la polizia! ' + '★'.repeat(w)); else if (!w) toast(mk ? '🎭 Nessuno ti ha riconosciuto: niente polizia!' : '🤫 Nessuno se n\'è accorto: niente polizia!');
+}
+// ── il bottino: premio della settimana, parti della squadra e degli amici ──
+function coFine(id, m) {
+  const A = afD(), K = COLPI[id], C = A.c[id] || { m: m.mode, sq: m.sq || {} }, M = MODI[C.m] || MODI[m.mode], B = coBonus(id);
+  const lost = Math.min(.35, m.hit * .0015), inn = Math.min(.3, (m.inn || 0) * .1), am = [];
+  if (NET.role && m.fr) for (const pid in m.fr) { const r = NET.peers.get(pid); if (r && r.st && (m.part || {})[pid]) am.push({ id: pid, n: cleanName(r.st.n), p: m.fr[pid] }); }
+  const tot = K.take * (M.k || 1) * (1 - lost) * (1 - inn) * (m.loud && C.m === 'silenzio' ? .9 : 1) * B.k * (1 + .1 * Math.min(3, am.length));
+  let cut = sqCut(C); for (const a of am) { a.v = Math.round(tot * a.p / 100 / 10) * 10; cut += a.p; }
+  const mine = Math.round(tot * (1 - Math.min(90, cut) / 100) / 10) * 10;
+  delete A.c[id]; A.cd = Object.assign(A.cd || {}, { [id]: time + DAY }); A.wk = Object.assign(A.wk || {}, { [id]: coWeek() }); A.ul = id; P.colpi = (P.colpi || 0) + 1; afGet(mine); addRep(-4);
+  for (const a of am) if (a.v > 0) NET.gifts.push([a.id, (Math.random() * 1e9) | 0, 'monete', a.v, nowMs() + 20000]); // la parte degli amici parte da sola
+  amEnd(null, 1); sfx('fanfare'); emit(P.x, P.y - 14, ['#ffe27a', '#ffffff', '#5ad06a'], 40, 80);
+  toast(`🏆 COLPO RIUSCITO! +${fmtN(mine)} monete in banca${lost > .02 ? ` (persi ${Math.round(lost * 100)}% per i colpi presi)` : ''}`);
+  const ex = []; if (B.first) ex.push('⭐ premio della settimana +50%'); if (B.rep) ex.push('🔁 stesso colpo di prima −20%'); if (inn) ex.push(`😢 impiegati feriti −${Math.round(inn * 100)}%`); for (const a of am) ex.push(`👤 ${a.n}: +${fmtN(a.v)}`);
+  if (ex.length) setTimeout(() => toast(ex.join(' · ')), 1600);
+  save(); return mine;
+}
+// ── online: quello che dico agli altri e quello che mi dicono ──
+function coOut(st) {
+  const m = AF.m, t = nowMs();
+  if (m && m.k === 'colpo') {
+    const s0 = m.S[0]; if (s0.x == null) return; const L = []; for (const id in m.fr || {}) L.push(id, m.fr[id]);
+    st.cg = [m.run | 0, CO_IDS.indexOf(m.cid), CO_MODI.indexOf(m.mode), Math.round(s0.x), Math.round(s0.y), (m.loud ? 1 : 0) | (m.saf ? 2 : 0) | (m.i >= m.S.length - 1 ? 4 : 0), m.g0 | 0, m.gs ? m.g.length : 0, m.gs ? coMask(m) : '', m.covo ? Math.round(m.covo[0]) : 0, m.covo ? Math.round(m.covo[1]) : 0, m.w | 0].concat(L);
+  } else if (CO.fin && t - CO.fin[2] < 9000) st.cf = CO.fin.slice(0, 2);
+  if (m && m.k === 'aiuto') st.ch = [m.from, m.run | 0, m.gs ? coMask(m) : '', m.loud && m.mine ? 1 : 0];
+}
+function coIn(r, st) {
+  const m = AF.m, ok = v => typeof v === 'number' && Number.isFinite(v), ch = st.ch, cg = st.cg;
+  if (Array.isArray(ch) && m && m.k === 'colpo' && ch[0] === NET.myId && ch[1] === m.run) { coKill(m, ch[2]); if (ch[3] === 1 && !m.loud && m.gs) amAlarm(`${cleanName(st.n)} è stato visto: è scattato l'allarme!`); }
+  if (Array.isArray(cg) && cg.length >= 12 && cg.length <= 24 && cg.slice(0, 8).every(ok) && ok(cg[9]) && ok(cg[10]) && ok(cg[11]) && COLPI[CO_IDS[cg[1]]] && CO_MODI[cg[2]]) {
+    let pct = 0; for (let i = 12; i + 1 < cg.length; i += 2) if (cg[i] === NET.myId) pct = clamp(+cg[i + 1] || 0, 0, 50);
+    if (pct > 0) coAiuto(r, st, cg, pct);
+  } else if (CO.from === r.id) { // il colpo dell'amico è finito
+    const f = Array.isArray(st.cf) && st.cf[0] === CO.run ? st.cf[1] : null, h = AF.m; CO.from = null; CO.on = 0;
+    if (h && h.k === 'aiuto' && h.from === r.id) amEnd(f === 1 ? '🏆 Colpo riuscito! La tua parte arriva tra un attimo' : f === 0 ? 'Il colpo è fallito: stavolta niente bottino' : 'Il colpo è finito', 1);
+  }
+}
+// sono nella squadra di un amico: lo aiuto con le guardie e prendo la mia parte
+function coAiuto(r, st, cg, pct) {
+  const [run, ci, mi, sx, sy, fl, g0, gn, mask, cx, cy, w] = cg, K = COLPI[CO_IDS[ci]], nome = cleanName(st.n);
+  if (CO.no === run) return;
+  let m = AF.m;
+  if (!m) {
+    if (CO.on && CO.run === run) { CO.on = 0; if (!P.inside && !P.dead) { CO.no = run; return; } } // l'ho lasciato io con la ✕
+    if (P.dead || P.inside || state !== 'play' || fl & 4 || Math.abs(sx) > 5e6 || Math.abs(sy) > 5e6) return;
+    if (!amStart('aiuto', [{ n: K.n, t: `Aiuta ${nome}: batti le guardie e proteggilo`, x: sx, y: sy, h: 1e9, r: 34, g: clamp(g0 | 0, 0, 12), boss: K.boss }], { mode: CO_MODI[mi], cid: CO_IDS[ci], from: r.id, run, sq: {}, pct })) return;
+    CO.run = run; CO.from = r.id; CO.on = 1; toast(`🎯 ${nome} ti vuole nel colpo «${K.n}»: la tua parte è il ${pct}%. Segui il GPS!`); m = AF.m;
+  } else if (m.k !== 'aiuto' || m.run !== run || m.from !== r.id) { if (CO.told !== run) { CO.told = run; toast(`🎯 ${nome} ti vuole in un colpo (${pct}% per te): finisci prima la tua missione`); } return; }
+  if (!m || m.k !== 'aiuto') return;
+  if (!m.loud && m.gs) m.mine = 1; // se l'allarme scatta qui, è colpa mia: lo dico all'amico
+  if (fl & 1 && !m.loud) { m.mine = 0; if (m.gs) amAlarm('È scattato l\'allarme!'); else m.loud = 1; }
+  if (m.gs && gn > m.g.length && gn <= 40) { const n0 = m.g.length; coRinforzi(m, Math.min(6, gn - n0)); if (m.syn && m.g.length > n0) { toast('📢 Arrivano i rinforzi!'); sfx('siren'); } }
+  if (m.gs && !m.syn) { m.syn = 1; for (const e of m.g) e.nw = 1; } // appena arrivato: quelle già battute spariscono e basta
+  if (m.gs) coKill(m, mask);
+  const s = m.S[0];
+  if (fl & 2 && !m.saf) { m.saf = 1; s.t = `La cassaforte è aperta: scappa con ${nome}!`; if (cx && cy && Math.abs(cx) < 5e6 && Math.abs(cy) < 5e6) { s.x = cx; s.y = cy; s.g = 0; gpsSet(cx, cy, 'Covo'); } const ww = clamp((w | 0) - 1, 0, 4); if (ww && !P.creative && !P.inside && Math.hypot(P.x - sx, P.y - sy) < 500) setWanted(Math.max(P.wanted || 0, ww), 'La cassaforte è aperta: scappate! ' + '★'.repeat(ww)); toast(s.t); amBar(); }
+}
+// ── il pulsante dell'allarme, da vedere sul posto ──
+function coAllM() { const m = new THREE.Group(), dk = g3Lam('#2a2d36'); g3Box(m, 1.4, 1.4, 12, 0, 0, 0, dk); g3Box(m, 5, 2.2, 5.4, 0, 0, 9, g3Lam('#c8343a')); g3Box(m, 2.4, .5, 2.4, 0, -1.2, 10.5, g3Lam('#f2ead8'), false); g3Box(m, 1.4, .5, 1.4, 0, -1.5, 11, g3Lam('#8a1a22'), false); const li = new THREE.Mesh(g3BoxGeo(2.2, 2.2, 2), new THREE.MeshBasicMaterial({ color: 0xff3a2a })); li.position.set(0, 0, 15.4); li.name = 'li'; li.visible = false; m.add(li); g3Box(m, 2.8, 2.8, .8, 0, 0, 14.4, dk, false); return m; }
+function coSync() { const m = AF.m; if (!m || !m.ab || !m.gs || G3.inR) return; const q = m.ab, r = g3Put(CO.idB, ['coAll', coAllM], q[0], q[1], zAt(q[0], q[1]), 0); if (r) { if (!r.li) r.li = r.o.getObjectByName('li') || {}; r.li.visible = !!m.loud && Math.floor(time * 5) % 2 === 0; } }
+// la pagina della guida (telefono → internet)
+WEB.push(['colpi', 'I colpi grandi: guardie, impiegati, squadra e amici', 'colpo colpi grandi rapina museo diamante oro deposito torre barone guardie impiegati allarme pulsante rinforzi squadra autista tecnico vedetta uomo armato maschera settimana premio amici online dividere parte percentuale bottino insieme', '<p>Telefono → <b>💼 Affari → 💎 Colpi</b>. Paghi il piano, scegli come entrare (<b>furtivo</b>, <b>trucco</b> o <b>forza</b>), fai le 3 preparazioni e parti.</p><ul><li><b>Guardie</b>: girano intorno al posto. Furtivo: se ti vedono scatta l\'allarme. Trucco: non sospettano finché non apri la cassaforte.</li><li><b>Impiegati</b>: se ti vedono, puntagli l\'arma: alzano le mani e stanno fermi. Se no scappano o corrono al <b>pulsante rosso dell\'allarme</b>. Non colpirli: ogni impiegato ferito ti toglie il 10% del bottino.</li><li><b>Rinforzi</b>: dopo l\'allarme arrivano altre guardie. Sbrigati con la cassaforte!</li><li><b>Squadra</b>: autista (meno stelle), tecnico (cassaforte più facile), vedetta (meno guardie), <b>uomo armato</b> (combatte con te: ha il segno verde sulla testa). Ognuno prende una parte.</li><li><b>Maschera</b>: se la porti quando apri la cassaforte, una stella in meno.</li><li><b>Premio della settimana</b>: il primo colpo di ogni tipo in 7 giorni vale il <b>50% in più</b>. Rifare subito lo stesso colpo vale il 20% in meno: cambia colpo!</li></ul><p><b>Con gli amici online</b>: nella scheda del colpo tocca «Cambia» vicino al nome dell\'amico per dargli una parte (dal 10 al 50%). L\'amico riceve l\'invito con il GPS, vede le guardie e ti aiuta a batterle. Ogni amico fa crescere il bottino del 10% (fino a 3 amici) e alla fine la sua parte gli arriva da sola. Deve starti vicino durante il colpo.</p>']);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

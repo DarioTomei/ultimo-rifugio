@@ -1116,7 +1116,7 @@ const ICON_FN = {
   mela: g => { blob(g, 8, 10, 5.5, 5, ['#7a1a16', '#a8261e', '#cf3a30', '#ee6a58'], 2); px(g, 8, 3, '#5a3a1a', 1, 3); px(g, 9, 3, '#4f9a43', 3, 2); },
   carne: g => { px(g, 2, 8, '#efe6d0', 4, 2); px(g, 1, 7, '#efe6d0', 2, 2); px(g, 1, 10, '#efe6d0', 2, 1); blob(g, 10, 9, 5, 4.5, ['#7a2030', '#a8364a', '#cf5a64', '#ee8a8a'], 4); },
   cotta: g => { px(g, 2, 8, '#efe6d0', 4, 2); px(g, 1, 7, '#efe6d0', 2, 2); px(g, 1, 10, '#efe6d0', 2, 1); blob(g, 10, 9, 5, 4.5, ['#4a2410', '#6e3a1a', '#93562a', '#b87a44'], 4); },
-  benda: g => { px(g, 2, 5, '#f2f2ea', 12, 7); px(g, 2, 11, '#cfcfc4', 12, 1); px(g, 13, 5, '#d9d9ce', 1, 7); px(g, 7, 6, '#d8343a', 2, 5); px(g, 5, 7, '#d8343a', 6, 2); },
+  benda: g => { px(g, 2, 5, '#f2f2ea', 12, 7); px(g, 2, 11, '#cfcfc4', 12, 1); px(g, 13, 5, '#d9d9ce', 1, 7); px(g, 7, 6, '#1f9d8b', 2, 5); px(g, 5, 7, '#1f9d8b', 6, 2); },
   ascia: g => { line(g, 3, 14, 10, 7, '#8a5a30'); line(g, 4, 14, 11, 7, '#5e3a1c'); px(g, 9, 2, '#8d959e', 4, 7); px(g, 12, 2, '#e1e6ea', 1, 7); px(g, 8, 4, '#6b737c', 1, 3); },
   piccone: g => { line(g, 3, 14, 10, 7, '#8a5a30'); line(g, 4, 14, 11, 7, '#5e3a1c'); line(g, 4, 5, 8, 3, '#b9c0c8'); line(g, 8, 3, 14, 7, '#b9c0c8'); line(g, 5, 6, 9, 4, '#767b84'); line(g, 9, 4, 13, 8, '#767b84'); },
   lancia: g => { line(g, 1, 15, 11, 5, '#8a5a30'); line(g, 2, 15, 12, 5, '#5e3a1c'); px(g, 11, 2, '#9a9784', 3, 3); px(g, 13, 1, '#d8d4c0', 2, 2); px(g, 10, 5, '#d8c08a', 2, 1); },
@@ -32741,7 +32741,7 @@ const TD_VET = {
     g.fillStyle = '#b5653f'; g.beginPath(); g.moveTo(40, sy); g.lineTo(64, sy); g.lineTo(68, sy - 20); g.lineTo(36, sy - 20); g.fill(); tdPalla(g, 52, sy - 36, 19, '#3c8f34');
   },
   clinica(g, W, H, R) {
-    g.fillStyle = '#ffffff'; tdRRect(g, 26, 22, 60, 60, 8); g.fill(); g.fillStyle = '#d8343a'; g.fillRect(48, 32, 16, 40); g.fillRect(36, 44, 40, 16);
+    g.fillStyle = '#ffffff'; tdRRect(g, 26, 22, 60, 60, 8); g.fill(); g.fillStyle = '#1f9d8b'; g.fillRect(48, 32, 16, 40); g.fillRect(36, 44, 40, 16); // croce verde (come le farmacie)
     const sy = H * .86; for (let i = 0; i < 3; i++) { const x = 110 + i * 44; g.fillStyle = '#4a9ad8'; tdRRect(g, x, sy - 46, 34, 28, 7); g.fill(); tdRRect(g, x, sy - 24, 34, 12, 4); g.fill(); g.fillStyle = '#8a9099'; g.fillRect(x + 3, sy - 12, 3, 12); g.fillRect(x + 28, sy - 12, 3, 12); }
     g.fillStyle = '#b5653f'; g.beginPath(); g.moveTo(44, sy); g.lineTo(68, sy); g.lineTo(72, sy - 20); g.lineTo(40, sy - 20); g.fill(); tdPalla(g, 56, sy - 36, 18, '#3c8f34');
   },
@@ -32987,7 +32987,7 @@ function tdImpiego() {
   for (const sx of [-1, 1]) T.add(tdTubeG([[0, 0, .3], [0, 0, B.h - 1]], .45, 7), 'metal', '#9aa0a8', tdLato(B, 2, sx * (B.w / 2 - 7.5), 0, .5));
   return T.done();
 }
-// ── OSPEDALE: bianco con la fascia rossa, pensilina tonda, croce rossa accesa sul tetto ──
+// ── OSPEDALE: bianco con la fascia rossa, pensilina tonda, croce verde accesa sul tetto ──
 function tdOspedale() {
   const T = tdNew(), B = { w: 62, d: 28, h: 42 }, RO = '#d8343a';
   tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 6, col: ['#eef1f3', '#ffffff'], fascia: [18.2, 20.4], fcol: RO, ccol: '#ffffff', bcol: '#c9d0d6' });
@@ -32997,7 +32997,7 @@ function tdOspedale() {
   for (const sx of [-1, 1]) { tdFinestra(T, B, 0, sx * 21.4, 4.2, 14, 10, { glass: tdVetrina('clinica'), fc: '#4a8ac0', r: 1.5, mx: 1 }); tdVaso(T, sx * 14.6, -2.8, .8, ['#c9d0d6', '#f4f6f8']); }
   tdPiani(T, B, [24, 33], [-23, -11.5, 11.5, 23], { ww: 8.6, wh: 6.4, fc: '#4a8ac0', seed: 3 });
   // la croce sopra la porta e quella grande, tonda, sul tetto
-  const croce = (key, x, y, z, r) => tdDisco(T, key, x, y, z, r, { bg: '#ffffff', bd: RO, rim: '#c9d0d6', ico: (g, cx, cy, rr) => { g.fillStyle = RO; tdRRect(g, cx - rr * .34, cy - rr * 1.05, rr * .68, rr * 2.1, rr * .1); g.fill(); tdRRect(g, cx - rr * 1.05, cy - rr * .34, rr * 2.1, rr * .68, rr * .1); g.fill(); } });
+  const croce = (key, x, y, z, r) => tdDisco(T, key, x, y, z, r, { bg: '#ffffff', bd: '#1f9d8b', rim: '#c9d0d6', ico: (g, cx, cy, rr) => { g.fillStyle = '#1f9d8b'; tdRRect(g, cx - rr * .34, cy - rr * 1.05, rr * .68, rr * 2.1, rr * .1); g.fill(); tdRRect(g, cx - rr * 1.05, cy - rr * .34, rr * 2.1, rr * .68, rr * .1); g.fill(); } });
   croce('osp', 0, -.5, 28.6, 5.2);
   for (const sx of [-1, 1]) T.add(tdCylG(.4, .4, 5, 8), 'metal', '#8a9099', { x: sx * 3, y: 14, z: B.h + .5 });
   croce('osp', 0, 14, B.h + 11.5, 6.4);
@@ -35243,6 +35243,141 @@ WEB.push(['palazzi', 'I palazzi grandi: Banca Centrale, Questura e Ospedale', 'b
   fix('banca', 'vai al <b>caveau</b> in fondo e resta vicino finché non si apre.', 'vai davanti alla <b>porta tonda del caveau</b>, in fondo a destra, e resta lì finché non si apre.');
   fix('salute', 'Se la salute finisce vai all\'<b>ospedale</b>: paghi un po\' di cure con le monete in tasca e riparti.', 'Se la salute finisce vai all\'<b>ospedale</b>: paghi un po\' di cure con le monete in tasca e riparti. Nell\'ospedale puoi anche <b>entrare</b>: all\'accettazione, al pronto soccorso o dal dottore ti curano quando vuoi, e in farmacia compri le bende.');
   fix('polizia', '<li>Se ti prendono vai in <b>prigione</b>.</li>', '<li>Se ti prendono vai in <b>prigione</b>.</li><li>Senza stelle puoi entrare nella <b>Questura</b> e parlare con l\'agente al bancone.</li>'); }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Negozietti sotto i palazzi: tre gioiellerie e due alimentari al piano terra dei
+//  palazzi della città (come il negozio di vestiti). Sono negozi veri: dentro si
+//  compra e si possono rapinare come gli altri, ognuno con la sua cassa.
+// ════════════════════════════════════════════════════════════════════════════
+const SOTTO_D = [
+  { id: 'g1', k: 'gioielli', n: 'GIOIELLERIA RUBINO', nome: 'Gioielleria Rubino', bg: '#5a0f22', fg: '#f2d98a', a: '#7a1830', b: '#952240', hid: 2530 },
+  { id: 'a1', k: 'super', n: 'ALIMENTARI DA PINA', nome: 'Alimentari da Pina', bg: '#1e6a3a', fg: '#ffffff', a: '#2a8a4a', b: '#f4efe4', muro: '#f3ead6', hid: 2533 },
+  { id: 'g2', k: 'gioielli', n: 'ORI E PERLE', nome: 'Ori e Perle', bg: '#0f2a30', fg: '#f0e6c8', a: '#12444c', b: '#1c5a64', hid: 2531 },
+  { id: 'a2', k: 'super', n: 'MINIMARKET SOLE', nome: 'Minimarket Sole', bg: '#e89a1c', fg: '#2a2226', a: '#e8a020', b: '#fff6dc', muro: '#f6efe0', hid: 2534 },
+  { id: 'g3', k: 'gioielli', n: 'GIOIELLI STELLA', nome: 'Gioielli Stella', bg: '#15173a', fg: '#e6ecff', a: '#23266a', b: '#34389a', hid: 2532 },
+];
+const SOTTO = { L: [], ver: -1, seed: null, done: '', ids: {} };
+const SOTTO_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'lamp', 'umbrella', 'crate', 'barrel']);
+// i piani terra con le vetrine dove può stare un negozio (gli stessi che usa il negozio di vestiti)
+function sottoCand() {
+  const C = [], big = e => !e.hidden && (e.t === 'shop' || e.t === 'house' || e.t === 'landmark' || e.t === 'dealer' || e.t === 'clinic');
+  for (const p of FILL_BK) for (const b of p.b) {
+    if (b.gf !== 'shop' || !b.ex || !b.ex.S || b.pod || b.bridge || b.tower) continue;
+    const gx0 = b.x0 + (b.ex.W ? 2.2 : 0), gx1 = b.x1 - (b.ex.E ? 2.2 : 0); if (gx1 - gx0 < 48) continue;
+    const x = Math.round((gx0 + gx1) / 2), y = Math.round(b.y1) + 1;
+    if (isWater(x, y + 8) || aptHit(x, y + 8, 4)) continue;
+    if (ents.some(e => big(e) && Math.abs(e.x - x) < 70 && Math.abs(e.y - y) < 50)) continue;
+    C.push({ x, y, b, w: gx1 - gx0 });
+  }
+  return C;
+}
+// il posto del negozio di vestiti: quello che c'è già, oppure quello che prenderà (il più vicino al centro)
+function vesSpot(C) {
+  let ves = ents.find(e => e.t === 'shop' && e.k === 'vestiti'); if (ves) return ves;
+  const CX = VCX * TS + 8, CY = VCY * TS + 8; let vd = 1e9; for (const c of C || sottoCand()) { const d = Math.hypot(c.x - CX, c.y - CY); if (d < vd) { vd = d; ves = c; } }
+  return ves || null;
+}
+// il negozio di vestiti nasce un attimo dopo i posti nuovi (barbiere, sala giochi…): quando si scelgono i posti il suo è già tenuto libero,
+// così i posti sono gli stessi dal primo momento (prima, in certe città, cambiavano dopo aver ricaricato la partita)
+if (typeof poList === 'function') { const f = poList; poList = function () {
+  if (PO.ver === FILL_VER || typeof isC1 !== 'function' || !isC1() || !FILL_BK.length || !G3.on || !tiles || !ents || ents.some(e => e.t === 'shop' && e.k === 'vestiti')) return f();
+  const q = vesSpot(); if (!q) return f();
+  const fake = { t: 'shop', k: 'vestiti', x: q.x, y: q.y, hidden: 1 }; ents.push(fake);
+  try { return f(); } finally { const i = ents.lastIndexOf(fake); if (i >= 0) ents.splice(i, 1); }
+}; }
+// dove sono: sempre gli stessi per la stessa città (anche per gli amici online). Non toccano i posti che ci sono già.
+function sottoList() {
+  if (SOTTO.ver === FILL_VER && SOTTO.seed === seed) return SOTTO.L;
+  if (typeof isC1 !== 'function' || !isC1() || !FILL_BK.length || !G3.on || !tiles || !ents) return SOTTO.L;
+  SOTTO.ver = FILL_VER; SOTTO.seed = seed; const L = SOTTO.L = [], PL = poList(), C = sottoCand(), ves = vesSpot(C);
+  const ok = c => {
+    if (c.b.x1 - c.b.x0 >= 150) return false; // i palazzi larghi sono del casinò
+    if (ves && Math.abs(c.x - ves.x) < 110 && Math.abs(c.y - ves.y) < 60) return false;
+    for (const id in PL) { const q = PL[id]; if (id === 'yacht') continue; if (q.full ? Math.abs(c.x - q.x - (q.off || 0)) < q.w / 2 + 80 && Math.abs(c.y - q.y) < 110 : Math.hypot(c.x - q.x, c.y - q.y) < 230) return false; }
+    if (typeof GZ !== 'undefined' && GZ.S && GZ.S.some(q => Math.abs(q.e.x - c.x) < 150 && Math.abs(q.e.y - c.y) < 150)) return false;
+    if (isWater(c.x, c.y + 9) || fillHit(c.x, c.y + 9, 5)) return false;
+    for (const e of ents) { if (e.hidden || e.x < 0) continue; if ((e.t === 'atm' || e.t === 'jobs') && Math.abs(e.x - c.x) < 60 && Math.abs(e.y - c.y) < 40) return false; if (SOTTO_VIA.has(e.t) && Math.abs(e.x - c.x) < 9 && e.y > c.y - 2 && e.y < c.y + 20) return false; }
+    for (const q of FILL_BK) for (const f of q.sf || []) if (Math.abs(f[1] - c.x) < 9 && f[2] > c.y - 2 && f[2] < c.y + 22) return false; // lampioni, panchine e idranti del marciapiede
+    return true;
+  };
+  const C2 = C.filter(ok).sort((a, b) => hash(a.x, a.y, 131) - hash(b.x, b.y, 131)), same = k => ents.filter(e => e.t === 'shop' && e.k === k && !e.hidden && e.x > 0);
+  const tk = (x, y) => tileAt(Math.floor(x / TS), Math.floor(y / TS)); for (const c of C2) c.via = tk(c.x, c.y + 24) === PATH || tk(c.x, c.y + 36) === PATH; // davanti c'è la strada (non un prato)
+  for (const D of SOTTO_D) {
+    const M = same(D.k); let q = null; // sulla strada, lontani tra loro e dai negozi grandi dello stesso tipo
+    for (const via of [1, 0]) for (const [dmin, dk] of [[520, 320], [380, 240], [260, 160], [200, 0]]) { if (q) break; q = C2.find(c => (c.via || !via) && !L.some(u => Math.hypot(u.x - c.x, u.y - c.y) < dmin) && !M.some(m => Math.hypot(m.x - c.x, m.y - c.y) < dk)) || null; }
+    if (q) L.push({ id: D.id, D, x: q.x, y: q.y, zg: q.b.zg || 0, fy: q.b.y1 - 2.2, top: (q.b.zg || 0) + FIL_GF, W: Math.max(44, Math.min(58, 2 * Math.floor((q.w - 4) / 2))) });
+  }
+  return L;
+}
+const sottoDef = id => SOTTO_D.find(d => d.id === id) || null;
+// i negozi veri (nascosti: fuori si vede la facciata sotto il palazzo)
+function sottoEnsure() {
+  const L = sottoList(); let ch = 0;
+  for (const q of L) {
+    let e = ents.find(o => o.t === 'shop' && o.sotto === q.id);
+    if (!e) {
+      const used = new Set(ents.filter(o => o.hid !== undefined).map(o => o.hid)); let hid = q.D.hid; while (used.has(hid)) hid += 40013;
+      e = { t: 'shop', k: q.D.k, x: q.x, y: q.y, hidden: 1, fil: 1, sotto: q.id, hw: 38, hid }; ents.push(e); genInteriors([e]); ch = 1;
+    }
+    if (e.x !== q.x || e.y !== q.y) { e.x = q.x; e.y = q.y; ch = 1; }
+    e.zg = q.zg; e.fy = q.fy; e.top = q.top;
+  }
+  if (ch) rebuildSolids();
+  return L.length;
+}
+function sottoTick() {
+  if (state !== 'play' || typeof isC1 !== 'function' || !isC1() || !FILL_BK.length || !G3.on) return;
+  const k = seed + ':' + FILL_VER; SOTTO.n = (SOTTO.n || 0) + 1; if (SOTTO.done === k && SOTTO.n % 180) return; SOTTO.done = k; // ogni tanto ricontrolla (dopo un caricamento i negozi vanno rimessi)
+  if (sottoList().some(q => !ents.some(o => o.t === 'shop' && o.sotto === q.id && o.x === q.x && o.y === q.y))) sottoEnsure();
+}
+if (typeof aptTick === 'function') { const f = aptTick; aptTick = function () { f(); sottoTick(); }; }
+// le insegne finte del palazzo non si disegnano dove c'è un negozietto vero
+if (typeof poCopre === 'function') { const f = poCopre; poCopre = function (x, y, w) { if (f(x, y, w)) return true; for (const q of sottoList()) if (Math.abs(q.y - 1 - y) < 3 && Math.abs(q.x - x) < q.W / 2 + w / 2 + 1) return true; return false; }; }
+
+// ── la facciata: muro, porta a vetri, due vetrine, tende, insegna e insegna a bandiera ──
+function sottoFront(D, W, top) {
+  return g3Make('sottofr' + D.id + '_' + W + '_' + top, () => {
+    const T = tdNew(), B = { w: W, d: 1, h: top }, G = D.k === 'gioielli', ORO = '#d4a93c', fc = G ? ORO : '#ffffff', fm = G ? 'metal' : 'matte', key = 'sotto' + D.id;
+    T.add(tdBoxG(W, .3, top - .3), G ? 'gloss' : 'matte', G ? '#15151a' : D.muro, { y: -.15 }); // il muro del negozio copre le vetrine finte
+    T.add(tdBoxG(W + .3, .9, 2.5), 'gloss', G ? '#0c0c10' : D.bg, { y: -.45 }); // lo zoccolo
+    for (const s of [-1, 1]) T.add(tdSoftG(1.9, 1.2, top - .5, .3, .2, { n: 1 }), fm, G ? ORO : '#ffffff', { x: s * (W / 2 - .95), y: -.6 });
+    T.grp({ y: -.32 }, Q => {
+      const dw = 12, dh = G ? 15.2 : 15.6, ww = (W - dw - 2 - 4.4 - 4 - 3.6) / 2, u = dw / 2 + 1 + 2 + .9 + ww / 2;
+      tdPorta(Q, B, 0, 0, dw, dh, { arch: G ? 4.6 : 0, r: G ? 0 : .7, leaf: tdPortaVetri(key, G ? '#1a1a20' : D.bg, G ? '#d9ecf5' : '#bfe3f7'), fc, fmat: fm, t: 1, mc: G ? ORO : '#d8dce2', sc: G ? '#2a2a30' : '#dcd8ce' });
+      for (const s of [-1, 1]) {
+        tdFinestra(Q, B, 0, s * u, 4.3, ww, G ? 11.4 : 11, { arch: G ? Math.min(3.2, ww * .3) : 0, r: .7, glass: tdVetrina(G ? 'gioielli' : 'super'), fc, fmat: fm, t: .9 });
+        tdLume(Q, B, 0, s * (dw / 2 + 2.05), 9.4, '#fff0c0');
+        if (G) { tdCupola(Q, B, 0, s * u, 16.3, ww + 2.6, 3.4, 2.2, D.a, D.b, 6); tdVaso(Q, s * (W / 2 - 3.4), -2.7, .6, ['#17171c', '#2e2e36'], 1); }
+      }
+      if (G) {
+        tdCupola(Q, B, 0, 0, 16.75, dw + 3.2, 3.8, 2.3, D.a, D.b, 6);
+        tdSign(Q, key + W, D.n, W - 5, 4.2, { y: -.2, z: 19.5, bg: D.bg, fg: D.fg, bd: ORO, ico: TD_ICO.diamante, dep: .7, rim: ORO, gloss: 1, w: Math.round((W - 5.63) / 3.57 * 96), h: 96, fs: .6 });
+        Q.add(tdSoftG(8.4, 7, .22, 1.2, .07, { n: 3 }), 'matte', '#a3182e', { y: -5.4, z: .03 }); // il tappeto rosso
+      } else {
+        tdSign(Q, key + W, D.n, W - 4, 5.2, { y: -.2, z: top - 6.2, bg: D.bg, fg: D.fg, bd: D.fg, ico: TD_ICO.mela, dep: .8, r: 1.3, w: Math.round((W - 4.65) / 4.55 * 104), h: 104, fs: .6 });
+        tdTenda(Q, B, 0, 0, top - 6.9, W - 3, 5.4, 2.5, D.a, D.b);
+        // il banco della frutta sotto la vetrina di sinistra e le cassette d'acqua sotto quella di destra
+        Q.add(tdSoftG(ww + 1.6, 3.6, 2.6, .4, .2, { n: 1 }), tdWood(), '#b98a58', { x: -u, y: -2.5 });
+        tdCassetta(Q, -u - ww * .24, -2.7, 2.6, ['#d83a2a', '#e8a020', '#e85a2a'], 0, .3); tdCassetta(Q, -u + ww * .24, -2.7, 2.6, ['#5aa83a', '#e8d83a', '#7ac84a'], 0, .3);
+        for (let i = 0; i < 3; i++) Q.add(tdSoftG(3, 2.4, 2.2, .4, .2, { n: 1 }), 'gloss', i === 1 ? '#3a8fd0' : '#58a8e0', { x: u - 3.2 + i * 3.2, y: -2.2 });
+      }
+      // l'insegna a bandiera, che si vede camminando lungo la via
+      const bx = W / 2 - .95; Q.add(tdTubeG([[0, 0, 0], [0, -5.6, 0]], .2, 5), 'metal', '#3a3d44', { x: bx, y: -.6, z: 16.2 });
+      for (const y of [-2.4, -4.8]) Q.add(tdCylG(.1, .1, 1.7, 5), 'metal', '#3a3d44', { x: bx, y: -.6 + y, z: 14.5 });
+      tdDisco(Q, key, bx, -4.2, 12.9, 2.3, { bg: D.bg, bd: G ? ORO : D.fg, ico: G ? TD_ICO.diamante : TD_ICO.mela, rz: Math.PI / 2, th: .7 });
+    });
+    return T.done();
+  });
+}
+function sottoSync3(tx, ty, R) {
+  if (typeof isC1 !== 'function' || !isC1() || !FILL_BK.length || G3.inR) return;
+  for (const q of sottoList()) { if (Math.abs(q.x - tx) > R + 160 || Math.abs(q.y - ty) > R + 160) continue; const o = SOTTO.ids[q.id] || (SOTTO.ids[q.id] = {}); g3Put(o, ['sottofr' + q.id + q.W, sottoFront(q.D, q.W, FIL_GF)], q.x, q.fy, q.zg, 0); }
+}
+if (typeof aptSync3 === 'function') { const f = aptSync3; aptSync3 = function (tx, ty, R) { f(tx, ty, R); sottoSync3(tx, ty, R); }; }
+// dentro, il primo cartello dice come si chiama il negozio
+if (typeof enterHouse === 'function') { const f = enterHouse; enterHouse = function (h) { const was = P && P.inside, r = f.apply(this, arguments), D = h && h.sotto && sottoDef(h.sotto); if (D && P.inside && P.inside !== was && !SOTTO.ids['hi' + D.id]) SOTTO.ids['hi' + D.id] = setTimeout(() => toast((D.k === 'gioielli' ? '💍 ' : '🛒 ') + D.nome + (D.k === 'gioielli' ? ': anelli, collane e bracciali nelle vetrine' : ': cibo, acqua e bende')), 2600); return r; }; }
+WEB.push(['negozietti', 'I negozietti sotto i palazzi: gioiellerie e alimentari', 'negozietti negozietto negozi sotto palazzi palazzo gioielleria gioiellerie rubino ori perle stella alimentari pina minimarket sole rapinare rapina commesso vetrine cassa anelli collane',
+  `<p>Al piano terra dei <b>palazzi della città</b> ci sono cinque negozietti veri: li riconosci dall'insegna grande e dalla porta a vetri con scritto APERTO.</p><ul><li>💍 Tre <b>gioiellerie</b>: <b>Gioielleria Rubino</b>, <b>Ori e Perle</b> e <b>Gioielli Stella</b>. Dentro compri anelli, collane e bracciali.</li><li>🛒 Due <b>alimentari</b>: <b>Alimentari da Pina</b> e <b>Minimarket Sole</b>, per cibo, acqua e bende.</li></ul><p>Sulla mappa hanno lo stesso simbolo degli altri negozi (💍 e 🛒).</p><p><b>Rapine</b>: funzionano come negli altri negozi. Tieni la <b>mira</b> sul commesso finché riempie il sacco; nelle gioiellerie puoi anche sparare alle <b>vetrine</b> per prendere un gioiello. Ogni negozio ha la sua cassa, quindi puoi fare il giro di tutti (ma più rapine fai di fila, più stelle prendi!). Se fai del male al commesso non guadagni niente in più: arrivano solo più volanti.</p>`]);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

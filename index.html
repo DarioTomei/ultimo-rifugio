@@ -1476,12 +1476,13 @@ function softGrass(qx, py, k, n) {
   const j = (n - .5) * 9; r += j; g += j * 1.2; bl += j * .5;
   return [r | 0, g | 0, bl | 0];
 }
-function renderChunk(cx, cy, iso, size, soft) {
+function renderChunk(cx, cy, iso, size, soft, st) { // st = a fette: quando scade st.until si ferma (ritorna null) e alla chiamata dopo riprende da dov'era
   const S = size || CHK, x0 = cx * S, y0 = cy * S, w = Math.min(S, WPX - x0), h = Math.min(S, WPY - y0);
-  const c = C(w, h), g = c.getContext('2d'), im = g.createImageData(w, h), D = im.data, P_ = GP;
+  const c = st && st.c || C(w, h), g = c.getContext('2d'), im = st && st.im || g.createImageData(w, h), D = im.data, P_ = GP;
   const greenAt = (tx, ty) => { const j = tileAt(tx, ty); return j === GRASS || j === FOREST || j === SAVA; };
   const land = (tx, ty) => tileAt(tx, ty) !== WATER, ELV = elev.length === MW * MH;
-  for (let py = y0; py < y0 + h; py++) {
+  for (let py = st && st.py != null ? st.py : y0; py < y0 + h; py++) {
+    if (st && (py & 7) === 0 && py !== st.py && performance.now() > st.until) { st.c = c; st.im = im; st.py = py; return null; }
     const ty = py >> 4, ly = py & 15;
     for (let qx = x0; qx < x0 + w; qx++) {
       const tx = qx >> 4, lx = qx & 15, n = hash(qx, py, seed);
@@ -14187,7 +14188,7 @@ function netState() {
   const t = nowMs(), mode = P.car ? 1 : P.boat ? 2 : P.swim ? 3 : 0, it = ITEMS[P.sel];
   NET.shots = NET.shots.filter(s => t - s[5] < 1500).slice(-6);
   const st = {
-    v: NET_V, q: ++NET.out, n: NET.name, s: P.skin || 'naufrago', r: NET.role === 'host' ? 'h' : 'c',
+    v: NET_V, q: ++NET.out, ts: Math.round(t), n: NET.name, s: P.skin || 'naufrago', r: NET.role === 'host' ? 'h' : 'c',
     p: [Math.round(P.x), Math.round(P.y), P.dir | 0, P.moving ? 1 : 0, Math.round((P.aim || 0) * 100), P.inside || 0, Math.max(0, Math.round(P.hp)), mode, P.car ? (P.car.c | 0) + 16 * Math.max(0, CAR_MI.indexOf(P.car.m || null)) : 0, P.dead ? 1 : 0, P.swing > 0 ? 1 : 0, P.car && P.car.ang != null ? Math.round(((P.car.ang % 6.2832) + 6.2832) % 6.2832 * 100) : -1].concat(seatNet()),
     w: it && (it.k === 'gun' || it.k === 'tool') ? P.sel : '', a: P.armor || '',
     sh: [].concat(...NET.shots.map(s => s.slice(0, 5))), bw: netPlaced(),
@@ -14242,6 +14243,7 @@ function netClean(st) {
   for (let i = 2; i < p.length; i++) if (typeof p[i] === 'number' && !Number.isFinite(p[i])) p[i] = 0;
   p[6] = clamp(+p[6] || 0, 0, 200); if (st.ar != null) st.ar = clamp(+st.ar || 0, 0, 100); if (st.az != null) st.az = clamp(+st.az || 0, 0, 2000); if (st.ab != null) st.ab = clamp(+st.ab || 0, -400, 400);
   if (st.t != null && !ok(st.t)) delete st.t;
+  if (st.ts != null && !ok(st.ts)) delete st.ts;
   if (Array.isArray(st.sh)) { const s = []; for (let i = 0; i + 5 <= st.sh.length && s.length < 30; i += 5) { const q = st.sh.slice(i, i + 5); if (q.every(ok)) s.push(...q); } st.sh = s; }
   if (Array.isArray(st.g) && st.g.length > 160) st.g = st.g.slice(0, 160);
   return true;
@@ -14505,13 +14507,40 @@ function netShotsIn(r, sh) {
   r.lastShot = mx;
 }
 
+// un amico scorre liscio: lo disegno tra le ultime posizioni arrivate, messe in fila sull'orario di chi le ha mandate
+function netScorri(r, p, tx, ty, dt, now) {
+  const ang = p[7] === 1 && p[11] >= 0 ? p[11] / 100 : null, az = +r.st.az || 0;
+  if (r.gs !== r.st) { // è arrivato un messaggio nuovo
+    r.gs = r.st;
+    const ts = typeof r.st.ts === 'number' ? r.st.ts / 1000 : now, o = now - ts, S = r.sn, L = S && S[S.length - 1]; // o = differenza tra i due orologi + il viaggio
+    if (!L || Math.abs(o - r.go) > 1.5 || ts - L[0] > 1 || ts <= L[0] || Math.abs(tx - L[1]) + Math.abs(ty - L[2]) > 200) { // il primo, una pausa, o è finito lontano (porta, garage, teletrasporto): subito lì
+      r.sn = [[ts, tx, ty, ang, az]]; r.go = o; r.gj = .03; r.gi = .1; r.gd = .15; r.x = tx; r.y = ty; r.ca = ang; r.cz = az; return;
+    }
+    r.go = o < r.go ? o : r.go + (o - r.go) * .02;        // il viaggio più corto visto finora (gli orologi possono scivolare piano)
+    r.gj = clamp(Math.max(o - r.go, r.gj - .002), 0, .25); // quanto ritardano i messaggi più lenti
+    r.gi = clamp(r.gi * .8 + (ts - L[0]) * .2, .08, .3);   // ogni quanto li manda
+    S.push([ts, tx, ty, ang, az]); if (S.length > 12) S.shift();
+  }
+  const S = r.sn; if (!S) { r.x = tx; r.y = ty; return; }
+  r.gd += (r.gi + r.gj + .02 - r.gd) * Math.min(1, dt * 1.5); // di quanto lo disegno «nel passato»: un messaggio + i ritardi
+  const T = now - r.go - r.gd;
+  while (S.length > 2 && S[1][0] <= T) S.shift();
+  let a = S[0], b = S[1] || a, u;
+  if (S.length === 2 && T > b[0]) { // il messaggio dopo tarda: prosegue dritto ancora per poco (se si sta muovendo)
+    u = 1 + (p[3] || p[7] ? Math.min(T - b[0], .12) / Math.max(.05, b[0] - a[0]) : 0);
+  } else u = b === a ? 0 : clamp((T - a[0]) / (b[0] - a[0]), 0, 1);
+  const v = Math.min(1, u);
+  r.x = a[1] + (b[1] - a[1]) * u; r.y = a[2] + (b[2] - a[2]) * u;
+  if (b[3] == null || a[3] == null) r.ca = v >= .5 ? b[3] : a[3];
+  else { let d = b[3] - a[3]; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; r.ca = a[3] + d * u; }
+  r.cz = a[4] + (b[4] - a[4]) * v;
+}
 // ── Ogni fotogramma ──
 function netTick(dt) {
   for (const r of NET.peers.values()) {
     if (!r.st) continue;
     const p = r.st.p, tx = +p[0] || 0, ty = +p[1] || 0;
-    if (Math.abs(tx - r.x) + Math.abs(ty - r.y) > 140) { r.x = tx; r.y = ty; }
-    else { const k = Math.min(1, dt * 10); r.x += (tx - r.x) * k; r.y += (ty - r.y) * k; }
+    netScorri(r, p, tx, ty, dt, nowMs() / 1000);
     if (p[3]) r.anim += dt * (p[7] === 3 ? 5 : 9);
     if (r.swingT > 0) r.swingT -= dt;
     if (r.msgT > 0) r.msgT -= dt;
@@ -16438,7 +16467,7 @@ function fpToCanvas(T) { const c = C(T.w, T.h), g = c.getContext('2d'), im = g.c
 function fpGardenOf(h) {
   const near = [];
   for (let gy = Math.floor((h.y - 120) / 64); gy <= Math.floor((h.y + 70) / 64); gy++) for (let gx = Math.floor((h.x - 150) / 64); gx <= Math.floor((h.x + 150) / 64); gx++) { const cell = SG.get(sgKey(gx, gy)); if (cell) near.push(...cell); }
-  const gate = near.filter(g => g.t === 'gate' && Math.abs(g.x - h.x) < 130 && g.y > h.y && g.y < h.y + 60).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0];
+  const gate = near.filter(g => g.t === 'gate' && Math.abs(g.x - h.x) < 136 && g.y > h.y && g.y < h.y + 60).sort((a, b) => Math.abs(a.x - h.x) - Math.abs(b.x - h.x))[0];
   if (!gate) return null;
   let x0 = h.x - 140, x1 = h.x + 140, y0 = h.y - 100;
   for (const e of near) {
@@ -18346,10 +18375,10 @@ const g3RockTex = () => G3.rockT || (G3.rockT = (() => {
   g.putImageData(im, 0, 0);
   return g3CanvasTex(c, true);
 })());
-function g3BuildChunk(cx, cy) {
+function g3BuildChunk(cx, cy, cv, lite) { // cv = il disegno del suolo già pronto (fatto a fette); lite = senza il prato fitto (arriva dopo, quando sei vicino)
   const x0 = cx * G3_CK, y0 = cy * G3_CK, w = Math.min(G3_CK, WPX - x0), h = Math.min(G3_CK, WPY - y0);
   if (w <= 0 || h <= 0) return null;
-  const tex = g3CanvasTex(renderChunk(cx, cy, true, G3_CK, true));
+  const tex = g3CanvasTex(cv || renderChunk(cx, cy, true, G3_CK, true));
   // il terreno morbido e nitido anche lontano (niente sfarfallio)
   tex.magFilter = THREE.LinearFilter; tex.minFilter = THREE.LinearMipmapLinearFilter; tex.generateMipmaps = true; tex.anisotropy = Math.min(8, G3.R.capabilities.getMaxAnisotropy());
   const tx0 = x0 / TS, ty0 = y0 / TS, nx = Math.round(w / TS), ny = Math.round(h / TS);
@@ -18402,7 +18431,7 @@ function g3BuildChunk(cx, cy) {
     g2.computeBoundingSphere();
     const wm = new THREE.Mesh(g2, g3Mat('rock', () => new THREE.MeshLambertMaterial({ map: g3RockTex(), vertexColors: true, side: THREE.DoubleSide }))); wm.castShadow = true; wm.receiveShadow = true; grp.add(wm);
   }
-  g3Decor(grp, x0, y0, w, h);
+  g3Decor(grp, x0, y0, w, h, lite ? 1 : 0);
   if (LAY === 3 && MW > 380) mtnDecor(grp, x0, y0, w, h); // la montagna: boschi, rocce, il ponte
   return grp;
 }
@@ -18479,7 +18508,7 @@ function g3GrassMesh(A) {
   const m = new THREE.Mesh(g, g3GrassMat()); m.receiveShadow = true; m.castShadow = false;
   return m;
 }
-function g3Decor(grp, x0, y0, w, h) {
+function g3Decor(grp, x0, y0, w, h, part) { // part: 0 tutto · 1 solo ciuffi alti e canne · 2 solo il prato fitto
   const A = g3GrassArr(), B = g3GrassArr();
   let sd = (Math.floor(x0) * 73856093 ^ Math.floor(y0) * 19349663) >>> 0;
   const R = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
@@ -18487,7 +18516,7 @@ function g3Decor(grp, x0, y0, w, h) {
   const cf = LAY === 3 && typeof csFore === 'function' ? csFore() : null; // sul piazzale del casinò niente erba
   const inLot = (x, y) => cf && x > cf[0] && x < cf[1] && y > cf[2] && y < cf[3] || lots.length && lots.some(e => Math.abs(x - e.x) < 100 && y > e.y - 76 && y < e.y + 28);
   // i ciuffi alti (dove prima c'erano i disegni) e le canne vicino all'acqua
-  for (let ty = Math.floor(y0 / TS); ty < Math.ceil((y0 + h) / TS) && ty < MH; ty++) for (const d of decorRows[ty] || []) {
+  if (part !== 2) for (let ty = Math.floor(y0 / TS); ty < Math.ceil((y0 + h) / TS) && ty < MH; ty++) for (const d of decorRows[ty] || []) {
     if (d.x < x0 || d.x >= x0 + w || d.y < y0 || d.y >= y0 + h) continue;
     if (d.k === 2 && LAY === 3 && MW > 380 && mtnNearBr(d.x, d.y)) continue; // niente canne attaccate al ponte
     if (inLot(d.x, d.y)) continue;
@@ -18499,7 +18528,8 @@ function g3Decor(grp, x0, y0, w, h) {
   }
   // il prato fitto: tanti fili corti su tutta l'erba (si vede solo vicino, per andare veloce)
   const per = G3.mobile ? 4 : 8, nb = G3.mobile ? 3 : 4;
-  for (let ty = Math.floor(y0 / TS); ty < Math.ceil((y0 + h) / TS) && ty < MH - 1; ty++) for (let tx = Math.floor(x0 / TS); tx < Math.ceil((x0 + w) / TS) && tx < MW - 1; tx++) {
+  sd = ((Math.floor(x0) * 73856093 ^ Math.floor(y0) * 19349663) ^ 0x2f6b1d35) >>> 0;
+  if (part !== 1) for (let ty = Math.floor(y0 / TS); ty < Math.ceil((y0 + h) / TS) && ty < MH - 1; ty++) for (let tx = Math.floor(x0 / TS); tx < Math.ceil((x0 + w) / TS) && tx < MW - 1; tx++) {
     if (tx < 1 || ty < 1) continue;
     const k = tiles[ty * MW + tx]; if (k !== GRASS && k !== FOREST) continue;
     let ok = true; for (const [ox, oy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = tiles[(ty + oy) * MW + tx + ox]; if (q !== GRASS && q !== FOREST) { ok = false; break; } }
@@ -18512,33 +18542,53 @@ function g3Decor(grp, x0, y0, w, h) {
       if (k === GRASS && R() < .06) g3Flower(B, R, x + 1, y + 1, zAt(x, y));
     }
   }
-  const m = g3GrassMesh(A); if (m) grp.add(m);
-  const c = g3GrassMesh(B); if (c) { grp.add(c); grp.userData.carpet = c; }
+  const m = part !== 2 && g3GrassMesh(A); if (m) grp.add(m);
+  const c = part !== 1 && g3GrassMesh(B); if (c) { grp.add(c); grp.userData.carpet = c; }
 }
-// pezzi di terreno che servono (quelli vicini alla telecamera), fatti un po' alla volta
+// pezzi di terreno che servono (quelli vicini alla telecamera), fatti A FETTE: pochi millisecondi per fotogramma, così guidando non ci sono scatti.
+// Il pezzo che manca più vicino decide quanto tempo dare: lontano si fa con calma, sotto i piedi si finisce subito.
 function g3Terrain(tx, ty, R) {
   const NX = Math.ceil(WPX / G3_CK), NY = Math.ceil(WPY / G3_CK), need = [];
   const c0 = Math.max(0, Math.floor((tx - R) / G3_CK)), c1 = Math.min(NX - 1, Math.floor((tx + R) / G3_CK)), r0 = Math.max(0, Math.floor((ty - R) / G3_CK)), r1 = Math.min(NY - 1, Math.floor((ty + R) / G3_CK));
   for (let cy = r0; cy <= r1; cy++) for (let cx = c0; cx <= c1; cx++) need.push([cx, cy, Math.hypot((cx + .5) * G3_CK - tx, (cy + .5) * G3_CK - ty)]);
   need.sort((a, b) => a[2] - b[2]);
-  let built = 0; const t0 = performance.now();
-  const want = new Set();
-  const gR = G3.mobile ? 300 : 440;
+  const t0 = performance.now(), want = new Set(), J = G3.cjob || (G3.cjob = new Map());
+  const gR = G3.mobile ? 300 : 440, slow = G3.noSlice || G3.dbgCam;
+  let bud = -1, carp = 0;
   for (const [cx, cy, dd] of need) {
     const k = cx + ',' + cy; want.add(k);
     let c = G3.chunks.get(k);
-    if (!c && (built === 0 || performance.now() - t0 < 12 || !G3.chunks.size)) { c = g3BuildChunk(cx, cy); built++; if (c) { G3.terr.add(c); G3.chunks.set(k, c); } }
-    if (c) { c.visible = true; c.userData.t = G3.fr; if (c.userData.carpet) c.userData.carpet.visible = dd < gR; } // il prato fitto solo vicino
+    if (!c) {
+      const urg = slow || dd < 330 || !G3.chunks.size;
+      if (bud < 0) bud = legBud(dd < 430 ? 12 : dd < 620 ? 6 : 3.2);
+      if (urg || performance.now() - t0 < bud) { c = g3ChunkStep(J, k, cx, cy, urg ? Infinity : t0 + bud); if (c) { G3.terr.add(c); G3.chunks.set(k, c); } }
+    }
+    if (c) {
+      c.visible = true; c.userData.t = G3.fr;
+      if (c.userData.lite && dd < gR + 80 && (slow || dd < gR - 30 || !carp++)) g3ChunkCarpet(c, cx, cy); // il prato fitto: uno per fotogramma, poco prima che si veda
+      if (c.userData.carpet) c.userData.carpet.visible = dd < gR; // il prato fitto solo vicino
+    }
   }
+  if (J.size) for (const k of J.keys()) if (!want.has(k)) J.delete(k);
   for (const [k, c] of G3.chunks) if (!want.has(k)) {
     c.visible = false;
     if (G3.fr - (c.userData.t || 0) > 900 && G3.chunks.size > 60) { G3.terr.remove(c); c.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.map && o.material !== G3.mats.get('rock') && o.material !== G3.mats.get('decor')) { o.material.map.dispose(); o.material.dispose(); } }); G3.chunks.delete(k); }
   }
 }
+// un passo di un pezzo di terreno: prima il disegno del suolo (a fette, fino a "until"), poi la forma con rocce, ciuffi e canne
+function g3ChunkStep(J, k, cx, cy, until) {
+  let j = J.get(k); if (!j) J.set(k, j = { st: {}, cv: null });
+  if (!j.cv) { j.st.until = until; j.cv = renderChunk(cx, cy, true, G3_CK, true, j.st); if (!j.cv || performance.now() > until) return null; }
+  const c = g3BuildChunk(cx, cy, j.cv, true); J.delete(k); if (c) c.userData.lite = 1; return c;
+}
+function g3ChunkCarpet(c, cx, cy) {
+  const x0 = cx * G3_CK, y0 = cy * G3_CK;
+  c.userData.lite = 0; g3Decor(c, x0, y0, Math.min(G3_CK, WPX - x0), Math.min(G3_CK, WPY - y0), 2);
+}
 function g3ResetWorld() { // nuova partita o mondo cambiato: si rifà tutto
   if (!G3.ok) return;
   for (const [, c] of G3.chunks) G3.terr.remove(c);
-  G3.chunks.clear();
+  G3.chunks.clear(); if (G3.cjob) G3.cjob.clear();
   for (const [, r] of G3.objs) G3.root.remove(r.o);
   G3.objs.clear(); G3.room = null; G3.roomKey = '';
   if (G3.roomGrp) { G3.scene.remove(G3.roomGrp); G3.roomGrp = null; }
@@ -19260,7 +19310,10 @@ const g3bSS = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a)
 // forma ad anelli. R = [[s, w, f, b, cx, cy]]: s quota (o posizione lungo x se ax 'x'), w mezza larghezza,
 // f davanti (o sopra), b dietro (o sotto), cx/cy centro. o.p > 2 = più squadrata; o.a0/o.a1 = solo un pezzo di giro;
 // o.d(t, s, k) = quanto gonfiare (negativo = rientra sotto la pelle); o.c colore o funzione; o.dbl = anche il dentro
+let G3B_OFF = false, G3B_HEADONLY = false, G3B_NULLG = null; // G3B_OFF: i pezzi non servono (il corpo nuovo li toglie): si salta il calcolo
+function g3bNull() { if (!G3B_NULLG) { G3B_NULLG = new THREE.BufferGeometry(); for (const [k, n] of [['position', 3], ['normal', 3], ['uv', 2], ['color', 3]]) G3B_NULLG.setAttribute(k, new THREE.BufferAttribute(new Float32Array(0), n)); G3B_NULLG.setIndex([]); } return G3B_NULLG; }
 function g3bLoft(R, o = {}) {
+  if (G3B_OFF) return g3bNull();
   const n = o.n || 14, e = 2 / (o.p || 2), X = o.ax === 'x', open = o.a0 != null;
   const a0 = open ? o.a0 : 0, a1 = open ? o.a1 : Math.PI * 2, cols = n + 1, vs = o.vs || 1.4, us = o.us || 5;
   const pos = [], uv = [], col = [], idx = [], bases = [];
@@ -19309,10 +19362,11 @@ function g3bLoft(R, o = {}) {
 function g3bPaint(g, c) { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; } g.setAttribute('color', new THREE.BufferAttribute(a, 3)); return g; }
 const G3B_M = new THREE.Matrix4(), G3B_E = new THREE.Euler(), G3B_Q = new THREE.Quaternion();
 function g3bXf(g, x, y, z, rx = 0, ry = 0, rz = 0) { if (rx || ry || rz) g.applyMatrix4(G3B_M.makeRotationFromEuler(G3B_E.set(rx, ry, rz))); g.translate(x, y, z); return g; }
-function g3bSph(rx, ry, rz, c, x, y, z, rot, seg = 10) { const g = new THREE.SphereGeometry(1, seg, Math.max(5, seg * .7 | 0)); g.scale(rx, ry, rz); g3bPaint(g, c); return rot ? g3bXf(g, x, y, z, rot[0], rot[1], rot[2]) : g3bXf(g, x, y, z); }
-function g3bBox(w, d, h, c, x, y, z, rot) { const g = new THREE.BoxGeometry(w, d, h); g3bPaint(g, c); return rot ? g3bXf(g, x, y, z, rot[0], rot[1], rot[2]) : g3bXf(g, x, y, z); }
+function g3bSph(rx, ry, rz, c, x, y, z, rot, seg = 10) { if (G3B_OFF) return g3bNull(); const g = new THREE.SphereGeometry(1, seg, Math.max(5, seg * .7 | 0)); g.scale(rx, ry, rz); g3bPaint(g, c); return rot ? g3bXf(g, x, y, z, rot[0], rot[1], rot[2]) : g3bXf(g, x, y, z); }
+function g3bBox(w, d, h, c, x, y, z, rot) { if (G3B_OFF) return g3bNull(); const g = new THREE.BoxGeometry(w, d, h); g3bPaint(g, c); return rot ? g3bXf(g, x, y, z, rot[0], rot[1], rot[2]) : g3bXf(g, x, y, z); }
 // tubetto tondo da A a B (dita, pollice, lacci...)
 function g3bTube(ax, ay, az, bx, by, bz, r0, r1, c, n = 6) {
+  if (G3B_OFF) return g3bNull();
   const L = Math.hypot(bx - ax, by - ay, bz - az);
   const g = g3bLoft([[0, r0 * .55, r0 * .55, r0 * .55], [-r0 * .45, r0, r0, r0], [-L + r1 * .45, r1, r1, r1], [-L, r1 * .5, r1 * .5, r1 * .5]], { n, c });
   G3B_Q.setFromUnitVectors(new THREE.Vector3(0, 0, -1), new THREE.Vector3(bx - ax, by - ay, bz - az).normalize());
@@ -19386,7 +19440,8 @@ function g3Body(s, jn, jr, jb) {
   const VOL = tank ? .06 : puff ? .12 : bagT ? .14 : jacket ? .3 : shirt ? .22 : .26, PV = bagL ? (cargo ? .2 : .14) : 0; // quanto sono voluminosi
   const M = g3bMat(), gold = g3Pho('#e8c040', 90, { specular: 0xffe8a0 });
   const root = new THREE.Group(), body = new THREE.Group(); root.add(body);
-  const parts = new Map(), add = (grp, g) => { let a = parts.get(grp); if (!a) parts.set(grp, a = []); a.push(g); };
+  const parts = new Map(), add = (grp, g) => { if (G3B_OFF) return; let a = parts.get(grp); if (!a) parts.set(grp, a = []); a.push(g); };
+  G3B_OFF = G3B_HEADONLY; // per il corpo nuovo (g3BlBody) serve solo la testa: busto, gambe e braccia vecchi non si calcolano
   const golds = []; const addG = (grp, geo, x, y, z) => golds.push([grp, geo, x, y, z]); let ringAt = null, braceAt = null;
   // ── bacino (pantaloni) e busto (maglia) ──
   add(body, g3bLoft(G3B_PEL, { n: 16, p: 2.3, c: PA, d: bagL ? (t, s) => s > 11.9 ? 0 : s > 10.2 ? .18 : .1 : undefined }));
@@ -19553,6 +19608,7 @@ function g3Body(s, jn, jr, jb) {
     if (sY < 0) { hand = new THREE.Group(); hand.position.set(.05, 0, -4.25); el.add(hand); } // la mano che tiene le cose: la destra
   }
   // ── testa ──
+  G3B_OFF = false;
   const head = new THREE.Group(); head.position.set(.02, 0, G3B_NZ); body.add(head);
   const headC = (t, s) => { const x = Math.cos(t), y = Math.abs(Math.sin(t)); return x > .45 && y > .3 && s > .75 && s < 1.45 ? BLUSH : SK; };
   add(head, g3bLoft(G3B_HEAD, { n: 20, p: 2.2, c: headC }));
@@ -19970,7 +20026,8 @@ function g3blGrip(hand, J) {
 // costruisce il personaggio col corpo nuovo (null = questo aspetto usa ancora quello vecchio)
 function g3BlBody(s, jn, jr, jb) {
   const L = g3LookOf(s), top = g3blTop(L); if (!top) return null;
-  const root = g3Body(s, null, null, null), u = root.userData, J = G3BL.j;
+  let root; G3B_HEADONLY = true; try { root = g3Body(s, null, null, null); } finally { G3B_HEADONLY = false; G3B_OFF = false; }
+  const u = root.userData, J = G3BL.j;
   // tolgo le forme vecchie del corpo (restano la testa con capelli, occhi e cappelli)
   for (const g of [u.body, ...u.legs, ...u.knees, ...u.arms, ...u.elbows, u.hand]) if (g) { for (const c of [...g.children]) if (c.isMesh) g.remove(c); g.rotation.set(0, 0, 0); }
   // le ossa nei punti giusti del corpo nuovo
@@ -21743,9 +21800,25 @@ function gbPyr(G, mk, x0, y0, x1, y1, z, h, col) {
   gbQ(G, mk, [x1, y1, z], [x1, y0, z], ap, ap, [h, 0, hx], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
   gbQ(G, mk, [x0, y0, z], [x0, y1, z], ap, ap, [-h, 0, hx], [[0, 0], [1, 0], [.5, 1], [.5, 1]], col);
 }
+// Gli alberi dei viali: ogni tipo ha 12 forme già fatte (costruite una volta sola); ogni albero è una copia spostata, girata e ingrandita.
+// Prima ogni albero si rifaceva da zero ed era la parte più pesante di un quartiere nuovo.
+const G3C_TT = new Map();
 function g3cTree(G, x, y, z, s, v) {
-  const sd = Math.round(x * 13 + y * 7), T = new Map(); phTree(T, ['quercia', 'tiglio', (sd & 3) === 0 ? 'pinod' : 'quercia', 'betulla'][v], x, y, z, s * 1.12, sd);
-  for (const [k, a] of T) { const d = gbA(G, k + ':d'), b = d.P.length / 3; for (let i = 0; i < a.P.length; i++) d.P.push(a.P[i]); for (let i = 0; i < a.N.length; i++) { d.N.push(a.N[i]); d.C.push(a.C[i]); } for (let i = 0; i < a.U.length; i++) d.U.push(a.U[i]); for (let i = 0; i < a.I.length; i++) d.I.push(a.I[i] + b); }
+  const sd = Math.round(x * 13 + y * 7), kind = ['quercia', 'tiglio', (sd & 3) === 0 ? 'pinod' : 'quercia', 'betulla'][v], vi = ((sd % 12) + 12) % 12, key = kind + vi;
+  let T = G3C_TT.get(key);
+  if (!T) { const M = new Map(); phTree(M, kind, 0, 0, 0, 1.12, 7001 + vi * 7919 + v * 131); T = []; for (const [k, a] of M) T.push([k + ':d', Float32Array.from(a.P), Float32Array.from(a.N), Float32Array.from(a.U), Float32Array.from(a.C), a.I.slice()]); G3C_TT.set(key, T); }
+  const an = ((sd >> 4) & 31) / 32 * 6.2832, ca = Math.cos(an), sa = Math.sin(an);
+  for (const [k, P, N, U, C, I] of T) {
+    const d = gbA(G, k), b = d.P.length / 3, dP = d.P, dN = d.N, dC = d.C, dU = d.U, dI = d.I;
+    for (let i = 0; i < P.length; i += 3) {
+      const px = P[i], py = P[i + 1], nx = N[i], ny = N[i + 1];
+      dP.push(x + (px * ca - py * sa) * s, -y + (px * sa + py * ca) * s, z + P[i + 2] * s);
+      dN.push(nx * ca - ny * sa, nx * sa + ny * ca, N[i + 2]);
+      dC.push(C[i], C[i + 1], C[i + 2]);
+    }
+    for (let i = 0; i < U.length; i++) dU.push(U[i]);
+    for (let i = 0; i < I.length; i++) dI.push(I[i] + b);
+  }
 }
 function g3cTreeOld(G, x, y, z, s, v) {
   const T = g3cTpl(), leaf = [['#4f8a3a', '#3f7a32'], ['#5a9a40', '#467f34'], ['#3e7a44', '#2f6638'], ['#6aa048', '#55863a']][v];
@@ -22000,37 +22073,46 @@ function g3cAd(G, a) {
   const B0 = [p[0] + dir[0] * (a.u - 1.2), p[1] + dir[1] * (a.u - 1.2)], B1 = [p[0] + dir[0] * (a.u + a.w + 1.2) + n[0] * 3.1, p[1] + dir[1] * (a.u + a.w + 1.2) + n[1] * 3.1];
   gbBox(G, 'plain', Math.min(B0[0], B1[0]), Math.min(B0[1], B1[1]), a.z - 1.2, Math.max(B0[0], B1[0]), Math.max(B0[1], B1[1]), a.z + a.h + 1.2, g3cRGB('#1e1e22'), { bot: 1 });
 }
-// un pezzo di città (3×3 isolati): tutte le geometrie unite per materiale
-function g3cChunk(list) {
-  const G = new Map();
-  for (const p of list) {
-    for (const b of p.b) g3cBld(G, b);
-    for (const a of p.ad) g3cAd(G, a);
-    for (const t of p.t) g3cTree(G, t[0], t[1], zAt(t[0], t[1]) - .5, t[2], t[3]);
-    for (const f of p.sf || []) g3cStreet(G, f[0], f[1], f[2], f[3]);
-    if (typeof stileBlocco === 'function') stileBlocco(G, p);
+// un pezzo di città (3×3 isolati): tutte le geometrie unite per materiale.
+// Si costruisce A PASSI (un palazzo, un albero, una mesh per volta): g3cStep lavora fino a "until" e poi riprende al fotogramma dopo,
+// così un quartiere nuovo non blocca più il gioco mentre guidi. Il risultato è identico a prima.
+function g3cJob(list) { return { list, G: new Map(), i: 0, s: 0, q: 0, keys: null, ki: 0, grp: null, det: null, M: null }; }
+function g3cStep(J, until) { // true = finito (J.grp è pronto)
+  const G = J.G, late = () => performance.now() > until;
+  while (J.i < J.list.length) {
+    const p = J.list[J.i];
+    if (J.s === 0) { while (J.q < p.b.length) { g3cBld(G, p.b[J.q++]); if (late()) return false; } J.s = 1; J.q = 0; }
+    if (J.s === 1) { for (const a of p.ad) g3cAd(G, a); J.s = 2; J.q = 0; if (late()) return false; }
+    if (J.s === 2) { while (J.q < p.t.length) { const t = p.t[J.q++]; g3cTree(G, t[0], t[1], zAt(t[0], t[1]) - .5, t[2], t[3]); if (late()) return false; } J.s = 3; J.q = 0; }
+    if (J.s === 3) { for (const f of p.sf || []) g3cStreet(G, f[0], f[1], f[2], f[3]); J.s = 4; if (late()) return false; }
+    if (J.s === 4) { if (typeof stileBlocco === 'function') stileBlocco(G, p); J.s = 5; if (late()) return false; }
     for (const [x0, y0, x1, y1] of p.hg) { // siepe con i cancelletti
       const z = zAt((x0 + x1) / 2, (y0 + y1) / 2), gc = g3cRGB('#3e7a34');
       for (let x = x0; x < x1 - 4; x += 64) gbBox(G, 'plain:d', x + 4, y0, z - .5, Math.min(x1, x + 52), y1, z + 7, gc);
     }
     for (const [x0, y0, x1, y1] of p.pool) { const z = zAt(x0, y0); gbBox(G, 'plain', x0 - 2, y0 - 2, z - .5, x1 + 2, y1 + 2, z + .9, g3cRGB('#f0ece4')); gbBox(G, 'water', x0, y0, z + .9, x1, y1, z + 1, [1, 1, 1]); }
+    J.i++; J.s = 0; J.q = 0; if (late()) return false;
   }
-  const M = phMats(), grp = new THREE.Group(), det = new THREE.Group();
-  for (const [k, a] of G) {
+  if (!J.keys) { J.keys = [...G.keys()]; J.M = phMats(); J.grp = new THREE.Group(); J.det = new THREE.Group(); }
+  while (J.ki < J.keys.length) {
+    const k = J.keys[J.ki++], a = G.get(k); G.delete(k);
     if (!a.I.length) continue;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(a.P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(a.N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(a.U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(a.C, 3));
     geo.setIndex(a.P.length / 3 > 65000 ? new THREE.Uint32BufferAttribute(a.I, 1) : new THREE.Uint16BufferAttribute(a.I, 1));
     geo.computeBoundingSphere();
-    const [mk, dd] = k.split(':'), m = new THREE.Mesh(geo, M[mk]);
+    const [mk, dd] = k.split(':'), m = new THREE.Mesh(geo, J.M[mk]);
     const lit = mk === 'ad' || mk === 'red' || mk === 'amber' || mk === 'green' || mk === 'glow'; m.castShadow = !lit && mk !== 'water' && mk !== 'leafc' && mk !== 'needle' && mk !== 'frond'; m.receiveShadow = !lit;
-    if (mk === 'glow') { m.renderOrder = 3; m.visible = (G3C.glow.opacity > .01); m.userData.glow = 1; }
+    if (mk === 'glow') { m.renderOrder = 3; m.userData.glow = 1; }
     m.matrixAutoUpdate = false; m.updateMatrix();
-    (dd ? det : grp).add(m);
+    (dd ? J.det : J.grp).add(m);
+    if (late()) return false;
   }
-  grp.add(det); grp.userData.det = det;
-  return grp;
+  J.grp.traverse(o => { if (o.userData.glow) o.visible = G3C.glow.opacity > .01; });
+  J.grp.add(J.det); J.grp.userData.det = J.det;
+  return true;
 }
+function g3cChunk(list) { const J = g3cJob(list); g3cStep(J, Infinity); return J.grp; }
 // ogni fotogramma: costruisce i pezzi che servono (un po' per volta) e mostra solo quelli vicini
 function g3cTick(tx, ty, room) {
   if (!G3C.grp) { G3C.grp = new THREE.Group(); G3C.grp.matrixAutoUpdate = false; G3.scene.add(G3C.grp); }
@@ -22046,9 +22128,17 @@ function g3cTick(tx, ty, room) {
   if (G3.fr % 30 === 0) fillEject();
   const t0 = performance.now(), far = G3.dbgCam ? 9000 : 1250, detD = G3.dbgCam ? 9000 : 700;
   const order = [...G3C.sc.values()].map(c => [c, Math.hypot(c.x - tx, c.y - ty)]).sort((a, b) => a[1] - b[1]);
-  let built = 0;
+  // i pezzi vicinissimi (o tutto, per le foto dall'alto) si finiscono subito come prima; gli altri a passi di pochi millisecondi
+  const slow = G3.noSlice || G3.dbgCam; let built = 0, bud = -1;
   for (const [c, d] of order) {
-    if (!c.o && d < far && (built === 0 || performance.now() - t0 < 14)) { c.o = g3cChunk(c.list); G3C.grp.add(c.o); built++; }
+    if (!c.o && d < far) {
+      const urg = slow || d < 540;
+      if (bud < 0) bud = legBud(d < 760 ? 6 : 3);
+      if (urg ? built === 0 || performance.now() - t0 < 14 : performance.now() - t0 < bud) {
+        if (!c.job) c.job = g3cJob(c.list);
+        if (g3cStep(c.job, urg ? Infinity : t0 + bud)) { c.o = c.job.grp; c.job = null; G3C.grp.add(c.o); built++; }
+      }
+    } else if (c.job && d > far + 500) c.job = null; // ti sei allontanato: il lavoro a metà si butta
     if (c.o) { c.o.visible = d < far; c.o.userData.det.visible = d < detD; }
   }
 }
@@ -27279,7 +27369,7 @@ function g3SyncPlayers() {
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
     if (!P.inside && r.x < 0) continue;
     r._iz = G3.inR ? 0 : isoZ(r, r.x, r.y, G3.dt);
-    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined, z: r.st.az || 0, bank: (r.st.ab || 0) / 100 } : null;
+    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? (r.ca ?? p[11] / 100) : undefined, z: r.cz ?? (r.st.az || 0), bank: (r.st.ab || 0) / 100 } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
     const LJ = isLook(look) ? lookOf(look) : null; // i gioielli degli amici: scritti nel loro aspetto
     g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, arm: r.st.ar, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, flashT: r.flashT, aimOn: r.flashT != null && time - r.flashT < 1.5, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
@@ -27396,7 +27486,9 @@ function g3Render() {
   G3.ms = G3.ms ? G3.ms * .9 + dt * 1000 * .1 : 16;
   if (now - (G3.qT || 0) > 2500) {
     G3.qT = now;
-    if (G3.ms > 40 && G3.pr > .75) { G3.pr = Math.max(.75, G3.pr * .8); }
+    // troppo lento: meno pixel. Tra 25 e 33 fotogrammi al secondo si abbassa (di poco) solo se è la scheda grafica a non farcela: il codice gira in fretta ma l'immagine arriva tardi
+    const gpu = G3.ms > 30 && typeof LEG !== 'undefined' && LEG.js > 0 && LEG.js < G3.ms * .55;
+    if ((G3.ms > 40 || gpu) && G3.pr > .75) { G3.pr = Math.max(.75, G3.pr * (G3.ms > 40 ? .8 : .88)); }
     else if (G3.ms < 20 && G3.pr < Math.min(dpr, G3.qmax || 2)) G3.pr = Math.min(Math.min(dpr, G3.qmax || 2), G3.pr * 1.15);
   }
   G3.on = !fp;
@@ -30583,6 +30675,7 @@ function staffFuori(tx, ty, R) {
   for (const s of STAFF.L) {
     if (Math.abs(s.x - tx) > R || Math.abs(s.y - ty) > R) continue;
     const dx = P.x - s.x, dy = P.y - s.y, near = !P.inside && dy > -6 && Math.hypot(dx, dy) < 70; // ti guardano quando passi
+    if (typeof legHold === 'function' && legHold(s.id, s.look, s.x, s.y)) continue; // mentre guidi veloce una persona mai vista aspetta il suo turno (g3_leggero.js)
     const rr = g3Put(s.id, g3CharRec(null, null, s.look), s.x, s.y, zAt(s.x, s.y), near ? Math.atan2(dy, dx) : Math.PI / 2);
     if (rr) g3Pose(rr.o, { seed: s.seed * 37 });
   }
@@ -33586,6 +33679,204 @@ function lonAlto(e) {
 }
 // la telecamera deve arrivare fin là (il cielo viene chiamato per ultimo, subito prima di disegnare)
 if (typeof g3Sky === 'function') { const f = g3Sky; g3Sky = function (room, cam) { if (!room && cam && LON.ok && LON.on && LON.grp && cam.far < LON.CAM) { cam.far = LON.CAM; cam.updateProjectionMatrix(); } return f(room, cam); }; }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  GIOCO LEGGERO: meno scatti mentre ti muovi, stessa immagine.
+//  Come nei giochi di città grandi: il mondo si carica "a fette" (pochi
+//  millisecondi per fotogramma), persone e macchine nuove usano modelli già
+//  pronti, gli oggetti fatti di tanti pezzetti diventano un pezzo solo.
+//  (il terreno a fette sta in g3_world.js, gli isolati a fette in g3_city.js)
+// ════════════════════════════════════════════════════════════════════════════
+var LEG = { sp: 0, still: 0, jump: 4, px: 0, py: 0, last: 0, fast: false, noM: new Set(), wT: 0, inR: false, st: '', warm: 0, held: 0, swap: 0 };
+// quanto ti stai muovendo: si misura da quanto ti sei spostato (vale a piedi, in macchina, in barca e in volo)
+function legTick() {
+  const dt = Math.max(.001, G3.dt || .016), d = Math.hypot(P.x - LEG.px, P.y - LEG.py);
+  LEG.px = P.x; LEG.py = P.y;
+  if (d > 260 || LEG.inR !== !!G3.inR || LEG.st !== state) { LEG.jump = 4; LEG.sp = 0; } // spostato di colpo (porta, mappa, partita nuova): lì si costruisce tutto subito, come sempre
+  else { LEG.sp += (d / dt - LEG.sp) * Math.min(1, dt * 6); if (LEG.jump > 0) LEG.jump--; }
+  LEG.inR = !!G3.inR; LEG.st = state;
+  LEG.fast = LEG.sp > 75 && !LEG.jump && !G3.inR && !G3.dbgCam && !G3.noSlice;
+  LEG.still = d < .01 && state === 'play' ? LEG.still + dt : 0;
+  if (LEG.still > .6 && !G3.dbgCam && !G3.noSlice) legWarm();
+}
+// quanti millisecondi dare, in un fotogramma, al mondo che si carica a fette: il valore vale a 60 fotogrammi al secondo;
+// se il telefono va più piano il fotogramma è già lungo e si può dare di più senza che si noti (se no il mondo arriverebbe tardi)
+function legBud(ms) { return ms * clamp((G3.ms || 16.7) / 16.7, 1, 3.5); }
+// ── MODELLI NUOVI ──
+// Costruire da zero una persona o una macchina mai vista costa tanto (anche un decimo di secondo): mentre vai veloce sarebbe uno scatto.
+// Allora: i passanti prendono un aspetto già pronto, le altre cose nuove aspettano il loro turno (una ogni tanto, subito solo se sono attaccate a te),
+// e quando stai fermo il gioco si porta avanti e prepara quello che c'è intorno.
+function legLook(k) { const A = (typeof PED_POOL !== 'undefined' && PED_POOL[k]) || [], B = []; for (const s of A) if (G3_CHAR.has(s + '||||lo')) B.push(s); return B.length ? B[Math.floor(Math.random() * B.length)] : null; }
+function legTurn(x, y) { // tocca a lei? (vicinissima: sì subito; se no una ogni 0,4 secondi)
+  const now = performance.now();
+  if (Math.hypot(x - P.x, y - P.y) > 150 && now - LEG.last < 420) { LEG.held++; return false; }
+  LEG.last = now; return true;
+}
+if (typeof g3PutEnt === 'function') {
+  const pe0 = g3PutEnt;
+  g3PutEnt = function (e) {
+    if (!LEG.fast || G3.objs.has(e)) return pe0(e);
+    const t = e.t; let km = null, rdy;
+    if (t === 'ped' || t === 'cop') {
+      rdy = G3_CHAR.has((e.look || 'poliziotto') + '||||lo');
+      if (!rdy && t === 'ped' && e.band == null && !e.amb && (e.k === 'cit' || e.k === 'crim' || e.k === 'gang')) { const a = legLook(e.k); if (a) { e.look = a; rdy = true; LEG.swap++; } } // un passante mai visto: gli va bene un aspetto già pronto
+    } else if (t === 'boss') rdy = true;
+    else { km = g3EntModel(e); rdy = !km || G3.models.has(km[0]) || LEG.noM.has(km[0]); }
+    if (!rdy && !legTurn(e.x, e.y)) return;
+    const r = pe0(e);
+    if (km && !rdy && !G3.models.has(km[0])) LEG.noM.add(km[0]); // questo tipo non ha un modello da riusare: non si controlla più
+    return r;
+  };
+}
+// chi lavora davanti agli edifici (g3_staff.js): stessa regola
+function legHold(id, look, x, y) { if (!LEG.fast || G3.objs.has(id) || G3_CHAR.has(look + '|||')) return false; LEG.held++; return true; } // compaiono appena rallenti
+// da fermo: un modello ogni tanto, prima le persone del quartiere, poi le macchine, poi case e negozi qui intorno
+function legWarm() {
+  const now = performance.now(); if (now - LEG.wT < 220) return; LEG.wT = now;
+  const lo = s => { G3BL_LO = true; try { legCompile(g3CharModel(s, 0, 0)); } catch (err) { G3_CHAR.set(s + '||||lo', new THREE.Group()); } finally { G3BL_LO = false; } LEG.warm++; };
+  for (const e of PEOPLE) if (e.look && !G3_CHAR.has(e.look + '||||lo')) return lo(e.look); // la gente che c'è già in giro (anche le bande)
+  if (typeof PED_POOL !== 'undefined') for (const k of ['cit', 'crim', 'gang']) for (const s of PED_POOL[k] || []) if (!G3_CHAR.has(s + '||||lo')) return lo(s);
+  if (typeof STAFF !== 'undefined' && STAFF.L && !G3.inR) for (const q of STAFF.L) if (!G3_CHAR.has(q.look + '|||') && Math.hypot(q.x - P.x, q.y - P.y) < 1500) { try { legCompile(g3CharModel(q.look, 0, 0)); } catch (err) { G3_CHAR.set(q.look + '|||', new THREE.Group()); } LEG.warm++; return; } // chi lavora davanti agli edifici qui intorno
+  if (typeof C3_SPEC !== 'undefined' && !LEG.carsOk) { for (const m in C3_SPEC) if (!C3_BASE.has(m)) { try { c3Base(m, false); } catch (err) { /* la si farà quando serve */ } LEG.warm++; return; } LEG.carsOk = 1; }
+  if (G3.inR) return;
+  let best = null, bk = null, bd = 1500;
+  for (const e of ents) {
+    if (e.hidden || e.x < 0 || LEG.wk.has(e)) continue;
+    const d = Math.hypot(e.x - P.x, e.y - P.y); if (d >= bd) continue;
+    let km = null; try { km = e.t === 'ped' || e.t === 'cop' || e.t === 'boss' ? null : g3EntModel(e); } catch (err) { km = null; }
+    if (!km || G3.models.has(km[0]) || LEG.noM.has(km[0])) { LEG.wk.add(e); continue; }
+    best = e; bk = km; bd = d;
+  }
+  if (!best) return;
+  try { legCompile(bk[1]()); } catch (err) { LEG.noM.add(bk[0]); }
+  if (!G3.models.has(bk[0])) LEG.noM.add(bk[0]);
+  LEG.wk.add(best); LEG.warm++;
+}
+LEG.wk = new WeakSet();
+// prepara subito anche i "programmi" della scheda grafica per questo modello (se no si preparano la prima volta che lo vedi: uno scattino)
+function legCompile(o) {
+  const R = G3.R, cam = G3.cam3 || G3.cam; if (!o || !R || !cam || !R.compile || G3.noCompile) return o;
+  const rt = R.getRenderTarget(), fx = typeof FX !== 'undefined' && FX.rt && FX.lev ? FX.rt : null;
+  try { if (fx) R.setRenderTarget(fx); R.compile(o, cam, G3.scene); } catch (err) { G3.noCompile = 1; } finally { if (fx) R.setRenderTarget(rt); }
+  return o;
+}
+
+// ── le frecce per sterzare: più grandi, e puoi far scivolare il pollice da una all'altra senza staccarlo ──
+(function () {
+  const st = document.createElement('style');
+  st.textContent = '#dvL,#dvR{width:104px;height:104px;font-size:48px;border-radius:22px}#dvR{left:calc(126px + env(safe-area-inset-left))}' +
+    '.dv.air{width:104px}#dvUp{bottom:calc(126px + env(safe-area-inset-bottom))}#dvDn{left:calc(126px + env(safe-area-inset-left));bottom:calc(126px + env(safe-area-inset-bottom))}' +
+    'body.driving #gpsBar{bottom:calc(128px + env(safe-area-inset-bottom))}' +
+    '@media (max-height:520px){#dvL,#dvR{width:92px;height:92px;font-size:42px;border-radius:20px}#dvR{left:calc(112px + env(safe-area-inset-left))}' +
+    '.dv.air{width:92px;height:50px;font-size:17px}#dvUp{bottom:calc(112px + env(safe-area-inset-bottom))}#dvDn{left:calc(112px + env(safe-area-inset-left));bottom:calc(112px + env(safe-area-inset-bottom))}' +
+    'body.driving #gpsBar{bottom:calc(112px + env(safe-area-inset-bottom))}}';
+  document.head.appendChild(st);
+  const L = $('dvL'), R = $('dvR'); if (!L || !R || typeof DRV === 'undefined') return;
+  const set = (k, id) => { const b = k === 'l' ? L : R; if (id) { DRV[k] = id; b.classList.add('on'); } else { DRV[k] = 0; b.classList.remove('on'); } };
+  for (const b of [L, R]) {
+    b.addEventListener('pointermove', e => { // il dito tenuto giù passa sopra l'altra freccia: si sterza dall'altra parte
+      const id = e.pointerId + 1, on = DRV.l === id ? 'l' : DRV.r === id ? 'r' : null; if (!on) return;
+      const a = L.getBoundingClientRect(), c = R.getBoundingClientRect(), mid = (a.right + c.left) / 2, want = e.clientX < mid - 6 ? 'l' : e.clientX > mid + 6 ? 'r' : on;
+      if (want !== on && !DRV[want]) { set(on, 0); set(want, id); }
+    });
+    for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, e => { const id = e.pointerId + 1; if (DRV.l === id) set('l', 0); if (DRV.r === id) set('r', 0); });
+  }
+})();
+
+// ── l'aggancio al disegno di ogni fotogramma ──
+if (typeof g3Render === 'function') { const o = g3Render; g3Render = function () { if (G3.ok && P) { try { legTick(); legShadow(); } catch (err) { if (!LEG.err) { LEG.err = 1; console.warn('gioco leggero', err); } } } return o.apply(this, arguments); }; }
+// le ombre del sole: da fermo o a piedi (tutto si muove piano) si ridisegnano un fotogramma sì e uno no; in macchina sempre, se no l'ombra resterebbe indietro
+function legShadow() {
+  const sm = G3.R && G3.R.shadowMap; if (!sm) return;
+  const half = LEG.sp < 45 && !LEG.jump && !G3.inR && !G3.dbgCam && !G3.noSlice && G3.ms > 0 && G3.ms < 26 && (G3.fr & 1) === 1;
+  sm.autoUpdate = !half; if (half) sm.needsUpdate = false;
+}
+// quanto dura il codice di un fotogramma (serve a capire se a rallentare è la scheda grafica)
+if (typeof frame === 'function') { const f0 = frame; frame = function (now) { const t = performance.now(); try { return f0(now); } finally { const d = performance.now() - t; LEG.js = LEG.js ? LEG.js * .9 + d * .1 : d; } }; }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  MENO PEZZI DA DISEGNARE: un lampione era 11 pezzi, un portone 20, la facciata di un locale 30.
+//  Qui i pezzi fermi di un modello che hanno lo stesso materiale diventano una mesh sola; quelli che cambiano
+//  solo per il colore (le vernici semplici g3Lam / g3Pho) si uniscono anche tra loro: il colore passa nei vertici.
+//  Non si toccano i pezzi che il gioco muove o accende (quelli con un nome o segnati in userData) e quelli trasparenti.
+// ════════════════════════════════════════════════════════════════════════════
+const LEG_BATCH = /^(aptdoor|pofr|poradu|pool|vesfront|lampP|popier|poyacht)/;
+const LEG_MK = { n: 0, w: new WeakMap() };
+function legMatKey(m) { // il nome con cui il materiale è stato registrato (g3Mat), se c'è
+  if (LEG_MK.n !== G3.mats.size) { LEG_MK.n = G3.mats.size; for (const [k, v] of G3.mats) if (v && typeof v === 'object') LEG_MK.w.set(v, k); }
+  return LEG_MK.w.get(m) || '';
+}
+// la "famiglia": due vernici semplici della stessa famiglia sono uguali in tutto tranne il colore
+function legFamily(m) {
+  if (!m || (m.type !== 'MeshLambertMaterial' && m.type !== 'MeshPhongMaterial')) return null;
+  if (!/^[LP][#\w(),. ]*\{.*\}$/.test(legMatKey(m))) return null;
+  if (m.transparent || m.opacity !== 1 || m.alphaTest || m.map || m.alphaMap || m.emissiveMap || m.envMap || m.normalMap || m.bumpMap || m.lightMap || m.aoMap || m.specularMap || m.wireframe || !m.depthWrite || !m.depthTest || m.vertexColors) return null;
+  if (m.emissive && (m.emissive.r || m.emissive.g || m.emissive.b)) return null;
+  if (m.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile || Object.keys(m.userData).length) return null;
+  if (typeof G3C !== 'undefined' && G3C.night && G3C.night.some(n => n[0] === m)) return null;
+  return m.type + '|' + m.side + '|' + (m.flatShading ? 1 : 0) + '|' + (m.fog ? 1 : 0) + '|' + (m.toneMapped ? 1 : 0) + '|' + m.blending + '|' + (m.polygonOffset ? m.polygonOffsetFactor + ',' + m.polygonOffsetUnits : '') + '|' + (m.type === 'MeshPhongMaterial' ? m.shininess + ',' + m.specular.getHex() + ',' + m.reflectivity : m.reflectivity) + '|' + (m.colorWrite ? 1 : 0);
+}
+function legFamMat(fam, src) { return g3Mat('LEGu' + fam, () => { const m = src.clone(); m.color.set(0xffffff); m.vertexColors = true; m.userData = { leg: 1 }; return m; }); }
+function legBatch(root, dry) {
+  root.updateMatrixWorld(true);
+  const keep = new Set(), seen = new Set();
+  const mark = (v, d) => { if (!v || typeof v !== 'object' || d > 3 || seen.has(v)) return; seen.add(v); if (v.isObject3D) { keep.add(v); return; } if (v.isMaterial || v.isBufferGeometry || v.isTexture) return; if (Array.isArray(v)) { for (const x of v) mark(x, d + 1); return; } for (const k in v) mark(v[k], d + 1); };
+  root.traverse(o => mark(o.userData, 0));
+  const stop = o => { for (let p = o; p && p !== root; p = p.parent) if (keep.has(p) || p.name || !p.visible || Object.keys(p.userData).length || p.isSkinnedMesh || p.isBone) return true; return false; };
+  const groups = new Map(), all = [];
+  root.traverse(o => {
+    if (o === root || !o.isMesh || o.isSkinnedMesh || o.isInstancedMesh || Array.isArray(o.material) || !o.material || stop(o)) return;
+    const g = o.geometry, A = g.attributes, m = o.material;
+    if (!A.position || !A.normal || g.morphAttributes && Object.keys(g.morphAttributes).length || g.drawRange.start !== 0 || g.drawRange.count !== Infinity || !o.frustumCulled || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
+    for (const k in A) if (k !== 'position' && k !== 'normal' && k !== 'uv' && k !== 'color') return;
+    if (A.color && (!m.vertexColors || A.color.itemSize !== 3)) return;
+    if (m.vertexColors && !A.color) return;
+    if (m.transparent || !m.depthWrite) return; // i trasparenti si disegnano in ordine di distanza: restano pezzi separati
+    const fam = legFamily(m), key = (fam ? 'F' + fam : 'M' + m.uuid) + '|' + (A.uv ? 1 : 0) + (fam || A.color ? 1 : 0) + '|' + (o.castShadow ? 1 : 0) + (o.receiveShadow ? 1 : 0) + '|' + o.renderOrder + '|' + o.layers.mask;
+    let a = groups.get(key); if (!a) groups.set(key, a = { fam, L: [] }); a.L.push(o); all.push(o);
+  });
+  let saved = 0; for (const [, a] of groups) saved += a.L.length - 1;
+  if (dry) return saved;
+  if (!saved) return 0;
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(), M = new THREE.Matrix4(), N3 = new THREE.Matrix3(), v = new THREE.Vector3();
+  for (const [, a] of groups) {
+    if (a.L.length < 2) continue;
+    const L = a.L, o0 = L[0], hasUv = !!o0.geometry.attributes.uv, hasC = !!(a.fam || o0.geometry.attributes.color);
+    let nv = 0, ni = 0; for (const o of L) { const g = o.geometry; nv += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
+    const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = hasUv ? new Float32Array(nv * 2) : null, C = hasC ? new Float32Array(nv * 3) : null, I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+    let ov = 0, oi = 0;
+    for (const o of L) {
+      const g = o.geometry, A = g.attributes, n = A.position.count, col = o.material.color;
+      M.multiplyMatrices(inv, o.matrixWorld); N3.getNormalMatrix(M); const flip = M.determinant() < 0;
+      for (let i = 0; i < n; i++) {
+        v.fromBufferAttribute(A.position, i).applyMatrix4(M); P[(ov + i) * 3] = v.x; P[(ov + i) * 3 + 1] = v.y; P[(ov + i) * 3 + 2] = v.z;
+        v.fromBufferAttribute(A.normal, i).applyMatrix3(N3).normalize(); N[(ov + i) * 3] = v.x; N[(ov + i) * 3 + 1] = v.y; N[(ov + i) * 3 + 2] = v.z;
+        if (U) { U[(ov + i) * 2] = A.uv.getX(i); U[(ov + i) * 2 + 1] = A.uv.getY(i); }
+        if (C) { const k = (ov + i) * 3; if (A.color) { C[k] = A.color.getX(i); C[k + 1] = A.color.getY(i); C[k + 2] = A.color.getZ(i); } else { C[k] = 1; C[k + 1] = 1; C[k + 2] = 1; } if (a.fam) { C[k] *= col.r; C[k + 1] *= col.g; C[k + 2] *= col.b; } }
+      }
+      const ix = g.index, cnt = ix ? ix.count : n;
+      for (let i = 0; i < cnt; i += 3) { const p = ix ? ix.getX(i) : i, q = ix ? ix.getX(i + 1) : i + 1, r = ix ? ix.getX(i + 2) : i + 2; I[oi + i] = ov + p; I[oi + i + 1] = ov + (flip ? r : q); I[oi + i + 2] = ov + (flip ? q : r); }
+      ov += n; oi += cnt;
+    }
+    const G = new THREE.BufferGeometry();
+    G.setAttribute('position', new THREE.BufferAttribute(P, 3)); G.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    if (U) G.setAttribute('uv', new THREE.BufferAttribute(U, 2)); if (C) G.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    G.setIndex(new THREE.BufferAttribute(I, 1)); G.computeBoundingSphere();
+    const m = new THREE.Mesh(G, a.fam ? legFamMat(a.fam, o0.material) : o0.material);
+    m.castShadow = o0.castShadow; m.receiveShadow = o0.receiveShadow; m.renderOrder = o0.renderOrder; m.layers.mask = o0.layers.mask;
+    for (const o of L) { let p = o.parent; p.remove(o); while (p && p !== root && !p.children.length && !keep.has(p) && !p.name && !Object.keys(p.userData).length && !p.isMesh) { const q = p.parent; q.remove(p); p = q; } } // i gruppi rimasti vuoti si tolgono
+    root.add(m);
+  }
+  return saved;
+}
+if (typeof g3Master === 'function') {
+  const gm = g3Master;
+  g3Master = function (key, mk) {
+    const had = G3.models.has(key), m = gm(key, mk);
+    if (!had && !G3.noBatch && LEG_BATCH.test(key)) { try { LEG.bat = (LEG.bat || 0) + legBatch(m); } catch (err) { if (!LEG.berr) { LEG.berr = 1; console.warn('unione dei pezzi', key, err); } } }
+    return m;
+  };
+}
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

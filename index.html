@@ -551,6 +551,10 @@ body.st2 #radar canvas{border-radius:50%;border:3px solid #0b0b0d;box-shadow:0 0
         <h3>✨ Grafica</h3>
         <div class="seg" id="qSeg"><button data-q="2">Alta</button><button data-q="1">Media</button><button data-q="0">Bassa</button></div>
         <p class="small" id="qInfo"></p>
+        <h3>🌈 Shader</h3>
+        <div class="seg" id="fxSeg"><button data-f="2">Pieni</button><button data-f="1">Leggeri</button><button data-f="0">Spenti</button></div>
+        <div class="seg" id="fxpSeg"><button data-p="0">Naturale</button><button data-p="1">Cinema</button><button data-p="2">Vivace</button><button data-p="3">Sogno</button></div>
+        <p class="small" id="fxInfo"></p>
         <button class="big alt" id="fsBtn2">⛶ Schermo intero</button>
       </section>
       <section class="setBox"><h3>👁️ Visuale</h3>
@@ -15361,6 +15365,7 @@ const GAME_FACTS = `
 - Colpi con gli amici online: chi organizza, dalla scheda del colpo, dà una parte (10–50%) a ogni amico. Gli amici ricevono l'invito, vedono le guardie e aiutano; il bottino cresce del 10% per amico (fino a 3) e alla fine la parte arriva da sola.
 - Casinò Trifoglio d'Oro (palazzo con la facciata illuminata e l'insegna sul tetto, trifoglio sulla mappa): ruota dei premi con un giro gratis al giorno (un record nuovo ai giochi regala un giro bonus), giochi di abilità a 20 monete (Serpente, Mattoni, Stelle, Coppie, Riflessi) che danno gettoni, cassa dei premi e bar dei succhi. Non si scommette: si vince solo con la bravura.
 - Colpo al caveau del casinò (telefono → Affari → Colpi): si arriva all'ingresso, si entra e si prende l'ascensore del personale in fondo a destra. Il caveau è rotondo con sei celle (dall'8% al 26% del bottino): si resta fermi davanti a una cella per svuotarla. Il tempo è poco (80 secondi, 50 con l'allarme) e poi le celle si bloccano. Al centro c'è il nucleo: sbloccandolo i laser si spengono e le celle si aprono il doppio più in fretta. Toccare un laser fa scattare l'allarme. Poi si torna su, si esce dalla porta e si va al covo.
+- Shader (effetti grafici già dentro al gioco, non si scarica niente): in ⚙️ Impostazioni → Shader si sceglie Pieni, Leggeri o Spenti e il pacchetto di colori (Naturale, Cinema, Vivace, Sogno). Fanno brillare le luci, i raggi di sole tra i palazzi, l'acqua con onde e riflessi. Se il gioco va piano: Leggeri o Spenti.
 - Obiettivo: diventare il Re della città con 2.000.000 di monete di patrimonio.`;
 const NAMES_M = ['Luca', 'Marco', 'Paolo', 'Andrea', 'Giorgio', 'Davide', 'Simone', 'Matteo', 'Nico', 'Tommaso'];
 const NAMES_F = ['Giulia', 'Sara', 'Marta', 'Elena', 'Chiara', 'Anna', 'Laura', 'Sofia', 'Irene', 'Bianca'];
@@ -27380,7 +27385,7 @@ function g3Render() {
   // le stanze stanno lontanissime dalla città: per disegnarle si sposta tutto vicino allo zero, se no i numeri della scheda video perdono precisione (pelle che bucava la maglia)
   const ofx = room ? -Math.round(cam.position.x) : 0, ofy = room ? -Math.round(cam.position.y) : 0;
   if (ofx || ofy) { G3.scene.position.set(ofx, ofy, 0); cam.position.x += ofx; cam.position.y += ofy; cam.updateMatrixWorld(); }
-  G3.R.render(G3.scene, cam);
+  if (!fxDraw(cam, room, fp)) G3.R.render(G3.scene, cam); // con gli shader accesi la scena passa dalla catena degli effetti (g3_shader.js)
   if (ofx || ofy) { G3.scene.position.set(0, 0, 0); cam.position.x -= ofx; cam.position.y -= ofy; cam.updateMatrixWorld(); G3.scene.updateMatrixWorld(true); }
   if (fp && !aimSc() && typeof vm3Render === 'function') vm3Render(cam); // le mani e la cosa in mano, sopra a tutto
   G3.vp = (G3.vpM || (G3.vpM = new THREE.Matrix4())).multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
@@ -27594,6 +27599,7 @@ function setRender() {
   $('cockTog').textContent = SET.cock ? 'Da dentro' : 'Da fuori';
   $('camR').value = Math.round(SET.cz * 100); $('sensR').value = Math.round(SET.sens * 100);
   if (typeof g3ViewLbl === 'function') g3ViewLbl();
+  fxSetUI();
   const g3 = !!G3.want; for (const id of ['camR', 'sensR', 'cockTog']) $(id).closest('.setRow').classList.toggle('dim', !g3);
 }
 {
@@ -31462,6 +31468,425 @@ function csCamT(rm, px, py, bx, by) { // fin dove può arretrare (da 0 a 1) lung
 }
 // la pagina della guida (telefono → internet)
 WEB.push(['casino', 'Il Casinò Trifoglio d\'Oro e il colpo al caveau', 'casinò casino trifoglio oro ruota premi fortuna gettoni giochi coppie riflessi cassa bar succhi caveau celle nucleo laser ascensore colpo', '<p>Il <b>🍀 Casinò Trifoglio d\'Oro</b> è il palazzo con la facciata tutta illuminata e l\'insegna sul tetto (sulla mappa ha il trifoglio).</p><ul><li><b>🎡 Ruota dei premi</b>: un giro <b>gratis ogni giorno</b>. Vinci gettoni, monete, panini, bende… e ogni tanto il premio grosso. Un record nuovo a un gioco ti regala un <b>giro bonus</b>.</li><li><b>🕹️ Giochi di abilità</b>: Serpente, Mattoni, Stelle, <b>Coppie</b> (trova le carte uguali) e <b>Riflessi</b> (tocca la luce accesa). Ogni partita costa 20 monete e ti dà gettoni: più sei bravo, più ne prendi.</li><li><b>🎁 Cassa dei premi</b>: cambi i gettoni con i premi. <b>🥤 Bar dei succhi</b>: bibite fresche.</li></ul><p>Qui non si scommette niente: si vince solo con la bravura.</p><p><b>Il colpo al caveau</b> (telefono → 💼 Affari → 💎 Colpi → 🍀): arriva all\'ingresso, entra e prendi l\'<b>ascensore del personale</b> in fondo a destra.</p><ul><li>Il caveau è <b>rotondo</b> con <b>sei celle</b>: ognuna ha una parte diversa del bottino (dall\'8% al 26%). Resta fermo davanti a una cella per svuotarla.</li><li>Hai <b>poco tempo</b> (80 secondi, 50 se l\'allarme suona già): poi le celle si bloccano. Scegli bene da quale cominciare!</li><li>Al centro c\'è il <b>nucleo</b>: se lo sblocchi (fermi l\'ago tre volte) i laser si spengono e le celle si aprono il doppio più in fretta. Il <b>tecnico</b> nella squadra aiuta.</li><li>I <b>laser</b> rossi girano intorno al nucleo: se ne tocchi uno scatta l\'allarme. Lungo il muro sei al sicuro.</li><li>Quando hai finito torna su con l\'ascensore, esci dalla porta e scappa al covo.</li></ul>']);
+
+// ════════════════════════════════════════════════════════════════════════
+//  SHADER (scritti da noi): una mano di effetti sopra al disegno 3D
+//   • bagliore delle luci (lampioni, finestre accese, insegne, sole)
+//   • raggi di sole (e di luna) che passano tra i palazzi e gli alberi
+//   • riflesso del sole nell'obiettivo e foschia dorata verso il sole
+//   • ombre morbide negli angoli, bordi un po' scuri, immagine più nitida
+//   • colori "da film" a pacchetti: Naturale, Cinema, Vivace, Sogno
+//   • acqua nuova: onde, cielo riflesso, luccichio, acqua bassa turchese e schiuma a riva
+//  Si scelgono in ⚙️ Impostazioni → Shader. Spenti = il gioco si disegna come prima, identico.
+// ════════════════════════════════════════════════════════════════════════
+const FX = { ok: null, lev: 0, slow: 0, said: 0, ms: 4, hf: false };
+const FX_LEV = ['Spenti: il gioco va più veloce', 'Leggeri: bagliori, raggi di sole e acqua nuova', 'Pieni: tutto acceso, anche riflesso del sole, foschia e ombre negli angoli'];
+// i pacchetti: quanto bagliore, raggi, colore, contrasto, tinta delle luci, tinta delle ombre, bordi scuri, nitidezza, riflesso nell'obiettivo
+const FX_PACK = [
+  { n: 'Naturale', d: 'luci morbide, colori come sono', bloom: 1, rays: 1, sat: 1.05, con: .08, tint: [1, 1, 1], lift: [0, 0, 0], vig: .18, sharp: .14, flare: .8 },
+  { n: 'Cinema', d: 'come un film: caldo, contrasto forte, bordi scuri', bloom: 1.15, rays: 1.25, sat: .9, con: .34, tint: [1.06, 1, .92], lift: [-.012, -.004, .016], vig: .42, sharp: .2, flare: 1.25 },
+  { n: 'Vivace', d: 'colori accesi e allegri', bloom: .9, rays: 1, sat: 1.36, con: .18, tint: [1.02, 1.02, 1], lift: [0, 0, 0], vig: .1, sharp: .26, flare: .7 },
+  { n: 'Sogno', d: 'tutto morbido e luminoso, come in un sogno', bloom: 1.8, rays: 1.45, sat: 1.12, con: -.05, tint: [1.03, 1, 1.05], lift: [.014, .008, .022], vig: .22, sharp: 0, flare: 1.4 },
+];
+const fxPack = () => clamp(SET.fxp | 0, 0, FX_PACK.length - 1);
+// quanti shader: scelti da te, oppure da solo (bassa grafica = spenti, telefono = leggeri, computer = pieni)
+const fxLev = () => FX.ok === false || !G3.R ? 0 : SET.fx != null ? clamp(SET.fx | 0, 0, 2) : SET.q === 0 ? 0 : Math.min(G3.mobile ? 1 : 2, SET.fxa != null ? SET.fxa | 0 : 2);
+
+// ── i programmi per la scheda video ──
+const FX_VS = `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4( position.xy, 0., 1. ); }`;
+// 1) tiene solo le parti molto luminose (per il bagliore) e segna dove si vede il cielo vicino al sole (per i raggi)
+const FX_HP = 'precision highp sampler2D;\n';   // senza questo molti telefoni leggono le tele con poca precisione, e la distanza dei punti verrebbe sbagliata
+const FX_PRE = FX_HP + `uniform sampler2D tS; uniform sampler2D tD; uniform vec2 uPx; uniform vec2 uRg; uniform vec4 uP; uniform vec4 uSun; uniform float uSkyK; uniform vec4 uCam; uniform vec3 uUpV; uniform vec3 uGr; varying vec2 vUv;
+float fxZ( vec2 uv ) { float d = texture2D( tD, uv ).r; return uCam.x * uCam.y / ( uCam.y - d * ( uCam.y - uCam.x ) ); }
+vec3 fxP( vec2 uv, float z ) { return vec3( ( uv * 2. - 1. ) * vec2( uCam.z * uCam.w, uCam.z ) * z, -z ); }
+vec3 fxB( vec2 uv ) { vec3 c = texture2D( tS, uv ).rgb; vec3 l = c * c; float m = max( l.r, max( l.g, l.b ) ); return l * ( smoothstep( uP.x, uP.x + uP.y, m ) * ( 1. + uP.z * smoothstep( .88, 1., m ) ) ); }
+float fxM( vec2 uv ) { vec3 c = texture2D( tS, uv ).rgb; c *= c; return max( c.r, max( c.g, c.b ) ); }
+void main() {
+  vec2 o = uPx;
+  vec3 a = fxB( vUv + vec2( -o.x, -o.y ) ), b = fxB( vUv + vec2( o.x, -o.y ) ), c = fxB( vUv + vec2( -o.x, o.y ) ), d = fxB( vUv + o );
+  // media prudente: un puntino fortissimo non deve far lampeggiare tutto
+  float wa = 1. / ( 1. + max( a.r, max( a.g, a.b ) ) ), wb = 1. / ( 1. + max( b.r, max( b.g, b.b ) ) ), wc = 1. / ( 1. + max( c.r, max( c.g, c.b ) ) ), wd = 1. / ( 1. + max( d.r, max( d.g, d.b ) ) );
+  vec3 s = ( a * wa + b * wb + c * wc + d * wd ) / ( wa + wb + wc + wd );
+  // brillano le luci piccole (lampadine, finestre, insegne, riflessi), non le grandi superfici illuminate: guardo quanto è più chiaro di quello che ha intorno
+  // ...e una cosa chiara davanti a uno sfondo lontano e buio (la maglietta sotto il lampione) non è una luce: i vicini molto più lontani non contano, a meno che il punto sia chiarissimo
+  float m0 = fxM( vUv ), z0 = fxZ( vUv ), av = 0., as = 0.;
+  #define FXS( o ) { vec2 qq = vUv + uRg * o; float mi = fxM( qq ); av += mi; as += abs( fxZ( qq ) - z0 ) > z0 * .18 ? max( mi, m0 ) : mi; }
+  FXS( vec2( 1., 0. ) ) FXS( vec2( -1., 0. ) ) FXS( vec2( 0., 1. ) ) FXS( vec2( 0., -1. ) ) FXS( vec2( 1.7, 1.7 ) ) FXS( vec2( -1.7, 1.7 ) ) FXS( vec2( 1.7, -1.7 ) ) FXS( vec2( -1.7, -1.7 ) )
+  float lc = mix( smoothstep( .42, .78, ( m0 - as * .125 ) / max( m0, .04 ) ), smoothstep( .42, .78, ( m0 - av * .125 ) / max( m0, .04 ) ), smoothstep( .8, .96, m0 ) );
+  s *= mix( 1., lc, uP.w );
+  float sky = step( .9999995, texture2D( tD, vUv ).r );
+  // il terreno illuminato (il marciapiede sotto il lampione, la sabbia al sole) non è una luce: lo riconosco perché guarda in su. L'acqua del mare no: lì il sole deve luccicare
+  if ( uGr.x > 0. && sky < .5 ) {
+    vec2 e = uPx * 2.; float z = z0; vec3 p = fxP( vUv, z );
+    if ( dot( p, uUpV ) + uGr.y > uGr.z ) {
+      float zl = fxZ( vUv - vec2( e.x, 0. ) ), zr = fxZ( vUv + vec2( e.x, 0. ) ), zd = fxZ( vUv - vec2( 0., e.y ) ), zu = fxZ( vUv + vec2( 0., e.y ) );
+      vec3 dx = abs( zl - z ) < abs( zr - z ) ? p - fxP( vUv - vec2( e.x, 0. ), zl ) : fxP( vUv + vec2( e.x, 0. ), zr ) - p;
+      vec3 dy = abs( zd - z ) < abs( zu - z ) ? p - fxP( vUv - vec2( 0., e.y ), zd ) : fxP( vUv + vec2( 0., e.y ), zu ) - p;
+      vec3 nn = cross( dx, dy ); float nl = dot( nn, nn );
+      s *= 1. - uGr.x * smoothstep( .72, .93, nl > 0. ? dot( nn, uUpV ) * inversesqrt( nl ) : 0. );
+    }
+  }
+  vec2 q = ( vUv - uSun.xy ) * vec2( uSun.z, 1. ); float r2 = dot( q, q );
+  gl_FragColor = vec4( s * mix( 1., uSkyK, sky ), sky * uSun.w * min( 1., exp( -r2 * 30. ) * .7 + exp( -r2 * 260. ) ) );
+}`;
+// 2) rimpicciolisce sfumando  3) ringrandisce sfumando e somma i livelli
+const FX_DN = FX_HP + `uniform sampler2D tS; uniform vec2 uPx; varying vec2 vUv;
+void main() { vec4 s = texture2D( tS, vUv ) * 4.; s += texture2D( tS, vUv + uPx ) + texture2D( tS, vUv - uPx ) + texture2D( tS, vUv + vec2( uPx.x, -uPx.y ) ) + texture2D( tS, vUv + vec2( -uPx.x, uPx.y ) ); gl_FragColor = s * .125; }`;
+const FX_UP = FX_HP + `uniform sampler2D tS; uniform sampler2D tH; uniform vec2 uPx; uniform float uK; varying vec2 vUv;
+void main() { vec2 h = uPx * .5;
+  vec4 s = texture2D( tS, vUv + vec2( -2. * h.x, 0. ) ) + texture2D( tS, vUv + vec2( 2. * h.x, 0. ) ) + texture2D( tS, vUv + vec2( 0., 2. * h.y ) ) + texture2D( tS, vUv + vec2( 0., -2. * h.y ) );
+  s += 2. * ( texture2D( tS, vUv + h ) + texture2D( tS, vUv - h ) + texture2D( tS, vUv + vec2( h.x, -h.y ) ) + texture2D( tS, vUv + vec2( -h.x, h.y ) ) );
+  gl_FragColor = s * ( uK / 12. ) + texture2D( tH, vUv ); }`;
+// 4) i raggi: la luce del cielo "tirata" via dal sole (due passate: una fitta e una lunga, così vengono lisci)
+const FX_RAY = FX_HP + `uniform sampler2D tS; uniform vec4 uSun; uniform float uL; varying vec2 vUv;
+void main() { vec2 st = ( uSun.xy - vUv ) * uL; vec2 p = vUv; float a = 0., w = 1., ws = 0.;
+  for ( int i = 0; i < FX_N; i++ ) { a += texture2D( tS, p ).FX_CH * w; ws += w; w *= uSun.w; p += st; }
+  gl_FragColor = vec4( a / ws ); }`;
+// 5) le ombre morbide negli angoli e sotto le cose (guardando solo la distanza di ogni punto)
+const FX_AO = FX_HP + `uniform sampler2D tD; uniform vec4 uCam; uniform vec2 uPx; uniform vec3 uA; varying vec2 vUv;
+float fxZ( vec2 uv ) { float d = texture2D( tD, uv ).r; return uCam.x * uCam.y / ( uCam.y - d * ( uCam.y - uCam.x ) ); }
+vec3 fxP( vec2 uv, float z ) { return vec3( ( uv * 2. - 1. ) * vec2( uCam.z * uCam.w, uCam.z ) * z, -z ); }
+float fxN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }
+void main() {
+  float d0 = texture2D( tD, vUv ).r; if ( d0 > .99999 ) { gl_FragColor = vec4( 1. ); return; }
+  float z = fxZ( vUv ); if ( z > uA.z ) { gl_FragColor = vec4( 1. ); return; }
+  vec3 p = fxP( vUv, z );
+  // da che parte guarda la superficie: dalle differenze coi vicini (scelgo sempre il vicino più... vicino, così sui bordi non sbaglia)
+  float zl = fxZ( vUv - vec2( uPx.x, 0. ) ), zr = fxZ( vUv + vec2( uPx.x, 0. ) ), zd = fxZ( vUv - vec2( 0., uPx.y ) ), zu = fxZ( vUv + vec2( 0., uPx.y ) );
+  vec3 dx = abs( zl - z ) < abs( zr - z ) ? p - fxP( vUv - vec2( uPx.x, 0. ), zl ) : fxP( vUv + vec2( uPx.x, 0. ), zr ) - p;
+  vec3 dy = abs( zd - z ) < abs( zu - z ) ? p - fxP( vUv - vec2( 0., uPx.y ), zd ) : fxP( vUv + vec2( 0., uPx.y ), zu ) - p;
+  vec3 n = cross( dx, dy ); float nl = dot( n, n ); n = nl > 0. ? n * inversesqrt( nl ) : vec3( 0., 0., 1. );
+  float rs = uA.x / ( z * uCam.z ) * .5, a0 = fxN( gl_FragCoord.xy ) * 6.2832, oc = 0.;   // il raggio in pezzi di schermo
+  for ( int i = 0; i < FX_AN; i++ ) {
+    float fi = ( float( i ) + .5 ) / float( FX_AN ), an = a0 + float( i ) * 2.3999632, r = rs * sqrt( fi );
+    vec2 uv = vUv + vec2( cos( an ) / uCam.w, sin( an ) ) * r;
+    vec3 v = fxP( uv, fxZ( uv ) ) - p; float l = length( v ) + .0001;
+    oc += max( dot( n, v ) / l - .12, 0. ) * ( 1. - smoothstep( uA.x * .7, uA.x * 1.6, l ) );
+  }
+  float ao = 1. - clamp( oc / float( FX_AN ) * uA.y, 0., 1. );
+  gl_FragColor = vec4( mix( ao, 1., max( smoothstep( uA.z * .55, uA.z, z ), 1. - smoothstep( 3., 8., z ) ) ) );
+}`;
+// 6) mette tutto insieme e colora
+const FX_OVS = `uniform highp sampler2D tR; uniform vec4 uSun; varying vec2 vUv; varying float vVis; void main() { vUv = uv; vVis = texture2D( tR, clamp( uSun.xy, 0., 1. ) ).r; gl_Position = vec4( position.xy, 0., 1. ); }`;
+const FX_OUT = FX_HP + `uniform sampler2D tS; uniform sampler2D tB; uniform sampler2D tR; uniform sampler2D tD; uniform sampler2D tA;
+uniform vec2 uPx; uniform vec2 uAPx; uniform vec4 uSun; uniform vec4 uCam; uniform vec4 uK; uniform vec4 uG; uniform vec3 uSunC; uniform vec3 uTint; uniform vec3 uLift; uniform vec3 uCF; uniform vec3 uCR; uniform vec3 uCU; uniform vec3 uSunD;
+varying vec2 vUv; varying float vVis;
+float fxN( vec2 p ) { return fract( 52.9829189 * fract( dot( p, vec2( .06711056, .00583715 ) ) ) ); }
+void main() {
+  vec3 c = texture2D( tS, vUv ).rgb;
+#ifdef FX_SHARP
+  vec3 nb = texture2D( tS, vUv + vec2( uPx.x, 0. ) ).rgb + texture2D( tS, vUv - vec2( uPx.x, 0. ) ).rgb + texture2D( tS, vUv + vec2( 0., uPx.y ) ).rgb + texture2D( tS, vUv - vec2( 0., uPx.y ) ).rgb;
+  c = clamp( c + ( c - nb * .25 ) * uK.w, 0., 1. );
+#endif
+  vec3 l = c * c;
+#ifdef FX_AOK
+  float ao = ( texture2D( tA, vUv + uAPx ).r + texture2D( tA, vUv - uAPx ).r + texture2D( tA, vUv + uAPx * vec2( 1., -1. ) ).r + texture2D( tA, vUv + uAPx * vec2( -1., 1. ) ).r ) * .25;
+  l *= ao * ao;
+#endif
+  vec3 add = texture2D( tB, vUv ).rgb * uK.x;
+  float d = texture2D( tD, vUv ).r, z = uCam.x * uCam.y / ( uCam.y - d * ( uCam.y - uCam.x ) );
+  // i raggi sono luce nell'aria: davanti alle cose vicine ce n'è poca, così non le sbiadiscono
+  add += uSunC * ( texture2D( tR, vUv ).r * uK.y * mix( .3, 1., smoothstep( 20., 320., z ) ) );
+#ifdef FX_FULL
+  float sky = step( .9999995, d );
+  // foschia dorata: l'aria lontana si accende verso il sole
+  vec3 dir = normalize( uCF + uCR * ( ( vUv.x * 2. - 1. ) * uCam.z * uCam.w ) + uCU * ( ( vUv.y * 2. - 1. ) * uCam.z ) );
+  float sd = max( dot( dir, uSunD ), 0. );
+  add += uSunC * ( pow( sd, 10. ) * ( 1. - exp( -z * .0017 ) ) * ( 1. - sky ) * uG.z );
+  // il riflesso del sole nell'obiettivo: alone, stella a sei punte e dischetti colorati in fila
+  if ( uG.w > .001 ) {
+    vec2 as = vec2( uCam.w, 1. ), sp = uSun.xy, dv = ( vUv - sp ) * as; float ds = length( dv );
+    float fl = exp( -ds * ds * 46. ) * .5 + exp( -ds * 9. ) * .1;
+    fl += pow( abs( cos( atan( dv.y, abs( dv.x ) < 1e-5 ? 1e-5 : dv.x ) * 3. + .4 ) ), 60. ) * exp( -ds * 5.5 ) * .8;
+    vec3 fc = uSunC * fl; vec2 ax = vec2( .5 ) - sp;
+    #define FXG( t, r, col, k ) { float dg = length( ( vUv - ( sp + ax * t ) ) * as ); fc += col * ( ( 1. - smoothstep( r * .55, r, dg ) ) * k ); }
+    FXG( .55, .035, vec3( .9, .5, .2 ), .34 ) FXG( .9, .06, vec3( .3, .8, .5 ), .18 ) FXG( 1.35, .11, vec3( .4, .5, 1. ), .16 ) FXG( 1.8, .05, vec3( 1., .7, .4 ), .26 ) FXG( 2.15, .16, vec3( .8, .4, .9 ), .11 )
+    add += fc * ( vVis * uG.w );
+  }
+#endif
+  l = 1. - ( 1. - l ) * exp( -add );   // la luce si somma morbida: non diventa mai un bianco piatto
+  c = sqrt( max( l, 0. ) );
+  // i colori del pacchetto
+  float g = dot( c, vec3( .299, .587, .114 ) );
+  c = clamp( mix( vec3( g ), c, uG.x ), 0., 1. );
+  c = mix( c, c * c * ( 3. - 2. * c ), uG.y );
+  c = c * uTint + uLift;
+  vec2 q = vUv - .5; c *= 1. - uK.z * smoothstep( .4, 1.2, length( q * vec2( 1.15, 1. ) ) * 1.25 );   // bordi scuri
+  c += ( fxN( gl_FragCoord.xy ) - .5 ) / 255.;   // un velo di grana: niente righe nelle sfumature del cielo
+  gl_FragColor = vec4( c, 1. );
+}`;
+// l'acqua nuova
+const FX_WVS = `varying vec3 vWp;
+#include <fog_pars_vertex>
+void main() { vec4 wp = modelMatrix * vec4( position, 1.0 ); vWp = wp.xyz; vec4 mvPosition = viewMatrix * wp; gl_Position = projectionMatrix * mvPosition;
+#include <fog_vertex>
+}`;
+const FX_WFS = `uniform float uT; uniform float uA; uniform float uRn; uniform float uDay; uniform vec3 uC; uniform vec3 uH; uniform vec3 uSk; uniform vec3 uZe; uniform vec3 uLd; uniform vec3 uLc; uniform sampler2D tM; uniform vec4 uMk; varying vec3 vWp;
+#include <fog_pars_fragment>
+` + GR_NOISE + `
+vec2 fxWv( vec2 p, float t, float hi ) { vec2 g = vec2( 0. ); float ph;   // cinque onde che vanno ognuna per conto suo: qui esce la pendenza dell'acqua
+  ph = dot( p, vec2( .80, .60 ) ) * .045 + t * 1.1; g += vec2( .80, .60 ) * ( cos( ph ) * .072 );
+  ph = dot( p, vec2( -.55, .83 ) ) * .071 + t * 1.4; g += vec2( -.55, .83 ) * ( cos( ph ) * .078 );
+  ph = dot( p, vec2( .25, -.97 ) ) * .118 + t * 1.9; g += vec2( .25, -.97 ) * ( cos( ph ) * .083 );
+  ph = dot( p, vec2( -.93, -.37 ) ) * .19 + t * 2.6; g += vec2( -.93, -.37 ) * ( cos( ph ) * .08 * hi );
+  ph = dot( p, vec2( .62, .78 ) ) * .33 + t * 3.4; g += vec2( .62, .78 ) * ( cos( ph ) * .073 * hi );
+  return g; }
+void main() {
+  vec3 Vv = cameraPosition - vWp; float dist = length( Vv ); vec3 V = Vv / dist;
+  float hi = 1. - smoothstep( 120., 700., dist ); vec2 p = vWp.xy;
+  vec2 mu = ( vec2( p.x, -p.y ) - uMk.xy ) * uMk.z; vec4 mk = texture2D( tM, mu );
+  float ed = ( 1. - smoothstep( .43, .5, max( abs( mu.x - .5 ), abs( mu.y - .5 ) ) ) ) * uMk.w, sea = mix( 1., smoothstep( .5, .9, mk.g ), ed );
+  vec2 g = fxWv( p, uT, hi ) * ( mix( .3, 1., sea ) * mix( 1., .35, smoothstep( 350., 1500., dist ) ) );
+  g += ( vec2( gN( p * .21 + vec2( uT * .5, uT * .3 ) ), gN( p * .21 + vec2( 9.3 - uT * .4, 4.1 + uT * .45 ) ) ) - .5 ) * ( ( .22 + uRn * .5 ) * hi );
+  vec3 N = normalize( vec3( -g, 1. ) );
+  float fr = .03 + .97 * pow( 1. - max( dot( N, V ), 0. ), 5. );
+  vec3 Rv = reflect( -V, N ); Rv.z = abs( Rv.z );
+  vec3 sky = mix( uSk, uZe, pow( clamp( Rv.z * 1.2, 0., 1. ), .6 ) );
+  float sd = max( dot( normalize( Rv ), uLd ), 0. ), gl = pow( sd, 300. ) * 5. + pow( sd, 36. ) * .3;   // il sole (o la luna) che luccica sulle onde
+  // la riva: acqua bassa turchese, onde che arrivano e schiuma sul bordo
+  float land = mk.r * ed;
+  float shal = smoothstep( .04, .46, land );
+  vec3 body = mix( uC, mix( uC, vec3( .1, .62, .6 ), .6 ) * ( .25 + .75 * uDay ), shal );
+  vec3 col = mix( body, sky, fr ) + uLc * gl;
+  float al = mix( mix( uA + .12, uA - .1, shal ), .94, fr ) + gl;
+  float band = sin( land * 20. - uT * 1.25 + gN( p * .11 + uT * .12 ) * 4. );
+  float foam = smoothstep( .5, .95, band ) * smoothstep( .1, .34, land ) * ( 1. - smoothstep( .44, .5, land ) ) * .7;
+  foam += smoothstep( .36, .5, land ) * ( .55 + .45 * gN( p * .5 + uT * .4 ) );
+  foam = clamp( foam, 0., 1. ) * ( 1. - smoothstep( 500., 900., dist ) ) * sea;
+  col = mix( col, uH, foam * .9 ); al = max( al, foam * .92 );
+  gl_FragColor = vec4( col, clamp( al, 0., 1. ) );
+#include <colorspace_fragment>
+#include <fog_fragment>
+}`;
+
+const fxMat = (fs, u, def, vs) => new THREE.ShaderMaterial({ uniforms: u, defines: def || {}, vertexShader: vs || FX_VS, fragmentShader: fs, depthTest: false, depthWrite: false, blending: THREE.NoBlending, toneMapped: false, fog: false });
+const fxTex = (w, h, hf) => new THREE.WebGLRenderTarget(Math.max(2, w | 0), Math.max(2, h | 0), { type: hf ? THREE.HalfFloatType : THREE.UnsignedByteType, depthBuffer: false, stencilBuffer: false, magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, generateMipmaps: false });
+// la tela nascosta dove si disegna la scena. Il trucco: si comporta come lo schermo vero (stessi colori finali,
+// stessi programmi già compilati), così con gli effetti a zero l'immagine è identica a quella di prima.
+function fxScene(w, h, ms) {
+  const t = new THREE.WebGLRenderTarget(w, h, { samples: ms, depthBuffer: true, stencilBuffer: false, depthTexture: new THREE.DepthTexture(w, h), magFilter: THREE.LinearFilter, minFilter: THREE.LinearFilter, generateMipmaps: false });
+  t.isXRRenderTarget = true; t.texture.colorSpace = THREE.SRGBColorSpace; t.texture.internalFormat = 'RGBA8';
+  return t;
+}
+function fxInit() {
+  if (FX.ok != null) return FX.ok;
+  FX.ok = false;
+  try {
+    const R = G3.R; if (!R.capabilities.isWebGL2) return false;
+    FX.hf = R.extensions.has('EXT_color_buffer_half_float') || R.extensions.has('EXT_color_buffer_float');
+    FX.v2 = new THREE.Vector2(); FX.v3 = new THREE.Vector3(); FX.v3b = new THREE.Vector3(); FX.cF = new THREE.Color(); FX.cB = new THREE.Color();
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2));
+    FX.qm = new THREE.Mesh(g, null); FX.qm.frustumCulled = false; FX.qs = new THREE.Scene(); FX.qs.add(FX.qm); FX.qs.matrixWorldAutoUpdate = false; FX.qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+    const V2 = () => ({ value: new THREE.Vector2() }), V3 = () => ({ value: new THREE.Vector3() }), V4 = () => ({ value: new THREE.Vector4() }), T = () => ({ value: null }), F = v => ({ value: v || 0 });
+    FX.mPre = fxMat(FX_PRE, { tS: T(), tD: T(), uPx: V2(), uRg: V2(), uP: V4(), uSun: V4(), uSkyK: F(1), uCam: V4(), uUpV: V3(), uGr: V3() });
+    FX.mDn = fxMat(FX_DN, { tS: T(), uPx: V2() });
+    FX.mUp = fxMat(FX_UP, { tS: T(), tH: T(), uPx: V2(), uK: F(1) });
+    FX.mRa = [fxMat(FX_RAY, { tS: T(), uSun: V4(), uL: F() }, { FX_N: 12, FX_CH: 'a' }), fxMat(FX_RAY, { tS: T(), uSun: V4(), uL: F() }, { FX_N: 12, FX_CH: 'r' })];
+    FX.mAo = fxMat(FX_AO, { tD: T(), uCam: V4(), uPx: V2(), uA: V3() }, { FX_AN: 10 });
+    const uo = () => ({ tS: T(), tB: T(), tR: T(), tD: T(), tA: T(), uPx: V2(), uAPx: V2(), uSun: V4(), uCam: V4(), uK: V4(), uG: V4(), uSunC: V3(), uTint: V3(), uLift: V3(), uCF: V3(), uCR: V3(), uCU: V3(), uSunD: V3() });
+    FX.mOut = [null, fxMat(FX_OUT, uo(), {}, FX_OVS), fxMat(FX_OUT, uo(), { FX_SHARP: 1, FX_FULL: 1 }, FX_OVS), fxMat(FX_OUT, uo(), { FX_SHARP: 1, FX_FULL: 1, FX_AOK: 1 }, FX_OVS)];
+    // se la scheda video non digerisce uno dei programmi: shader spenti, il gioco va avanti come prima
+    const old = R.debug.onShaderError;
+    R.debug.onShaderError = function (gl, prog) { FX.bad = true; if (old) return old.apply(this, arguments); try { console.error('shader: ' + (gl.getProgramInfoLog(prog) || '').slice(0, 300)); } catch (e) { /* niente */ } };
+    // la prova in piccolo di tutta la catena, prima di toccare lo schermo
+    FX.ok = true;
+    for (const [ms, hf] of [[4, FX.hf], [4, false], [0, FX.hf], [0, false]]) { if (hf && !FX.hf) continue; FX.ms = ms; FX.hfU = hf; if (fxTest()) return true; }
+    FX.ok = false;
+  } catch (e) { FX.ok = false; try { console.warn('shader spenti: ' + e.message); } catch (e2) { /* niente */ } }
+  if (!FX.ok) fxFree();
+  return FX.ok;
+}
+function fxFree() {
+  for (const t of [FX.rt, FX.ra, FX.rb, FX.ao, ...(FX.dn || []), ...(FX.up || [])]) if (t) { if (t.depthTexture) t.depthTexture.dispose(); t.dispose(); }
+  FX.rt = FX.ra = FX.rb = FX.ao = null; FX.dn = []; FX.up = []; FX.w = 0;
+}
+function fxAlloc(w, h, lev, ms, ao) {
+  fxFree();
+  FX.w = w; FX.h = h; FX.lv = lev; FX.sm = ms; FX.aoOn = ao;
+  FX.rt = fxScene(w, h, ms);
+  const b = lev >= 2 ? 2 : 4, n = lev >= 2 ? 6 : 4; let bw = Math.max(4, Math.round(w / b)), bh = Math.max(4, Math.round(h / b));
+  for (let i = 0; i < n && Math.min(bw, bh) >= 4; i++) { FX.dn.push(fxTex(bw, bh, FX.hfU)); bw = Math.round(bw / 2); bh = Math.round(bh / 2); }
+  for (let i = 0; i < FX.dn.length - 1; i++) FX.up.push(fxTex(FX.dn[i].width, FX.dn[i].height, FX.hfU));
+  FX.ra = fxTex(Math.round(w / 4), Math.round(h / 4), false); FX.rb = fxTex(Math.round(w / 4), Math.round(h / 4), false);
+  if (ao) FX.ao = fxTex(Math.round(w / 2), Math.round(h / 2), false);
+}
+// una passata: il triangolone che copre tutto, con un programma, dentro una tela (null = lo schermo)
+function fxPass(m, target) { FX.qm.material = m; G3.R.setRenderTarget(target); G3.R.render(FX.qs, FX.qc); }
+// la catena dopo la scena: bagliore, raggi, ombre negli angoli e passata finale
+function fxChain(cam, O, out) {
+  const R = G3.R, rt = FX.rt, w = FX.w, h = FX.h, D = FX.dn, Up = FX.up, lev = FX.lv;
+  const tn = Math.tan(cam.getEffectiveFOV() * Math.PI / 360), e = cam.matrixWorld.elements;
+  let u = FX.mPre.uniforms; u.uCam.value.set(cam.near, cam.far, tn, cam.aspect); u.uUpV.value.set(e[2], e[6], e[10]); u.uGr.value.set(O.gk, e[14], O.gz); u.tS.value = rt.texture; u.tD.value = rt.depthTexture; u.uPx.value.set(1 / w, 1 / h); u.uP.value.set(O.thr, O.knee, FX.hfU ? O.boost : 0, O.loc); u.uRg.value.set(.03 * h / w, .03); u.uSun.value.set(O.sx, O.sy, w / h, O.sun > 0 ? 1 : 0); u.uSkyK.value = O.skyK;
+  fxPass(FX.mPre, D[0]);
+  for (let i = 1; i < D.length; i++) { u = FX.mDn.uniforms; u.tS.value = D[i - 1].texture; u.uPx.value.set(1 / D[i - 1].width, 1 / D[i - 1].height); fxPass(FX.mDn, D[i]); }
+  let src = D[D.length - 1];
+  for (let i = Up.length - 1; i >= 0; i--) { u = FX.mUp.uniforms; u.tS.value = src.texture; u.tH.value = D[i].texture; u.uPx.value.set(1 / src.width, 1 / src.height); u.uK.value = O.wide; fxPass(FX.mUp, Up[i]); src = Up[i]; }
+  const N = 12, L = .92;
+  u = FX.mRa[0].uniforms; u.tS.value = D[0].texture; u.uSun.value.set(O.sx, O.sy, 0, 1); u.uL.value = L / (N * N); fxPass(FX.mRa[0], FX.ra);
+  u = FX.mRa[1].uniforms; u.tS.value = FX.ra.texture; u.uSun.value.set(O.sx, O.sy, 0, .86); u.uL.value = L / N; fxPass(FX.mRa[1], FX.rb);
+  if (FX.ao) { u = FX.mAo.uniforms; u.tD.value = rt.depthTexture; u.uCam.value.set(cam.near, cam.far, tn, cam.aspect); u.uPx.value.set(1 / FX.ao.width, 1 / FX.ao.height); u.uA.value.set(O.aoR, O.aoK, O.aoFar); fxPass(FX.mAo, FX.ao); }
+  const m = FX.mOut[lev >= 2 ? (FX.ao ? 3 : 2) : 1]; u = m.uniforms;
+  u.tS.value = rt.texture; u.tB.value = src.texture; u.tR.value = FX.rb.texture; u.tD.value = rt.depthTexture; u.tA.value = FX.ao ? FX.ao.texture : null;
+  u.uPx.value.set(1 / w, 1 / h); if (FX.ao) u.uAPx.value.set(1 / FX.ao.width, 1 / FX.ao.height);
+  u.uSun.value.set(O.sx, O.sy, 0, 0); u.uCam.value.set(cam.near, cam.far, tn, cam.aspect);
+  u.uK.value.set(O.bloom, O.rays * O.sun, O.vig, O.sharp); u.uG.value.set(O.sat, O.con, O.haze, O.flare);
+  u.uSunC.value.set(O.sc[0], O.sc[1], O.sc[2]); u.uTint.value.set(O.tint[0], O.tint[1], O.tint[2]); u.uLift.value.set(O.lift[0], O.lift[1], O.lift[2]);
+  u.uCR.value.set(e[0], e[1], e[2]).normalize(); u.uCU.value.set(e[4], e[5], e[6]).normalize(); u.uCF.value.set(-e[8], -e[9], -e[10]).normalize();
+  u.uSunD.value.set(O.sd[0], O.sd[1], O.sd[2]);
+  fxPass(m, out);
+}
+// tutto a zero: la passata finale deve ridare l'immagine tale e quale
+const fxZero = () => ({ thr: 2, knee: .1, boost: 0, loc: 1, gk: 0, gz: -1e9, sx: .5, sy: .5, sun: 0, skyK: 1, wide: 1, bloom: 0, rays: 0, vig: 0, sharp: 0, sat: 1, con: 0, haze: 0, flare: 0, sc: [0, 0, 0], sd: [0, 0, 1], tint: [1, 1, 1], lift: [0, 0, 0], aoR: 6, aoK: 0, aoFar: 300 });
+// la prova: un quadrato bianco a sinistra su fondo nero, disegnato e ripassato da tutta la catena in piccolo; poi leggo i pixel
+function fxTest() {
+  const R = G3.R, gl = R.getContext(), keepRT = R.getRenderTarget(), keepE = R.toneMappingExposure; let ok = false, out = null;
+  try {
+    for (let i = 0; i < 12 && gl.getError(); i++) { /* via gli errori vecchi */ }
+    FX.bad = false; fxAlloc(32, 32, 2, FX.ms, true);
+    const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, 1, 1, 100), mm = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false, fog: false }), pg = new THREE.PlaneGeometry(10, 40), pm = new THREE.Mesh(pg, mm);
+    pm.position.set(-5, 0, -10); sc.add(pm); sc.background = new THREE.Color(0, 0, 0); cam.updateMatrixWorld();
+    R.toneMappingExposure = 1; R.setRenderTarget(FX.rt); R.render(sc, cam);
+    out = new THREE.WebGLRenderTarget(32, 32, { depthBuffer: false });
+    const O = fxZero(); O.aoK = 1; fxChain(cam, O, out);
+    const px = new Uint8Array(4 * 32); R.readRenderTargetPixels(out, 0, 16, 32, 1, px);
+    const a = px[4 * 6], b = px[4 * 26], err = gl.getError();
+    // la profondità: a sinistra c'è il quadrato (vicino), a destra il vuoto (lontanissimo)
+    const t2 = fxMat(FX_HP + `uniform sampler2D tD; varying vec2 vUv; void main() { float d = texture2D( tD, vUv ).r; gl_FragColor = vec4( d < .9999995 ? 1. : 0., d > .5 ? 1. : 0., 0., 1. ); }`, { tD: { value: FX.rt.depthTexture } });
+    fxPass(t2, out); R.readRenderTargetPixels(out, 0, 16, 32, 1, px); t2.dispose();
+    ok = !FX.bad && !err && !gl.getError() && a > 235 && b < 12 && px[4 * 6] > 200 && px[4 * 26] < 50 && px[4 * 26 + 1] > 200;
+    pg.dispose(); mm.dispose();
+  } catch (e) { ok = false; }
+  if (out) out.dispose();
+  R.setRenderTarget(keepRT); R.toneMappingExposure = keepE; fxFree();
+  return ok;
+}
+// quello che cambia a ogni fotogramma: dov'è il sole sullo schermo, quanto è buio, il pacchetto scelto
+function fxOpts(cam, room, lev) {
+  const O = FX.O || (FX.O = fxZero()), s = G3.skyS, K = G3.sky && G3.sky.U, pk = FX_PACK[fxPack()], k = room || !s ? 0 : s.k, rain = !room && P && P.wx ? P.wx.r || 0 : 0;
+  O.sun = 0; O.sx = O.sy = .5; O.flare = 0; O.haze = 0; O.sc[0] = O.sc[1] = O.sc[2] = 0; let moon = false;
+  if (!room && s && K && !G3.dbgCam) {
+    moon = !s.sunUp || k > .75; const d = moon ? K.moonD.value : K.sunD.value, f = cam.getWorldDirection(FX.v3b).dot(d);
+    O.sd[0] = d.x; O.sd[1] = d.y; O.sd[2] = d.z;
+    if (f > .02) {
+      const v = FX.v3.copy(d).multiplyScalar(900).add(cam.position).project(cam), ed = Math.max(Math.abs(v.x), Math.abs(v.y));
+      const on = clamp((f - .02) / .25, 0, 1) * (moon ? K.moonK.value * .3 : K.sunK.value) * (1 - rain * .7) * clamp((2.1 - ed) / 1.1, 0, 1);
+      O.sx = v.x * .5 + .5; O.sy = v.y * .5 + .5; O.sun = on;
+      O.flare = moon ? 0 : pk.flare * .55 * clamp((1.25 - ed) / .3, 0, 1) * (1 - k);
+    }
+    const c = K.sunC.value; if (moon) { O.sc[0] = .5; O.sc[1] = .62; O.sc[2] = 1; } else { O.sc[0] = c.r; O.sc[1] = c.g; O.sc[2] = c.b; }
+    O.haze = moon ? 0 : .16 * K.sunK.value * (.6 + .9 * s.dusk);
+  }
+  O.thr = room ? .6 : .62 - .2 * k; O.knee = .26; O.boost = room ? 1 : 1.8; O.loc = 1; O.skyK = .6 + .4 * k; O.wide = .85; O.gk = .92; O.gz = room ? -1e9 : -1.1;
+  O.bloom = (room ? .6 : .9 + .25 * k) * pk.bloom; O.rays = (moon ? .6 : 1.1 + .5 * (s ? s.dusk : 0)) * pk.rays;
+  O.vig = pk.vig; O.sharp = lev >= 2 ? pk.sharp : 0; O.sat = pk.sat; O.con = pk.con; O.tint = pk.tint; O.lift = pk.lift;
+  O.aoR = room ? 5 : 7; O.aoK = G3.cockG && G3.cockG.visible ? 0 : room ? 1.5 : 1.7; O.aoFar = room ? 260 : 420;   // dentro la macchina niente ombre negli angoli: il cruscotto è troppo vicino
+  if (FX.neutral) Object.assign(O, fxZero());
+  return O;
+}
+// al posto del disegno normale: scena nella tela nascosta, poi la catena degli effetti fino allo schermo. false = disegna come prima
+function fxDraw(cam, room, fp) {
+  let lev = 0;
+  try {
+    lev = fxLev(); if (lev && !fxInit()) lev = 0;
+    FX.lev = lev; fxWater(lev, room);
+    if (!lev) { if (FX.rt) fxFree(); return false; }
+    const R = G3.R, S = G3.scene, v = FX.v2; R.getDrawingBufferSize(v);
+    const w = v.x | 0, h = v.y | 0; if (w < 16 || h < 16) return false;
+    const ms = SET.q === 0 ? 0 : FX.ms, ao = lev >= 2 && !G3.mobile && SET.q !== 0;
+    if (!FX.rt || FX.w !== w || FX.h !== h || FX.lv !== lev || FX.sm !== ms || FX.aoOn !== ao) fxAlloc(w, h, lev, ms, ao);
+    // la scena. Nebbia e sfondo vanno passati "già pronti per lo schermo", come succede quando si disegna sullo schermo vero
+    const fog = S.fog, fc = fog ? fog.color : null, bg = S.background;
+    if (fog) fog.color = FX.cF.copy(fc).convertLinearToSRGB();
+    if (bg && bg.isColor) S.background = FX.cB.copy(bg).convertLinearToSRGB();
+    R.setRenderTarget(FX.rt);
+    try { R.render(S, cam); } finally { if (fog) fog.color = fc; S.background = bg; }
+    fxChain(cam, fxOpts(cam, room, lev), null);
+    if (FX.bad) throw new Error('programma rifiutato');
+    fxGuard(lev);
+    return true;
+  } catch (e) {
+    FX.ok = false; FX.err = String(e && e.message); try { G3.R.setRenderTarget(null); fxFree(); fxWater(0, room); console.warn('shader spenti: ' + e.message); } catch (e2) { /* niente */ }
+    if (typeof fxSetUI === 'function') try { fxSetUI(); } catch (e3) { /* niente */ }
+    return false;
+  }
+}
+// se il gioco va piano: quando ha scelto da solo toglie un livello, se li hai scelti tu te lo dice una volta
+function fxGuard(lev) {
+  const dt = G3.dt || .016;
+  if (!FX.said && SET.fx == null && !SET.fxT && state === 'play') { FX.said = 1; SET.fxT = 1; setSave(); setTimeout(() => toast('🌈 SHADER accesi: luci che brillano, raggi di sole, acqua nuova. Li cambi o li spegni in ⚙️ Impostazioni'), 7000); }
+  if (G3.ms > 48 && G3.pr <= .76 && state === 'play') FX.slow += dt; else FX.slow = Math.max(0, FX.slow - dt * .5);
+  if (FX.slow < 7 || FX.noGuard) return;
+  FX.slow = 0;
+  if (SET.fx == null) { SET.fxa = lev - 1; setSave(); toast(lev > 1 ? 'Il gioco andava piano: ho messo gli shader su Leggeri (li cambi in ⚙️ Impostazioni)' : 'Il gioco andava piano: ho spento gli shader (li riaccendi in ⚙️ Impostazioni)'); if (typeof fxSetUI === 'function') fxSetUI(); }
+  else if (!FX.hint) { FX.hint = 1; toast('Il gioco va piano? In ⚙️ Impostazioni puoi mettere gli shader su Leggeri o Spenti'); }
+}
+
+// ── l'acqua nuova ──
+function fxWater(lev, room) {
+  const W = G3.water, M0 = G3.waterM; if (!W || !M0) return;
+  if (!lev || room) { if (W.material !== M0) W.material = M0; return; }
+  if (!FX.wm) {
+    const U = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uT: { value: 0 }, uA: { value: .42 }, uRn: { value: 0 }, uDay: { value: 1 }, uC: { value: new THREE.Color() }, uH: { value: new THREE.Color() }, uSk: { value: new THREE.Color() }, uZe: { value: new THREE.Color() }, uLd: { value: new THREE.Vector3(0, 0, 1) }, uLc: { value: new THREE.Color() }, uMk: { value: new THREE.Vector4(0, 0, 1, 0) } }]);
+    U.tM = { value: null };
+    FX.wm = new THREE.ShaderMaterial({ uniforms: U, transparent: true, depthWrite: false, fog: true, vertexShader: FX_WVS, fragmentShader: FX_WFS });
+  }
+  const m = FX.wm, U = m.uniforms, s = G3.skyS, K = G3.sky && G3.sky.U; if (W.material !== m) W.material = m;
+  U.uT.value = performance.now() / 1000 % 7200; U.uC.value.copy(M0.uniforms.uC.value); U.uH.value.copy(M0.uniforms.uH.value);
+  U.uRn.value = P && P.wx ? P.wx.r || 0 : 0;
+  if (s && K) {
+    const k = s.k, moon = !s.sunUp || k > .75;
+    U.uDay.value = 1 - k; U.uSk.value.copy(K.hor.value); U.uZe.value.copy(K.top.value);
+    U.uLd.value.copy(moon ? K.moonD.value : K.sunD.value).normalize();
+    if (moon) U.uLc.value.setRGB(.55, .66, 1).multiplyScalar(K.moonK.value * .3); else U.uLc.value.copy(K.sunC.value).multiplyScalar(K.sunK.value);
+  }
+  if (G3.T) fxMask(G3.T[0], G3.T[1]);
+}
+// la mappa della riva attorno a te: per ogni casella quanto è vicina la terra (serve per l'acqua bassa e la schiuma)
+// il mare vero: l'acqua attaccata al bordo della mappa (laghetti e fontane no)
+function fxSea() {
+  if (FX.sea && FX.seaT === tiles && FX.seaW === MW && FX.seaS === seed) return FX.sea;
+  const s = new Uint8Array(MW * MH), st = [];
+  const push = (x, y) => { if (x < 0 || y < 0 || x >= MW || y >= MH) return; const i = y * MW + x; if (s[i] || tiles[i] !== WATER) return; s[i] = 1; st.push(i); };
+  for (let x = 0; x < MW; x++) { push(x, 0); push(x, MH - 1); } for (let y = 0; y < MH; y++) { push(0, y); push(MW - 1, y); }
+  while (st.length) { const i = st.pop(), x = i % MW, y = (i / MW) | 0; push(x + 1, y); push(x - 1, y); push(x, y + 1); push(x, y - 1); }
+  FX.sea = s; FX.seaT = tiles; FX.seaW = MW; FX.seaS = seed; FX.mkx = null; return s;
+}
+function fxMask(cx, cy) {
+  const N = 128, ST = 16, mx = Math.round(cx / TS / ST) * ST, my = Math.round(cy / TS / ST) * ST, sea = fxSea();
+  if (FX.mk && FX.mkx === mx && FX.mky === my) return;
+  FX.mkx = mx; FX.mky = my;
+  const x0 = mx - N / 2, y0 = my - N / 2, a = FX.mkA || (FX.mkA = new Float32Array(N * N)), b = FX.mkB || (FX.mkB = new Float32Array(N * N)), u = FX.mkU || (FX.mkU = new Uint8Array(N * N * 2));
+  const br = LAY === 3 && MW > 380 && typeof mtnBridge === 'function';   // sotto il ponte c'è il mare
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const tx = x0 + i, ty = y0 + j, inb = tx >= 0 && ty >= 0 && tx < MW && ty < MH, wat = !inb || tiles[ty * MW + tx] === WATER || (br && mtnBridge(ty * MW + tx));
+    a[j * N + i] = wat ? 0 : 1; u[(j * N + i) * 2 + 1] = wat && inb && tiles[ty * MW + tx] === WATER && !sea[ty * MW + tx] ? 0 : 255;   // verde: 0 solo nei laghetti
+  }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let q = 0; for (let d = -2; d <= 2; d++) q += a[j * N + clamp(i + d, 0, N - 1)]; b[j * N + i] = q / 5; }
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let q = 0; for (let d = -2; d <= 2; d++) q += b[clamp(j + d, 0, N - 1) * N + i]; u[(j * N + i) * 2] = Math.round(q / 5 * 255); }   // rosso: quanto è vicina la terra
+  if (!FX.mk) { FX.mk = new THREE.DataTexture(u, N, N, THREE.RGFormat, THREE.UnsignedByteType); FX.mk.magFilter = FX.mk.minFilter = THREE.LinearFilter; FX.wm.uniforms.tM.value = FX.mk; }
+  FX.mk.needsUpdate = true;
+  FX.wm.uniforms.uMk.value.set(x0 * TS, y0 * TS, 1 / (N * TS), 1);
+}
+
+// ── nelle impostazioni ──
+function fxSetUI() {
+  if (!$('fxSeg')) return;
+  const lev = fxLev(), dead = FX.ok === false;
+  for (const b of document.querySelectorAll('#fxSeg [data-f]')) { b.classList.toggle('on', +b.dataset.f === lev); b.disabled = dead && +b.dataset.f > 0; }
+  for (const b of document.querySelectorAll('#fxpSeg [data-p]')) { b.classList.toggle('on', +b.dataset.p === fxPack()); b.disabled = !lev; }
+  $('fxpSeg').classList.toggle('dim', !lev);
+  $('fxInfo').textContent = dead ? 'Su questo dispositivo gli shader non funzionano: restano spenti' : FX_LEV[lev] + (lev ? ' · ' + FX_PACK[fxPack()].n + ': ' + FX_PACK[fxPack()].d : '') + (SET.fx == null && SET.q === 0 ? ' (con la grafica Bassa restano spenti, se non li accendi tu)' : '');
+}
+{
+  const st = document.createElement('style');
+  st.textContent = '#fxInfo{margin:0;font-size:11.5px;opacity:.8}#fxpSeg{flex-wrap:wrap}#fxpSeg button{flex:1 1 40%;font-size:12.5px}#fxpSeg.dim{opacity:.45}.seg button:disabled{opacity:.5}';
+  document.head.appendChild(st);
+  const on = (id, f) => { const el = $(id); if (el) el.addEventListener('click', f); };
+  on('fxSeg', e => { const b = e.target.closest('[data-f]'); if (!b || b.disabled) return; SET.fx = +b.dataset.f; delete SET.fxa; FX.slow = 0; setSave(); setRender(); sfx('pickup'); });
+  on('fxpSeg', e => { const b = e.target.closest('[data-p]'); if (!b || b.disabled) return; SET.fxp = +b.dataset.p; setSave(); setRender(); sfx('pickup'); toast('Shader «' + FX_PACK[fxPack()].n + '»: ' + FX_PACK[fxPack()].d); });
+}
+WEB.push(['shader', 'Gli shader: luci, raggi di sole e acqua più belli', 'shader shaders grafica effetti luci bagliore raggi sole acqua riflessi colori film cinema vivace sogno naturale impostazioni lento veloce',
+  `<p>Gli <b>shader</b> sono effetti che rendono il gioco più bello da vedere. Sono già dentro al gioco: non devi scaricare niente.</p><ul><li><b>Bagliori</b>: lampioni, finestre accese, insegne e sole brillano davvero.</li><li><b>Raggi di sole</b> che passano tra i palazzi e le palme (di notte, quelli della luna).</li><li><b>Acqua nuova</b>: onde, cielo riflesso, il sole che luccica, acqua bassa turchese e schiuma a riva.</li><li>Con <b>Pieni</b>: anche il riflesso del sole nell'obiettivo, la foschia dorata e le ombre morbide negli angoli.</li></ul><p>Apri <b>⚙️ Impostazioni → Shader</b>: scegli <b>Pieni</b>, <b>Leggeri</b> o <b>Spenti</b>, e il pacchetto di colori: <b>Naturale</b>, <b>Cinema</b>, <b>Vivace</b> o <b>Sogno</b>.</p><p>Se il gioco va piano, metti <b>Leggeri</b> o <b>Spenti</b>.</p>`]);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

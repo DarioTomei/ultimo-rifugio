@@ -1539,6 +1539,7 @@ function renderChunk(cx, cy, iso, size, soft, st) { // st = a fette: quando scad
         if (((lx < fw && greenAt(tx - 1, ty)) || (lx > 15 - fw && greenAt(tx + 1, ty)) || (ly < fw && greenAt(tx, ty - 1)) || (ly > 15 - fw && greenAt(tx, ty + 1))) && n > .3)
           col = P_.grass[Math.floor(hash(qx, py, 41) * 3)];
       }
+      if (ZONA && LAY === 3 && k !== WATER && ZONA.A && ZONA.A[ty * MW + tx]) col = zonaPix(col, k, qx, py, tx, ty, lx, ly, n);
       if (LAY === 3 && k !== WATER && !(k === PATH && isStreet(ty * MW + tx))) { const cb = curbBand(tx, ty, lx, ly); if (cb) col = cb; }
       if (LAY === 3 && tx >= 306 && k !== WATER && MW > 380) col = mtnPix(col, k, qx, py, tx, ty, P_);
       if (!iso && k !== WATER && tileAt(tx, ty + 1) === WATER && ly >= 12) col = ly < 14 ? P_.cliff1 : P_.cliff2;
@@ -6820,7 +6821,7 @@ function canGo(x, y) {
   try { return canGo0(x, y) && !(TRAFFIC.length && trafficHit(x, y, P.car ? 9 : 4)) && !(POLICE.length && policeHit(x, y, P.car ? 9 : 4)); } finally { CLIFF_S = FACE; }
 }
 function canGo0(x, y) {
-  if (P.car) return !blocked(x, y, 7, null);
+  if (P.car) return !blocked(x, y, isAir(P.car.m) ? 7 : 6, null);
   if (blocked(x, y, 4, null, true)) return false;
   if (!P.inside && !hasBoat() && deepAt(x, y) && !deepAt(P.x, P.y)) {
     if (time > (P.deepT || 0)) { P.deepT = time + 6; toast(ISLETS.length ? 'Il mare è troppo profondo per nuotare: compra una barca al Supermercato per andare sulle altre isole' : 'L\'acqua è troppo profonda: compra una barca al Supermercato'); }
@@ -10873,7 +10874,7 @@ const WEB = [
   ['banca', 'La banca: conto, banconote, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare deposito prelevare prelievo banconote banconota contanti resto',
     `<p>In città ci sono tre <b>banche</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto. In giro ci sono tanti <b>bancomat</b> 🏧 (sulla mappa li vedi col simbolo).</p><p><b>Banconote</b>: dal conto prelevi banconote da 5, 10, 20, 50, 100, 200 e 500. Puoi anche depositare solo le banconote, solo le monete o tutto. Quando paghi con una banconota grande il <b>resto</b> te lo danno in monete. Gli stipendi dei lavori e i soldi delle rapine arrivano in banconote.</p><p>I soldi sul conto sono <b>al sicuro</b>: se finisci in prigione o all'ospedale non li perdi.</p><p><b>Pagare</b>: quando compri qualcosa (una casa, una macchina, un'arma…) paghi prima con i soldi che hai in tasca e, se non bastano, il resto viene preso <b>dal conto in banca</b> da solo, come con una carta.</p><p><b>Rapina</b>: vai al <b>caveau</b> in fondo e resta vicino finché non si apre. Scatta l'allarme e arriva la polizia (★★★). Poi scappa!</p>`],
   ['citta', 'La città di Nuova Fortuna e la mappa', 'citta città mappa quartiere quartieri nuova fortuna simboli segni legenda negozi spiaggia molo parco laghetto dove trovare isola fiume ponte ponti baia costa',
-    `<p><b>Nuova Fortuna</b> è una grande città su un'isola, con 9 quartieri: Centro, Quartiere Affari, Porto Vecchio, Collina d'Oro, Belvedere, Pineta, Borgo Marinaro, Lungomare e Baia Azzurra.</p><ul><li>In centro ci sono i <b>grattacieli</b> e le vie con i <b>palazzi attaccati</b>, di tanti colori e altezze.</li><li>L'isola ha la <b>costa frastagliata</b>, con baie, penisole e spiagge con gli ombrelloni; a sud ci sono due <b>moli</b> e il cantiere navale.</li><li>Un <b>fiume</b> scende dal laghetto sulle colline, attraversa la città (le strade ci passano sopra coi <b>ponti</b>) e finisce in mare. Lungo il fiume ci sono i giardini.</li><li>Sulle colline a nord c'è l'aeroporto; nei <b>parchi grandi</b> c'è il laghetto.</li><li>A <b>est</b>, oltre il <b>ponte</b> sul mare, c'è la <b>Valle delle Baite</b> sul Monte Pinolo: una strada di montagna a tornanti sale tra i boschi fino alla neve, con le baite in vendita.</li><li>Ogni nuova partita ha un'isola un po' diversa.</li></ul><p>Apri la <b>mappa</b> (tasto N o la mappina in alto a destra): ogni negozio, banca, bancomat, ospedale, polizia, garage e bacheca ha il suo <b>simbolo</b>. Tocca un simbolo per sapere cos'è e quanto è lontano. Tocca le voci della <b>legenda</b> per nascondere o mostrare i simboli (anche le case in vendita).</p>`],
+    `<p><b>Nuova Fortuna</b> è una grande città su un'isola, con 9 quartieri: Centro, Quartiere Affari, Porto Vecchio, Collina d'Oro, Belvedere, Pineta, Borgo Marinaro, Lungomare e Baia Azzurra.</p><ul><li>In centro ci sono i <b>grattacieli</b> e le vie con i <b>palazzi attaccati</b>, di tanti colori e altezze.</li><li>L'isola ha la <b>costa frastagliata</b>, con baie, penisole e spiagge con gli ombrelloni; a sud ci sono due <b>moli</b> e il cantiere navale.</li><li>Un <b>fiume</b> scende dal laghetto sulle colline, attraversa la città (le strade ci passano sopra coi <b>ponti</b>) e finisce in mare. Lungo il fiume ci sono i giardini.</li><li>Sulle colline a nord c'è l'aeroporto; nei <b>parchi grandi</b> c'è il laghetto.</li><li>A <b>est</b>, oltre il <b>ponte</b> sul mare, c'è la <b>Valle delle Baite</b> sul Monte Pinolo: una strada di montagna a tornanti sale tra i boschi fino alla neve, con le baite in vendita.</li><li>Il fiume in città è un <b>canale</b> con le rive di pietra: le strade ci passano sopra coi ponti con le lanterne, in mezzo ai giardini ci sono i <b>ponticelli ad arco</b> per chi va a piedi e le <b>barchette</b> ormeggiate.</li><li>Il giro di strade più esterno è la <b>tangenziale</b>: asfalto scuro, lampioni alti, portali verdi coi cartelli; sulla mappa è <b>gialla</b>, così la trovi subito per girare intorno alla città.</li><li>Al <b>porto</b>, accanto al cantiere navale, ci sono i <b>capannoni</b> con i container, i silos e il faro.</li><li>Ogni nuova partita ha un'isola un po' diversa.</li></ul><p>Apri la <b>mappa</b> (tasto N o la mappina in alto a destra): ogni negozio, banca, bancomat, ospedale, polizia, garage e bacheca ha il suo <b>simbolo</b>. Tocca un simbolo per sapere cos'è e quanto è lontano. Tocca le voci della <b>legenda</b> per nascondere o mostrare i simboli (anche le case in vendita).</p>`],
   ['polizia', 'La polizia e le stelle da ricercato', 'polizia stelle ricercato arresto scappare seminare carrozzeria sirena',
     `<p>Se fai qualcosa di male (rapine, furti d'auto, spari in città) diventi <b>ricercato</b>: in alto vedi le stelle ★.</p><ul><li>Più stelle = più macchine della polizia e più poliziotti.</li><li>Per <b>seminarla</b>: scappa lontano, oppure nasconditi dentro un edificio finché non ti perdono di vista.</li><li>La <b>carrozzeria</b> ti cambia il colore della macchina e la polizia non ti riconosce più.</li><li>Se ti prendono vai in <b>prigione</b>.</li></ul>`],
   ['prigione', 'Come scappare di prigione', 'prigione evadere evasione scappare cella lima chiavi guardia cauzione pena arrestato',
@@ -18397,7 +18398,7 @@ function g3BuildChunk(cx, cy, cv, lite) { // cv = il disegno del suolo già pron
     quad([X, Y, z00], [X + TS, Y, z10], [X + TS, Y + TS, z11], [X, Y + TS, z01], [nxv / nl, nyv / nl, 1 / nl]);
     // pareti verso le caselle più basse (4 lati)
     const k = tiles[ty * MW + tx], L = elevAt(tx, ty);
-    if (LAY === 3 && MW > 380 && mtnBridge(ty * MW + tx)) continue; // il ponte non ha pareti: sotto si vede il mare
+    if (LAY === 3 && MW > 380 && (mtnBridge(ty * MW + tx) || (typeof ZONA !== 'undefined' && ZONA && (ZONA.F[ty * MW + tx] >> 1) === 1))) continue; // il ponte non ha pareti: sotto si vede l'acqua
     const sides = [
       [[X, Y + TS], [X + TS, Y + TS], tx, ty + 1, [0, 1], (s) => tileH(tx, ty + 1, s, 0), (s) => tileH(tx, ty, s, TS)],
       [[X + TS, Y + TS], [X + TS, Y], tx + 1, ty, [1, 0], (s) => tileH(tx + 1, ty, 0, TS - s), (s) => tileH(tx, ty, TS, TS - s)],
@@ -18412,6 +18413,7 @@ function g3BuildChunk(cx, cy, cv, lite) { // cv = il disegno del suolo già pron
       let col = shore ? (k === SAND ? [196, 168, 112] : [150, 112, 70]) : grey ? [146, 140, 132] : [154, 116, 76];
       if (LAY === 3 && !shore && nk === PATH && Math.max(t0 - b0, t1 - b1) < CURB + .4) col = [204, 202, 194]; // il cordolo del marciapiede
       if (k === SNOW) col = [200, 206, 214];
+      if (LAY === 3 && nk === WATER && typeof ZONA !== 'undefined' && ZONA && ZONA.E && ZONA.E[ty * MW + tx]) col = [182, 176, 164]; // la riva di pietra del canale
       const cc = col.map(v => (v / 255) ** 2.2);
       const base = WP.length / 3, along0 = p0[0] + p0[1], along1 = p1[0] + p1[1];
       const V = [[p0[0], p0[1], b0, along0], [p1[0], p1[1], b1, along1], [p1[0], p1[1], t1, along1], [p0[0], p0[1], t0, along0]];
@@ -30435,7 +30437,8 @@ if (CLD.on && inClaude()) setTimeout(async () => { try { const D = await cldDoc(
 WEB.push(['salva', 'Salvare e portare la partita su un altro dispositivo', 'salvare salvataggio online codice file telefono computer partita perdere account claude portare', '<p>La partita si salva da sola su questo dispositivo. In <b>⚙️ → Partita</b>:</p><ul><li><b>Porta la partita</b>: un codice (o un file) da aprire sull\'altro telefono o computer.</li><li><b>Salvataggio online</b> (solo sulla pagina di Claude, col tuo account): la ritrovi uguale su iPhone e computer.</li></ul>']);
 
 // ── macchine: grandezza giusta, tutti i modelli in vetrina e in strada ──
-const G3_CS = .8; // le macchine in città: più piccole, stanno nella loro corsia
+const G3_CS = .68; // le macchine in città: piccole e compatte, stanno comode nella loro corsia (prima .8)
+SR.car = 8; // anche il loro ingombro quando sono parcheggiate (prima 9)
 Object.assign(STOLEN_P, { bisonte: 15000, ramarro: 20000, brace: 55000, calabrone: 75000, dorata: 95000, saetta: 105000, aliante: 130000, artiglio: 140000, cometa: 180000 });
 const LUX3 = () => LUX3.l || (LUX3.l = LUX2.concat(['bisonte', 'ramarro', 'brace', 'calabrone', 'dorata', 'saetta', 'aliante', 'artiglio', 'cometa'].filter(m => CAR_MODELS[m])));
 const VETRINE = [['hyper', 'cuneo', 'volt', 'track', 'aliante', 'artiglio', 'cometa'], ['gt', 'mega', 'lusso', 'super', 'calabrone', 'saetta', 'dorata'], ['spider', 'sport', 'suv', 'retro', 'bisonte', 'ramarro', 'brace']];
@@ -31984,9 +31987,10 @@ function fxMask(cx, cy) {
   FX.mkx = mx; FX.mky = my;
   const x0 = mx - N / 2, y0 = my - N / 2, a = FX.mkA || (FX.mkA = new Float32Array(N * N)), b = FX.mkB || (FX.mkB = new Float32Array(N * N)), u = FX.mkU || (FX.mkU = new Uint8Array(N * N * 2));
   const br = LAY === 3 && MW > 380 && typeof mtnBridge === 'function';   // sotto il ponte c'è il mare
+  const zf = LAY === 3 && typeof ZONA !== 'undefined' && ZONA ? ZONA.F : null; // sotto i ponti del canale c'è l'acqua del canale
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
-    const tx = x0 + i, ty = y0 + j, inb = tx >= 0 && ty >= 0 && tx < MW && ty < MH, wat = !inb || tiles[ty * MW + tx] === WATER || (br && mtnBridge(ty * MW + tx));
-    a[j * N + i] = wat ? 0 : 1; u[(j * N + i) * 2 + 1] = wat && inb && tiles[ty * MW + tx] === WATER && !sea[ty * MW + tx] ? 0 : 255;   // verde: 0 solo nei laghetti
+    const tx = x0 + i, ty = y0 + j, inb = tx >= 0 && ty >= 0 && tx < MW && ty < MH, zb = !!(zf && inb && (zf[ty * MW + tx] >> 1) === 1), wat = !inb || tiles[ty * MW + tx] === WATER || (br && mtnBridge(ty * MW + tx)) || zb;
+    a[j * N + i] = wat ? 0 : 1; u[(j * N + i) * 2 + 1] = wat && inb && (tiles[ty * MW + tx] === WATER || zb) && !sea[ty * MW + tx] ? 0 : 255;   // verde: 0 solo nei laghetti
   }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let q = 0; for (let d = -2; d <= 2; d++) q += a[j * N + clamp(i + d, 0, N - 1)]; b[j * N + i] = q / 5; }
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) { let q = 0; for (let d = -2; d <= 2; d++) q += b[clamp(j + d, 0, N - 1) * N + i]; u[(j * N + i) * 2] = Math.round(q / 5 * 255); }   // rosso: quanto è vicina la terra
@@ -33904,6 +33908,608 @@ scritteApply();
   const n = $('tsN'); if (n) n.addEventListener('click', () => { SET.ts = 1; scritteApply(); setSave(); scritteUI(); try { sfx('pickup'); } catch (err) { /* niente suono */ } });
   if (typeof setRender === 'function') { const f = setRender; setRender = function () { f(); scritteUI(); }; }
   scritteUI();
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LE ZONE NUOVE DELLA CITTÀ
+//  1) i capannoni industriali al porto, di fianco al cantiere navale
+//  2) il canale coi ponticelli: il fiume passa sotto le strade, ponticelli ad arco, barchette, rive di pietra
+//  3) la tangenziale: il giro di strade più esterno, con l'asfalto scuro, i lampioni alti e i portali verdi
+//  La città di prima resta com'è: stessi isolati, strade, palazzi, negozi.
+//  Come funziona: il mondo si crea ESATTAMENTE come prima (stessi numeri a caso) e solo DOPO si
+//  aggiungono le zone. Così i salvataggi vecchi e gli amici online ritrovano tutto dov'era, più le zone.
+//  Tutto dipende solo dal «seme» del mondo: è uguale per tutti.
+//  Regole per non spostare niente: si usano solo caselle di terra già piatte, e le cose solide
+//  stanno lontane dall'acqua (così gli ormeggi delle barche restano dov'erano).
+// ════════════════════════════════════════════════════════════════════════════
+var ZONA = null, ZONA_HOLD = 0, ZONA_MEM = null; // var: esistono già prima che il gioco parta
+const ZN = { on: true }, ZN_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'umbrella', 'log', 'mushroom', 'flower', 'stump']);
+const ZN_CONT = ['#e0482e', '#2e72c0', '#3aa45c', '#f09a2a', '#ece8dc', '#ecca32', '#38b0c0', '#b8623e', '#8494a4'];
+const ZN_SHED = [['#b4d0e8', '#d4d8dc', '#3a6ea8'], ['#ece2c4', '#c06a52', '#6a5a48'], ['#b4d4b0', '#d0d4d8', '#3a7a52'], ['#ecc88a', '#c4c8cc', '#56687a'], ['#d8dce0', '#8eaac4', '#d0502e'], ['#f0e8d8', '#5e8a6e', '#d08a2a']]; // muri, tetto, portoni
+const zonaS = hex => { const c = g3cRGB(hex); return [c[0] * 1.6, c[1] * 1.6, c[2] * 1.6]; }; // colore per la lamiera a onde
+
+// ── si applica una volta per ogni mondo, dopo che è stato creato come prima ──
+function zonaApply() {
+  if (ZONA_HOLD || !tiles || tiles.zona) return;
+  tiles.zona = 1; ZONA = null;
+  if (!ZN.on || !isC1() || !(MW > 380) || !elev || elev.length !== MW * MH) return;
+  const key = seed + ':' + MW + ':' + MH + ':' + CITY_VER;
+  let Z = ZONA_MEM && ZONA_MEM.key === key ? ZONA_MEM : null;
+  if (!Z) {
+    Z = { key, F: new Uint8Array(MW * MH), yards: [], objs: [], rects: [], marks: [], paint: [], E: null, hump: new Map(), D: new Map(), nh: 0, T: null, A: null };
+    try { zonaPorto(Z); } catch (err) { console.warn('zona porto', err); }
+    try { zonaCanale(Z); } catch (err) { console.warn('zona canale', err); }
+    try { zonaTang(Z); } catch (err) { console.warn('zona tangenziale', err); }
+    { const A = Z.A = new Uint8Array(MW * MH); for (let i = 0; i < A.length; i++) if (Z.F[i] || (Z.T && Z.T[i]) || (Z.E && Z.E[i])) A[i] = 1; } // le caselle dove il suolo ha un disegno suo
+    ZONA_MEM = Z;
+  }
+  let n = 0;
+  for (const [i, k] of Z.paint) if (tiles[i] !== k) { tiles[i] = k; n++; }
+  ZONA = Z;
+  if (n) { // via i ciuffi d'erba dalle caselle cambiate, e il suolo si ridisegna
+    const rows = new Set(); for (const [i] of Z.paint) rows.add((i / MW) | 0);
+    for (const ty of rows) if (decorRows[ty]) decorRows[ty] = decorRows[ty].filter(d => { const f = Z.F[ty * MW + Math.floor(d.x / TS)]; return f !== 1 && f !== 3; });
+    try { renderGround(); } catch (err) { /* non ancora */ }
+  } else if (Z.T) { try { buildMini(); } catch (err) { /* non ancora */ } }
+}
+// alberi, cespugli e sassi finiti sotto un capannone o un container: via (le case e i negozi non si toccano mai)
+function zonaClean() {
+  const Z = ZONA; if (!Z || !Z.rects.length || !ents) return 0;
+  const via = e => ZN_VIA.has(e.t) && Z.rects.some(r => e.x > r.x0 - 7 && e.x < r.x1 + 7 && e.y > r.y0 - 7 && e.y < r.y1 + 7);
+  let n = 0; for (const e of ents) if (via(e)) n++;
+  if (n) ents = ents.filter(e => !via(e));
+  return n;
+}
+// i muri invisibili: capannoni e container fermano te, le macchine e la telecamera (come i palazzi)
+function zonaFill() {
+  if (typeof FILL === 'undefined' || !FILL) return;
+  const Z = isC1() ? ZONA : null, key = Z ? Z.key : '';
+  if ((FILL.zona || '') === key) return;
+  if (FILL.zona) { // c'erano i muri di un altro mondo: via
+    const keep = FILL.filter(r => !r.zona); FILL.length = 0; for (const r of keep) FILL.push(r);
+    FILLG = new Map(); FILL.forEach((r, n) => zonaGrid(r, n));
+  }
+  FILL.zona = key; if (!Z) return;
+  for (const r of Z.rects) { FILL.push(r); zonaGrid(r, FILL.length - 1); }
+  if (Z.rects.length) { try { fillMini(); } catch (err) { /* non ancora */ } fillEject(); }
+}
+function zonaGrid(r, n) { for (let gy = Math.floor(r.y0 / 64); gy <= Math.floor(r.y1 / 64); gy++) for (let gx = Math.floor(r.x0 / 64); gx <= Math.floor(r.x1 / 64); gx++) { const q = gx + ',' + gy; let a = FILLG.get(q); if (!a) FILLG.set(q, a = []); a.push(n); } }
+if (typeof genWorld === 'function') { const f = genWorld; genWorld = function (w, h) { ZONA_HOLD++; try { f(w, h); } finally { ZONA_HOLD--; } zonaApply(); if (zonaClean()) rebuildSolids(); else zonaFill(); }; }
+if (typeof rebuildSolids === 'function') { const f = rebuildSolids; rebuildSolids = function () { if (!ZONA_HOLD) { zonaApply(); zonaClean(); } return f.apply(this, arguments); }; }
+if (typeof c1FillSync === 'function') { const f = c1FillSync; c1FillSync = function () { f(); if (!ZONA_HOLD) zonaFill(); }; }
+
+// ════════════════════════ 1) I CAPANNONI DEL PORTO ════════════════════════
+// Un piazzale di cemento a ovest e uno a est del cantiere navale, dove c'è terra piatta: capannone di lamiera,
+// container impilati, silos, fari. Le misure si adattano allo spazio che c'è.
+function zonaPorto(Z) {
+  const G = siteGeo(); if (!G) return; const S = G.S;
+  const land = (x, y) => { if (x < 3 || y < 3 || x >= MW - 3 || y >= MH - 3) return false; const i = y * MW + x, k = tiles[i]; return (k === GRASS || k === FOREST || k === SAND) && !elev[i] && !ramp[i]; };
+  const wet = (x, y) => { for (let j = -3; j <= 3; j++) for (let i = -3; i <= 3; i++) if (tileAt(x + i, y + j) === WATER) return true; return false; };
+  let num = 1;
+  for (const sd of [-1, 1]) {
+    // il rettangolo più grande di terra piatta attaccato al piazzale del cantiere, sotto la strada
+    let best = null;
+    for (let w = 16; w >= 5; w--) for (let h = S.y1 - S.y0 + 1; h >= 3; h--) {
+      if (!(w >= 8 || h >= 7)) continue;
+      const xa = sd < 0 ? S.x0 - w : S.x1 + 1, xb = xa + w - 1, ya = S.y0, yb = ya + h - 1;
+      let ok = true; for (let y = ya; y <= yb && ok; y++) for (let x = xa; x <= xb; x++) if (!land(x, y)) { ok = false; break; }
+      if (!ok) continue;
+      const sc = w * h + (h >= 7 ? 12 : 0); if (!best || sc > best.sc) best = { xa, xb, ya, yb, sc };
+    }
+    if (!best) continue;
+    const Y = { xa: best.xa, xb: best.xb, ya: best.ya, yb: best.yb, sd, x0: best.xa * TS, y0: best.ya * TS, x1: (best.xb + 1) * TS, y1: (best.yb + 1) * TS };
+    Z.yards.push(Y);
+    for (let y = Y.ya; y <= Y.yb; y++) for (let x = Y.xa; x <= Y.xb; x++) { Z.F[y * MW + x] = 1; Z.paint.push([y * MW + x, PLAZA]); }
+    // dove possono stare le cose solide: il rettangolo più grande lontano dall'acqua (3 caselle)
+    let U = null;
+    for (let a = Y.xa; a <= Y.xb; a++) for (let b = a; b <= Y.xb; b++) for (let c = Y.ya; c <= Y.yb; c++) for (let d = c; d <= Y.yb; d++) {
+      const ar = (b - a + 1) * (d - c + 1); if (U && ar <= U.ar) continue;
+      let ok = true; for (let y = c; y <= d && ok; y++) for (let x = a; x <= b; x++) if (wet(x, y)) { ok = false; break; }
+      if (ok) U = { a, b, c, d, ar };
+    }
+    if (!U) continue;
+    const R = rngOf(((seed ^ 0x51a7e) + sd * 977) >>> 0), ux0 = U.a * TS + 4, ux1 = (U.b + 1) * TS - 4, uy0 = U.c * TS + 4, uy1 = (U.d + 1) * TS - 4, UW = ux1 - ux0, UH = uy1 - uy0;
+    const z = CURB, C = ZN_SHED[Math.floor(R() * ZN_SHED.length)];
+    const solid = (x0, y0, x1, y1, h) => Z.rects.push({ x0, y0, x1, y1, z0: z, h: z + h, zona: 1 });
+    const shed = (x0, y0, x1, y1, door) => { const hw = 34 + Math.floor(R() * 3) * 3, rh = Math.min(16, Math.min(x1 - x0, y1 - y0) * .2); Z.objs.push({ k: 'shed', x0, y0, x1, y1, z, hw, rh, door, n: num++, C, ax: (x0 + x1) / 2, ay: (y0 + y1) / 2, sd: Math.floor(R() * 1e6) }); solid(x0, y0, x1, y1, hw + rh); };
+    // una fila di pile di container da (x, y): ang 0 = lunghi da ovest a est, ang 1 = da nord a sud; dir = da che parte continua la fila
+    const conts = (x, y, n, ang, dir, corti) => { for (let i = 0; i < n; i++) { const len = !corti && R() < .3 ? 72 : 36, w = ang ? 15 : len, d = ang ? len : 15, nh = 1 + Math.floor(R() * 2.6), cols = []; for (let q = 0; q < nh; q++) cols.push(Math.floor(R() * ZN_CONT.length));
+      if (x + w <= ux1 + 1 && y + d <= uy1 + 1 && x >= ux0 - 1 && y >= uy0 - 1) { Z.objs.push({ k: 'cont', x, y, w, d, ang, cols, z, ax: x + w / 2, ay: y + d / 2, sd: Math.floor(R() * 1e6) }); solid(x, y, x + w, y + d, nh * 15.5); }
+      if (dir === 'x') x += w + 4; else y += d + 5; } };
+    const lamp = (x, y) => Z.objs.push({ k: 'faro', x, y, z, ax: x, ay: y });
+    const roba = (x, y) => Z.objs.push({ k: 'roba', x, y, z, ax: x, ay: y, sd: Math.floor(R() * 1e6) }); // bancali e bidoni
+    const W = sd < 0; // piazzale a ovest del cantiere (il cantiere sta a est)
+    const door = (sx0, L, sy0) => { for (const f of L >= 150 ? [.27, .7] : [.4]) { const dw = Math.min(30, L * .34), cx = sx0 + L * f; Z.marks.push({ x0: Math.round(cx - dw / 2 - 5), y0: Math.round(sy0 - Math.min(26, sy0 - uy0 + 2)), x1: Math.round(cx + dw / 2 + 5), y1: Math.round(sy0 - 1), k: 1 }); } };
+    if (UW >= 100 && UH >= 100) { // piazzale grande: capannone in fondo col portone verso la strada, container ai lati dello spiazzo, silos di fianco
+      const D = clamp(UH - 60, 52, 84), spare = UW >= 170 ? 46 : 0, L = Math.min(UW - spare, 184);
+      const sx0 = W ? ux0 : ux1 - L, sy1 = uy1, sy0 = sy1 - D;
+      shed(sx0, sy0, sx0 + L, sy1, 'N'); door(sx0, L, sy0);
+      if (spare) { // la striscia verso il cantiere: due pile di container e, se c'è posto, un silo
+        const cx = W ? sx0 + L + 8 : ux0;
+        conts(cx, sy0 + 2, 2, 1, 'x', 1);
+        if (D >= 66) { const qx = cx + 16, qy = sy1 - 11; Z.objs.push({ k: 'silo', x: qx, y: qy, r: 8.5, h: 44, z, ax: qx, ay: qy }); solid(qx - 10, qy - 10, qx + 10, qy + 10, 52); }
+      }
+      conts(ux0, uy0 + 6, 1, 1, 'y', 1); conts(ux1 - 15, uy0 + 6, 1, 1, 'y', 1); // una pila per parte, vicino alla strada
+      Z.objs.push({ k: 'muletto', x: sx0 + L * .5 + (R() - .5) * 30, y: sy0 - 16, a: R() * 6.28, z, ax: sx0 + L * .5, ay: sy0 - 16 });
+      roba(sx0 + L * .18, sy0 - 7); roba(sx0 + L * .8, sy0 - 8);
+      lamp(ux0 + 22, uy0 + 4); lamp(ux1 - 22, uy0 + 4);
+    } else if (UW >= 110 && UH >= 44) { // piazzale lungo e stretto: capannone lungo con lo spiazzo davanti, container di fianco
+      const D = clamp(UH - 22, 34, 62), spare = UW >= 170 ? 84 : 0, L = Math.min(UW - spare, 168);
+      const sx0 = W ? ux1 - L : ux0, sy1 = uy1, sy0 = sy1 - D;
+      shed(sx0, sy0, sx0 + L, sy1, 'N'); door(sx0, L, sy0);
+      if (spare) { const cx = W ? sx0 - 82 : sx0 + L + 8; conts(cx, uy1 - 15, 2, 0, 'x', 1); if (UH >= 40) conts(cx + 6, uy1 - 36, 2, 0, 'x', 1); }
+      lamp(W ? ux0 + 2 : ux1 - 2, uy0 + 3);
+      if (sy0 - uy0 >= 12) roba(sx0 + L * .22, sy0 - 6);
+    } else if (UW >= 60 && UH >= 120) { // piazzale alto e stretto: capannone messo per il lungo
+      const Wd = Math.min(UW, 84), L = Math.min(UH - 52, 150), sx0 = W ? ux1 - Wd : ux0;
+      shed(sx0, uy1 - L, sx0 + Wd, uy1, 'N'); door(sx0, Wd, uy1 - L);
+      if (UW - Wd >= 20) conts(W ? ux0 : ux1 - 15, uy0 + 8, 2, 1, 'y', 1);
+      roba(sx0 + Wd * .2, uy1 - L - 7);
+      lamp(W ? ux0 + 2 : ux1 - 2, uy0 + 4);
+    } else if (UW >= 62 && UH >= 54) { // piazzale piccolo: un capannone piccolo e, se ci stanno, due pile di container
+      const L = Math.min(UW, 78), D = clamp(UH - 22, 32, 46), sx0 = W ? ux1 - L : ux0, sy0 = uy1 - D;
+      shed(sx0, sy0, sx0 + L, uy1, 'N'); door(sx0, L, sy0);
+      if (UW - L >= 20) conts(W ? ux0 : ux1 - 15, uy1 - 78, 2, 1, 'y', 1);
+      roba(sx0 + L * .8, sy0 - 6);
+      lamp(W ? ux0 + 2 : ux1 - 2, uy0 + 3);
+    } else if (UW >= 44 && UH >= 20) { // poco spazio: un deposito di container
+      const m = UH >= 44 ? 8 : 3;
+      for (let r = 0; m + r * 21 + 15 <= UH; r++) conts(ux0 + (r & 1) * 6, uy0 + m + r * 21, Math.floor((UW + 4) / 40), 0, 'x', 1);
+      lamp(ux1 - 2, uy0 + 2);
+    }
+    // sul bordo dell'acqua: le bitte per legare le barche (non fermano nessuno)
+    for (let x = Y.xa; x <= Y.xb; x++) for (let y = Y.ya; y <= Y.yb; y++) if ((x + y) % 2 === 0) for (const [dx, dy] of [[0, 1], [0, -1], [1, 0], [-1, 0]]) if (tileAt(x + dx, y + dy) === WATER) { const bx = (x + .5 + dx * .28) * TS, by = (y + .5 + dy * .28) * TS; Z.objs.push({ k: 'bitta', x: bx, y: by, z, ax: bx, ay: by }); break; }
+  }
+}
+
+// ── i materiali in più: i numeri dipinti sui capannoni ──
+function zonaMats(M) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '900 56px Arial, Helvetica, sans-serif';
+  for (let i = 0; i < 4; i++) { g.lineWidth = 5; g.strokeStyle = 'rgba(20,24,30,.9)'; g.strokeText(String(i + 1), i * 64 + 32, 35); g.fillStyle = '#f4f2ea'; g.fillText(String(i + 1), i * 64 + 32, 35); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  M.zonaN = new THREE.MeshLambertMaterial({ map: t, alphaTest: .4, vertexColors: true });
+  M.zonaN.userData.city = 1;
+  if (typeof lonMat === 'function' && typeof LON !== 'undefined' && LON.ok && LON.on) lonMat(M.zonaN);
+}
+if (typeof phMats === 'function') { const f = phMats; phMats = function () { const M = f(); if (!M.zonaN) { try { zonaMats(M); } catch (err) { M.zonaN = M.plain; } } return M; }; }
+
+// un pezzo girato intorno a (x, y): lx in avanti, ly di fianco (per il muletto)
+function zonaPart(T, mk, o, lx, ly, lz, sx, sy, sz, col, geo) {
+  const c = Math.cos(o.a), s = Math.sin(o.a), X = o.x + lx * c - ly * s, Y = o.y - (lx * s + ly * c);
+  phGeoM(T, mk, geo || ZN.box || (ZN.box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0, .5)), phAt(X, Y, o.z + lz, sx, sy, sz, o.a), col, [.82, .28]);
+}
+const ZN_B = {
+  // capannone: zoccolo di cemento, muri e tetto di lamiera grecata, lucernari, portoni, finestre alte, numero dipinto
+  shed(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x0, y0, x1, y1, z, hw, rh } = o, w = x1 - x0, d = y1 - y0;
+    const wall = zonaS(o.C[0]), roof = zonaS(o.C[1]), door = C(o.C[2]), conc = C('#b4b0a6'), dark = C('#3a3e44'), trim = C('#e6e4dc'), yel = C('#e8c020'), W1 = [1, 1, 1];
+    const zb = z + 6.5, zw = z + hw, e = 2.4, alongX = w >= d;
+    gbBox(T, 'plain', x0 - .7, y0 - .7, z - .6, x1 + .7, y1 + .7, zb, conc, { noTop: true });
+    gbBox(T, 'seam', x0, y0, zb, x1, y1, zw, wall, { noTop: true, s: 32 });
+    for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) gbBox(T, 'plain', cx - .7, cy - .7, zb, cx + .7, cy + .7, zw, trim, { noTop: true }); // gli angoli
+    // il tetto: due falde lungo il lato più lungo
+    const A = alongX ? [x0, x1, y0, y1] : [y0, y1, x0, x1], L = A[1] - A[0], hd = (A[3] - A[2]) / 2, mid = (A[2] + A[3]) / 2, zr = zw + rh, ze = zw - e * rh / hd, sl = Math.hypot(hd + e, zr - ze) / 32;
+    const P = (u, v, zz) => alongX ? [u, v, zz] : [v, u, zz], nrm = (s) => alongX ? [0, s * rh, hd] : [s * rh, 0, hd];
+    for (const s of [1, -1]) { // s = 1: la falda verso A[3], -1: verso A[2]
+      const ev = s > 0 ? A[3] + e : A[2] - e, uv = [[0, 0], [(L + 2 * e) / 32, 0], [(L + 2 * e) / 32, sl], [0, sl]];
+      gbQ(T, 'seam', P(A[0] - e, ev, ze), P(A[1] + e, ev, ze), P(A[1] + e, mid, zr), P(A[0] - e, mid, zr), nrm(s), uv, roof);
+      gbQ(T, 'plain', P(A[0] - e, ev, ze - .9), P(A[1] + e, ev, ze - .9), P(A[1] + e, ev, ze + .25), P(A[0] - e, ev, ze + .25), alongX ? [0, s, 0] : [s, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], dark); // la grondaia
+      const nl = Math.max(1, Math.floor(L / 46));
+      for (let i = 0; i < nl; i++) { // i lucernari (di notte fanno luce)
+        const u0 = A[0] + L * (i + .5) / nl - 5, q = t => [ev + (mid - ev) * t, ze + (zr - ze) * t + .3];
+        const [va, za] = q(.24), [vb, zc] = q(.82);
+        gbQ(T, 'phglass', P(u0, va, za), P(u0 + 10, va, za), P(u0 + 10, vb, zc), P(u0, vb, zc), nrm(s), [[0, 0], [1, 0], [1, 1], [0, 1]], C('#bcd4e0'));
+      }
+    }
+    for (const [u, sg] of [[A[0], -1], [A[1], 1]]) gbQ(T, 'seam', P(u, A[3], zw), P(u, A[2], zw), P(u, mid, zr), P(u, mid, zr), alongX ? [sg, 0, 0] : [0, sg, 0], [[0, 0], [hd / 16, 0], [hd / 32, rh / 32], [hd / 32, rh / 32]], wall); // i timpani
+    if (alongX) gbBox(T, 'plain', x0 - e, mid - 1.1, zr - .3, x1 + e, mid + 1.1, zr + .7, dark); else gbBox(T, 'plain', mid - 1.1, y0 - e, zr - .3, mid + 1.1, y1 + e, zr + .7, dark); // il colmo
+    for (const f of [.25, .75]) { const u = A[0] + L * f, [vx, vy] = alongX ? [u, mid] : [mid, u]; gbGeo(T, 'metal', K.cyl, vx, vy, zr + .4, 2.1, 2.1, 2.6, C('#c8ccd0')); gbGeo(T, 'metal', K.dome, vx, vy, zr + 3, 2.5, 2.5, 1.6, C('#d4d8dc')); } // gli sfiati che girano
+    const R = rngOf(o.sd), zd = z + Math.min(24, hw - 13), nd = w >= 150 ? 2 : 1, yN = y0, cxs = nd === 2 ? [x0 + w * .27, x0 + w * .7] : [x0 + w * .4];
+    const nx = nd === 2 ? x0 + w * .5 : x0 + w * .68, ns = Math.min(15, hw - 16); // dove va il numero sopra i portoni
+    // le finestre alte sui lati lunghi
+    if (alongX) for (const [yy, s] of [[y0, -1], [y1, 1]]) for (let xx = x0 + 9; xx + 12 < x1 - 6; xx += 19) if (s > 0 || xx > nx + ns / 2 + 2 || xx + 12 < nx - ns / 2 - 2) gbQ(T, 'phglass', [s > 0 ? xx : xx + 12, yy + s * .16, zw - 8.6], [s > 0 ? xx + 12 : xx, yy + s * .16, zw - 8.6], [s > 0 ? xx + 12 : xx, yy + s * .16, zw - 3.6], [s > 0 ? xx : xx + 12, yy + s * .16, zw - 3.6], [0, s, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], C('#a8c4d4'));
+    else for (const [xx, s] of [[x0, -1], [x1, 1]]) for (let yy = y0 + 9; yy + 12 < y1 - 6; yy += 19) gbQ(T, 'phglass', [xx + s * .16, s > 0 ? yy + 12 : yy, zw - 8.6], [xx + s * .16, s > 0 ? yy : yy + 12, zw - 8.6], [xx + s * .16, s > 0 ? yy : yy + 12, zw - 3.6], [xx + s * .16, s > 0 ? yy + 12 : yy, zw - 3.6], [s, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], C('#a8c4d4'));
+    // il lato dei portoni (verso nord): portoni a libro, porta piccola, luci, paletti gialli e il numero
+    cxs.forEach((cx, i) => {
+      const dw = Math.min(30, w * .34), a = cx - dw / 2, b = cx + dw / 2, open = (i === 0) === (R() < .6) ? .55 : 0, zo = z + (zd - z) * open;
+      gbBox(T, 'plain', a - 1.3, yN - .55, z, b + 1.3, yN + .2, zd + 1.4, dark, { skip: ['S'] });                 // il telaio
+      gbBox(T, 'plain', a, yN - .95, zo + .3, b, yN + .1, zd, door, { skip: ['S'], bot: 1 });                      // il portone (un po' alzato se è aperto)
+      for (let zz = zo + 3; zz < zd - 1; zz += 3.4) gbBox(T, 'plain', a, yN - 1.05, zz, b, yN - .9, zz + .35, [door[0] * .6, door[1] * .6, door[2] * .6], { skip: ['S'], bot: 1 });
+      if (open) gbQ(T, 'plain', [b, yN - .62, z + .2], [a, yN - .62, z + .2], [a, yN - .62, zo + .3], [b, yN - .62, zo + .3], [0, -1, 0], [[0, 0], [1, 0], [1, 1], [0, 1]], [.012, .013, .016]); // dentro è buio
+      for (const px of [a - 3.4, b + 3.4]) { gbGeo(T, 'plain', K.cyl, px, yN - 3.4, z, .95, .95, 5.6, yel); gbGeo(T, 'plain', K.cyl, px, yN - 3.4, z + 2.2, 1, 1, 1.3, C('#22242a')); }
+      gbBox(T, 'lampH', cx - 2.4, yN - 1.5, zd + 2.4, cx + 2.4, yN - .2, zd + 3.5, W1, { bot: 1 });
+      gbQ(T, 'glow:d', [cx - 26, yN - 36, z + .3], [cx + 26, yN - 36, z + .3], [cx + 26, yN + 2, z + .3], [cx - 26, yN + 2, z + .3], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], W1);
+    });
+    const px = nd === 2 ? x0 + w * .5 : x0 + w * .84; // la porta per le persone
+    if (px + 4 < x1 - 3) { gbBox(T, 'plain', px - 3.1, yN - .5, z, px + 3.1, yN + .2, z + 11.6, trim, { skip: ['S'] }); gbBox(T, 'plain', px - 2.6, yN - .7, z + .3, px + 2.6, yN + .1, z + 11, C('#5a6470'), { skip: ['S'] }); gbBox(T, 'plain', px - 4, yN - 4, z + 12.6, px + 4, yN, z + 13.2, dark, { bot: 1 }); }
+    const u = ((o.n - 1) % 4) / 4, s = ns; // il numero sopra i portoni…
+    gbQ(T, 'zonaN', [nx + s / 2, yN - .22, zw - 4 - s], [nx - s / 2, yN - .22, zw - 4 - s], [nx - s / 2, yN - .22, zw - 4], [nx + s / 2, yN - .22, zw - 4], [0, -1, 0], [[u, 0], [u + .25, 0], [u + .25, 1], [u, 1]], W1);
+    const gy = (y0 + y1) / 2, gs = Math.min(20, d * .3), gt = zw - (alongX ? 3 : 11); // …e grande sui due fianchi (sotto le finestre, se ci sono)
+    gbQ(T, 'zonaN', [x0 - .22, gy - gs / 2, gt - gs], [x0 - .22, gy + gs / 2, gt - gs], [x0 - .22, gy + gs / 2, gt], [x0 - .22, gy - gs / 2, gt], [-1, 0, 0], [[u, 0], [u + .25, 0], [u + .25, 1], [u, 1]], W1);
+    gbQ(T, 'zonaN', [x1 + .22, gy + gs / 2, gt - gs], [x1 + .22, gy - gs / 2, gt - gs], [x1 + .22, gy - gs / 2, gt], [x1 + .22, gy + gs / 2, gt], [1, 0, 0], [[u, 0], [u + .25, 0], [u + .25, 1], [u, 1]], W1);
+    for (const cx of [x0 + 1.2, x1 - 1.2]) gbBox(T, 'plain', cx - .45, y1 + .1, z, cx + .45, y1 + 1, ze, C('#8a9098'), { noTop: true }); // i tubi della grondaia dietro
+  },
+  // una pila di container: lamiera a onde, telaio scuro, le due ante in fondo con le barre
+  cont(T, o) {
+    const C = g3cRGB, R = rngOf(o.sd), H = 15.5; let zz = o.z;
+    for (let q = 0; q < o.cols.length; q++) {
+      const cc = C(ZN_CONT[o.cols[q]]), col = zonaS(ZN_CONT[o.cols[q]]), dk = [cc[0] * .55, cc[1] * .55, cc[2] * .55], jx = q ? (R() - .5) * 1.8 : 0, jy = q ? (R() - .5) * 1.2 : 0;
+      const x0 = o.x + jx, y0 = o.y + jy, x1 = x0 + o.w, y1 = y0 + o.d;
+      gbBox(T, 'seam', x0, y0, zz + .5, x1, y1, zz + H - .3, col, { s: 16, noTop: true });
+      gbBox(T, 'plain', x0 - .2, y0 - .2, zz, x1 + .2, y1 + .2, zz + 1, dk, { noTop: true, bot: 1 });
+      gbBox(T, 'plain', x0 - .2, y0 - .2, zz + H - 1.2, x1 + .2, y1 + .2, zz + H, dk, { ct: [cc[0] * .85, cc[1] * .85, cc[2] * .85] });
+      for (const [cx, cy] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) gbBox(T, 'plain', cx - .45, cy - .45, zz + 1, cx + .45, cy + .45, zz + H - 1.2, dk, { noTop: true });
+      const lg = C('#c8ccd0'); // le ante: in fondo al lato lungo
+      if (o.ang) { for (const f of [.2, .4, .6, .8]) gbBox(T, 'plain', x0 + o.w * f - .22, y1, zz + 1.4, x0 + o.w * f + .22, y1 + .32, zz + H - 1.6, lg, { skip: ['N'] }); gbBox(T, 'plain', x0 + o.w / 2 - .18, y1, zz + 1, x0 + o.w / 2 + .18, y1 + .2, zz + H - 1.2, dk, { skip: ['N'] }); }
+      else { for (const f of [.2, .4, .6, .8]) gbBox(T, 'plain', x1, y0 + o.d * f - .22, zz + 1.4, x1 + .32, y0 + o.d * f + .22, zz + H - 1.6, lg, { skip: ['W'] }); gbBox(T, 'plain', x1, y0 + o.d / 2 - .18, zz + 1, x1 + .2, y0 + o.d / 2 + .18, zz + H - 1.2, dk, { skip: ['W'] }); }
+      zz += H;
+    }
+  },
+  // silo di metallo: gambe, fasce, cono in cima, scaletta e tubo
+  silo(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, z, r, h } = o, m = C('#cdd2d6'), dk = C('#7a828a');
+    for (const [ax, ay] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) gbBox(T, 'plain', x + ax * r * .62 - .6, y + ay * r * .62 - .6, z, x + ax * r * .62 + .6, y + ay * r * .62 + .6, z + 8, dk, { noTop: true });
+    gbGeo(T, 'metal', K.cyl16, x, y, z + 3, r * .5, r * .5, 4.5, m);
+    gbGeo(T, 'metal', K.cyl16, x, y, z + 7.5, r, r, h - 13, m);
+    for (const f of [0, .33, .66, 1]) gbGeo(T, 'plain', K.cyl16, x, y, z + 7.5 + (h - 13.8) * f, r + .25, r + .25, .8, dk);
+    gbGeo(T, 'metal', K.cone, x, y, z + h - 5.5, r, r, 5.5, C('#b8bec4'));
+    gbGeo(T, 'metal', K.cyl, x, y, z + h - .5, 1.2, 1.2, 2.2, dk);
+    gbBox(T, 'plain', x - 1.1, y - r - .9, z + 1, x - .8, y - r - .5, z + h - 5, dk, { noTop: true }); gbBox(T, 'plain', x + .8, y - r - .9, z + 1, x + 1.1, y - r - .5, z + h - 5, dk, { noTop: true });
+    for (let zz = z + 2.5; zz < z + h - 6; zz += 2.6) gbBox(T, 'plain', x - 1, y - r - .85, zz, x + 1, y - r - .6, zz + .3, dk, { bot: 1 });
+  },
+  // faro alto del piazzale: tre luci e la chiazza di luce per terra
+  faro(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, z } = o, pole = C('#4a5058');
+    gbGeo(T, 'plain', K.cyl, x, y, z, 1.6, 1.6, 2.4, C('#8a8a86')); gbGeo(T, 'metal', K.cyl, x, y, z, .75, .75, 42, pole);
+    gbBox(T, 'metal', x - 5.5, y - .5, z + 41, x + 5.5, y + .5, z + 42.2, pole, { bot: 1 });
+    for (const dx of [-4, 0, 4]) gbBox(T, 'lampH', x + dx - 1.5, y - 1.3, z + 39.4, x + dx + 1.5, y + 1.3, z + 41, [1, 1, 1], { bot: 1 });
+    gbQ(T, 'glow:d', [x - 52, y - 52, z + .32], [x + 52, y - 52, z + .32], [x + 52, y + 52, z + .32], [x - 52, y + 52, z + .32], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]);
+  },
+  // la bitta: il fungo di ferro a cui si legano le barche
+  bitta(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, z } = o;
+    gbGeo(T, 'plain', K.cyl, x, y, z, 1.5, 1.5, 2.6, C('#2a2c30')); gbGeo(T, 'plain', K.cyl, x, y, z + 2.6, 2.1, 2.1, .9, C('#e2b01c'));
+  },
+  // il muletto giallo con un bancale sulle forche
+  muletto(T, o) {
+    const C = g3cRGB, ye = C('#e2b01c'), dk = C('#26282c'), gr = C('#70767e'), p = (mk, lx, ly, lz, sx, sy, sz, col) => zonaPart(T, mk, o, lx, ly, lz, sx, sy, sz, col);
+    p('plain', -1, 0, 1.3, 8.5, 5.4, 3.6, ye); p('plain', -4.6, 0, 1.6, 2.6, 5.6, 4.6, dk);
+    for (const [lx, ly] of [[1.6, 2.4], [1.6, -2.4], [-3.6, 2.4], [-3.6, -2.4]]) p('plain', lx, ly, 0, 2.5, 1.3, 2.5, dk);
+    for (const [lx, ly] of [[1.8, 2.3], [1.8, -2.3], [-2.9, 2.3], [-2.9, -2.3]]) p('plain', lx, ly, 4.9, .45, .45, 5.2, dk);
+    p('plain', -.6, 0, 10.1, 6, 5.6, .5, dk); p('plain', -1.8, 0, 4.9, 2.2, 3, 1.6, dk);
+    for (const ly of [1.7, -1.7]) { p('metal', 3.5, ly, .6, .7, .7, 11, gr); p('metal', 6.3, ly, .7, 5.6, .8, .45, gr); }
+    p('wood', 6.4, 0, 1.15, 6.4, 6, .9, C('#b08a58')); p('plain', 6.4, 0, 2.05, 5.4, 5.2, 4.2, C('#b89868'));
+  },
+  // bancali con le scatole e bidoni
+  roba(T, o) {
+    const C = g3cRGB, K = g3cTpl(), R = rngOf(o.sd), { x, y, z } = o, np = 2 + Math.floor(R() * 2);
+    for (let i = 0; i < np; i++) { const px = x + i * 8.4 + (R() - .5), py = y + (R() - .5) * 2, nb = 1 + Math.floor(R() * 2.4);
+      gbBox(T, 'wood', px - 3.4, py - 3.2, z, px + 3.4, py + 3.2, z + 1, C('#b08a58'));
+      for (let q = 0; q < nb; q++) gbBox(T, 'plain', px - 3 + q * .3, py - 2.8, z + 1 + q * 3.6, px + 3 - q * .3, py + 2.8, z + 4.5 + q * 3.6, C(['#b89868', '#a88858', '#c8c4b8', '#8a9aa8'][Math.floor(R() * 4)])); }
+    const nd = 2 + Math.floor(R() * 3);
+    for (let i = 0; i < nd; i++) { const dx = x - 6 - (i % 2) * 3.8, dy = y - 2 + Math.floor(i / 2) * 3.8, c = C(['#2e5a9a', '#2e5a9a', '#b8402e', '#33363c'][Math.floor(R() * 4)]); gbGeo(T, 'metal', K.cyl, dx, dy, z, 1.7, 1.7, 5.2, c); gbGeo(T, 'plain', K.cyl, dx, dy, z + 5.2, 1.75, 1.75, .25, [c[0] * .6, c[1] * .6, c[2] * .6]); }
+  },
+};
+// ════════════════════════ 2) IL CANALE COI PONTICELLI ════════════════════════
+// Il fiume in città diventa un canale vero: l'acqua passa SOTTO le strade (ponti di pietra con la balaustra e le lanterne),
+// nei tratti aperti ci sono i ponticelli ad arco per chi va a piedi e qualche barchetta legata alla riva di pietra.
+// Le strade restano identiche (stesse caselle): cambiano solo le caselle d'acqua sotto ogni ponticello, che diventano il suo piano.
+// Z.F: 2 = casella di strada con il canale sotto, 3 = piano di un ponticello, 4 = il resto del piano di un ponte (solo colore)
+function zonaCanale(Z) {
+  const L = c1Land(); if (!L || !(L.rc >= 0)) return;
+  const bx0 = C1.mx + 4 + 18 * L.rc, bx1 = bx0 + 13, G = C1_G(), N = C1_NB;
+  const I = (x, y) => y * MW + x, T = (x, y) => tileAt(x, y);
+  const flat = (x, y) => !elev[I(x, y)]; // (le strade hanno sempre il segno «rampa»: conta solo l'altezza)
+  const hard = (x, y) => { const k = T(x, y); return (k === PATH || k === PLAZA) && flat(x, y); };
+  const rv = y => { const a = []; for (let x = bx0 - 2; x <= bx1 + 2; x++) if (c1River(x, y)) a.push(x); return a; };
+  const run = a => a.length > 0 && a[a.length - 1] - a[0] === a.length - 1; // caselle una di fianco all'altra
+  const R = rngOf((seed ^ 0xca7a1e) >>> 0);
+  // ── i ponti delle strade: le righe dove il fiume era interrotto ──
+  const yA = Math.max(3, C1.my - 1), yB = Math.min(MH - 4, G[3] + 6);
+  let yFirst = 1e9, yLast = -1;
+  for (let y = yA; y <= yB; y++) {
+    const xs = rv(y); if (xs.length < 2 || !xs.every(x => hard(x, y))) continue;
+    let y1 = y; for (;;) { const q = y1 + 1 <= yB ? rv(y1 + 1) : []; if (q.length >= 2 && q.every(x => hard(x, y1 + 1))) y1++; else break; }
+    const y0 = y; y = y1; // si riparte dalla riga dopo il ponte
+    if (y1 - y0 + 1 < 3 || y1 - y0 + 1 > 7) continue;
+    const cells = []; let ok = true, xmin = 1e9, xmax = -1, prev = null;
+    for (let yy = y0; yy <= y1; yy++) {
+      const q = rv(yy); if (!run(q) || q[0] < bx0 + 1 || q[q.length - 1] > bx1 - 1 || (prev && !q.some(x => prev.includes(x)))) { ok = false; break; }
+      for (const x of q) { cells.push([x, yy]); xmin = Math.min(xmin, x); xmax = Math.max(xmax, x); } prev = q;
+    }
+    if (!ok) continue;
+    const nN = rv(y0).filter(x => T(x, y0 - 1) === WATER), nS = rv(y1).filter(x => T(x, y1 + 1) === WATER);
+    if (nN.length < 2 || nS.length < 2 || !run(nN) || !run(nS)) continue; // l'acqua deve arrivare da tutte e due le parti
+    for (const [x, yy] of cells) Z.F[I(x, yy)] = 2;
+    const D = { x0: xmin * TS, x1: (xmax + 1) * TS, y0: y0 * TS, y1: (y1 + 1) * TS };
+    for (let yy = y0; yy <= y1; yy++) for (let x = xmin; x <= xmax; x++) { const i = I(x, yy); if (!Z.F[i] && hard(x, yy)) Z.F[i] = 4; if (Z.F[i] === 2 || Z.F[i] === 4) Z.D.set(i, D); }
+    const face = (q, yy, d) => ({ y: (d < 0 ? yy : yy + 1) * TS, xa: q[0] * TS, xb: (q[q.length - 1] + 1) * TS, d, z: tileH(q[0], yy, 8, 8) });
+    Z.objs.push({ k: 'ponte', cells, faces: [face(nN, y0, -1), face(nS, y1, 1)], ax: (D.x0 + D.x1) / 2, ay: (D.y0 + D.y1) / 2 });
+    yFirst = Math.min(yFirst, y0); yLast = Math.max(yLast, y1);
+  }
+  if (yLast < 0) return;
+  // ── nei tratti aperti: un ponticello ad arco (due tratti su tre) e una barchetta legata alla riva ──
+  for (let J = 0; J < N; J++) {
+    if (L.K[J * N + L.rc] !== 2) continue;
+    const by0 = C1.my + 4 + 12 * J, wat = y => { const a = []; for (let x = bx0 + 1; x <= bx1 - 1; x++) if (T(x, y) === WATER) a.push(x); return a; };
+    const r0 = by0 + 3 + (R() < .5 ? 0 : 1); let br = -1;
+    if ((J + seed % 3) % 3 !== 0) for (const r of [r0, r0 === by0 + 3 ? by0 + 4 : by0 + 3]) {
+      const q = wat(r); if (q.length < 2 || q.length > 4 || !run(q)) continue;
+      const a = q[0], b = q[q.length - 1];
+      if (T(a - 1, r) !== PLAZA || T(b + 1, r) !== PLAZA || !flat(a - 1, r) || !flat(b + 1, r)) continue;
+      if (wat(r - 1).filter(x => q.includes(x)).length < 2 || wat(r + 1).filter(x => q.includes(x)).length < 2) continue;
+      const hb = { xs: a * TS, xe: (b + 1) * TS, H: q.length >= 3 ? 4.5 : 3.4 };
+      for (const x of q) { const i = I(x, r); Z.F[i] = 3; Z.paint.push([i, PLAZA]); Z.hump.set(i, hb); }
+      Z.objs.push({ k: 'pontic', xs: hb.xs, xe: hb.xe, y0: r * TS, y1: (r + 1) * TS, zb: CURB, H: hb.H, ax: (hb.xs + hb.xe) / 2, ay: (r + .5) * TS });
+      br = r; break;
+    }
+    const pb = R(), pr = R(), ps = R(), pc = R(), pa = R();
+    if (pb < (br < 0 ? .85 : .6)) { // la barca è lunga: sta a cavallo di due righe d'acqua che hanno la stessa riva
+      const pairs = (br < 0 ? [1, 2, 3, 4, 5] : [1, 5]).map(q => by0 + q), ord = pairs.map((r, n) => pairs[(n + Math.floor(pr * pairs.length)) % pairs.length]);
+      for (const r of ord) {
+        const q = wat(r), q2 = wat(r + 1); if (q.length < 2 || q2.length < 2 || !run(q) || !run(q2)) continue;
+        const west = ps < .5 ? q[0] === q2[0] : !(q[q.length - 1] === q2[q2.length - 1]) && q[0] === q2[0];
+        const east = !west && q[q.length - 1] === q2[q2.length - 1]; if (!west && !east) continue;
+        const a = q[0], b = q[q.length - 1], qx = west ? a - 1 : b + 1;
+        if (T(qx, r) !== PLAZA || T(qx, r + 1) !== PLAZA || !flat(qx, r) || !flat(qx, r + 1)) continue;
+        const x = west ? a * TS + 6.6 : (b + 1) * TS - 6.6, y = (r + 1) * TS;
+        Z.objs.push({ k: 'barca', x, y, a: pa < .5 ? 1 : -1, c: Math.floor(pc * 5), w: west ? 1 : 0, ax: x, ay: y });
+        break;
+      }
+    }
+  }
+  Z.nh = Z.hump.size;
+  // ── la riva di pietra: le caselle di terra che toccano l'acqua del canale (1 ovest, 2 est, 4 nord, 8 sud) ──
+  const E = Z.E = new Uint8Array(MW * MH), wet = (x, y) => T(x, y) === WATER && Z.F[I(x, y)] !== 3;
+  for (let y = yFirst; y <= yLast; y++) for (let x = bx0; x <= bx1; x++) {
+    const i = I(x, y); if (T(x, y) === WATER || elev[i]) continue;
+    E[i] = (wet(x - 1, y) ? 1 : 0) | (wet(x + 1, y) ? 2 : 0) | (wet(x, y - 1) ? 4 : 0) | (wet(x, y + 1) ? 8 : 0);
+  }
+}
+// il ponticello è a schiena d'asino: sale sulla prima casella, piano in mezzo, scende sull'ultima
+function zonaHump(Z, i, tx, lx) { const h = Z.hump.get(i); if (!h) return 0; const x = tx * TS + lx; return h.H * clamp(Math.min((x - h.xs) / TS, (h.xe - x) / TS), 0, 1); }
+if (typeof tileH === 'function') { const f = tileH; tileH = function (tx, ty, lx, ly) { const z = f(tx, ty, lx, ly), Z = ZONA; if (Z && Z.nh && tx >= 0 && ty >= 0 && tx < MW && ty < MH && Z.F[ty * MW + tx] === 3) return z + zonaHump(Z, ty * MW + tx, tx, lx); return z; }; }
+const zonaK = (hex, f = 1.5) => { const c = g3cRGB(hex); return [c[0] * f, c[1] * f, c[2] * f]; }; // colore per la pietra (il disegno dei sassi la scurisce)
+Object.assign(ZN_B, {
+  // ponte di una strada sopra il canale: la balaustra di pietra con le lanterne sui due lati; sotto, i muri e il fondo del canale
+  ponte(T, o) {
+    const C = g3cRGB, K = g3cTpl(), st = zonaK('#d6d0c0'), bal = C('#e4decd'), cap = C('#c6c0b0'), dk = C('#2c2e32'), wl = zonaK('#8a8478', 1.2), W1 = [1, 1, 1], UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    for (const f of o.faces) {
+      const { y, xa, xb, d, z } = f, x0 = xa - 1.6, x1 = xb + 1.6, ya = d < 0 ? y - .5 : y - 2.3, yb = ya + 2.8, ym = (ya + yb) / 2, zl = -1.9;
+      const zc = z - .45, yo = d < 0 ? ya : yb, sf = x => { const u = (x - xa) / (xb - xa) * 2 - 1; return -1.5 + (zc + 1.5) * (1 - u * u); }; // l'arco ribassato sopra l'acqua
+      gbBox(T, 'stone', x0, ya, zc, x1, yb, z + 1.1, st, { bot: 1 });                     // la trave di bordo
+      for (let i = 0; i < 8; i++) { const a = xa + (xb - xa) * i / 8, b = xa + (xb - xa) * (i + 1) / 8, sa = sf(a), sb = sf(b);
+        gbQ(T, 'stone', [a, yo, sa], [b, yo, sb], [b, yo, zc], [a, yo, zc], [0, d, 0], [[a / 32, sa / 32], [b / 32, sb / 32], [b / 32, zc / 32], [a / 32, zc / 32]], st);
+        gbQ(T, 'plain', [a, yo + d * .2, sa], [b, yo + d * .2, sb], [b, yo + d * .2, sb + .8], [a, yo + d * .2, sa + .8], [0, d, 0], UV, bal);          // l'anello dell'arco
+        gbQ(T, 'stone', [a, ya, sa], [b, ya, sb], [b, yb, sb], [a, yb, sa], [(sb - sa) / (b - a), 0, -1], [[a / 32, 0], [b / 32, 0], [b / 32, .1], [a / 32, .1]], wl); }
+      gbBox(T, 'plain', (xa + xb) / 2 - 1.3, yo + (d < 0 ? -.45 : 0), zc - .25, (xa + xb) / 2 + 1.3, yo + (d < 0 ? 0 : .45), z + 1.1, bal, { bot: 1 }); // la chiave dell'arco
+      gbBox(T, 'stone', x0, ya + .25, z + 4.7, x1, yb - .25, z + 5.9, st, { bot: 1 });   // il corrimano
+      const nb = Math.max(3, Math.round((x1 - x0 - 5) / 3.3));
+      for (let i = 0; i < nb; i++) { const bx = x0 + 2.5 + (x1 - x0 - 5) * (i + .5) / nb; gbBox(T, 'plain', bx - .6, ym - .6, z + 1.1, bx + .6, ym + .6, z + 4.7, bal, { noTop: true }); } // le colonnine
+      for (const px of [x0, x1]) { // i pilastri con la lanterna
+        gbBox(T, 'stone', px - 2.1, ya - .35, zl, px + 2.1, yb + .35, z + 7.2, st, { bot: 1 });
+        gbBox(T, 'plain', px - 2.6, ya - .85, z + 7.2, px + 2.6, yb + .85, z + 8, cap, { bot: 1 });
+        gbGeo(T, 'metal', K.cyl, px, ym, z + 8, .38, .38, 5.4, dk);
+        gbBox(T, 'lampH', px - 1.15, ym - 1.15, z + 13.4, px + 1.15, ym + 1.15, z + 15.7, W1, { bot: 1 });
+        gbGeo(T, 'metal', K.cone, px, ym, z + 15.7, 1.9, 1.9, 1.4, dk);
+        const gy = ym - d * 15;
+        gbQ(T, 'glow:d', [px - 17, gy - 17, z + .35], [px + 17, gy - 17, z + .35], [px + 17, gy + 17, z + .35], [px - 17, gy + 17, z + .35], [0, 0, 1], UV, W1);
+      }
+    }
+    const S = new Set(o.cells.map(c => c[1] * MW + c[0])), wat = C('#245a86'), crb = C('#cccac2');
+    for (const [cx, cy] of o.cells) {
+      const X = cx * TS, Y = cy * TS, zt = tileH(cx, cy, 8, 8) - .04;
+      gbQ(T, 'plain', [X, Y, -4.02], [X + TS, Y, -4.02], [X + TS, Y + TS, -4.02], [X, Y + TS, -4.02], [0, 0, 1], UV, wat);
+      for (const [dx, dy, A, B, n] of [[-1, 0, [X, Y], [X, Y + TS], [1, 0, 0]], [1, 0, [X + TS, Y], [X + TS, Y + TS], [-1, 0, 0]], [0, -1, [X, Y], [X + TS, Y], [0, 1, 0]], [0, 1, [X, Y + TS], [X + TS, Y + TS], [0, -1, 0]]]) {
+        const nx = cx + dx, ny = cy + dy; if (tileAt(nx, ny) === WATER) continue;
+        const zn = tileH(nx, ny, 8, 8);
+        if (zt - zn > .05) gbQ(T, 'plain', [A[0], A[1], zn], [B[0], B[1], zn], [B[0], B[1], zt + .04], [A[0], A[1], zt + .04], [dx, dy, 0], UV, crb); // il cordolo del marciapiede
+        if (S.has(ny * MW + nx)) continue;
+        gbQ(T, 'stone', [A[0], A[1], -4.3], [B[0], B[1], -4.3], [B[0], B[1], Math.min(zt, zn)], [A[0], A[1], Math.min(zt, zn)], n, [[0, 0], [.5, 0], [.5, .18], [0, .18]], wl);
+      }
+    }
+  },
+  // ponticello ad arco per chi va a piedi: due fianchi di pietra con l'arco, il parapetto, quattro colonnine con la palla
+  pontic(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { xs, xe, y0, y1, zb, H } = o, Lx = xe - xs, zsp = -.9, zc = zb + H - 1.5, PH = 4.2;
+    const st = zonaK('#d6d0c0'), st2 = zonaK('#b4ae9e'), ring = C('#eee8d8'), cop = C('#e2dccd'), wat = C('#245a86'), UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const dk = x => zb + H * clamp(Math.min((x - xs) / TS, (xe - x) / TS), 0, 1);                        // il piano (uguale a tileH)
+    const sf = x => { const u = (x - xs) / Lx * 2 - 1; return zsp + (zc - zsp) * (1 - u * u); };         // l'arco sotto
+    const n = Math.max(4, Math.round(Lx / 4));
+    for (let i = 0; i < n; i++) {
+      const xa = xs + Lx * i / n, xb = xs + Lx * (i + 1) / n, da = dk(xa), db = dk(xb), sa = sf(xa), sb = sf(xb), sl = (db - da) / (xb - xa), ss = (sb - sa) / (xb - xa);
+      for (const [yy, d] of [[y0, -1], [y1, 1]]) {
+        const yo = yy + d * .3, yi = yy - d * 2.1;
+        gbQ(T, 'stone', [xa, yo, sa], [xb, yo, sb], [xb, yo, db + PH], [xa, yo, da + PH], [0, d, 0], [[xa / 32, sa / 32], [xb / 32, sb / 32], [xb / 32, (db + PH) / 32], [xa / 32, (da + PH) / 32]], st);
+        gbQ(T, 'plain', [xa, yo + d * .22, sa], [xb, yo + d * .22, sb], [xb, yo + d * .22, sb + 1.15], [xa, yo + d * .22, sa + 1.15], [0, d, 0], UV, ring); // l'anello dell'arco
+        gbQ(T, 'stone', [xa, yi, da - .1], [xb, yi, db - .1], [xb, yi, db + PH], [xa, yi, da + PH], [0, -d, 0], [[xa / 32, 0], [xb / 32, 0], [xb / 32, PH / 32], [xa / 32, PH / 32]], st);
+        gbQ(T, 'plain', [xa, yo + d * .3, da + PH], [xb, yo + d * .3, db + PH], [xb, yi - d * .3, db + PH], [xa, yi - d * .3, da + PH], [-sl, 0, 1], UV, cop);
+      }
+      gbQ(T, 'stone', [xa, y0, sa], [xb, y0, sb], [xb, y1, sb], [xa, y1, sa], [ss, 0, -1], [[xa / 32, 0], [xb / 32, 0], [xb / 32, .5], [xa / 32, .5]], st2); // sotto l'arco
+    }
+    for (const [x, nx] of [[xs, 1], [xe, -1]]) gbQ(T, 'stone', [x, y0, -4.3], [x, y1, -4.3], [x, y1, zsp + .05], [x, y0, zsp + .05], [nx, 0, 0], [[0, 0], [.5, 0], [.5, .1], [0, .1]], st2);
+    gbQ(T, 'plain', [xs, y0, -4.02], [xe, y0, -4.02], [xe, y1, -4.02], [xs, y1, -4.02], [0, 0, 1], UV, wat);
+    for (const px of [xs - 1.5, xe + 1.5]) for (const py of [y0 + .9, y1 - .9]) { gbBox(T, 'stone', px - 1.6, py - 1.6, zb - .3, px + 1.6, py + 1.6, zb + 6.2, st); gbGeo(T, 'plain', K.ico1, px, py, zb + 7.3, 1.75, 1.75, 1.75, cop); }
+  },
+  // barca a remi legata tra due pali colorati, lungo la riva
+  barca(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, a } = o, zw = -1.6, hx = ['#c8483a', '#2e6ea8', '#ece6d4', '#3a8a5a', '#e0a030'][o.c % 5], col = C(hx), wood = C('#b89060'), dkw = C('#7c5c3a'), wh = C('#f0ece0'), UV = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    const P = (u, v, z) => [x + v, y - u * a, z]; // u lungo la barca (la prua avanti), v di fianco
+    const top = zw + 2.7, bot = zw - .6, fl = top - 1.4, O = [[-10.5, -3.6], [2.5, -4.2], [11.5, 0], [2.5, 4.2], [-10.5, 3.6]];
+    for (let i = 0; i < 5; i++) {
+      const A = O[i], B = O[(i + 1) % 5], eu = B[0] - A[0], ev = B[1] - A[1];
+      gbQ(T, 'plain', P(A[0] * .94, A[1] * .62, bot), P(B[0] * .94, B[1] * .62, bot), P(B[0], B[1], top), P(A[0], A[1], top), [-eu, -ev * a, .4], UV, col);          // il fianco fuori
+      gbQ(T, 'plain', P(A[0] * .92, A[1] * .86, fl), P(B[0] * .92, B[1] * .86, fl), P(B[0], B[1], top), P(A[0], A[1], top), [eu, ev * a, .4], UV, dkw);                 // il fianco dentro
+    }
+    const F = O.map(p => [p[0] * .92, p[1] * .86]);
+    gbQ(T, 'plain', P(F[0][0], F[0][1], fl), P(F[1][0], F[1][1], fl), P(F[3][0], F[3][1], fl), P(F[4][0], F[4][1], fl), [0, 0, 1], UV, wood);
+    gbQ(T, 'plain', P(F[1][0], F[1][1], fl), P(F[2][0], F[2][1], fl), P(F[3][0], F[3][1], fl), P(F[1][0], 0, fl), [0, 0, 1], UV, wood);
+    for (const u of [-5.5, 2.4]) gbBox(T, 'plain', x - 3.4, y - u * a - .95, top - 1, x + 3.4, y - u * a + .95, top - .55, wood, { bot: 1 }); // i sedili
+    gbBox(T, 'plain', x + 1.5, y - 8, top - .5, x + 2.2, y + 7, top - .2, dkw); gbBox(T, 'plain', x - 2.2, y - 7, top - .5, x - 1.5, y + 8, top - .2, dkw);  // i remi
+    const px = x + (o.w ? 6.4 : -6.4); // i pali stanno dalla parte dell'acqua aperta
+    for (const py of [y - 13.4, y + 13.4]) {
+      gbGeo(T, 'plain', K.cyl, px, py, -4.2, .8, .8, 2.7, dkw);
+      for (let q = 0; q < 5; q++) gbGeo(T, 'plain', K.cyl, px, py, -1.5 + q * 1.8, .8, .8, 1.8, q & 1 ? wh : col);
+      gbGeo(T, 'plain', K.cone, px, py, 7.5, 1.05, 1.05, 1.5, C('#c8a040'));
+    }
+  },
+});
+// ════════════════════════ 3) LA TANGENZIALE ════════════════════════
+// Il giro di strade più esterno della città diventa la tangenziale: asfalto scuro, righe bianche ai bordi, corsie a tratti lunghi,
+// spartitraffico dipinto a strisce, lampioni alti sul lato di fuori, portali verdi con le scritte, e sulla mappa si vede gialla.
+// Le strade sono le stesse caselle di prima (incroci, semafori e strisce pedonali restano): cambia solo l'aspetto.
+function zonaTang(Z) {
+  const L = c1Land(), N = C1_NB; if (!L || !L.K) return;
+  const K = (I, J) => I >= 0 && J >= 0 && I < N && J < N && L.K[J * N + I] >= 1;
+  const Tg = new Uint8Array(MW * MH), X0 = I => C1.mx + 18 * I, Y0 = J => C1.my + 12 * J; // la striscia di strada a ovest / a nord dell'isolato
+  const mark = (xa, ya, xb, yb) => { let n = 0; for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1 && tiles[y * MW + x] === PATH) { Tg[y * MW + x] = 1; n++; } return n; };
+  const land = (x, y) => { if (x < 2 || y < 2 || x >= MW - 2 || y >= MH - 2) return false; const i = y * MW + x, k = tiles[i]; return (k === GRASS || k === FOREST || k === SAND) && !elev[i]; };
+  const segs = [];
+  for (let J = 0; J < N; J++) for (let I = 0; I <= N; I++) { const a = K(I - 1, J), b = K(I, J); if (a === b) continue; // strada da nord a sud con la città da una parte sola
+    if (mark(X0(I), Y0(J) + 4, X0(I) + 3, Y0(J) + 11) >= 24) segs.push({ v: 1, x: X0(I), y: Y0(J) + 4, n: 8, out: a ? 1 : -1, I, J }); }
+  for (let J = 0; J <= N; J++) for (let I = 0; I < N; I++) { const a = K(I, J - 1), b = K(I, J); if (a === b) continue;   // strada da ovest a est
+    if (mark(X0(I) + 4, Y0(J), X0(I) + 17, Y0(J) + 3) >= 40) segs.push({ v: 0, x: X0(I) + 4, y: Y0(J), n: 14, out: a ? 1 : -1, I, J }); }
+  for (let J = 0; J <= N; J++) for (let I = 0; I <= N; I++) { const q = [K(I - 1, J - 1), K(I, J - 1), K(I - 1, J), K(I, J)]; if (q.some(v => v) && q.some(v => !v)) mark(X0(I), Y0(J), X0(I) + 3, Y0(J) + 3); } // gli incroci del giro
+  if (!segs.length) return;
+  Z.T = Tg;
+  const placed = [];
+  for (const s of segs) {
+    // i lampioni alti: sul prato dal lato di fuori, col braccio sopra la strada
+    const cnt = s.v ? 2 : 3;
+    for (let q = 0; q < cnt; q++) {
+      const al = (s.v ? s.y : s.x) * TS + (q + .5) * s.n * TS / cnt, t = Math.floor(al / TS);
+      const vx = s.v ? (s.out > 0 ? s.x + 4 : s.x - 1) : t, vy = s.v ? t : (s.out > 0 ? s.y + 4 : s.y - 1);
+      if (!land(vx, vy)) continue;
+      const e = (s.out > 0 ? ((s.v ? s.x : s.y) + 4) * TS + 5 : (s.v ? s.x : s.y) * TS - 5), x = s.v ? e : al, y = s.v ? al : e;
+      Z.objs.push({ k: 'lampione', x, y, dx: s.v ? -s.out : 0, dy: s.v ? 0 : -s.out, ax: x, ay: y });
+    }
+    // un portale con i cartelli verdi ogni tanto: una gamba sul prato di fuori, una sul marciapiede di dentro
+    if (hash(s.I * 7 + s.v * 3, s.J * 13 + 5, (seed % 9973) + 771) < .34) {
+      const cx = s.v ? (s.x + 2) * TS : (s.x + 7) * TS, cy = s.v ? (s.y + 4) * TS : (s.y + 2) * TS;
+      const ox = s.v ? (s.out > 0 ? s.x + 4 : s.x - 1) : s.x + 7, oy = s.v ? s.y + 4 : (s.out > 0 ? s.y + 4 : s.y - 1);
+      const ix = s.v ? (s.out > 0 ? s.x - 1 : s.x + 4) : s.x + 7, iy = s.v ? s.y + 4 : (s.out > 0 ? s.y - 1 : s.y + 4);
+      if (land(ox, oy) && tileAt(ix, iy) === PLAZA && !elev[iy * MW + ix] && !placed.some(p => Math.hypot(p[0] - cx, p[1] - cy) < 420)) {
+        const qx = (cx / TS - (C1.mx + 9 * N)) / (9 * N), qy = (cy / TS - (C1.my + 6 * N)) / (6 * N); // da che parte della città siamo
+        const side = Math.abs(qx) > Math.abs(qy) ? (qx > 0 ? 2 : 3) : (qy > 0 ? 1 : 0); // 0 nord, 1 sud, 2 est, 3 ovest
+        Z.objs.push({ k: 'portale', x: cx, y: cy, v: s.v, pa: side, pb: side === 1 ? 5 : side === 3 ? 6 : 4, ax: cx, ay: cy }); placed.push([cx, cy]);
+      }
+    }
+  }
+}
+// l'asfalto della tangenziale (si parte dal colore della strada di prima: tombini, bordi e strisce pedonali restano)
+function zonaAsf(col, i, qx, py, lx, ly) {
+  if (!ROADS) buildRoads();
+  const dir = ROADS.dirn[i], a4 = ROADS.av[i];
+  if (Math.max(col[0], col[1], col[2]) < 120) col = [col[0] * .74, col[1] * .76, col[2] * .85];
+  if (!dir || (a4 !== 1 && a4 !== 2)) return col;
+  const c = ROADS.cen[i], across = dir === 1 ? py - c : qx - c, along = dir === 1 ? qx : py, ll = dir === 1 ? lx : ly;
+  if (a4 === 2 && Math.abs(across) < 29 && ((across + 32) % 6) < 3 && ll >= 3 && ll <= 12) return col; // le strisce pedonali
+  const W = [234, 234, 228], asf = () => { const b = 64 + vnoise(qx / 9, py / 9, seed + 320) * 14; return [b * .74, (b + 2) * .76, (b + 6) * .85]; };
+  if (across >= -3 && across <= 2) return across === -3 || across === 2 ? W : ((along + across * 2) % 12 + 12) % 12 < 3 ? W : asf(); // lo spartitraffico dipinto
+  if (across === -17 || across === 16) return (along >> 4) % 2 === 0 ? W : asf();   // le corsie: tratti lunghi
+  if (across === -30 || across === -29 || across === 28 || across === 29) return W;  // le righe bianche ai bordi
+  return col;
+}
+// sulla mappa la tangenziale è gialla
+function zonaMini() {
+  const Z = ZONA; if (ZONA_HOLD || !Z || !Z.T || !tiles || !tiles.zona || !miniBase) return;
+  const g = miniBase.getContext('2d'); g.fillStyle = '#eabc52';
+  for (let i = 0; i < Z.T.length; i++) if (Z.T[i]) g.fillRect(i % MW, (i / MW) | 0, 1, 1);
+}
+if (typeof buildMini === 'function') { const f = buildMini; buildMini = function () { f(); try { zonaMini(); } catch (err) { /* niente */ } }; }
+const ZN_CART = ['TANGENZIALE NORD', 'TANGENZIALE SUD', 'TANGENZIALE EST', 'TANGENZIALE OVEST', 'CENTRO · MONTAGNA', 'CENTRO · PORTO', 'CENTRO · MARE', 'CENTRO'];
+function zonaCartMat(M) { // i cartelli verdi: 8 scritte in un disegno solo
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d');
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  ZN_CART.forEach((t, n) => { const x = (n % 2) * 256, y = (n >> 1) * 64;
+    g.fillStyle = '#0d6a3c'; g.fillRect(x, y, 256, 64); g.strokeStyle = '#f4f4ec'; g.lineWidth = 4; g.strokeRect(x + 5, y + 5, 246, 54);
+    g.fillStyle = '#f6f6ee'; let fs = 30; g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; while (g.measureText(t).width > 226 && fs > 12) { fs--; g.font = '700 ' + fs + 'px Arial, Helvetica, sans-serif'; }
+    g.fillText(t, x + 128, y + 34); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  M.zonaP = new THREE.MeshLambertMaterial({ map: t, vertexColors: true, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: .22 });
+  M.zonaP.userData.city = 1;
+  if (typeof lonMat === 'function' && typeof LON !== 'undefined' && LON.ok && LON.on) lonMat(M.zonaP);
+}
+if (typeof phMats === 'function') { const f = phMats; phMats = function () { const M = f(); if (!M.zonaP) { try { zonaCartMat(M); } catch (err) { M.zonaP = M.plain; } } return M; }; }
+Object.assign(ZN_B, {
+  // lampione alto della tangenziale: palo, braccio sopra la strada, luce e chiazza di luce per terra
+  lampione(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, dx, dy } = o, z = CURB, st = C('#5a6068'), W1 = [1, 1, 1];
+    gbGeo(T, 'plain', K.cyl, x, y, z, 1.5, 1.5, 2.2, C('#9a9892')); gbGeo(T, 'metal', K.cyl, x, y, z, .62, .62, 30, st);
+    const ex = x + dx * 12, ey = y + dy * 12;
+    gbBox(T, 'metal', Math.min(x, ex) - .4, Math.min(y, ey) - .4, z + 29.4, Math.max(x, ex) + .4, Math.max(y, ey) + .4, z + 30.2, st, { bot: 1 });
+    const hx = x + dx * 10.5, hy = y + dy * 10.5, wx = dx ? 2.4 : 1.3, wy = dx ? 1.3 : 2.4;
+    gbBox(T, 'metal', hx - wx - .3, hy - wy - .3, z + 28.9, hx + wx + .3, hy + wy + .3, z + 29.5, st);
+    gbBox(T, 'lampH', hx - wx, hy - wy, z + 28.3, hx + wx, hy + wy, z + 28.9, W1, { bot: 1 });
+    const gx = x + dx * 26, gy = y + dy * 26;
+    gbQ(T, 'glow:d', [gx - 40, gy - 40, z + .4], [gx + 40, gy - 40, z + .4], [gx + 40, gy + 40, z + .4], [gx - 40, gy + 40, z + .4], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], W1);
+  },
+  // portale sopra la strada con due cartelli verdi per ogni senso di marcia
+  portale(T, o) {
+    const C = g3cRGB, { x, y, v } = o, z = CURB, st = C('#6a7078'), conc = C('#a09e98'), W1 = [1, 1, 1], H0 = 27, H1 = 38;
+    const ax = v ? 1 : 0, ay = v ? 0 : 1; // di traverso alla strada
+    for (const s of [-1, 1]) { const lx = x + ax * s * 37, ly = y + ay * s * 37;
+      gbBox(T, 'plain', lx - 1.8, ly - 1.8, z - .3, lx + 1.8, ly + 1.8, z + 2.2, conc); gbBox(T, 'metal', lx - .95, ly - .95, z + 2.2, lx + .95, ly + .95, H1 + 1, st); }
+    for (const zz of [H0 + .4, H1 - .4]) gbBox(T, 'metal', x - (ax ? 37 : .6), y - (ay ? 37 : .6), zz - .55, x + (ax ? 37 : .6), y + (ay ? 37 : .6), zz + .55, st, { bot: 1 }); // le due travi
+    for (let q = -3; q <= 3; q++) { const px = x + ax * q * 10.5, py = y + ay * q * 10.5; gbBox(T, 'metal', px - .35, py - .35, H0 + .4, px + .35, py + .35, H1 - .4, st, { noTop: true }); }
+    for (const d of [-1, 1]) { // d = da che parte va chi guarda il cartello (lungo la strada)
+      const tx = v ? 0 : d, ty = v ? d : 0, rx = -ty, ry = tx; // la destra di chi guida
+      [[o.pb, -1], [o.pa, 1]].forEach(([p, sd]) => {
+        const cx = x + rx * sd * 17 - tx * 1.2, cy = y + ry * sd * 17 - ty * 1.2, w = 15.2, u0 = (p % 2) / 2, v1 = 1 - (p >> 1) / 4, v0 = v1 - .25;
+        gbQ(T, 'zonaP', [cx - rx * w, cy - ry * w, H0 + 1.3], [cx + rx * w, cy + ry * w, H0 + 1.3], [cx + rx * w, cy + ry * w, H1 - 1.3], [cx - rx * w, cy - ry * w, H1 - 1.3], [-tx, -ty, 0], [[u0, v0], [u0 + .5, v0], [u0 + .5, v1], [u0, v1]], W1);
+      });
+    }
+  },
+});
+// le cose 3D di un pezzo di terreno (come gli alberi della montagna: nascono insieme al loro pezzo)
+function zonaDecor(grp, x0, y0, w, h) {
+  const Z = ZONA; if (!Z || !Z.objs.length) return;
+  let T = null;
+  for (const o of Z.objs) {
+    if (o.ax < x0 || o.ax >= x0 + w || o.ay < y0 || o.ay >= y0 + h || !ZN_B[o.k]) continue;
+    if (!T) T = new Map();
+    try { ZN_B[o.k](T, o); } catch (err) { if (!ZN.err) { ZN.err = 1; console.warn('zona 3D', o.k, err); } }
+  }
+  if (T && T.size) { const g = phGroup(T); g.userData.zona = 1; grp.add(g); }
+}
+if (typeof g3BuildChunk === 'function') { const f = g3BuildChunk; g3BuildChunk = function (cx, cy, cv, lite) { const grp = f(cx, cy, cv, lite); if (grp && ZONA) { try { zonaDecor(grp, cx * G3_CK, cy * G3_CK, G3_CK, G3_CK); } catch (err) { console.warn('zona', err); } } return grp; }; }
+
+// ── il colore del suolo nelle zone ──
+function zonaPix(col, k, qx, py, tx, ty, lx, ly, n) {
+  const Z = ZONA, i = ty * MW + tx, f = Z.F[i];
+  if (Z.T && Z.T[i] && k === PATH) col = zonaAsf(col, i, qx, py, lx, ly);
+  if (f === 1) { // piazzale industriale: lastre di cemento con i giunti, macchie, righe gialle
+    const v = hash(qx >> 1, py >> 1, 921), st = vnoise(qx / 13, py / 13, seed + 922);
+    let c = v > .8 ? [166, 164, 158] : v > .2 ? [156, 154, 148] : [146, 144, 138];
+    if (qx % 48 === 0 || py % 48 === 0) c = [128, 126, 120];
+    else if (st > .74) { const d = Math.min(46, (st - .74) * 190); c = [c[0] - d, c[1] - d, c[2] - d * .9]; }
+    else if (hash(qx >> 2, py >> 2, 923) > .993) c = [112, 110, 106];
+    const yd = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && (Z.F[y * MW + x] === 1 || tiles[y * MW + x] === PLAZA || tiles[y * MW + x] === PATH);
+    if ((lx >= 3 && lx <= 4 && !yd(tx - 1, ty)) || (lx >= 11 && lx <= 12 && !yd(tx + 1, ty)) || (ly >= 3 && ly <= 4 && !yd(tx, ty - 1)) || (ly >= 11 && ly <= 12 && !yd(tx, ty + 1))) c = [226, 188, 52]; // la riga gialla lungo il bordo
+    for (const m of Z.marks) if (qx >= m.x0 && qx < m.x1 && py >= m.y0 && py < m.y1) { // davanti ai portoni: strisce gialle «lasciare libero»
+      const bx = qx - m.x0, by = py - m.y0, W = m.x1 - m.x0, H = m.y1 - m.y0;
+      if (bx < 2 || by < 2 || bx >= W - 2 || by >= H - 2 || ((bx + by) % 14) < 2) c = [226, 188, 52];
+    }
+    return c;
+  }
+  if (f === 3) { // il piano del ponticello: lastre di pietra, coi gradini sulle due salite
+    const h = Z.hump.get(i), u = h ? Math.min(qx - h.xs, h.xe - 1 - qx) : 99;
+    let c = hash(qx >> 2, py >> 2, 931) > .5 ? [204, 198, 186] : [194, 188, 176];
+    if (u < TS ? (u % 4) === 3 : (qx % 8 === 0 || py % 8 === 0)) c = [160, 154, 142];
+    return c;
+  }
+  if (f === 2 || f === 4) { // il ponte di una strada: marciapiede a lastre, asfalto più chiaro, i giunti di ferro alle due estremità
+    const D = Z.D.get(i), e = D ? Math.min(qx - D.x0, D.x1 - 1 - qx) : 9;
+    if (k === PLAZA) { let c = hash(qx >> 3, py >> 3, 933) > .5 ? [196, 192, 184] : [186, 182, 174]; if (qx % 8 === 0 || py % 8 === 0) c = [152, 148, 142]; if (e < 2) c = [120, 118, 114]; col = c; }
+    else { col = [col[0] * .86 + 26, col[1] * .86 + 26, col[2] * .86 + 25]; if (e === 0) col = [58, 58, 60]; else if (e === 1) col = [168, 168, 166]; }
+  }
+  const e = Z.E ? Z.E[i] : 0;
+  if (e && (((e & 1) && lx < 3) || ((e & 2) && lx > 12) || ((e & 4) && ly < 3) || ((e & 8) && ly > 12))) { // la riva del canale: il bordo di pietra chiara
+    const side = ((e & 1) && lx < 3) || ((e & 2) && lx > 12), along = side ? py : qx, edge = ((e & 1) && lx === 0) || ((e & 2) && lx === 15) || ((e & 4) && ly === 0) || ((e & 8) && ly === 15);
+    col = along % 8 === 0 ? [164, 158, 146] : edge ? [186, 180, 168] : [212, 206, 194];
+  }
+  return col;
 }
 
 // avvio del 3D

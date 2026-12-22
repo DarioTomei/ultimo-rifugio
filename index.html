@@ -5907,7 +5907,7 @@ function enterHouse(h) {
   if (!rm) return;
   sfx('door');
   P.inside = idx + 1; P.x = rm.doorX; P.y = rm.oy + rm.hh - 14; P.dir = 3; P.fx = 0; P.fy = -1; doorPass(); DOORL.on = 0;
-  if (h.t === 'landmark' && (h.k === 'questura' || h.k === 'impiego') && !P.jail) setTimeout(() => toast(h.k === 'questura' ? 'Sei in questura: parla con l\'agente allo sportello 👮' : 'Centro per l\'impiego: parla con la signora Rosa al bancone per avere un lavoro 💼'), 300);
+  if (h.t === 'landmark' && (h.k === 'questura' || h.k === 'impiego') && !P.jail) setTimeout(() => toast(h.k === 'questura' ? 'Sei in questura: parla con l\'agente allo sportello 👮' : 'Centro per l\'impiego: ogni scrivania è un mestiere, avvicinati per lavorare. All\'ingresso c\'è la signora Rosa 💼'), 300);
   emit(P.x, P.y - 6, ['#e8c060'], 4, 20);
   if (!P.visited) P.visited = {};
   if (h.t === 'castle') populateDungeon(h);
@@ -15346,7 +15346,7 @@ const GAME_FACTS = `
 - In prima persona (dentro casa tua e nel giardino) vedi le tue mani in 3D con la manica della maglia e l'anello che porti: tieni in mano il fucile (con la pompa che si muove quando spari), la pistola, la spada, il panino e la bottiglia (li porti alla bocca quando mangi o bevi), la canna da pesca e gli altri oggetti.
 - La città Nuova Fortuna è un'isola con la costa frastagliata (baie, penisole, spiagge), 9 quartieri, un fiume che scende dalle colline e passa sotto i ponti delle strade, due moli, il cantiere navale a sud e l'aeroporto a nord. A est, oltre il ponte sul mare, c'è la Valle delle Baite sul Monte Pinolo: una strada a tornanti sale tra i boschi di pini fino alla neve e lungo la strada ci sono 5 baite in vendita (Chalet, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo, Casa Nordica). Ci si arriva in macchina.
 - Pagare: nei negozi, per le case e per le macchine si paga prima con i soldi in tasca e, se non bastano, il resto viene preso da solo dal conto in banca (come con una carta). I soldi dei colpi e degli affitti arrivano sul conto.
-- Soldi: lavori della bacheca in piazza (consegne, muratore, giardiniere, medico) e il Centro per l'impiego (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro.
+- Soldi: lavori della bacheca in piazza (consegne, muratore, giardiniere, medico) e il Centro per l'impiego (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro. Dentro al Centro per l'impiego c'è una sala con le scrivanie dei 15 mestieri (barista, cuoco, cassiere, fioraio, tassista, corriere, postino, pompiere, medico, muratore, pilota…): ci si avvicina alla scrivania con l'insegna e si inizia il turno; i lavori in giro cominciano fuori dalla porta.
 - Case in vendita: per ora ce n'è una sola, una villa con piscina e garage. Ogni casa comprata dà il 4% del prezzo di affitto ogni mattina.
 - Macchine: per ora c'è un solo concessionario con un solo modello, la Supercar (125.000 monete). Le macchine si possono anche rubare (ma la reputazione scende).
 - Armeria: per ora un oggetto per tipo: il fucile (6.500 monete), le munizioni, la lancia, il giubbotto antiproiettile, la motosega e la trivella.
@@ -15449,7 +15449,7 @@ function localAnswer(p, q) {
   if (has('chi sei', 'come ti chiami', 'nome')) return `Mi chiamo ${p.name}. ${p.who}.`;
   if (has('poliz', 'arruol', 'sbirr', 'agente')) return 'Per diventare poliziotto vai allo sportello della questura: serve una reputazione di almeno +20 e nessuna stella da ricercato.';
   if (has('banda', 'crimin', 'barone', 'cattivo')) return 'La banda del porto sta vicino al cantiere navale, giù al mare. Il capo si chiama il Barone… ma attento alla polizia!';
-  if (has('lavor', 'soldi', 'guadagn', 'monete', 'impiego')) return 'Per fare soldi prova il Centro per l\'impiego in centro: pulizia strade, raccolta differenziata, cantiere, cantiere navale e aeroporto. C\'è anche la bacheca dei lavori in piazza.';
+  if (has('lavor', 'soldi', 'guadagn', 'monete', 'impiego')) return 'Per fare soldi prova il Centro per l\'impiego in centro: pulizia strade, raccolta differenziata, cantiere, cantiere navale e aeroporto. Lì dentro ci sono anche le scrivanie dei mestieri: barista, tassista, pompiere, pilota… C\'è anche la bacheca dei lavori in piazza.';
   if (has('casa', 'villa', 'appartament')) return 'Le case costano tanto: da circa 90.000 a 330.000 monete. Però ogni mattina ti pagano l\'affitto!';
   if (has('macchin', 'auto', 'supercar')) return 'Ai tre concessionari trovi tante auto di lusso: dalla Sportiva (38.000) alla Supercar (125.000), fino a Fulmine (280.000), Volt Zero (420.000) e la hypercar Tempesta (950.000 monete).';
   if (has('arm', 'pistol', 'fucil', 'munizion')) return 'All\'armeria la pistola costa 1.800 monete. Le munizioni si comprano lì.';
@@ -20736,7 +20736,7 @@ function g3PutFurn(e, rm, id) {
   const npc = (typeof staffOf === 'function' && staffOf(e, k)) || (k === 'sx_cassa' ? [SHOP_LOOK[SHOPC.kind] || SHOP_LOOK.super, -8, -11] : (k === 'banco' && !P.jail) ? ['poliziotto', 1, -11] : k === 'impdesk' ? [IMP_LOOK, 10, -11] : k === 'detenuto' ? ['carcerato', 0, 0] : null);
   if (npc) {
     let id = G3_NPC.get(e); if (!id) { id = {}; G3_NPC.set(e, id); }
-    const rr = g3Put(id, g3CharRec(null, null, npc[0]), e.x + npc[1], e.y + npc[2], npc[4] || 0, npc[6] ?? Math.PI / 2);
+    const rr = g3Put(id, g3CharRec(null, null, npc[0], 0, 0, npc[7]), e.x + npc[1], e.y + npc[2], npc[4] || 0, npc[6] ?? Math.PI / 2); // npc[7] = 'lo': modello leggero (le sale con tanta gente)
     if (rr) { if (npc[5] !== undefined) g3SetHeld(rr, npc[5]); g3Pose(rr.o, npc[3] || { seed: e.x }); }
   }
   if (k === 'sx_cassa' && typeof rapDisegna === 'function') rapDisegna(e, r);
@@ -27021,6 +27021,7 @@ function g3CarMake(c, m, burnt) {
 // ── quale modello per ogni cosa del mondo: [chiave, fabbrica] ──
 function g3EntModel(e) {
   const t = e.t;
+  if (typeof tdEnt === 'function') { const q = tdEnt(e); if (q) return q; } // i modelli nuovi, tondi (g3_tondi.js)
   if (t === 'house' && e.hm != null && PH_B[e.hm]) { const k = 'ph' + e.hm; return [k, g3Make(k, () => phBuild(e.hm))]; }
   if (t === 'house') { const k = 'ih' + e.w + (e.hs || 'eu') + (e.c ? 1 : 0) + e.s + (e.ru ? 'r' : '') + (e.pf || ''); return [k, g3IsoMake(k, () => mkIsoHouse(e))]; }
   if (t === 'shop') { const k = 'ishop' + e.k; return [k, g3IsoMake(k, () => mkIsoShop(e.k))]; }
@@ -29558,7 +29559,13 @@ function lav_trovaPosto(k) { // posto provvisorio, scelto una volta e poi salvat
   D.pp[k] = [p[0], p[1], seed, strada ? 1 : 0];
   return { x: p[0], y: p[1], n: LAV_JOBS[k].n, finto: 1, ins: 0 };
 }
-function lav_postoDi(k) { return LAV.veri[k] || LAV.posti[k] || (LAV.posti[k] = lav_trovaPosto(k)); }
+function lav_postoDi(k) { return LAV.veri[k] || (typeof uffPosto === 'function' && uffPosto(k)) || LAV.posti[k] || (LAV.posti[k] = lav_trovaPosto(k)); }
+// i mestieri «in giro» si prendono alla scrivania ma si fanno fuori: si parte dalla porta del Centro (il pilota dall'aeroporto, il muratore dal suo spiazzo)
+function lav_base(k) {
+  const U = typeof lav_ufficio === 'function' && lav_ufficio(); if (!U) return null;
+  if (k === 'pilota' || k === 'muratore') { const q = LAV.posti[k] || (LAV.posti[k] = lav_trovaPosto(k)); return { x: q.x, y: q.y, ins: 0, n: LAV_JOBS[k].n }; }
+  return { x: U.porta[0], y: U.porta[1], ins: 0, n: LAV_JOBS[k].n };
+}
 
 // ── la divisa ──
 function lav_divisa(k) {
@@ -29606,13 +29613,17 @@ function lav_inizia(k, posto, opz) {
   lav_chiudi(true);
   const base = lav_postoDi(k);
   const p = posto && typeof posto === 'object' ? Object.assign({ x: P.x, y: P.y, ins: P.inside || 0 }, posto) : posto === true ? { x: P.x, y: P.y, ins: P.inside || 0 } : base;
+  const fuori = J.tipo === 'giro' && k !== 'cameriere' && p.uff ? lav_base(k) : null; // preso in ufficio, fatto in città
   const S = LAV.S = { k, p, liv: lav_liv(k), voti: [], steps: [], i: 0, t: 0, ts: 0, prog: 0, err: 0, amici: {}, fatti: 0, notte: lav_notte(), fine: opz && opz.fine, giro: 0, mancia: 0 };
+  LAV.cerca = null;
   lav_divisa(k);
   if (J.tipo === 'banco') S.steps = [{ p: [p.x, p.y], ins: p.ins || 0, r: 16, wait: .25, lbl: J.ic, txt: 'Vai al tuo posto', banco: 1 }];
-  else LAV_PREP[k](S, J, p);
-  if (J.mezzo && !(p.ins)) lav_daiMezzo(J, P);
+  else LAV_PREP[k](S, J, fuori || p);
+  if (fuori) { S.fuori = 1; S.mezzoDa = J.mezzo ? 1 : 0; if (k === 'pilota') S.gpsDa = [fuori.x, fuori.y, 'Aeroporto']; }
+  else if (J.mezzo && !(p.ins)) lav_daiMezzo(J, P);
   lav_sfx('pickup');
-  toast(`${J.ic} ${lav_turnoNome()} da ${J.n.toLowerCase()} (${J.gradi[S.liv - 1]}): ${lav_testoPasso(S)}`);
+  const esci = fuori && P.inside ? `esci dalla porta 🚪${J.mezzo ? ` (fuori ti aspetta ${/^[aeiou]/i.test(J.mezzo.n) ? "l'" : 'il '}${J.mezzo.n})` : ''}. Poi: ` : '';
+  toast(`${J.ic} ${lav_turnoNome()} da ${J.n.toLowerCase()} (${J.gradi[S.liv - 1]}): ${esci}${lav_testoPasso(S)}`);
   lav_barra(); hudDirty = true;
   return true;
 }
@@ -29648,6 +29659,9 @@ function lav_tick(dt) {
   if (S) {
     if (P.dead || P.jail) { lav_abbandona(); return; }
     S.t += dt; S.ts += dt;
+    { const dn = P.inside ? 1 : 0; if (S.dn !== dn) { S.dn = dn; lav_barra(); } } // entri o esci: la barretta dice subito la cosa giusta
+    if (S.mezzoDa && !P.inside) { S.mezzoDa = 0; const Jm = LAV_JOBS[S.k]; if (Jm.mezzo && !P.car) lav_daiMezzo(Jm, P); }
+    if (S.gpsDa && !P.inside) { const q = S.gpsDa; S.gpsDa = null; if (typeof gpsSet === 'function' && Math.hypot(q[0] - P.x, q[1] - P.y) > 300) { try { gpsSet(q[0], q[1], q[2]); } catch (e) { /* niente GPS */ } } }
     if ((LAV.divT -= dt) <= 0) { LAV.divT = 1.5; const J = LAV_JOBS[S.k]; if (J.div && isLook(chosen) && P.skin !== jwSkin(lookStr(Object.assign(lookOf(chosen), J.div)))) lav_divisa(S.k); lav_barra(); }
     const s = S.steps[S.i]; if (!s || LAV.ui) return;
     const ins = (P.inside || 0) === (s.ins || 0), aria = !!(P.car && isAir(P.car.m));
@@ -29754,12 +29768,12 @@ const LAV_PREP = {
   },
   corriere(S, J, p) {
     const n = 3 + S.liv, pts = lav_ordina(lav_porte([p.x, p.y], n, 120, 420 + S.liv * 70), [p.x, p.y]);
-    S.steps.push({ p: [p.x, p.y], r: 18, wait: .5, lbl: '📦', txt: `Carica i ${n} pacchi al deposito`, fatto: 'Pacchi caricati', muto: 1 });
+    S.steps.push({ p: [p.x, p.y], r: 18, wait: .5, lbl: '📦', txt: `Carica i ${n} pacchi sul furgone, davanti al Centro per l'impiego`, fatto: 'Pacchi caricati', muto: 1 });
     pts.forEach((q, i) => S.steps.push({ p: q, r: 16, wait: .6, lbl: '📦', txt: `Pacco ${i + 1} di ${n}: portalo alla porta indicata`, fatto: `Consegnato ${i + 1}/${n}`, tmax: 16 + Math.hypot(q[0] - (i ? pts[i - 1][0] : p.x), q[1] - (i ? pts[i - 1][1] : p.y)) / 9 }));
   },
   postino(S, J, p) {
     const n = 5 + S.liv, pts = lav_ordina(lav_porte([p.x, p.y], n, 50, 260 + S.liv * 25), [p.x, p.y]);
-    S.steps.push({ p: [p.x, p.y], r: 16, wait: .4, lbl: '✉️', txt: `Prendi la borsa con ${n} lettere`, fatto: 'Borsa presa', muto: 1 });
+    S.steps.push({ p: [p.x, p.y], r: 16, wait: .4, lbl: '✉️', txt: `Prendi la borsa con ${n} lettere davanti al Centro per l'impiego`, fatto: 'Borsa presa', muto: 1 });
     pts.forEach((q, i) => S.steps.push({ p: q, r: 14, wait: .45, lbl: '📬', txt: `Lettera ${i + 1} di ${n}: imbucala nella cassetta`, fatto: `Imbucata ${i + 1}/${n}`, tmax: 12 + Math.hypot(q[0] - (i ? pts[i - 1][0] : p.x), q[1] - (i ? pts[i - 1][1] : p.y)) / 7 }));
   },
   netturbino(S, J, p) {
@@ -29775,7 +29789,7 @@ const LAV_PREP = {
       S.steps.push({ p: q, r: 30, wait: .5, lbl: '🔥', txt: `Incendio ${i + 1} di ${n}! Corri lì col camion rosso`, mini: 'colpisci', tmax: 0, fatto: 'Incendio spento!', suono: 'heal', dopo: SS => { SS.fuochi[i].on = 0; } });
       c = q;
     }
-    S.steps.push({ p: [p.x, p.y], r: 26, wait: .5, lbl: '🚒', txt: 'Bravo! Torna in caserma', fatto: 'Rientrato', muto: 1 });
+    S.steps.push({ p: [p.x, p.y], r: 26, wait: .5, lbl: '🚒', txt: 'Bravo! Riporta il camion davanti al Centro per l\'impiego', fatto: 'Rientrato', muto: 1 });
   },
   medico(S, J, p) {
     const n = 1 + Math.ceil(S.liv / 2), cl = ents.find(e => e.t === 'clinic'), osp = cl ? [cl.x, cl.y + 16] : [p.x, p.y]; let c = [p.x, p.y];
@@ -29809,7 +29823,7 @@ const LAV_PREP = {
     const piatti = lav_mescola(J.piatti).slice(0, tav.length); S.tavoli = tav; S.ord = piatti.map(() => null);
     tav.forEach((q, i) => S.steps.push({ p: q, ins, r: 13, wait: .5, lbl: '🙋', txt: `Vai al tavolo ${i + 1} a prendere l'ordine`, muto: 1, dopo: SS => { SS.ord[i] = piatti[i]; toast(`Tavolo ${i + 1}: «Per me ${piatti[i][1]} ${piatti[i][0]}». Ricordatelo!`); texts.push({ x: q[0], y: q[1] - 30, txt: piatti[i][0] + ' ' + piatti[i][1], life: 2.6, col: '#ffffff' }); } }));
     lav_mescola(tav.map((q, i) => i)).forEach((ti, j) => {
-      S.steps.push({ p: cuc, ins, r: 14, wait: .5, lbl: '👨‍🍳', txt: j ? 'Torna in cucina a prendere il prossimo piatto' : 'Ordini presi! Vai in cucina a prendere i piatti', muto: 1, dopo: SS => { SS.porta = piatti[ti][0]; } });
+      S.steps.push({ p: cuc, ins, r: 14, wait: .5, lbl: '👨‍🍳', txt: p.uff ? (j ? 'Torna al banco «Cameriere» a prendere il prossimo piatto' : 'Ordini presi! Vai al banco «Cameriere» a prendere i piatti') : j ? 'Torna in cucina a prendere il prossimo piatto' : 'Ordini presi! Vai in cucina a prendere i piatti', muto: 1, dopo: SS => { SS.porta = piatti[ti][0]; } });
       S.steps.push({ multi: tav.map((q, i) => ({ p: q, lbl: String(i + 1) })), ok: ti, ins, r: 13, wait: .5, txt: `È pronta ${piatti[ti][1]} ${piatti[ti][0]}: a quale tavolo va?`, no: 'Non l\'ha ordinato questo tavolo!', fatto: 'Buon appetito!', suono: 'chime', dopo: SS => { SS.porta = 0; } });
     });
   },
@@ -29883,7 +29897,7 @@ function lav_x() { // la X: in un minigioco chiede se lasciare il turno
 }
 const lav_stelle = (n, tot = 3) => `<span class="lavSt">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0, tot - n))}</i></span>`;
 function lav_scheda(k) { // «Vuoi lavorare qui?»
-  const J = LAV_JOBS[k]; if (!J) return false; const l = lav_liv(k), C = lav_car(k), gg = lav_delGiorno() === k;
+  const J = LAV_JOBS[k]; if (!J) return false; if (LAV.cerca === k) LAV.cerca = null; const l = lav_liv(k), C = lav_car(k), gg = lav_delGiorno() === k;
   return lav_mostra('scheda', `<h2>${J.ic} ${J.n}</h2>
     <p class="small" style="text-align:left">${J.d}</p>
     <div class="lavRig"><span>Il tuo grado</span><b>${J.gradi[l - 1]} ${lav_stelle(l, 5)}</b></div>
@@ -29914,17 +29928,17 @@ function lav_apri() { // «I miei lavori»
     return `<div class="lavJ${k === gg ? ' gg' : ''}" style="--c:${J.col}"><div class="ic">${J.ic}</div><div><b>${J.n}</b> ${k === gg ? '<small>⭐ lavoro del giorno +50%</small>' : ''}
       <p>${J.gradi[l - 1]} ${lav_stelle(l, 5)} · paga <b style="color:#ffe27a">${fmtN(lav_pagaBase(k))}</b></p>
       <div class="lavXp"><i style="width:${pc}%"></i></div><small>${l >= 5 ? 'Grado massimo 👑' : `Promozione a «${J.gradi[l]}»: ${C.xp - a}/${b - a} ★`} · turni ${C.turni} · guadagnato ${fmtN(C.guad)}</small></div>
-      <div class="bt">${S && S.k === k ? '<button class="mk alt" data-lav="lascia">Lascia</button>' : qui && !S ? `<button class="mk" data-lav="via" data-k="${k}">Inizia</button>` : `<button class="mk alt" data-lav="gps" data-k="${k}" ${p.ins ? 'disabled' : ''}>📍 Portami lì</button>`}</div></div>`;
+      <div class="bt">${S && S.k === k ? '<button class="mk alt" data-lav="lascia">Lascia</button>' : qui && !S ? `<button class="mk" data-lav="via" data-k="${k}">Inizia</button>` : `<button class="mk alt" data-lav="gps" data-k="${k}" ${p.ins && !p.uff ? 'disabled' : ''}>📍 Portami lì</button>`}</div></div>`;
   };
   const extra = [];
   const bac = ents.find(e => e.t === 'jobs'), imp = typeof impiegoOf === 'function' && impiegoOf(), que = ents.find(e => e.t === 'landmark' && e.k === 'questura');
   if (bac) extra.push(['📋', 'Bacheca dei lavori', `Lavoretti del giorno (${(P.jobs || []).length}/3 presi)`, bac]);
-  if (imp) extra.push(['🏢', 'Centro per l\'impiego', 'Pulizia strade, cantieri, aeroporto: parla con la signora Rosa', imp]);
+  if (imp) extra.push(['🏢', 'Centro per l\'impiego', 'Dentro ci sono le scrivanie di tutti i mestieri. La signora Rosa dà anche i lavoretti: pulizia strade, cantieri, aeroporto', imp]);
   if (que) extra.push(['👮', 'Polizia', P.career === 'pol' ? `Sei un poliziotto · arresti: ${P.arrests || 0}` : 'Chiedi in Questura di entrare in polizia', que]);
   LAV.extra = extra;
   return lav_mostra('lista', `<h2>💼 I miei lavori</h2>
     <div class="lavTot"><div><b>${fmtN(D.tot)}</b>guadagnate in tutto</div><div><b>${fmtN(D.oggi || 0)}</b>guadagnate oggi</div><div><b>${D.turni}</b>turni fatti</div></div>
-    ${S ? `<div class="lavSay">${LAV_JOBS[S.k].ic} Turno in corso: ${LAV_JOBS[S.k].n} — ${lav_esc(lav_testoPasso(S) || 'servi i clienti')}</div>` : '<p class="small">Scegli un mestiere: «Portami lì» accende il GPS fino al posto di lavoro, poi fermati sul cerchio colorato. Ogni turno fatto bene dà stelle ★: con le stelle arrivano le promozioni e la paga sale.</p>'}
+    ${S ? `<div class="lavSay">${LAV_JOBS[S.k].ic} Turno in corso: ${LAV_JOBS[S.k].n} — ${lav_esc(lav_testoPasso(S) || 'servi i clienti')}</div>` : (typeof lav_ufficio === 'function' && lav_ufficio() ? '<p class="small">Scegli un mestiere: «Portami lì» accende il GPS fino al <b>Centro per l\'impiego</b>. Dentro, ogni mestiere ha la sua scrivania con l\'insegna: avvicinati e inizia il turno. Ogni turno fatto bene dà stelle ★: con le stelle arrivano le promozioni e la paga sale.</p>' : '<p class="small">Scegli un mestiere: «Portami lì» accende il GPS fino al posto di lavoro, poi fermati sul cerchio colorato. Ogni turno fatto bene dà stelle ★: con le stelle arrivano le promozioni e la paga sale.</p>')}
     <h3>Nei locali</h3>${LAV_K.filter(k => LAV_JOBS[k].locale).map(riga).join('')}
     <h3>In giro per la città</h3>${LAV_K.filter(k => !LAV_JOBS[k].locale).map(riga).join('')}
     <h3>Altri lavori della città</h3>${extra.map((x, i) => `<div class="lavJ"><div class="ic">${x[0]}</div><div><b>${x[1]}</b><p>${lav_esc(x[2])}</p></div><div class="bt"><button class="mk alt" data-lav="gpsx" data-k="${i}">📍 Portami lì</button></div></div>`).join('')}`);
@@ -29934,14 +29948,26 @@ function lav_click(a, k) {
   else if (a === 'apri') { lav_chiudi(true); lav_apri(); }
   else if (a === 'lascia') { lav_abbandona(); }
   else if (a === 'via') {
-    lav_chiudi(true); const p = lav_postoDi(k);
-    if ((p.ins || 0) === (P.inside || 0) && Math.hypot(p.x - P.x, p.y - P.y) < 90) lav_inizia(k);
+    const daRis = LAV.ui === 'ris'; // «Altro turno» dalla finestra della paga
+    lav_chiudi(true); const p = lav_postoDi(k), J = LAV_JOBS[k];
+    if ((p.ins || 0) === (P.inside || 0) && Math.hypot(p.x - P.x, p.y - P.y) < (p.uff && daRis ? 1e4 : 90)) lav_inizia(k);
+    else if (daRis && p.uff && J && J.tipo === 'giro' && k !== 'cameriere' && !P.inside) lav_inizia(k); // hai appena finito un giro in città: riparti subito, senza tornare in ufficio
     else { lav_gps(k); }
   }
   else if (a === 'gps') { lav_chiudi(true); lav_gps(k); }
   else if (a === 'gpsx') { const x = LAV.extra && LAV.extra[+k]; lav_chiudi(true); if (x && typeof gpsSet === 'function') { gpsSet(x[3].x, x[3].y + 14, x[1]); toast(`GPS acceso: ${x[1]}`); } }
 }
-function lav_gps(k) { const p = lav_postoDi(k), J = LAV_JOBS[k]; if (typeof gpsSet === 'function' && !p.ins) { gpsSet(p.x, p.y, J.n); toast(`${J.ic} GPS acceso fino al posto di lavoro: fermati sul cerchio colorato`); } }
+function lav_gps(k) {
+  const p = lav_postoDi(k), J = LAV_JOBS[k];
+  if (p.uff) { // la scrivania è dentro al Centro per l'impiego
+    const U = lav_ufficio(); LAV.cerca = k;
+    if (P.inside === p.ins) toast(`${J.ic} La scrivania «${J.n}» è in questa sala: segui la freccia`);
+    else if (U && typeof gpsSet === 'function' && !P.inside) { gpsSet(U.porta[0], U.porta[1], 'Centro per l\'impiego'); toast(`${J.ic} GPS acceso fino al Centro per l'impiego: dentro, vai alla scrivania «${J.n}»`); }
+    else toast(`${J.ic} La scrivania «${J.n}» è dentro al Centro per l'impiego, in piazza`);
+    return;
+  }
+  if (typeof gpsSet === 'function' && !p.ins) { gpsSet(p.x, p.y, J.n); toast(`${J.ic} GPS acceso fino al posto di lavoro: fermati sul cerchio colorato`); }
+}
 // la barretta del turno in corso
 function lav_barra() {
   const S = LAV.S; let el = LAV.bar;
@@ -29958,7 +29984,8 @@ function lav_barra() {
   el.style.setProperty('--c', J.col); el.classList.toggle('hidden', state !== 'play' && state !== 'lav');
   const t1 = `${J.n} · ${J.tipo === 'banco' ? `cliente ${Math.min(S.giro + 1, J.giri)}/${J.giri}` : `${Math.min(S.i + 1, S.steps.length)}/${S.steps.length}`}`;
   let t2 = lav_testoPasso(S);
-  if (s && s.car === 1 && !P.car) t2 = 'Sali sul mezzo! ' + t2;
+  if (s && S.fuori && P.inside && !(s.ins)) t2 = 'Esci dalla porta 🚪 ' + t2;
+  else if (s && s.car === 1 && !P.car) t2 = 'Sali sul mezzo! ' + t2;
   if (s && s.air && !(P.car && isAir(P.car.m))) t2 = 'Devi essere in volo! ' + t2;
   if (lav_amiciVicini().length) t2 = '🤝 ' + t2;
   const q = el.querySelector('.li'), b = el.querySelector('b'), sm = el.querySelector('small');
@@ -30090,6 +30117,7 @@ function lav_draw() {
   const S = LAV.S, ins = P.inside || 0;
   if (S) {
     const J = LAV_JOBS[S.k], s = S.steps[S.i]; if (!s) return;
+    if (S.fuori && ins && !(s.ins)) { const U = typeof lav_ufficio === 'function' && lav_ufficio(); if (U && ins === U.ins) lav_segno([U.rm.doorX, U.rm.oy + U.rm.hh - 10], J.col, '🚪', 0, true); return; }
     if ((s.ins || 0) !== ins && !s.cond) return;
     const w = s.wait == null ? .7 : s.wait;
     if (s.multi) s.multi.forEach(m => lav_segno(m.p, J.col, m.lbl, S.prog / w, true));
@@ -30098,9 +30126,10 @@ function lav_draw() {
     return;
   }
   for (const k of LAV_K) { // i posti di lavoro vicini
-    const p = LAV.veri[k] || LAV.posti[k]; if (!p) { if (!ins) lav_postoDi(k); continue; }
+    const p = LAV.veri[k] || (typeof uffPosto === 'function' && uffPosto(k)) || LAV.posti[k]; if (!p) { if (!ins) lav_postoDi(k); continue; }
     if ((p.ins || 0) !== ins || Math.hypot(p.x - P.x, p.y - P.y) > 420) continue;
-    lav_segno([p.x, p.y], LAV_JOBS[k].col, LAV_JOBS[k].ic, LAV.cool ? 0 : (Math.hypot(p.x - P.x, p.y - P.y) < 13 ? LAV.prog / .6 : 0), false);
+    const cerca = LAV.cerca === k;
+    lav_segno([p.x, p.y], LAV_JOBS[k].col, p.uff && !cerca && typeof G3V !== 'undefined' && G3V ? '' : LAV_JOBS[k].ic, LAV.cool ? 0 : (Math.hypot(p.x - P.x, p.y - P.y) < 13 ? LAV.prog / .6 : 0), cerca);
   }
 }
 // ── gli oggetti 3D ──
@@ -30142,8 +30171,9 @@ function lav_g3() {
   if (S) { const s = S.steps[S.i], col = LAV_JOBS[S.k].col; if (s && !(s.ins)) { if (s.multi) s.multi.forEach(m => faro(nf++, m.p, col)); else { const p = lav_passoP(s); if (p) faro(nf++, p, col, s.alto, s.air ? 60 : s.r > 20 ? 18 : 12); } } }
   for (let i = nf; i < R.fari.length; i++) R.fari[i].beam.visible = R.fari[i].ring.visible = false;
   // chioschi dei posti provvisori (solo quelli vicini)
+  const conUfficio = typeof lav_ufficio === 'function' && !!lav_ufficio();
   for (const k of LAV_K) {
-    const p = LAV.posti[k], vis = !!p && p.finto && !LAV.veri[k] && Math.hypot(p.x - P.x, p.y - P.y) < 900; let c = R.chi[k];
+    const p = LAV.posti[k], vis = !conUfficio && !!p && p.finto && !LAV.veri[k] && Math.hypot(p.x - P.x, p.y - P.y) < 900; let c = R.chi[k];
     if (vis && !c) { c = R.chi[k] = lav_chiosco(k); R.grp.add(c); }
     if (c) { c.visible = vis; if (vis) c.position.set(p.x, -p.y, zAt(p.x, p.y)); }
   }
@@ -30174,7 +30204,7 @@ function lav_aggancia() {
   // 3) bacheca dei lavori: in cima un bottone «I miei lavori»
   if (typeof renderJobs === 'function') { const f = renderJobs; renderJobs = function () { f(); const b = document.createElement('button'); b.className = 'mk'; b.style.cssText = 'width:100%;margin-bottom:6px'; b.textContent = '💼 I miei lavori: mestieri, carriera e paga'; b.onclick = e => { e.stopPropagation(); closeJobs(); lav_apri(); }; const body = $('jobsBody'); if (body) body.insertBefore(b, body.firstChild); }; }
   // 4) Centro per l'impiego: la signora Rosa ti mostra i mestieri
-  if (typeof jobPersona === 'function') { const f = jobPersona; jobPersona = function () { const p = f(), a = p.acts; p.acts = function () { return [['💼 I mestieri della città', 'Barista, tassista, pompiere, pilota… con carriera e promozioni', true, () => { closeChat(); lav_apri(); }]].concat(a ? a.call(p) : []); }; return p; }; }
+  if (typeof jobPersona === 'function') { const f = jobPersona; jobPersona = function () { const p = f(), a = p.acts; if (typeof lav_ufficio === 'function' && lav_ufficio()) { p.ctx += ' In questa sala ci sono anche le scrivanie dei 15 mestieri (barista, cuoco, cassiere, fioraio, tassista, corriere, postino, pompiere, medico, muratore, pilota…): per fare un mestiere ci si avvicina alla scrivania con l\'insegna e si inizia il turno; i lavori in giro per la città cominciano fuori dalla porta, dove si trova il mezzo di servizio.'; p.quick = ['Dove sono i mestieri?'].concat(p.quick || []).slice(0, 4); const loc = p.local; p.local = (q, has) => has('mestier', 'scrivani', 'barista', 'tassist', 'pompier', 'pilota', 'cuoco') ? 'Guarda intorno: ogni scrivania ha la sua insegna. A sinistra i mestieri nei locali, a destra quelli in giro per la città. Avvicinati e inizia il turno!' : loc ? loc(q, has) : null; } p.acts = function () { return [['💼 I mestieri della città', 'Barista, tassista, pompiere, pilota… con carriera e promozioni', true, () => { closeChat(); lav_apri(); }]].concat(a ? a.call(p) : []); }; return p; }; }
 }
 lav_aggancia();
 
@@ -30258,7 +30288,7 @@ function famTick() {
 }
 { const f = workTick; workTick = function (dt) { f(dt); famTick(); }; }
 WEB.push(['famiglia', 'La famiglia: dividere la casa con gli amici', 'famiglia invitare amico casa online membri insieme villa mobili garage', '<p>Hai comprato una <b>casa</b>? Puoi farci vivere anche gli amici!</p><ul><li>Gioca <b>online</b>, avvicinati all\'amico e <b>toccalo</b>.</li><li>Premi <b>👪 Invita nella mia famiglia</b>: lui vede l\'invito e accetta.</li><li>Da quel momento entra in casa quando vuole, <b>anche quando gioca da solo</b>, e trova i tuoi mobili.</li><li>Sul telefono, app <b>Famiglia</b>: vedi chi c\'è, accendi il GPS verso la casa, togli qualcuno o esci.</li></ul>']);
-WEB.push(['mestieri', 'I mestieri: 15 lavori con carriera e promozioni', 'lavoro lavori mestieri barista cameriere cuoco cassiere fioraio meccanico tassista corriere postino netturbino pompiere medico muratore pilota paga promozione soldi', '<p>Apri il <b>telefono</b> e tocca <b>👷 Lavori</b> (sul computer, a piedi, anche il tasto <b>Y</b>).</p><ul><li>Scegli un mestiere e premi <b>Portami lì</b>: il GPS ti porta al chiosco. Fermati sul <b>cerchio colorato</b> e inizia il turno.</li><li>Ogni turno fatto bene dà <b>stelle ★</b>: con le stelle arrivano le <b>promozioni</b> e la paga sale.</li><li>Il <b>lavoro del giorno</b> paga il 50% in più, di notte c\'è un extra.</li><li>Online, con un amico vicino, guadagnate tutti e due.</li></ul>']);
+WEB.push(['mestieri', 'I mestieri: 15 lavori con carriera e promozioni', 'lavoro lavori mestieri barista cameriere cuoco cassiere fioraio meccanico tassista corriere postino netturbino pompiere medico muratore pilota paga promozione soldi', '<p>Apri il <b>telefono</b> e tocca <b>👷 Lavori</b> (sul computer, a piedi, anche il tasto <b>Y</b>).</p><ul><li>Scegli un mestiere e premi <b>Portami lì</b>: il GPS ti porta al <b>Centro per l\'impiego</b>, in piazza.</li><li>Dentro c\'è una sala grande: <b>ogni mestiere ha la sua scrivania</b> con l\'insegna e l\'impiegato in divisa. Avvicinati alla scrivania e inizia il turno.</li><li>I lavori in giro (taxi, corriere, pompiere, medico…) cominciano <b>fuori dalla porta</b>: lì trovi il mezzo di servizio. Il cameriere serve ai tavolini del bar del Centro.</li><li>Ogni turno fatto bene dà <b>stelle ★</b>: con le stelle arrivano le <b>promozioni</b> e la paga sale.</li><li>Il <b>lavoro del giorno</b> paga il 50% in più, di notte c\'è un extra.</li><li>Online, con un amico vicino, guadagnate tutti e due.</li></ul>']);
 
 // ════════════════════════════════════════════════════════════════════════════
 //  Salvataggio online (sulla pagina di Claude: spazio privato di chi gioca) e
@@ -31887,6 +31917,1497 @@ function fxSetUI() {
 }
 WEB.push(['shader', 'Gli shader: luci, raggi di sole e acqua più belli', 'shader shaders grafica effetti luci bagliore raggi sole acqua riflessi colori film cinema vivace sogno naturale impostazioni lento veloce',
   `<p>Gli <b>shader</b> sono effetti che rendono il gioco più bello da vedere. Sono già dentro al gioco: non devi scaricare niente.</p><ul><li><b>Bagliori</b>: lampioni, finestre accese, insegne e sole brillano davvero.</li><li><b>Raggi di sole</b> che passano tra i palazzi e le palme (di notte, quelli della luna).</li><li><b>Acqua nuova</b>: onde, cielo riflesso, il sole che luccica, acqua bassa turchese e schiuma a riva.</li><li>Con <b>Pieni</b>: anche il riflesso del sole nell'obiettivo, la foschia dorata e le ombre morbide negli angoli.</li></ul><p>Apri <b>⚙️ Impostazioni → Shader</b>: scegli <b>Pieni</b>, <b>Leggeri</b> o <b>Spenti</b>, e il pacchetto di colori: <b>Naturale</b>, <b>Cinema</b>, <b>Vivace</b> o <b>Sogno</b>.</p><p>Se il gioco va piano, metti <b>Leggeri</b> o <b>Spenti</b>.</p>`]);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  OGGETTI TONDI: un kit per fare i modelli 3D con le curve vere (angoli
+//  rotondi, colonne, cupole, tende gonfie) e i disegni lisci, non a quadretti.
+//  Con questo sono rifatti il pozzo, i bidoni, la bacheca, la bancarella, il
+//  bancomat, il semaforo... e (in g3_tondi2.js) i negozi e gli edifici.
+//  Misure: x a est, y a nord (il davanti è y = 0, il dietro y > 0), z in alto.
+// ════════════════════════════════════════════════════════════════════════════
+const TD = { tex: {}, mat: {}, mod: {}, bad: {}, on: true };
+// disegno liscio su tela (rep = si ripete)
+function tdTex(key, w, h, paint, rep) {
+  let t = TD.tex[key]; if (t) return t;
+  const c = document.createElement('canvas'); c.width = w; c.height = h; paint(c.getContext('2d'), w, h);
+  t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  if (rep) t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+  return TD.tex[key] = t;
+}
+const tdNight = m => { (G3.winMats || (G3.winMats = new Set())).add(m); return m; }; // di notte si accende
+const tdFlat = (k, col) => tdTex('f' + k, 4, 4, g => { g.fillStyle = col; g.fillRect(0, 0, 4, 4); });
+// i materiali di base: il colore sta nei vertici, così un modello intero è fatto di pochi pezzi
+function tdMat(kind) {
+  let m = TD.mat[kind]; if (m) return m;
+  if (kind === 'matte') m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  else if (kind === 'both') m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  else if (kind === 'gloss') m = new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 55, specular: 0x3a3a3a });
+  else if (kind === 'metal') m = g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 110, specular: 0x909090 }), .4);
+  else if (kind === 'glass') m = tdNight(g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 140, specular: 0xffffff, emissive: 0x000000, emissiveMap: tdFlat('gl', '#8a6a34') }), .62));
+  else if (kind === 'water') m = g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 160, specular: 0xffffff }), .55);
+  else if (kind === 'glassd') m = g3EnvMat(new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 140, specular: 0xffffff }), .62);
+  else if (kind === 'lux') { m = tdNight(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x000000, emissiveMap: tdFlat('lx', '#ffffff') })); m.onBeforeCompile = sh => { sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n#ifdef USE_COLOR\n\ttotalEmissiveRadiance *= vColor.rgb;\n#endif'); }; m.customProgramCacheKey = () => 'tdlux'; }
+  else m = new THREE.MeshLambertMaterial({ vertexColors: true });
+  return TD.mat[kind] = m;
+}
+// materiale con un disegno (il colore del vertice lo tinge); lit = vetrine e insegne che di notte si accendono
+function tdTM(key, tex, o) { return TD.mat['t:' + key] || (TD.mat['t:' + key] = new THREE.MeshLambertMaterial(Object.assign({ map: tex, vertexColors: true }, o))); }
+function tdLit(key, tex, gloss) {
+  return TD.mat['l:' + key] || (TD.mat['l:' + key] = tdNight(gloss ? g3EnvMat(new THREE.MeshPhongMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, shininess: 100, specular: 0x8a8a8a, vertexColors: true }), .2) : new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, emissive: 0x000000, vertexColors: true })));
+}
+// normali lisce dove la curva è dolce, spigolo vivo dove l'angolo è forte (deg)
+function tdCrease(g, deg) {
+  const P = g.attributes.position.array, n = P.length / 9, FN = new Float32Array(n * 3), cosT = Math.cos(deg * Math.PI / 180), map = new Map(), N = new Float32Array(P.length);
+  for (let t = 0; t < n; t++) { const o = t * 9, ax = P[o + 3] - P[o], ay = P[o + 4] - P[o + 1], az = P[o + 5] - P[o + 2], bx = P[o + 6] - P[o], by = P[o + 7] - P[o + 1], bz = P[o + 8] - P[o + 2]; FN[t * 3] = ay * bz - az * by; FN[t * 3 + 1] = az * bx - ax * bz; FN[t * 3 + 2] = ax * by - ay * bx; }
+  const key = i => Math.round(P[i] * 200) + ',' + Math.round(P[i + 1] * 200) + ',' + Math.round(P[i + 2] * 200), K = [];
+  for (let i = 0; i < P.length; i += 3) { const k = K[i / 3] = key(i); let a = map.get(k); if (!a) map.set(k, a = []); a.push((i / 9) | 0); }
+  for (let i = 0; i < P.length; i += 3) {
+    const t = (i / 9) | 0, fx = FN[t * 3], fy = FN[t * 3 + 1], fz = FN[t * 3 + 2], fl = Math.hypot(fx, fy, fz) || 1; let x = 0, y = 0, z = 0;
+    for (const u of map.get(K[i / 3])) { const ux = FN[u * 3], uy = FN[u * 3 + 1], uz = FN[u * 3 + 2], ul = Math.hypot(ux, uy, uz); if (ul > 0 && (ux * fx + uy * fy + uz * fz) / (ul * fl) >= cosT) { x += ux; y += uy; z += uz; } }
+    const l = Math.hypot(x, y, z) || 1; N[i] = x / l; N[i + 1] = y / l; N[i + 2] = z / l;
+  }
+  g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+  return g;
+}
+// ── il costruttore: si aggiungono i pezzi (forma, materiale, colore, dove) e alla fine esce un modello fatto di pochi pezzi uniti ──
+function tdNew() {
+  let base = null;
+  const B = new Map(), c0 = new THREE.Color(), c1 = new THREE.Color(), m4 = new THREE.Matrix4(), n3 = new THREE.Matrix3(), e = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), v = new THREE.Vector3();
+  const T = {
+    add(geo, mat, hex, o) {
+      if (typeof mat === 'string') mat = tdMat(mat);
+      const g = geo.index ? geo.toNonIndexed() : geo;
+      if (geo.userData.cr) tdCrease(g, geo.userData.cr); else if (!g.attributes.normal) g.computeVertexNormals();
+      o = o || {};
+      p.set(o.x || 0, o.y || 0, o.z || 0); e.set(o.rx || 0, o.ry || 0, o.rz || 0, 'ZYX'); q.setFromEuler(e);
+      const sc = o.s; if (sc == null) s.set(1, 1, 1); else if (typeof sc === 'number') s.set(sc, sc, sc); else s.set(sc[0], sc[1], sc[2]);
+      m4.compose(p, q, s); if (base) m4.premultiply(base); n3.getNormalMatrix(m4);
+      let b = B.get(mat); if (!b) B.set(mat, b = { P: [], N: [], U: [], C: [] });
+      const P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, gr = Array.isArray(hex);
+      c0.set(gr ? hex[0] : hex || '#ffffff'); let z0 = 0, dz = 1;
+      if (gr) { c1.set(hex[1]); g.computeBoundingBox(); z0 = g.boundingBox.min.z; dz = Math.max(1e-6, g.boundingBox.max.z - z0); }
+      for (let i = 0; i < P.count; i++) {
+        const lz = P.getZ(i);
+        v.fromBufferAttribute(P, i).applyMatrix4(m4); b.P.push(v.x, v.y, v.z);
+        v.fromBufferAttribute(N, i).applyMatrix3(n3).normalize(); b.N.push(v.x, v.y, v.z);
+        if (U) b.U.push(U.getX(i), U.getY(i)); else b.U.push(0, 0);
+        if (gr) { const t = (lz - z0) / dz; b.C.push(c0.r + (c1.r - c0.r) * t, c0.g + (c1.g - c0.g) * t, c0.b + (c1.b - c0.b) * t); } else b.C.push(c0.r, c0.g, c0.b);
+      }
+      if (g !== geo) g.dispose(); geo.dispose();
+      return T;
+    },
+    grp(o, fn) { // tutto quello che fn aggiunge viene spostato, girato e ingrandito insieme
+      const prev = base, m = new THREE.Matrix4(), sc = o.s == null ? 1 : o.s;
+      m.compose(new THREE.Vector3(o.x || 0, o.y || 0, o.z || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(o.rx || 0, o.ry || 0, o.rz || 0, 'ZYX')), typeof sc === 'number' ? new THREE.Vector3(sc, sc, sc) : new THREE.Vector3(sc[0], sc[1], sc[2]));
+      base = prev ? prev.clone().multiply(m) : m;
+      try { fn(T); } finally { base = prev; }
+      return T;
+    },
+    done() {
+      const grp = new THREE.Group();
+      for (const [mat, b] of B) {
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.Float32BufferAttribute(b.P, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(b.N, 3));
+        g.setAttribute('uv', new THREE.Float32BufferAttribute(b.U, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(b.C, 3));
+        g.computeBoundingSphere();
+        const m = new THREE.Mesh(g, mat); m.castShadow = !(mat.transparent || mat.userData.noSh); m.receiveShadow = true; grp.add(m);
+      }
+      grp.userData.td = 1;
+      return grp;
+    },
+  };
+  return T;
+}
+// ── le forme ──
+const tdBoxG = (w, d, h) => { const g = new THREE.BoxGeometry(w, d, h); g.translate(0, 0, h / 2); return g; };
+const tdCylG = (r0, r1, h, seg = 14, open) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg, 1, !!open); g.rotateX(Math.PI / 2); g.translate(0, 0, h / 2); return g; };
+const tdSphG = (r, ws = 14, hs = 10) => { const g = new THREE.SphereGeometry(r, ws, hs); g.rotateX(Math.PI / 2); return g; };
+const tdDomeG = (r, ws = 16, hs = 6) => { const g = new THREE.SphereGeometry(r, ws, hs, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateX(Math.PI / 2); return g; };
+const tdIcoG = (r, det = 2) => new THREE.IcosahedronGeometry(r, det);
+const tdTorG = (R, r, tub = 8, seg = 20, arc) => new THREE.TorusGeometry(R, r, tub, seg, arc == null ? Math.PI * 2 : arc); // l'asse è z
+// rettangolo con gli angoli tondi (antiorario, centrato) e cerchio
+function tdRR(w, d, r, n = 5, z = 0) {
+  r = Math.max(.01, Math.min(r, w / 2 - .005, d / 2 - .005)); const P = [];
+  for (const [cx, cy, k] of [[w / 2 - r, d / 2 - r, 0], [-w / 2 + r, d / 2 - r, 1], [-w / 2 + r, -d / 2 + r, 2], [w / 2 - r, -d / 2 + r, 3]]) for (let i = 0; i <= n; i++) { const a = (k + i / n) * Math.PI / 2; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); }
+  return P;
+}
+function tdCirc(r, n = 24, z = 0, cx = 0, cy = 0) { const P = []; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; P.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r, z]); } return P; }
+// superficie tesa tra anelli di punti (tutti con lo stesso numero di punti): us, vs = quanto è grande il disegno
+function tdLoftG(rings, o = {}) {
+  const closed = o.closed !== false, R = rings.length, N = rings[0].length, P = [], U = [], nS = closed ? N : N - 1;
+  const len = r => { let s = 0; for (let i = 0; i < nS; i++) { const a = r[i], b = r[(i + 1) % N]; s += Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); } return s; };
+  let big = rings[0], bl = -1; for (const r of rings) { const l = len(r); if (l > bl) { bl = l; big = r; } }
+  let us = o.us || 16; const vs = o.vs || us; if (closed && bl > us * .75) us = bl / Math.max(1, Math.round(bl / us));
+  const ua = [0]; for (let i = 0; i < nS; i++) { const a = big[i], b = big[(i + 1) % N]; ua.push(ua[i] + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]) / us); }
+  const va = [o.v0 || 0]; for (let j = 1; j < R; j++) { let d = 0; for (let i = 0; i < N; i += Math.max(1, N >> 2)) { const a = rings[j - 1][i], b = rings[j][i]; d = Math.max(d, Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])); } va.push(va[j - 1] + d / vs); }
+  const tri = (a, b, c, ua_, va_, ub, vb, uc, vc) => { if (o.swap) { let t = ua_; ua_ = va_; va_ = t; t = ub; ub = vb; vb = t; t = uc; uc = vc; vc = t; } if (o.flip) { P.push(a[0], a[1], a[2], c[0], c[1], c[2], b[0], b[1], b[2]); U.push(ua_, va_, uc, vc, ub, vb); } else { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); U.push(ua_, va_, ub, vb, uc, vc); } };
+  for (let j = 0; j < R - 1; j++) for (let i = 0; i < nS; i++) {
+    const i2 = (i + 1) % N, a = rings[j][i], b = rings[j][i2], c = rings[j + 1][i2], d = rings[j + 1][i];
+    tri(a, b, c, ua[i], va[j], ua[i + 1], va[j], ua[i + 1], va[j + 1]); tri(a, c, d, ua[i], va[j], ua[i + 1], va[j + 1], ua[i], va[j + 1]);
+  }
+  const cap = (r, up) => { let cx = 0, cy = 0, cz = 0; for (const q of r) { cx += q[0]; cy += q[1]; cz += q[2]; } const C = [cx / N, cy / N, cz / N], cs = o.cs || us; for (let i = 0; i < N; i++) { const a = r[i], b = r[(i + 1) % N]; if (up) tri(C, a, b, C[0] / cs, C[1] / cs, a[0] / cs, a[1] / cs, b[0] / cs, b[1] / cs); else tri(C, b, a, C[0] / cs, C[1] / cs, b[0] / cs, b[1] / cs, a[0] / cs, a[1] / cs); } };
+  if (o.capB) cap(rings[R - 1], true); if (o.capA) cap(rings[0], false);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.cr = o.cr || 46;
+  return g;
+}
+// scatola con gli angoli tondi: passi = [[rientro, quota], ...] dal basso in alto (il rientro negativo sporge)
+const tdRBoxG = (w, d, r, steps, o = {}) => tdLoftG(steps.map(([ins, z]) => tdRR(w - 2 * ins, d - 2 * ins, Math.max(.05, r - ins), o.n || 5, z)), Object.assign({ capB: true }, o));
+// scatola con tutti gli spigoli smussati (b = smusso)
+const tdSoftG = (w, d, h, r, b = .4, o = {}) => tdRBoxG(w, d, r, [[b, 0], [0, b], [0, h - b], [b * .3, h - b * .3], [b, h]], Object.assign({ capA: true }, o));
+// solido di rotazione: profilo [[raggio, quota], ...] seguendo la superficie da fuori (dal basso in alto, poi dentro)
+const tdRevG = (prof, seg = 24, o = {}) => tdLoftG(prof.map(([r, z]) => tdCirc(Math.max(.001, r), seg, z)), o);
+// tubo lungo una linea di punti
+function tdTubeG(pts, r, seg = 8, o = {}) {
+  const V = pts.map(q => new THREE.Vector3(q[0], q[1], q[2])), n = V.length, rings = [], up = new THREE.Vector3(0, 0, 1), t = new THREE.Vector3(), a = new THREE.Vector3(), b = new THREE.Vector3();
+  for (let i = 0; i < n; i++) {
+    t.copy(V[Math.min(n - 1, i + 1)]).sub(V[Math.max(0, i - 1)]).normalize();
+    a.copy(Math.abs(t.z) > .95 ? new THREE.Vector3(1, 0, 0) : up).cross(t).normalize(); b.copy(t).cross(a).normalize();
+    const ring = []; for (let k = 0; k < seg; k++) { const an = k / seg * Math.PI * 2, cx = Math.cos(an) * r, sx = Math.sin(an) * r; ring.push([V[i].x + a.x * cx + b.x * sx, V[i].y + a.y * cx + b.y * sx, V[i].z + a.z * cx + b.z * sx]); }
+    rings.push(ring);
+  }
+  return tdLoftG(rings, Object.assign({ capA: true, capB: true, cr: 60 }, o));
+}
+// sagome nel piano della facciata (x al centro, la base a z0): angoli tondi (r) oppure arco in cima (arch = altezza dell'arco)
+function tdShape(w, h, r, arch, z0 = 0) {
+  const s = new THREE.Shape(), x = w / 2;
+  if (arch) { s.moveTo(-x, z0); s.lineTo(x, z0); s.lineTo(x, z0 + h - arch); s.absellipse(0, z0 + h - arch, x, arch, 0, Math.PI, false, 0); s.lineTo(-x, z0); }
+  else {
+    r = Math.max(0, Math.min(r || 0, x - .001, h / 2 - .001));
+    if (!r) { s.moveTo(-x, z0); s.lineTo(x, z0); s.lineTo(x, z0 + h); s.lineTo(-x, z0 + h); s.lineTo(-x, z0); }
+    else { s.moveTo(-x + r, z0); s.lineTo(x - r, z0); s.absarc(x - r, z0 + r, r, -Math.PI / 2, 0, false); s.lineTo(x, z0 + h - r); s.absarc(x - r, z0 + h - r, r, 0, Math.PI / 2, false); s.lineTo(-x + r, z0 + h); s.absarc(-x + r, z0 + h - r, r, Math.PI / 2, Math.PI, false); s.lineTo(-x, z0 + r); s.absarc(-x + r, z0 + r, r, Math.PI, Math.PI * 1.5, false); }
+  }
+  return s;
+}
+// lastra piatta con quella sagoma, rivolta in avanti (a sud); il disegno la copre tutta
+function tdPaneG(w, h, r, arch, seg = 8) {
+  const g = new THREE.ShapeGeometry(tdShape(w, h, r, arch), seg), U = g.attributes.uv, P = g.attributes.position;
+  for (let i = 0; i < U.count; i++) U.setXY(i, P.getX(i) / w + .5, P.getY(i) / h);
+  g.rotateX(Math.PI / 2); return g;
+}
+// la stessa sagoma con lo spessore (sporge in avanti di dep)
+function tdSlabG(w, h, r, arch, dep, seg = 8, bev = 0) {
+  const g = new THREE.ExtrudeGeometry(tdShape(w, h, r, arch), { depth: Math.max(.01, dep - 2 * bev), bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2, curveSegments: seg });
+  if (bev > 0) g.translate(0, 0, bev);
+  g.rotateX(Math.PI / 2); g.userData.cr = 40; return g;
+}
+// cornice intorno a un buco con quella sagoma: larga t, sporge di dep (fondo = anche sotto)
+function tdFrameG(w, h, r, arch, t, dep, fondo = true, seg = 8) {
+  const out = tdShape(w + 2 * t, h + (fondo ? 2 : 1) * t, r ? r + t : 0, arch ? arch + t : 0, fondo ? -t : 0); out.holes.push(tdShape(w, h, r, arch));
+  const g = new THREE.ExtrudeGeometry(out, { depth: dep, bevelEnabled: false, curveSegments: seg });
+  g.rotateX(Math.PI / 2); g.userData.cr = 40; return g;
+}
+// tenda gonfia a righe con i festoni: attaccata al muro in alto (z = 0), sporge di dep e scende di drop
+function tdAwningG(w, dep, drop, o = {}) {
+  const K = o.k || 7, nS = Math.max(2, Math.round(w / (o.sw || 3))), dx = w / nS, val = o.val == null ? 1.7 : o.val, P = [], U = [], M = 6;
+  const pr = k => { const a = k / K * Math.PI / 2; return [-dep * Math.sin(a), -drop * (1 - Math.cos(a))]; };
+  const tri = (a, b, c, ua, ub, uc) => { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); U.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); };
+  for (let i = 0; i < nS; i++) {
+    const x0 = -w / 2 + i * dx, x1 = x0 + dx, u0 = i / 2 + .02, u1 = (i + 1) / 2 - .02;
+    for (let k = 0; k < K; k++) { const [ya, za] = pr(k), [yb, zb] = pr(k + 1), a = [x0, ya, za], b = [x1, ya, za], c = [x1, yb, zb], d = [x0, yb, zb]; tri(a, d, c, [u0, k / K], [u0, (k + 1) / K], [u1, (k + 1) / K]); tri(a, c, b, [u0, k / K], [u1, (k + 1) / K], [u1, k / K]); }
+    if (val > 0) { const cx = (x0 + x1) / 2, C = [cx, -dep, -drop]; for (let m = 0; m < M; m++) { const a0 = Math.PI + m / M * Math.PI, a1 = Math.PI + (m + 1) / M * Math.PI; tri(C, [cx + Math.cos(a0) * dx / 2, -dep, -drop + Math.sin(a0) * val], [cx + Math.cos(a1) * dx / 2, -dep, -drop + Math.sin(a1) * val], [(u0 + u1) / 2, 1], [(u0 + u1) / 2, 1], [(u0 + u1) / 2, 1]); } }
+  }
+  for (const sx of [-1, 1]) { const x = sx * w / 2, C = [x, 0, -drop], u = sx < 0 ? .02 : nS / 2 - .02; for (let k = 0; k < K; k++) { const [ya, za] = pr(k), [yb, zb] = pr(k + 1); if (sx < 0) tri(C, [x, yb, zb], [x, ya, za], [u, 1], [u, 1], [u, 1]); else tri(C, [x, ya, za], [x, yb, zb], [u, 1], [u, 1], [u, 1]); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.userData.cr = 50;
+  return g;
+}
+const tdStripes = (a, b) => tdTM('aw' + a + b, tdTex('aw' + a + b, 64, 8, g => { g.fillStyle = a; g.fillRect(0, 0, 32, 8); g.fillStyle = b; g.fillRect(32, 0, 32, 8); }, true), { side: THREE.DoubleSide });
+// ── i disegni lisci dei materiali (pietra, mattoni, legno, scandole, intonaco, marmo, lamiera) ──
+const tdRnd = seed => { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; };
+function tdSh(hex, k) { // più chiaro (k > 1) o più scuro (k < 1)
+  const n = parseInt(hex.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k > 1 ? v + (255 - v) * (k - 1) : v * k)));
+  return 'rgb(' + f(n >> 16 & 255) + ',' + f(n >> 8 & 255) + ',' + f(n & 255) + ')';
+}
+function tdRRect(g, x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r); g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h); g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r); g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y); g.closePath(); }
+function tdSpeck(g, w, h, n, R, a) { for (let i = 0; i < n; i++) { g.fillStyle = R() < .5 ? `rgba(0,0,0,${a * R()})` : `rgba(255,255,255,${a * R()})`; const s = 1 + R() * 2.5; g.fillRect(R() * w, R() * h, s, s); } }
+// pietre (o mattoni se rad è piccolo): file sfalsate, ogni pietra col suo tono, luce in alto e ombra in basso
+function tdStoneTex(key, base, mortar, rows, cols, seed, rad = .28, jit = .35) {
+  return tdTex('st' + key, 256, 128, (g, W, H) => {
+    const R = tdRnd(seed); g.fillStyle = mortar; g.fillRect(0, 0, W, H);
+    const rh = H / rows;
+    for (let j = 0; j < rows; j++) {
+      const ws = []; let tot = 0; for (let i = 0; i < cols; i++) { const w = 1 + (R() - .5) * 2 * jit; ws.push(w); tot += w; }
+      let x = (j % 2) * (W / cols / 2) + (R() - .5) * 6;
+      for (let i = 0; i < cols; i++) {
+        const w = ws[i] / tot * W, gap = 2.2;
+        for (const ox of [0, -W, W]) {
+          const X = x + ox + gap / 2, Y = j * rh + gap / 2, w2 = w - gap, h2 = rh - gap;
+          if (X + w2 < 0 || X > W) continue;
+          const k = .86 + R() * .28, gr = g.createLinearGradient(0, Y, 0, Y + h2); gr.addColorStop(0, tdSh(base, k * 1.12)); gr.addColorStop(.25, tdSh(base, k)); gr.addColorStop(1, tdSh(base, k * .8));
+          g.fillStyle = gr; tdRRect(g, X, Y, w2, h2, Math.min(w2, h2) * rad); g.fill();
+        }
+        x += w;
+      }
+    }
+    tdSpeck(g, W, H, 900, R, .1);
+  }, true);
+}
+// tavole di legno (vert = in piedi)
+function tdWoodTex(key, base, n, seed = 3, vert = true) {
+  return tdTex('wd' + key, 128, 128, (g, W, H) => {
+    const R = tdRnd(seed); if (!vert) { g.translate(W, 0); g.rotate(Math.PI / 2); }
+    for (let i = 0; i < n; i++) {
+      const x = i * W / n, w = W / n, k = .88 + R() * .24; g.fillStyle = tdSh(base, k); g.fillRect(x, 0, w, H);
+      for (let q = 0; q < 9; q++) { g.strokeStyle = `rgba(40,20,5,${.06 + R() * .12})`; g.lineWidth = .6 + R(); const gx = x + R() * w; g.beginPath(); g.moveTo(gx, 0); g.bezierCurveTo(gx + (R() - .5) * 4, H * .33, gx + (R() - .5) * 4, H * .66, gx + (R() - .5) * 3, H); g.stroke(); }
+      g.fillStyle = 'rgba(30,15,5,.45)'; g.fillRect(x, 0, 1.3, H); g.fillStyle = 'rgba(255,240,210,.12)'; g.fillRect(x + 1.3, 0, 1.2, H);
+    }
+  }, true);
+}
+// scandole (o tegole tonde): file di squame col fondo rotondo
+function tdShingleTex(key, base, seed = 5, rows = 4, cols = 6) {
+  return tdTex('sh' + key, 256, 128, (g, W, H) => {
+    const R = tdRnd(seed), rh = H / rows, cw = W / cols; g.fillStyle = tdSh(base, .5); g.fillRect(0, 0, W, H);
+    for (let j = rows; j >= -1; j--) for (let i = -1; i <= cols; i++) { // dall'alto in basso: la fila sotto copre quella sopra (v = 0 è la gronda, in basso sulla tela)
+      const x = i * cw + (j % 2 ? cw / 2 : 0), y = H - (j + 1) * rh, k = .82 + R() * .34;
+      const gr = g.createLinearGradient(0, y, 0, y + rh * 1.5); gr.addColorStop(0, tdSh(base, k * .72)); gr.addColorStop(.35, tdSh(base, k)); gr.addColorStop(1, tdSh(base, k * 1.12));
+      g.fillStyle = gr; g.beginPath(); g.moveTo(x + 1, y - rh * .2); g.lineTo(x + cw - 1, y - rh * .2); g.lineTo(x + cw - 1, y + rh * .75); g.quadraticCurveTo(x + cw - 1, y + rh * 1.42, x + cw / 2, y + rh * 1.45); g.quadraticCurveTo(x + 1, y + rh * 1.42, x + 1, y + rh * .75); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 1.4; g.stroke();
+    }
+  }, true);
+}
+// intonaco: colore pieno con una grana leggera
+function tdStuccoTex(key, base, seed = 9) {
+  return tdTex('su' + key, 128, 128, (g, W, H) => { const R = tdRnd(seed); g.fillStyle = base; g.fillRect(0, 0, W, H); tdSpeck(g, W, H, 1400, R, .07); for (let i = 0; i < 26; i++) { g.fillStyle = `rgba(${R() < .5 ? '0,0,0' : '255,255,255'},${.008 + R() * .014})`; g.beginPath(); g.ellipse(R() * W, R() * H, 6 + R() * 22, 4 + R() * 10, R() * 3, 0, 7); g.fill(); } }, true);
+}
+// marmo con le vene
+function tdMarbleTex(key, base, vein, seed = 4) {
+  return tdTex('mb' + key, 256, 256, (g, W, H) => {
+    const R = tdRnd(seed); g.fillStyle = base; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 26; i++) { g.strokeStyle = vein; g.globalAlpha = .12 + R() * .4; g.lineWidth = .5 + R() * 1.6; let x = R() * W, y = R() * H; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (R() - .3) * 70; y += (R() - .5) * 60; g.lineTo(x, y); } g.stroke(); }
+    g.globalAlpha = 1; tdSpeck(g, W, H, 600, R, .05);
+  }, true);
+}
+// lamiera ondulata (le onde in piedi)
+function tdCorrTex(key, base) {
+  return tdTex('cr' + key, 64, 64, (g, W, H) => { for (let x = 0; x < W; x++) { const k = .82 + .26 * (.5 + .5 * Math.sin(x / W * Math.PI * 2 * 4)); g.fillStyle = tdSh(base, k); g.fillRect(x, 0, 1, H); } g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, H - 2, W, 2); }, true);
+}
+// insegna: fondo, bordo e scritta grossa e liscia (ico = un disegnino a sinistra)
+const TD_FONT = '"Arial Rounded MT Bold","Trebuchet MS","Segoe UI","Helvetica Neue",Arial,sans-serif';
+function tdSignTex(key, txt, o = {}) {
+  const W = o.w || 512, H = o.h || 112;
+  return tdTex('sg' + key, W, H, g => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, tdSh(o.bg || '#2a8a4a', 1.14)); gr.addColorStop(1, tdSh(o.bg || '#2a8a4a', .82)); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    if (o.bd) { g.strokeStyle = o.bd; g.lineWidth = H * .07; tdRRect(g, H * .06, H * .06, W - H * .12, H * .88, H * .3); g.stroke(); }
+    let x0 = H * .22, x1 = W - H * .22;
+    if (o.ico) { g.save(); o.ico(g, H * .5, H * .5, H * .36); g.restore(); x0 = H * 1.0; }
+    let fs = H * (o.fs || .56); g.font = `800 ${fs}px ${TD_FONT}`; while (g.measureText(txt).width > x1 - x0 && fs > 8) { fs -= 2; g.font = `800 ${fs}px ${TD_FONT}`; }
+    g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(0,0,0,.35)'; g.fillText(txt, (x0 + x1) / 2 + fs * .04, H * .53 + fs * .05); g.fillStyle = o.fg || '#ffffff'; g.fillText(txt, (x0 + x1) / 2, H * .53);
+  });
+}
+// un'insegna già fatta: tavola con gli angoli tondi + la scritta davanti (e dietro se due = true)
+function tdSign(T, key, txt, w, h, o = {}) {
+  const dep = o.dep || 1, x = o.x || 0, y = o.y || 0, z = o.z || 0, r = o.r == null ? h * .3 : o.r;
+  T.add(tdSlabG(w, h, r, 0, dep, 6, .12), o.gloss ? 'gloss' : 'matte', o.rim || tdSh(o.bg || '#2a8a4a', .6), { x, y, z, rz: o.rz || 0 });
+  const mat = tdLit('sg' + key, tdSignTex(key, txt, o)), pw = w - r * .5, ph = h - r * .5, c = Math.cos(o.rz || 0), s = Math.sin(o.rz || 0), d = dep + .04;
+  T.add(tdPaneG(pw, ph, r * .75, 0), mat, '#ffffff', { x: x + s * d, y: y - c * d, z: z + (h - ph) / 2, rz: o.rz || 0 });
+  if (o.due) T.add(tdPaneG(pw, ph, r * .75, 0), mat, '#ffffff', { x: x - s * .04, y: y + c * .04, z: z + (h - ph) / 2, rz: (o.rz || 0) + Math.PI });
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  GLI OGGETTI
+// ════════════════════════════════════════════════════════════════════════════
+const tdStone = () => tdTM('pietra', tdStoneTex('pietra', '#b3aea3', '#77726a', 4, 6, 7));
+const tdWood = () => tdTM('legno', tdWoodTex('legno', '#cdb08a', 6, 3));
+const tdWoodH = () => tdTM('legnoH', tdWoodTex('legnoH', '#cdb08a', 6, 8, false));
+// ciuffo di fiori e foglie
+function tdFiori(T, x, y, z, s, cols, seed) {
+  const R = tdRnd(seed);
+  for (let i = 0; i < 4; i++) T.add(tdIcoG(1.1 * s, 1), 'matte', ['#3f7d34', '#5c9a40'][i % 2], { x: x + (R() - .5) * 2.2 * s, y: y + (R() - .5) * 2.2 * s, z: z + .6 * s, s: [1.1, 1.1, .75] });
+  for (let i = 0; i < 7; i++) T.add(tdSphG(.36 * s, 7, 5), 'matte', cols[i % cols.length], { x: x + (R() - .5) * 3 * s, y: y + (R() - .5) * 3 * s, z: z + (1.1 + R() * .7) * s });
+}
+// secchio di legno coi cerchi di ferro e il manico
+function tdSecchio(T, x, y, z, s, ry) {
+  const o = (dz, ex) => Object.assign({ x, y, z: z + dz * s, s, ry: ry || 0 }, ex);
+  T.add(tdRevG([[1.5, 0], [1.56, .1], [2, 3.3], [1.82, 3.3], [1.42, .35], [0, .35]], 16, { us: 4, vs: 4 }), tdWood(), '#e9d3b0', o(0));
+  for (const [r, zz] of [[1.66, .7], [1.9, 2.55]]) T.add(tdRevG([[r, zz], [r + .09, zz + .05], [r + .13, zz + .35], [r + .07, zz + .42]], 16), 'metal', '#5c626b', o(0));
+  T.add(tdTorG(1.9, .13, 6, 14, Math.PI), 'metal', '#4c5158', Object.assign(o(3.25), { rx: Math.PI / 2 }));
+}
+// ── il pozzo: muretto rotondo di pietra, argano con la corda e il secchio, tettuccio a cono di scandole ──
+function tdWell() {
+  const T = tdNew(), st = tdStone(), wd = tdWood(), R = tdRnd(41);
+  const sh = tdTM('scandole', tdShingleTex('scandole', '#b24a30', 11));
+  // basamento a due gradini e muretto con il bordo arrotondato (fuori, sopra e dentro)
+  T.add(tdRevG([[14.6, 0], [14.6, .6], [14.2, 1], [12.4, 1], [12.4, 1.5], [12, 1.9], [0, 1.9]], 36, { us: 7.5, vs: 7.5 }), st, ['#c9c4b8', '#e2ded3']);
+  T.add(tdRevG([[9.1, 1.9], [9.55, 3.2], [9.6, 4.8], [9.35, 6.6], [9.3, 7], [9.95, 7.15], [10.25, 7.7], [10, 8.3], [9.3, 8.5], [7.6, 8.5], [7.1, 8.2], [6.95, 7.6], [7.05, 3.4]], 36, { us: 6.6, vs: 6.4 }), st, ['#cfcabf', '#f1eee6']);
+  // qualche pietra che sporge dal muro, e le giunte del bordo
+  for (let i = 0; i < 17; i++) { const a = i / 17 * 6.283 + R() * .25, z = 2.9 + (i % 3) * 1.45 + R() * .3, rr = 9.5 + (z > 6 ? -.25 : 0); T.add(tdSphG(1, 9, 6), st, ['#bdb8ad', '#d8d4ca', '#aaa59a'][i % 3], { x: Math.cos(a) * rr, y: Math.sin(a) * rr, z, rz: a + Math.PI / 2, s: [1.35 + R() * .5, .42, .62 + R() * .2] }); }
+  for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * 6.283; T.add(tdBoxG(.16, 2.9, .12), 'matte', '#6f6a62', { x: Math.cos(a) * 8.7, y: Math.sin(a) * 8.7, z: 8.44, rz: a + Math.PI / 2 }); }
+  // l'acqua in fondo
+  T.add(tdRevG([[7.08, 5.5], [0, 5.5]], 28), 'water', '#1c5a8a');
+  // muschio e fiori
+  for (let i = 0; i < 7; i++) { const a = R() * 6.283, low = i % 2; T.add(tdIcoG(1, 1), 'matte', ['#5d8f3a', '#4a7c33'][i % 2], { x: Math.cos(a) * (low ? 9.7 : 9.62), y: Math.sin(a) * (low ? 9.7 : 9.62), z: low ? 2.1 : 2.6 + R() * 2.4, rz: a + Math.PI / 2, s: [.9 + R() * .8, .3, .5 + R() * .5] }); }
+  tdFiori(T, -11.3, -6.6, 1.9, .8, ['#f0689a', '#ffffff', '#ffd34a'], 5); tdFiori(T, 10.2, 7.8, 1.9, .7, ['#ffd34a', '#ff8a3a'], 9);
+  // i due pali tondi coi piedi di pietra, la trave e le saette
+  for (const sx of [-1, 1]) {
+    T.add(tdSoftG(3.4, 3.4, 2.3, .7, .35), st, '#d6d2c8', { x: sx * 11.1, z: 1.9 });
+    T.add(tdCylG(1.02, .86, 17.4, 12), wd, ['#d9b991', '#f4dcbc'], { x: sx * 11.1, z: 4.1 });
+    T.add(tdTubeG([[sx * 11.1, 0, 16.2], [sx * 7.4, 0, 20.9]], .42, 8), wd, '#d2ae84');
+    T.add(tdSphG(1.1, 10, 7), wd, '#e6c9a2', { x: sx * 11.1, z: 21.6, s: [1, 1, .7] });
+  }
+  T.add(tdCylG(.82, .82, 24.6, 10), wd, '#e8cba6', { x: -12.3, z: 21, ry: Math.PI / 2 });
+  // l'argano: rullo di legno, corda arrotolata, asse di ferro e manovella
+  T.add(tdCylG(1.3, 1.3, 16, 14), wd, '#c79f73', { x: -8, z: 15.6, ry: Math.PI / 2 });
+  for (const sx of [-1, 1]) T.add(tdCylG(2, 2, .55, 16), wd, '#b08a60', { x: sx * 8 - .27, z: 15.6, ry: Math.PI / 2 });
+  T.add(tdCylG(.34, .34, 26.6, 8), 'metal', '#4a4f57', { x: -11.6, z: 15.6, ry: Math.PI / 2 });
+  for (let i = 0; i < 8; i++) T.add(tdTorG(1.52, .3, 6, 14), 'matte', i % 2 ? '#d9c497' : '#c9b384', { x: -1.2 + i * .62, z: 15.6, ry: Math.PI / 2 });
+  T.add(tdTubeG([[15, 0, 15.6], [15, 0, 12.2], [17.6, 0, 12.2]], .3, 7), 'metal', '#4a4f57');
+  T.add(tdCylG(.55, .55, 2.3, 10), wd, '#e6c9a2', { x: 15.6, z: 12.2, ry: Math.PI / 2 });
+  // corda e secchio appeso
+  T.add(tdCylG(.2, .2, 4.4, 6), 'matte', '#c9b384', { x: 1.6, y: -.3, z: 10 });
+  tdSecchio(T, 1.6, -.3, 6.6, 1, .08);
+  tdSecchio(T, 12.2, -8.4, 1, .78, 0);
+  // il tettuccio rotondo: scandole sopra, tavole sotto, pomello in cima
+  T.add(tdTorG(11.1, .5, 6, 28), wd, '#d2ae84', { z: 20.6 });
+  T.add(tdRevG([[0, 20.9], [13.2, 20.3], [13.35, 20.75], [12.9, 21.1], [7.4, 25], [2.3, 27.9], [.95, 28.5], [0, 28.6]], 36, { us: 6.9, vs: 5.2 }), sh, '#ffffff');
+  T.add(tdRevG([[0, 20.86], [13.1, 20.27]], 36, { us: 5, vs: 5 }), wd, '#b89468');
+  T.add(tdSphG(1.05, 12, 9), 'metal', '#c89b3c', { z: 29.1 }); T.add(tdCylG(.34, .05, 2, 8), 'metal', '#c89b3c', { z: 29.8 });
+  return T.done();
+}
+
+// tettuccio ad arco lungo x (L), largo 2·h, alto rise, spesso t: sopra il disegno corre lungo x
+function tdArchRoofG(L, h, rise, t, n = 10, o = {}) {
+  const O = [], I = []; for (let i = 0; i <= n; i++) { const a = i / n * Math.PI; O.push([Math.cos(a) * h, Math.sin(a) * rise]); I.push([Math.cos(a) * (h - t * .6), Math.sin(a) * (rise - t) - (i === 0 || i === n ? 0 : 0)]); }
+  const prof = O.concat(I.slice().reverse()), rings = [-L / 2, L / 2].map(x => prof.map(([y, z]) => [x, y, z]));
+  const g = tdLoftG(rings, Object.assign({ swap: true, cr: 50 }, o)), P = Array.from(g.attributes.position.array), U = Array.from(g.attributes.uv.array);
+  for (const sx of [-1, 1]) for (let i = 0; i < n; i++) { const x = sx * L / 2, a = [x, O[i][0], O[i][1]], b = [x, O[i + 1][0], O[i + 1][1]], c = [x, I[i + 1][0], I[i + 1][1]], d = [x, I[i][0], I[i][1]], Q = sx > 0 ? [a, b, c, a, c, d] : [a, c, b, a, d, c]; for (const q of Q) { P.push(q[0], q[1], q[2]); U.push(0, 0); } }
+  const G2 = new THREE.BufferGeometry(); G2.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); G2.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); G2.userData.cr = 50; g.dispose(); return G2;
+}
+// fila di festoni (mezzi tondi che pendono), rivolta in avanti; sw = larghezza di una riga
+function tdScallopG(w, val, sw = 3, M = 6) {
+  const nS = Math.max(2, Math.round(w / sw)), dx = w / nS, P = [], U = [];
+  for (let i = 0; i < nS; i++) { const cx = -w / 2 + (i + .5) * dx, u = i / 2 + .25; for (let m = 0; m < M; m++) { const a0 = Math.PI + m / M * Math.PI, a1 = Math.PI + (m + 1) / M * Math.PI; P.push(cx, 0, 0, cx + Math.cos(a0) * dx / 2, 0, Math.sin(a0) * val, cx + Math.cos(a1) * dx / 2, 0, Math.sin(a1) * val); U.push(u, 1, u, 1, u, 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); g.computeVertexNormals(); return g;
+}
+// ── i bidoni della raccolta differenziata: quattro, tondi, col coperchio a cupola e l'etichetta ──
+function tdBins() {
+  const T = tdNew(), N = typeof BIN_N !== 'undefined' ? BIN_N : [['CARTA', 'BLU', '#2a5ac8'], ['PLASTICA', 'GIALLO', '#f0c030'], ['VETRO', 'VERDE', '#2a9a4a'], ['UMIDO', 'MARRONE', '#7a4a2a']];
+  N.forEach(([nome, , col], i) => {
+    const x = -16.5 + i * 11, y = 3.6;
+    for (const sx of [-1, 1]) T.add(tdCylG(1.05, 1.05, .8, 12), 'matte', '#22242a', { x: x + sx * 3 - .4, y: y + 2.5, z: 1.05, ry: Math.PI / 2 });
+    T.add(tdRBoxG(8.4, 6.4, 1.5, [[1.2, .5], [.95, .8], [0, 9.3], [-.22, 9.4], [-.22, 9.9], [0, 10]], { capA: true }), 'gloss', [tdSh(col, .72), col], { x, y });
+    T.add(tdRBoxG(8.9, 6.9, 1.9, [[0, 10], [0, 10.35], [.45, 11], [1.5, 11.6], [3, 11.95]]), 'gloss', tdSh(col, 1.18), { x, y });
+    T.add(tdTubeG([[x - 2.2, y - 3.5, 10.5], [x - 2.2, y - 4.1, 10.6], [x + 2.2, y - 4.1, 10.6], [x + 2.2, y - 3.5, 10.5]], .22, 6), 'matte', '#2a2c32');
+    T.add(tdSlabG(5.2, 3, .6, 0, .14, 5), 'matte', '#ffffff', { x, y: y - 3.14, z: 4.3 });
+    T.add(tdPaneG(4.9, 2.7, .5, 0), tdTM('bin' + nome, tdSignTex('bin' + nome, nome, { bg: '#ffffff', fg: tdSh(col, .7), w: 256, h: 128, fs: .34 })), '#ffffff', { x, y: y - 3.3, z: 4.45 });
+  });
+  return T.done();
+}
+// ── la bacheca dei lavori: pali tondi, tettuccio di scandole e i foglietti appesi ──
+function tdBacheca() {
+  const T = tdNew(), wd = tdWood(), st = tdStone();
+  const tex = tdTex('bacheca', 320, 176, (g, W, H) => {
+    const R = tdRnd(17); g.fillStyle = '#c69a62'; g.fillRect(0, 0, W, H); tdSpeck(g, W, H, 2600, R, .16);
+    g.fillStyle = '#e8742a'; tdRRect(g, 70, 8, W - 140, 34, 14); g.fill(); g.font = `800 25px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText('LAVORI', W / 2, 26);
+    const C = ['#fffdf2', '#fff1a8', '#cfe6ff', '#ffd6e2', '#d9f5d0'];
+    for (let i = 0; i < 6; i++) { const x = 30 + (i % 3) * 96 + R() * 10, y = 54 + Math.floor(i / 3) * 58 + R() * 6; g.save(); g.translate(x + 34, y + 24); g.rotate((R() - .5) * .22); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(-33, -22, 70, 50); g.fillStyle = C[i % 5]; g.fillRect(-35, -25, 70, 50); g.fillStyle = '#6b6f78'; for (let l = 0; l < 4; l++) g.fillRect(-27, -10 + l * 9, 30 + R() * 22, 3); g.fillStyle = '#d8343a'; g.beginPath(); g.arc(0, -19, 5, 0, 7); g.fill(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(-1.5, -20.5, 1.6, 0, 7); g.fill(); g.restore(); }
+  });
+  for (const sx of [-1, 1]) {
+    T.add(tdSoftG(3, 3, 1.4, .8, .3), st, '#d6d2c8', { x: sx * 10 });
+    T.add(tdCylG(.82, .7, 17.6, 10), wd, ['#d9b991', '#f1d9b8'], { x: sx * 10, z: 1.2 });
+  }
+  T.add(tdSlabG(19.4, 12, 1, 0, 1.3, 6, .15), wd, '#b98d5f', { y: .65, z: 5.2 });
+  const cork = tdTM('bacheca', tex);
+  T.add(tdPaneG(17.8, 10.4, .6, 0), cork, '#ffffff', { y: -.69, z: 6 }); T.add(tdPaneG(17.8, 10.4, .6, 0), cork, '#ffffff', { y: .69, z: 6, rz: Math.PI });
+  T.add(tdArchRoofG(25, 3.6, 1.9, .5, 10, { us: 6.5, vs: 5 }), tdTM('scandole', tdShingleTex('scandole', '#b24a30', 11)), '#ffffff', { z: 18.3 });
+  T.add(tdCylG(.5, .5, 25, 8), wd, '#c79f73', { x: -12.5, z: 18.2, ry: Math.PI / 2 });
+  return T.done();
+}
+// ruota di carro: cerchione, mozzo e raggi (l'asse è y)
+function tdRuota(T, x, y, z, r, wd) {
+  T.add(tdTorG(r, r * .13, 7, 22), wd, '#9a7248', { x, y, z, rx: Math.PI / 2 });
+  T.add(tdTorG(r * 1.02, r * .05, 5, 22), 'metal', '#565b63', { x, y, z, rx: Math.PI / 2 });
+  T.add(tdCylG(r * .2, r * .2, 1.3, 10), wd, '#7c5a36', { x, y: y + .65, z, rx: Math.PI / 2 });
+  for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; T.add(tdTubeG([[x, y, z], [x + Math.cos(a) * r * .95, y, z + Math.sin(a) * r * .95]], r * .055, 5), wd, '#c79f73'); }
+}
+// cesto di vimini pieno di frutta tonda
+function tdCesto(T, x, y, z, r, cols, seed, n = 9) {
+  const R = tdRnd(seed);
+  T.add(tdRevG([[r * .72, 0], [r, r * .62], [r * 1.04, r * .7], [r * .92, r * .7], [r * .66, .25], [0, .25]], 14), 'matte', ['#b98a4c', '#d9b272'], { x, y, z });
+  T.add(tdTorG(r, r * .09, 5, 14), 'matte', '#a57a40', { x, y, z: z + r * .68 });
+  for (let i = 0; i < n; i++) { const a = R() * 6.283, d = Math.sqrt(R()) * r * .62, top = i < 3; T.add(tdSphG(r * .3, 8, 6), 'gloss', cols[i % cols.length], { x: x + (top ? 0 : Math.cos(a) * d) + (top ? (i - 1) * r * .3 : 0), y: y + (top ? 0 : Math.sin(a) * d), z: z + r * (top ? .98 : .7) }); }
+}
+// ── la bancarella: carretto di legno con due ruote, tendone ad arco a righe e i cesti di frutta ──
+function tdBancarella() {
+  const T = tdNew(), wd = tdWood(), wh = tdWoodH(), aw = tdStripes('#e23c3c', '#fbf6ea'), oy = 3;
+  T.add(tdSoftG(26.4, 10.8, 1.5, 1, .35), wh, '#e0be92', { y: oy, z: 6.4 });
+  T.add(tdSoftG(27, 11.4, .9, 1.1, .3), wd, '#b58a5c', { y: oy, z: 5.7 });
+  for (const sy of [-1, 1]) { T.add(tdSoftG(26.4, .7, 1.5, .3, .2), wd, '#c79f73', { y: oy + sy * 5.05, z: 7.9 }); T.add(tdCylG(.62, .5, 5.9, 8), wd, '#c79f73', { x: -11.4, y: oy + sy * 4.3 }); tdRuota(T, 7.4, oy + sy * 6.1, 4.3, 4.3, wd); }
+  T.add(tdCylG(.4, .4, 12.6, 8), 'metal', '#4a4f57', { x: 7.4, y: oy - 6.3, z: 4.3, rx: -Math.PI / 2 });
+  for (const sy of [-1, 1]) T.add(tdTubeG([[-13, oy + sy * 4.4, 7], [-17.6, oy + sy * 4.4, 8.4], [-19.2, oy + sy * 4.4, 8.6]], .42, 7), wd, '#d9b991');
+  // quattro pali e il tendone ad arco coi festoni
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) T.add(tdCylG(.42, .36, 12.4, 8), wd, '#f1e6d2', { x: sx * 12.3, y: oy + sy * 4.7, z: 7.8 });
+  T.add(tdArchRoofG(30, 7.4, 2.9, .28, 10, { us: 6, vs: 6 }), aw, '#ffffff', { y: oy, z: 20 });
+  for (const sy of [-1, 1]) T.add(tdScallopG(30, 1.9, 3), aw, '#ffffff', { y: oy - sy * 7.4, z: 20.05, rz: sy > 0 ? 0 : Math.PI });
+  // la merce
+  tdCesto(T, -8.6, oy - 1.2, 7.9, 3, ['#d8343a', '#e8503a', '#c82a30'], 3);
+  tdCesto(T, -1.4, oy + 1.4, 7.9, 3, ['#f08a2a', '#f6a23a', '#ffb648'], 5);
+  tdCesto(T, 5.6, oy - 1.4, 7.9, 3, ['#f2d23a', '#ffe05a', '#8ac43a'], 8);
+  T.add(tdSphG(2.3, 12, 9), 'gloss', '#2f7a3a', { x: 10.6, y: oy + 2.2, z: 9.5, s: [1.25, 1, .95], rz: .4 });
+  for (let i = 0; i < 5; i++) T.add(tdSphG(.75, 7, 5), 'gloss', '#7a3aa8', { x: -4.6 + (i % 3) * .9, y: oy - 3.9 + (i > 2 ? .5 : 0), z: 8.6 + (i > 2 ? .8 : 0) });
+  T.add(tdCylG(.2, .2, 4, 5), wd, '#c79f73', { x: 11.6, y: oy - 3.4, z: 7.9 });
+  T.add(tdSlabG(4.6, 3.2, .6, 0, .3, 5), 'matte', '#2c3a33', { x: 11.6, y: oy - 3.25, z: 11.3 });
+  T.add(tdPaneG(4.1, 2.7, .4, 0), tdTM('lavagna', tdSignTex('lavagna', 'FRUTTA', { bg: '#2c3a33', fg: '#f4f0e0', w: 256, h: 160, fs: .3 })), '#ffffff', { x: 11.6, y: oy - 3.6, z: 11.55 });
+  return T.done();
+}
+// ── la cassa di legno: listelli, montanti agli angoli e manici di corda ──
+function tdCassa() { const T = tdNew(); tdCassaIn(T); return T.done(); }
+function tdCassaIn(T) {
+  const wd = tdWood(), wh = tdWoodH();
+  T.add(tdSoftG(9.3, 9.3, 8.7, .35, .3), wh, ['#c9a273', '#e6c79c']);
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) T.add(tdSoftG(1.5, 1.5, 9, .35, .25, { n: 2 }), wd, '#b08655', { x: sx * 4.15, y: sy * 4.15 });
+  for (let k = 0; k < 4; k++) { const rz = k * Math.PI / 2; for (const z of [.5, 7.2]) T.add(tdSoftG(8.4, .5, 1.3, .2, .15, { n: 1 }), wd, '#bd935f', { x: -Math.sin(rz) * -4.75, y: Math.cos(rz) * -4.75, z, rz }); }
+  for (let i = 0; i < 4; i++) T.add(tdSoftG(9.6, 2, .5, .25, .15, { n: 1 }), wd, i % 2 ? '#d7b382' : '#c9a273', { y: -3.6 + i * 2.4, z: 8.6 });
+  for (const sx of [-1, 1]) T.add(tdTorG(1.5, .22, 5, 10, Math.PI), 'matte', '#d9c497', { x: sx * 4.95, z: 5.6, rx: -Math.PI / 2, rz: Math.PI / 2 });
+}
+// ── la botte: doghe panciute e cerchi di ferro ──
+function tdBotte() { const T = tdNew(); tdBotteIn(T); return T.done(); }
+function tdBotteIn(T) {
+  const rr = z => 3.45 + 1.1 * Math.sin(Math.PI * z / 10.4), P = [];
+  for (let i = 0; i <= 10; i++) P.push([rr(i * 1.04), i * 1.04]);
+  P.push([3.15, 10.4], [3.05, 9.8], [0, 9.8]);
+  T.add(tdRevG(P, 22, { us: 3.6, vs: 5 }), tdTM('doghe', tdWoodTex('doghe', '#96643a', 3, 12)), ['#d9c0a0', '#ffffff']);
+  for (const z of [1.2, 3.3, 7.1, 9.2]) T.add(tdRevG([[rr(z) + .02, z - .42], [rr(z) + .16, z - .36], [rr(z) + .16, z + .36], [rr(z) + .02, z + .42]], 22), 'metal', '#50555d');
+  T.add(tdCylG(.42, .42, .5, 8), 'matte', '#6a4a2a', { x: 1.2, y: -.6, z: 9.7 });
+}
+
+// ── il bancomat: colonnina con gli angoli tondi, schermo acceso, tastierino e insegna ──
+function tdAtm() {
+  const T = tdNew(), y0 = 2.5;
+  T.add(tdSoftG(8.6, 4.4, .9, 1, .3), 'matte', '#8b9099', { y: y0 });
+  T.add(tdRBoxG(7.8, 4, 1.2, [[.3, .9], [0, 1.3], [0, 13.6], [.25, 14]], { capB: true }), 'gloss', ['#1f4f9a', '#2f6fd0'], { y: y0 });
+  // la testa con l'insegna accesa e il tettuccio tondo
+  T.add(tdRBoxG(8.6, 4.8, 1.4, [[.5, 14], [0, 14.4], [0, 17.6], [.5, 18.3], [1.6, 18.8], [3, 19]], { capA: true }), 'gloss', ['#17407f', '#2a62bd'], { y: y0 - .2 });
+  T.add(tdPaneG(7, 2.5, .7, 0), tdLit('atmins', tdSignTex('atmins', 'BANCOMAT', { bg: '#f4f7ff', fg: '#17407f', w: 256, h: 92, fs: .5 })), '#ffffff', { y: y0 - 2.63, z: 14.9 });
+  // schermo inclinato dentro la sua cornice
+  T.add(tdSlabG(6, 5, .8, 0, .5, 5, .1), 'gloss', '#14181f', { y: y0 - 2, z: 8.2, rx: -.06 });
+  T.add(tdPaneG(5.1, 4.1, .5, 0), tdLit('atmscr', tdTex('atmscr', 128, 104, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#2c7fe0'); gr.addColorStop(1, '#134a9c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#ffffff'; g.font = `800 17px ${TD_FONT}`; g.textAlign = 'center'; g.fillText('BENVENUTO', W / 2, 24);
+    for (let i = 0; i < 3; i++) { g.fillStyle = 'rgba(255,255,255,.9)'; tdRRect(g, 12, 38 + i * 21, 46, 14, 5); g.fill(); tdRRect(g, 70, 38 + i * 21, 46, 14, 5); g.fill(); }
+  }), true), '#ffffff', { y: y0 - 2.56, z: 8.68, rx: -.06 });
+  // tastierino, fessura della carta con la lucina, sportello dei soldi
+  T.add(tdSoftG(4.4, 2, .5, .3, .15), 'metal', '#b9bfc8', { x: -1.2, y: y0 - 2.5, z: 6.1, rx: .5 });
+  for (let i = 0; i < 12; i++) T.add(tdSoftG(.62, .34, .16, .12, .05, { n: 1 }), 'matte', i === 11 ? '#3aa84a' : i === 9 ? '#d8343a' : '#f2f4f7', { x: -2.4 + (i % 4) * .8, y: y0 - 3 + Math.floor(i / 4) * .46, z: 6.42 + Math.floor(i / 4) * .25, rx: .5 });
+  T.add(tdSlabG(2.2, .5, .2, 0, .25, 4), 'matte', '#0e1116', { x: 2.5, y: y0 - 2, z: 7 });
+  T.add(tdSphG(.24, 8, 6), 'lux', '#58f08a', { x: 2.5, y: y0 - 2.2, z: 8 });
+  T.add(tdSlabG(5.6, 1.1, .4, 0, .3, 4), 'metal', '#8e949d', { y: y0 - 2, z: 3.4 });
+  T.add(tdSlabG(5, .35, .1, 0, .34, 4), 'matte', '#0e1116', { y: y0 - 2, z: 3.8 });
+  return T.done();
+}
+// ── il semaforo: palo tondo, scatola con gli angoli tondi e le visiere sopra ogni luce (le luci restano pezzi a parte, il gioco le accende) ──
+function tdSemaforo() {
+  const T = tdNew();
+  T.add(tdRevG([[1.7, 0], [1.7, .5], [1.3, 1.1], [.95, 2.6], [.66, 3.4], [.58, 23.2]], 12), 'gloss', ['#2e333b', '#4a505a']);
+  T.add(tdTorG(.74, .14, 5, 12), 'gloss', '#d9b23a', { z: 12 }); T.add(tdTorG(.74, .14, 5, 12), 'gloss', '#d9b23a', { z: 13.2 });
+  T.add(tdSoftG(3.2, 3.6, 11, 1.25, .5, { n: 4 }), 'gloss', ['#d9a214', '#f4c832'], { z: 22.6 });
+  T.add(tdSphG(.9, 10, 7), 'gloss', '#f4c832', { z: 33.5, s: [1, 1, .55] });
+  for (const sx of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const z = 30.6 - k * 3.1;
+    T.add(tdTorG(1.2, .2, 5, 14), 'gloss', '#111318', { x: sx * 1.62, z, ry: Math.PI / 2 });
+    T.add(tdTorG(1.26, .14, 4, 12, Math.PI), 'matte', '#111318', { x: sx * 2.1, z, ry: Math.PI / 2, s: [1, 1, 4.4] });
+  }
+  const m = T.done();
+  m.userData.L = [0, 1, 2].map(k => {
+    const g = new THREE.SphereGeometry(1.08, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2); g.rotateZ(-Math.PI / 2); g.scale(.42, 1, 1);
+    const l = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x222222 })); l.position.set(1.62, 0, 30.6 - k * 3.1); m.add(l);
+    const l2 = new THREE.Mesh(g, l.material); l2.rotation.z = Math.PI; l2.position.set(-1.62, 0, 30.6 - k * 3.1); m.add(l2);
+    return [l, l2];
+  });
+  return m;
+}
+// ── l'ombrellone: otto spicchi a due colori che scendono a festone, stecche, puntale e piede tondo ──
+function tdOmbrellone(ci) {
+  const T = tdNew(), C2 = [['#e8343a', '#ffffff'], ['#2a6ac8', '#ffffff'], ['#f0c030', '#e87a2a'], ['#3aa84a', '#ffffff']][(ci | 0) % 4], N = 48;
+  const ring = (R, z, sag) => { const P = []; for (let i = 0; i < N; i++) { const a = i / N * 6.2832, k = Math.abs(Math.sin(a * 4)); P.push([Math.cos(a) * R * (1 - .05 * k * sag), Math.sin(a) * R * (1 - .05 * k * sag), z - k * sag * 1.1]); } return P; };
+  const mat = tdTM('omb' + C2[0] + C2[1], tdTex('omb' + C2[0] + C2[1], 64, 8, g => { g.fillStyle = C2[0]; g.fillRect(0, 0, 32, 8); g.fillStyle = C2[1]; g.fillRect(32, 0, 32, 8); }, true), { side: THREE.DoubleSide });
+  const rings = [ring(.4, 20.9, 0), ring(3.6, 20.3, .15), ring(7.4, 19.2, .45), ring(11, 17.6, .8), ring(14, 15.6, 1)];
+  T.add(tdLoftG(rings, { us: 14 * 6.2832 / 4, vs: 99, cr: 34 }), mat, '#ffffff');
+  T.add(tdLoftG([ring(14, 15.6, 1), ring(14.05, 14.5, 1)], { us: 14 * 6.2832 / 4, vs: 99 }), mat, '#f1f1f1');
+  for (let i = 0; i < 8; i++) { const a = (i + .5) / 8 * 6.2832 - Math.PI / 8 + Math.PI / 8; T.add(tdTubeG([[0, 0, 19.6], [Math.cos(i / 8 * 6.2832) * 13.6, Math.sin(i / 8 * 6.2832) * 13.6, 15.2]], .13, 5), 'matte', '#d9d4c8'); }
+  T.add(tdCylG(.5, .42, 20.4, 10), 'gloss', ['#e9e4d8', '#ffffff']);
+  T.add(tdRevG([[3.2, 0], [3.2, .5], [2.6, 1], [.9, 1.5], [.7, 2.6]], 16), 'matte', '#aeb3bb');
+  T.add(tdSphG(.6, 10, 7), 'gloss', C2[0], { z: 21.3 }); T.add(tdCylG(.2, .04, 1.2, 6), 'gloss', C2[0], { z: 21.6 });
+  return T.done();
+}
+// ── cespuglio, sasso, tronco, fungo e falò: le forme della natura, lisce e tonde ──
+function tdCespuglio(st) {
+  const T = tdNew(), R = tdRnd(23), C = ['#2f7a2c', '#3c8f34', '#4ea242', '#62b450'];
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283 + R(), d = i < 3 ? 1.2 : 3.4 + R() * 1.6, r = i < 3 ? 4.2 - i * .3 : 2.6 + R() * 1.1; T.add(tdIcoG(r, i < 3 ? 2 : 1), 'matte', [C[i % 3], C[1 + i % 3]], { x: Math.cos(a) * d, y: Math.sin(a) * d * .8, z: i < 3 ? 3.4 + i * 1.1 : 2 + R() * 1.6, s: [1, 1, .85] }); }
+  if (!st) for (let i = 0; i < 9; i++) { const a = i * 2.4, d = 3 + (i % 3) * 1.2; T.add(tdSphG(.62, 7, 4), 'gloss', '#d8343a', { x: Math.cos(a) * d, y: Math.sin(a) * d * .8, z: 4.2 + (i % 4) * 1.1 }); }
+  return T.done();
+}
+function tdSasso(iron, v) {
+  const T = tdNew(), R = tdRnd(7 + v * 13), col = iron ? ['#5e554f', '#8a807a'] : ['#7c7f86', '#b4b8be'];
+  const blob = (r, x, y, z, sx, sy, sz, rz) => { const g = new THREE.IcosahedronGeometry(r, 3), P = g.attributes.position; for (let i = 0; i < P.count; i++) { const px = P.getX(i), py = P.getY(i), pz = P.getZ(i), nx = px / r, ny = py / r, nz = pz / r, k = 1 + .13 * Math.sin(nx * 2.6 + v) * Math.cos(ny * 3.1) + .09 * Math.sin(nz * 3.4 + nx * 1.9 + v); P.setXYZ(i, px * k, py * k, pz * k); } g.userData.cr = 80; T.add(g, 'matte', col, { x, y, z, s: [sx, sy, sz], rz }); };
+  blob(5.4, 0, 0, 2.6, 1.25, .95, .7, v * .7); blob(3, 4.4, 2.6, 1.4, 1.1, 1, .7, 1 + v); blob(2.1, -4.6, -2, .9, 1.2, 1, .65, 2 + v);
+  if (iron) for (let i = 0; i < 9; i++) { const a = R() * 6.283, d = R() * 4.2; T.add(tdIcoG(.55 + R() * .5, 1), 'metal', ['#c8743a', '#e08a4a'][i % 2], { x: Math.cos(a) * d * 1.2, y: Math.sin(a) * d * .9, z: 2.5 + 3.75 * Math.sqrt(Math.max(0, 1 - d * d / 31)) }); }
+  return T.done();
+}
+function tdTronco() {
+  const T = tdNew(), bark = tdTM('corteccia', tdTex('corteccia', 128, 128, (g, W, H) => { const R = tdRnd(31); g.fillStyle = '#7a5334'; g.fillRect(0, 0, W, H); for (let i = 0; i < 90; i++) { g.strokeStyle = R() < .5 ? `rgba(40,22,8,${.25 + R() * .35})` : `rgba(190,150,105,${.1 + R() * .2})`; g.lineWidth = 1 + R() * 2.5; const y = R() * H, x = R() * W; g.beginPath(); g.moveTo(x, y); g.bezierCurveTo(x + 14, y + (R() - .5) * 6, x + 30, y + (R() - .5) * 6, x + 40 + R() * 30, y + (R() - .5) * 4); g.stroke(); } }, true));
+  const rings = []; for (let i = 0; i <= 8; i++) { const x = -8 + i * 2, r = 2.75 + .16 * Math.sin(i * 1.7) + (i === 0 || i === 8 ? -.12 : 0); rings.push(tdCirc(r, 14).map(([a, b]) => [x, a, b + 2.8])); }
+  T.add(tdLoftG(rings, { us: 9, vs: 6, swap: true, flip: true }), bark, '#ffffff');
+  const cut = tdTM('taglio', tdTex('taglio', 96, 96, (g, W) => { g.fillStyle = '#d9b47c'; g.fillRect(0, 0, W, W); for (let r = 44; r > 3; r -= 5) { g.strokeStyle = `rgba(120,78,36,${.35 + (r % 10) * .03})`; g.lineWidth = 1.6; g.beginPath(); g.ellipse(48 + Math.sin(r) * 1.5, 48, r, r * .96, 0, 0, 7); g.stroke(); } g.strokeStyle = '#6a4526'; g.lineWidth = 5; g.beginPath(); g.arc(48, 48, 45.5, 0, 7); g.stroke(); }));
+  for (const sx of [-1, 1]) { const g = new THREE.CircleGeometry(2.66, 14); g.rotateY(sx * Math.PI / 2); T.add(g, cut, '#ffffff', { x: sx * 8.01, z: 2.8 }); }
+  T.add(tdCylG(.7, .55, 2.2, 8), bark, '#ffffff', { x: 2.5, y: -1.2, z: 4.6, rx: .5 });
+  for (let i = 0; i < 5; i++) T.add(tdIcoG(1, 1), 'matte', ['#5d8f3a', '#4a7c33'][i % 2], { x: -6 + i * 2.9, y: .6 - (i % 2) * 1.3, z: 5.35, s: [1.5, 1, .25] });
+  return T.done();
+}
+function tdFungo(v) {
+  const T = tdNew(), col = v ? ['#a8262c', '#e0484a'] : ['#8a5628', '#c98a4a'];
+  T.add(tdRevG([[1.25, 0], [1.05, .4], [.8, 1.6], [.72, 3], [.9, 3.4]], 12), 'matte', ['#e9dfcc', '#fbf6ea']);
+  T.add(tdRevG([[.9, 3.3], [3.3, 2.9], [3.55, 3.3], [3.3, 4.3], [2.3, 5.5], [1, 6.1], [0, 6.25]], 18), 'gloss', col);
+  T.add(tdRevG([[.9, 3.32], [3.3, 2.92]], 18, { flip: true }), 'matte', '#eadcc0');
+  for (let i = 0; i < 7; i++) { const a = i * 2.4, d = 1 + (i % 3) * .8, zz = 6.05 - d * d * .17; T.add(tdSphG(.42, 8, 5), 'matte', '#fffdf5', { x: Math.cos(a) * d, y: Math.sin(a) * d, z: zz, s: [1, 1, .4] }); }
+  T.add(tdRevG([[.55, 0], [.45, .9], [.6, 1.1], [1.3, 1], [1.4, 1.3], [.9, 2], [0, 2.2]], 10), 'gloss', col, { x: 2.6, y: -1.4 });
+  return T.done();
+}
+
+// ── il falò: sassi tondi in cerchio e ceppi incrociati (la fiamma resta a parte, il gioco la fa muovere) ──
+function tdFalo() {
+  const T = tdNew(), R = tdRnd(13);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; T.add(tdIcoG(1.35 + R() * .5, 1), 'matte', ['#7c7f86', '#9a9da4', '#6d7077'][i % 3], { x: Math.cos(a) * 4.3, y: Math.sin(a) * 4.3, z: .7, rz: a, s: [1.1, .9, .7] }); }
+  for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4 + .2; T.add(tdTubeG([[Math.cos(a) * 3.6, Math.sin(a) * 3.6, .9], [-Math.cos(a) * 3, -Math.sin(a) * 3, 2.3 + (i % 2) * .5]], .82, 7), 'matte', ['#5a3a1e', '#6d4827']); }
+  T.add(tdRevG([[3.4, .1], [0, .35]], 12), 'matte', '#2a2522');
+  const m = T.done();
+  const prof = (r, h) => { const P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push(new THREE.Vector2(r * Math.sin(Math.PI * Math.pow(t, .62)) * (1 - t * .25) + .02, t * h)); } return P; };
+  const g1 = new THREE.LatheGeometry(prof(2.7, 8.4), 10); g1.rotateX(Math.PI / 2);
+  const fl = new THREE.Mesh(g1, new THREE.MeshBasicMaterial({ color: 0xff8a2a, transparent: true, opacity: .9 })); fl.position.z = 1.2; m.add(fl); m.userData.fl = fl;
+  const g2 = new THREE.LatheGeometry(prof(1.5, 5.2), 8); g2.rotateX(Math.PI / 2);
+  const f2 = new THREE.Mesh(g2, new THREE.MeshBasicMaterial({ color: 0xffe27a })); f2.position.z = 1.3; m.add(f2);
+  return m;
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  Dal gioco: quale modello tondo usare per un oggetto (null = resta quello vecchio)
+// ════════════════════════════════════════════════════════════════════════════
+function tdTry(key, mk) {
+  if (TD.bad[key]) return null;
+  if (!G3.models.has(key)) { try { G3.models.set(key, mk()); } catch (err) { console.warn('modello tondo', key, err); TD.bad[key] = 1; return null; } }
+  return [key, () => g3Clone(G3.models.get(key))];
+}
+function tdEnt(e) {
+  if (!TD.on) return null;
+  const t = e.t;
+  if (t === 'well') return tdTry('tdwell', tdWell);
+  if (t === 'jobs') return tdTry('tdjobs', tdBacheca);
+  if (t === 'stall') return tdTry('tdstall', tdBancarella);
+  if (t === 'crate') return tdTry('tdcrate', tdCassa);
+  if (t === 'barrel') return tdTry('tdbarrel', tdBotte);
+  if (t === 'tlight') return tdTry('tdtlight', tdSemaforo);
+  if (t === 'umbrella') return tdTry('tdumb' + ((e.c | 0) % 4), () => tdOmbrellone(e.c | 0));
+  if (t === 'bush') return tdTry('tdbush' + (e.st ? 1 : 0), () => tdCespuglio(e.st));
+  if (t === 'rock' || t === 'iron') return tdTry('td' + t + (e.v | 0), () => tdSasso(t === 'iron', e.v | 0));
+  if (t === 'log') return tdTry('tdlog', tdTronco);
+  if (t === 'mushroom') return tdTry('tdmush' + (e.v ? 1 : 0), () => tdFungo(e.v | 0));
+  if (t === 'fire') return tdTry('tdfire', tdFalo);
+  if (t === 'atm') return tdTry('tdatm', tdAtm);
+  if (t === 'site' && e.k === 'bins') return tdTry('tdbins', tdBins);
+  return typeof tdEnt2 === 'function' ? tdEnt2(e) : null;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  EDIFICI TONDI: i pezzi per costruire negozi e uffici con gli angoli rotondi
+//  (zoccolo di pietra, cornicione, vetrine accese, porte ad arco, tende a righe,
+//  insegne, lampioncini, vasi) e i negozi rifatti. Stesse misure di prima: il
+//  davanti è y = 0, la porta è al centro, la città non cambia.
+// ════════════════════════════════════════════════════════════════════════════
+const tdMuro = () => tdTM('intonaco', tdStuccoTex('intonaco', '#f1eee6', 9));
+const tdMattoni = () => tdTM('mattoni', tdStoneTex('mattoni', '#b9583e', '#a39a8c', 8, 4, 21, .05, .06));
+const tdMarmoN = () => tdTM('marmoN', tdMarbleTex('marmoN', '#22222a', '#c9a85a', 4), {});
+const tdMarmoB = () => tdTM('marmoB', tdMarbleTex('marmoB', '#f1ede5', '#d3ccbe', 8), {});
+const tdTettoP = () => tdTM('tettoP', tdStuccoTex('tettoP', '#9a9da3', 14));
+// un punto su un lato dell'edificio: lato 0 = davanti (sud), 1 = est, 2 = dietro, 3 = ovest; u = lungo il muro, out = quanto sporge
+function tdLato(B, side, u, z, out) {
+  out = out || 0;
+  return side === 0 ? { x: u, y: -out, z, rz: 0 } : side === 1 ? { x: B.w / 2 + out, y: B.d / 2 + u, z, rz: Math.PI / 2 } : side === 2 ? { x: -u, y: B.d + out, z, rz: Math.PI } : { x: -B.w / 2 - out, y: B.d / 2 - u, z, rz: -Math.PI / 2 };
+}
+const tdCon = (p, ex) => Object.assign(p, ex);
+// il corpo: muro con gli angoli tondi, zoccolo, cornicione e parapetto tondi, tetto piano
+function tdCorpo(T, o) {
+  const w = o.w, d = o.d, h = o.h, r = o.r == null ? 4 : o.r, n = o.n || 6, y = d / 2, bh = o.bh == null ? 3 : o.bh, ph = o.par == null ? 3 : o.par;
+  T.add(tdRBoxG(w, d, r, [[0, 0], [0, h]], { capB: false, us: o.us || 14, vs: o.vs || 14, n }), o.mat || tdMuro(), o.col || '#ffffff', { y });
+  if (bh) T.add(tdRBoxG(w, d, r, [[-.55, 0], [-.55, bh - .5], [-.3, bh], [0, bh]], { capB: false, us: 9, vs: 9, n }), o.bmat || tdStone(), o.bcol || '#cfcabf', { y });
+  if (o.fascia) T.add(tdRBoxG(w, d, r, [[0, o.fascia[0]], [-.3, o.fascia[0] + .3], [-.3, o.fascia[1] - .3], [0, o.fascia[1]]], { capB: false, n }), o.fmat || 'matte', o.fcol || '#ffffff', { y });
+  if (o.tetto === 0) return;
+  T.add(tdRBoxG(w, d, r, [[0, h - 2.2], [-.7, h - 1.9], [-1.1, h - 1.1], [-1.1, h - .3], [-.7, h], [-.2, h + .2], [-.2, h + ph - .5], [0, h + ph], [.9, h + ph], [1.1, h + ph - .4], [1.1, h + .5]], { capB: false, n }), o.cmat || 'matte', o.ccol || '#ffffff', { y });
+  T.add(tdLoftG([tdRR(w - 2.2, d - 2.2, Math.max(.3, r - 1.1), n, h + .5)], { capB: true, cs: 16 }), tdTettoP(), o.rcol || '#ffffff', { y });
+}
+// finestra: cornice che sporge, vetro (o un disegno acceso), davanzale e stecche
+function tdFinestra(T, B, side, u, z, w, h, o = {}) {
+  const r = o.r == null ? 1 : o.r, arch = o.arch || 0, t = o.t || .8, dep = o.dep || .7, fc = o.fc || '#ffffff', fm = o.fmat || 'matte', sg = o.seg || (arch ? (w > 12 ? 8 : 5) : w > 12 ? 4 : 2);
+  T.add(tdFrameG(w, h, r, arch, t, dep, true, sg), fm, fc, tdLato(B, side, u, z, 0));
+  T.add(tdPaneG(w, h, r, arch, sg), o.glass || 'glass', o.gc || (o.glass && typeof o.glass !== 'string' ? '#ffffff' : '#42668f'), tdLato(B, side, u, z, .2));
+  if (o.sill !== 0) T.add(tdSoftG(w + 2 * t + 1.2, 1.5, .6, .28, .2, { n: 1 }), fm, fc, tdLato(B, side, u, z - t - .6, .55));
+  for (let i = 1; i <= (o.mx || 0); i++) T.add(tdBoxG(.34, .3, h - (arch ? arch * .12 : 0)), fm, fc, tdLato(B, side, u - w / 2 + i * w / ((o.mx || 0) + 1), z, .4));
+  for (let i = 1; i <= (o.my || 0); i++) T.add(tdBoxG(w, .3, .34), fm, fc, tdLato(B, side, u, z + i * (h - arch) / ((o.my || 0) + 1), .4));
+  if (o.bars) for (let i = 1; i < o.bars; i++) T.add(tdCylG(.17, .17, h - (arch ? arch * (1 - Math.sin(Math.acos(Math.abs(i / o.bars * 2 - 1)))) : 0), 6), 'metal', '#3a3d44', tdLato(B, side, u - w / 2 + i * w / o.bars, z, .62));
+}
+// porta: cornice (anche ad arco), battenti disegnati, maniglie e gradino tondo
+function tdPorta(T, B, side, u, w, h, o = {}) {
+  const arch = o.arch || 0, t = o.t || 1, fc = o.fc || '#ffffff', fm = o.fmat || 'matte';
+  T.add(tdFrameG(w, h, o.r || 0, arch, t, 1.1, false), fm, fc, tdLato(B, side, u, 0, 0));
+  T.add(tdPaneG(w, h, o.r || 0, arch), o.leaf, '#ffffff', tdLato(B, side, u, 0, .64));
+  if (o.man !== 0) for (const sx of [-1, 1]) T.add(tdTubeG([[0, 0, 0], [0, -.55, .3], [0, -.55, 3.7], [0, 0, 4]], .16, 6), 'metal', o.mc || '#d8dce2', tdLato(B, side, u + sx * .95, h * .38, .64));
+  if (o.step !== 0) T.add(tdRBoxG(w + 2 * t + 4, 5, 1.8, [[0, 0], [0, .55], [.35, .8]], { n: 4, us: 9, vs: 9 }), tdStone(), o.sc || '#dcd8ce', tdLato(B, side, u, 0, 1.9));
+}
+// tenda a righe con i festoni e i due braccetti
+function tdTenda(T, B, side, u, z, w, dep, drop, a, b, val) {
+  T.add(tdAwningG(w, dep, drop, { sw: w / Math.max(2, Math.round(w / 3.1)), val }), tdStripes(a, b), '#ffffff', tdLato(B, side, u, z, .05));
+  for (const sx of [-1, 1]) T.add(tdTubeG([[0, 0, -drop - .3], [0, -dep + .3, -drop + .1]], .14, 5), 'metal', '#d8dce2', tdLato(B, side, u + sx * (w / 2 - .5), z, 0));
+}
+// tenda a cupola (mezza sfera schiacciata) a spicchi di due colori
+function tdCupola(T, B, side, u, z, w, dep, hgt, a, b, n = 6) {
+  const K = 6, N = 18, rings = [];
+  for (let k = 0; k <= K; k++) { const f = k / K * Math.PI / 2, ring = []; for (let i = 0; i <= N; i++) { const be = i / N * Math.PI; ring.push([Math.cos(be) * w / 2 * Math.cos(f), -Math.sin(be) * dep * Math.cos(f), hgt * Math.sin(f)]); } rings.push(ring); }
+  const us = (Math.PI * (w / 2 + dep) / 2) / (n / 2) * 1.0, p = tdLato(B, side, u, z, .05);
+  T.add(tdLoftG(rings, { closed: false, us, vs: 99, cr: 60, flip: true }), tdStripes(a, b), '#ffffff', p);
+  const rim = [], rim2 = []; for (let i = 0; i <= N; i++) { const be = i / N * Math.PI; rim.push([Math.cos(be) * w / 2, -Math.sin(be) * dep, 0]); rim2.push([Math.cos(be) * w / 2, -Math.sin(be) * dep, -1.3]); }
+  T.add(tdLoftG([rim2, rim], { closed: false, us, vs: 99, flip: true }), tdStripes(a, b), '#eeeeee', tdLato(B, side, u, z, .05));
+}
+// lampioncino a muro: braccetto e palla che di notte si accende
+function tdLume(T, B, side, u, z, col) {
+  T.add(tdTubeG([[0, 0, 0], [0, -1.5, .2], [0, -1.7, 1.1]], .16, 6), 'metal', '#3a3d44', tdLato(B, side, u, z, 0));
+  T.add(tdSphG(.95, 10, 8), 'lux', col || '#fff2c8', tdLato(B, side, u, z + 1.9, 1.7));
+  T.add(tdCylG(.5, .7, .3, 8), 'metal', '#3a3d44', tdLato(B, side, u, z + .95, 1.7));
+}
+// vaso tondo con una pianta a palla (o a due palle, da giardino elegante)
+function tdVaso(T, x, y, s = 1, pc = ['#b5653f', '#d68a5c'], due) {
+  T.add(tdRevG([[1.5, 0], [1.6, .2], [2.25, 3.3], [2.5, 3.45], [2.5, 4], [2.05, 4], [1.95, 3.6], [0, 3.6]], 14), 'matte', pc, { x, y, s });
+  if (due) { T.add(tdCylG(.22, .2, 7, 6), 'matte', '#6a4526', { x, y, z: 3.6 * s, s }); T.add(tdIcoG(2.3, 2), 'matte', ['#2f7a2c', '#58a848'], { x, y, z: 7.4 * s, s }); T.add(tdIcoG(1.6, 2), 'matte', ['#3c8f34', '#6ab858'], { x, y, z: 11.4 * s, s }); }
+  else T.add(tdIcoG(2.7, 2), 'matte', ['#2f7a2c', '#58a848'], { x, y, z: 5.9 * s, s: [s, s, s * 1.08] });
+}
+// le cose sul tetto: condizionatore con la ventola tonda, sfiato a fungo, cisterna
+function tdClima(T, x, y, z, rz) {
+  T.add(tdSoftG(7, 4.2, 3.6, .7, .3, { n: 3 }), 'gloss', ['#b9bec6', '#dfe3e8'], { x, y, z, rz });
+  const c = Math.cos(rz || 0), s = Math.sin(rz || 0);
+  T.add(tdTorG(1.35, .16, 5, 14), 'matte', '#5d626b', { x: x + s * 2.12 - c * 1.2, y: y - c * 2.12 - s * 1.2, z: z + 1.9, rx: Math.PI / 2, rz });
+  T.add(tdCylG(1.2, 1.2, .1, 12), 'matte', '#2a2d33', { x: x + s * 2.08 - c * 1.2, y: y - c * 2.08 - s * 1.2, z: z + 1.9, rx: Math.PI / 2, rz });
+  for (const sx of [-1, 1]) T.add(tdBoxG(.6, 3.6, .5), 'matte', '#6c7179', { x: x + c * sx * 2.6, y: y + s * sx * 2.6, z: z - .4, rz });
+}
+function tdSfiato(T, x, y, z, s = 1) {
+  T.add(tdCylG(.7, .7, 2.6, 10), 'metal', '#aeb3bb', { x, y, z, s });
+  T.add(tdRevG([[1.5, 2.4], [1.55, 2.7], [1, 3.4], [0, 3.6]], 12), 'metal', '#c3c8cf', { x, y, z, s });
+}
+function tdCisterna(T, x, y, z, s = 1) {
+  for (let i = 0; i < 4; i++) T.add(tdCylG(.25, .25, 3, 6), 'metal', '#6c7179', { x: x + Math.cos(i * 1.571 + .785) * 2.4 * s, y: y + Math.sin(i * 1.571 + .785) * 2.4 * s, z, s });
+  T.add(tdRevG([[3, 3], [3.1, 3.2], [3.1, 8], [2.6, 9], [1.2, 9.7], [0, 9.85]], 16, { capA: true }), 'gloss', ['#8a97a6', '#c5d0dc'], { x, y, z, s });
+  for (const zz of [4.4, 7]) T.add(tdTorG(3.14, .12, 5, 16), 'metal', '#6c7179', { x, y, z: z + zz * s, s });
+}
+// ── i disegni delle vetrine (quello che si vede dentro) e delle porte ──
+function tdRifl(g, W, H) { g.globalAlpha = .12; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(W * .1, 0); g.lineTo(W * .3, 0); g.lineTo(W * .06, H); g.lineTo(-W * .14, H); g.fill(); g.beginPath(); g.moveTo(W * .36, 0); g.lineTo(W * .42, 0); g.lineTo(W * .18, H); g.lineTo(W * .12, H); g.fill(); g.globalAlpha = 1; }
+function tdPalla(g, x, y, r, col) { const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .1, x, y, r); gr.addColorStop(0, tdSh(col, 1.5)); gr.addColorStop(.55, col); gr.addColorStop(1, tdSh(col, .62)); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+const TD_VET = {
+  super(g, W, H, R) {
+    for (const [y0, kinds] of [[.33, 0], [.6, 1], [.86, 2]]) {
+      const y = H * y0; g.fillStyle = '#8a5c34'; g.fillRect(0, y, W, 6); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, y + 6, W, 3);
+      for (let i = 0; i < 4; i++) {
+        const x = 8 + i * 62, col = [['#d8343a', '#f08a2a', '#f2d23a', '#7ac43a'], ['#7a3aa8', '#e8503a', '#58a848', '#ffb648'], ['#f2d23a', '#d8343a', '#f08a2a', '#58a848']][kinds][i];
+        if ((i + kinds) % 3 === 2) { for (let b = 0; b < 4; b++) { const bx = x + 4 + b * 13; g.fillStyle = ['#3a8ad8', '#58a848', '#e8503a', '#f2d23a'][(b + i) % 4]; tdRRect(g, bx, y - 34, 10, 34, 3); g.fill(); g.fillStyle = '#ffffff'; g.fillRect(bx + 1.5, y - 22, 7, 9); g.fillStyle = '#3a3d44'; g.fillRect(bx + 3, y - 39, 4, 6); } continue; }
+        g.fillStyle = '#b98a4c'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 52, y - 14); g.lineTo(x + 47, y); g.lineTo(x + 5, y); g.fill(); g.strokeStyle = 'rgba(70,40,10,.5)'; g.lineWidth = 1.5; g.strokeRect(x + 4, y - 9, 44, .1);
+        for (let b = 0; b < 9; b++) tdPalla(g, x + 8 + (b % 5) * 9 + (b > 4 ? 4.5 : 0), y - 17 - (b > 4 ? 8 : 0), 5.6, col);
+      }
+    }
+    g.fillStyle = '#e23c3c'; g.beginPath(); g.arc(W - 34, 30, 24, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.font = `800 20px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('-50%', W - 34, 31);
+  },
+  armi(g, W, H, R) {
+    g.fillStyle = 'rgba(0,0,0,.18)'; for (let i = 0; i < 9; i++) for (let j = 0; j < 5; j++) { g.beginPath(); g.arc(18 + i * 28, 16 + j * 22, 1.6, 0, 7); g.fill(); }
+    const tx = 62, ty = 70; for (let k = 5; k >= 1; k--) { g.fillStyle = k % 2 ? '#d8343a' : '#f8f4ea'; g.beginPath(); g.arc(tx, ty, k * 9.5, 0, 7); g.fill(); } g.fillStyle = '#f2d23a'; g.beginPath(); g.arc(tx, ty, 4, 0, 7); g.fill();
+    g.fillStyle = '#4a5a3a'; g.beginPath(); g.arc(150, 50, 22, Math.PI, 0); g.lineTo(176, 58); g.lineTo(124, 58); g.fill(); g.fillStyle = '#35422a'; g.fillRect(124, 56, 54, 5);
+    g.fillStyle = '#3a3f48'; tdRRect(g, 196, 24, 44, 62, 8); g.fill(); g.fillStyle = '#2a2e36'; for (let i = 0; i < 3; i++) tdRRect(g, 201, 34 + i * 17, 34, 11, 3), g.fill(); g.fillStyle = '#4c525c'; g.fillRect(196, 24, 9, 16); g.fillRect(231, 24, 9, 16);
+    g.fillStyle = '#6a4a2c'; g.fillRect(0, H * .74, W, 7);
+    for (let i = 0; i < 6; i++) { const x = 10 + i * 41; g.fillStyle = i % 2 ? '#5d6b3c' : '#8a6a3a'; tdRRect(g, x, H * .74 - 22, 34, 22, 3); g.fill(); g.fillStyle = '#f2d23a'; g.fillRect(x, H * .74 - 14, 34, 4); }
+  },
+  mobili(g, W, H, R) {
+    g.fillStyle = '#d9a75a'; g.fillRect(24, 22, 50, 38); g.fillStyle = '#8ec3e6'; g.fillRect(28, 26, 42, 30); g.fillStyle = '#58a848'; g.beginPath(); g.moveTo(28, 56); g.lineTo(44, 38); g.lineTo(56, 50); g.lineTo(64, 42); g.lineTo(70, 56); g.fill(); tdPalla(g, 60, 34, 4, '#ffd34a');
+    const sy = H * .86; g.fillStyle = '#b0483a'; g.beginPath(); g.ellipse(W * .46, sy + 4, 96, 9, 0, 0, 7); g.fill();
+    g.fillStyle = '#2f8f8a'; tdRRect(g, 52, sy - 62, 132, 44, 14); g.fill(); g.fillStyle = '#3aa8a2'; tdRRect(g, 44, sy - 38, 148, 32, 10); g.fill(); g.fillStyle = '#2a7d79'; tdRRect(g, 38, sy - 48, 22, 42, 9); g.fill(); tdRRect(g, 176, sy - 48, 22, 42, 9); g.fill();
+    g.fillStyle = '#f2d23a'; tdRRect(g, 70, sy - 54, 26, 22, 7); g.fill(); g.fillStyle = '#f4f0e6'; tdRRect(g, 140, sy - 54, 26, 22, 7); g.fill();
+    g.fillStyle = '#3a3d44'; g.fillRect(222, sy - 96, 3, 96); g.beginPath(); g.ellipse(223, sy, 14, 3, 0, 0, 7); g.fill(); const lg = g.createRadialGradient(223, sy - 92, 2, 223, sy - 92, 46); lg.addColorStop(0, 'rgba(255,236,170,.85)'); lg.addColorStop(1, 'rgba(255,236,170,0)'); g.fillStyle = lg; g.fillRect(170, sy - 140, 100, 100);
+    g.fillStyle = '#f4e2b0'; g.beginPath(); g.moveTo(208, sy - 92); g.lineTo(238, sy - 92); g.lineTo(232, sy - 116); g.lineTo(214, sy - 116); g.fill();
+    g.fillStyle = '#b5653f'; g.beginPath(); g.moveTo(8, sy); g.lineTo(28, sy); g.lineTo(31, sy - 16); g.lineTo(5, sy - 16); g.fill(); tdPalla(g, 18, sy - 28, 15, '#3c8f34');
+  },
+  gioielli(g, W, H, R) {
+    for (let i = 0; i < 2; i++) { const x = 64 + i * 128, y = H * .62; g.fillStyle = '#f1ebe2'; g.beginPath(); g.moveTo(x - 30, y); g.quadraticCurveTo(x - 26, y - 34, x - 9, y - 46); g.lineTo(x - 7, y - 70); g.lineTo(x + 7, y - 70); g.lineTo(x + 9, y - 46); g.quadraticCurveTo(x + 26, y - 34, x + 30, y); g.fill();
+      g.strokeStyle = '#e0b040'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 9, y - 50); g.quadraticCurveTo(x, y - 12, x + 9, y - 50); g.stroke(); tdPalla(g, x, y - 26, 6, i ? '#e23c5a' : '#3aa8e8'); }
+    g.fillStyle = '#3a2a52'; g.fillRect(0, H * .62, W, 8);
+    for (let i = 0; i < 5; i++) { const x = 16 + i * 48, y = H * .86; g.fillStyle = '#2a1e3c'; tdRRect(g, x, y - 22, 34, 22, 4); g.fill(); g.strokeStyle = '#e0b040'; g.lineWidth = 3; g.beginPath(); g.arc(x + 17, y - 9, 7, 0, 7); g.stroke(); tdPalla(g, x + 17, y - 18, 4, ['#ffffff', '#3aa8e8', '#e23c5a', '#58d08a', '#f2d23a'][i]); }
+    g.fillStyle = '#ffffff'; for (let i = 0; i < 12; i++) { const x = R() * W, y = R() * H * .8, s = 2 + R() * 4; g.globalAlpha = .5 + R() * .5; g.beginPath(); g.moveTo(x, y - s); g.lineTo(x + s * .25, y - s * .25); g.lineTo(x + s, y); g.lineTo(x + s * .25, y + s * .25); g.lineTo(x, y + s); g.lineTo(x - s * .25, y + s * .25); g.lineTo(x - s, y); g.lineTo(x - s * .25, y - s * .25); g.fill(); } g.globalAlpha = 1;
+  },
+  ufficio(g, W, H, R) {
+    g.fillStyle = '#6a8fb0'; tdRRect(g, 24, 28, 64, 50, 6); g.fill(); g.fillStyle = '#ffffff'; g.font = `800 15px ${TD_FONT}`; g.textAlign = 'center'; g.fillText('LAVORO', 56, 50); g.fillText('PER TE', 56, 68);
+    const sy = H * .86; g.fillStyle = '#b98a4c'; tdRRect(g, 100, sy - 40, 132, 9, 3); g.fill(); g.fillRect(108, sy - 32, 6, 32); g.fillRect(218, sy - 32, 6, 32);
+    g.fillStyle = '#2a2e36'; tdRRect(g, 132, sy - 84, 56, 38, 4); g.fill(); g.fillStyle = '#7ec8f2'; g.fillRect(136, sy - 80, 48, 30); g.fillStyle = '#2a2e36'; g.fillRect(156, sy - 46, 8, 6);
+    g.fillStyle = '#e8503a'; g.beginPath(); g.moveTo(204, sy - 40); g.lineTo(224, sy - 40); g.lineTo(220, sy - 62); g.lineTo(208, sy - 62); g.fill(); g.fillStyle = '#3a3d44'; g.fillRect(213, sy - 62, 2, -14);
+    g.fillStyle = '#b5653f'; g.beginPath(); g.moveTo(40, sy); g.lineTo(64, sy); g.lineTo(68, sy - 20); g.lineTo(36, sy - 20); g.fill(); tdPalla(g, 52, sy - 36, 19, '#3c8f34');
+  },
+  clinica(g, W, H, R) {
+    g.fillStyle = '#ffffff'; tdRRect(g, 26, 22, 60, 60, 8); g.fill(); g.fillStyle = '#d8343a'; g.fillRect(48, 32, 16, 40); g.fillRect(36, 44, 40, 16);
+    const sy = H * .86; for (let i = 0; i < 3; i++) { const x = 110 + i * 44; g.fillStyle = '#4a9ad8'; tdRRect(g, x, sy - 46, 34, 28, 7); g.fill(); tdRRect(g, x, sy - 24, 34, 12, 4); g.fill(); g.fillStyle = '#8a9099'; g.fillRect(x + 3, sy - 12, 3, 12); g.fillRect(x + 28, sy - 12, 3, 12); }
+    g.fillStyle = '#b5653f'; g.beginPath(); g.moveTo(44, sy); g.lineTo(68, sy); g.lineTo(72, sy - 20); g.lineTo(40, sy - 20); g.fill(); tdPalla(g, 56, sy - 36, 18, '#3c8f34');
+  },
+};
+const TD_VCOL = { super: ['#fff6dc', '#f0d9a8', '#c9b58a'], armi: ['#4a5446', '#343c32', '#5a4a36'], mobili: ['#f6ead2', '#e9cfa0', '#9a7350'], gioielli: ['#3c2a58', '#1e1630', '#2a1e3c'], ufficio: ['#e6eef6', '#c3d4e4', '#8f9aa6'], clinica: ['#e8f4fb', '#c6e0f0', '#9fb6c6'] };
+function tdVetrina(kind) {
+  return tdLit('vt' + kind, tdTex('vt' + kind, 256, 176, (g, W, H) => {
+    const C3 = TD_VCOL[kind], gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, C3[0]); gr.addColorStop(1, C3[1]); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = C3[2]; g.fillRect(0, H * .86, W, H * .14);
+    TD_VET[kind](g, W, H, tdRnd(kind.length * 7 + 3)); tdRifl(g, W, H);
+  }), true);
+}
+// porta a vetri a due battenti (col = colore dei profili), col cartello "APERTO"
+function tdPortaVetri(key, col, glass) {
+  return tdLit('pv' + key, tdTex('pv' + key, 128, 192, (g, W, H) => {
+    g.fillStyle = col; g.fillRect(0, 0, W, H);
+    for (const x of [7, 67]) { const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, glass || '#bfe3f7'); gr.addColorStop(1, tdSh(glass || '#bfe3f7', .7)); g.fillStyle = gr; tdRRect(g, x, 8, 54, H - 20, 5); g.fill(); }
+    tdRifl(g, W, H); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(W / 2 - 1, 0, 2, H);
+    g.fillStyle = '#ffffff'; tdRRect(g, 18, 58, 32, 17, 4); g.fill(); g.fillStyle = '#2a8a4a'; g.font = `800 10px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('APERTO', 34, 67);
+  }), true);
+}
+// porta di legno ad arco con le fasce di ferro e l'oblò
+function tdPortaLegno(key, base, arch) {
+  return tdTM('pl' + key, tdTex('pl' + key, 128, 192, (g, W, H) => {
+    const R = tdRnd(5); for (let i = 0; i < 6; i++) { g.fillStyle = tdSh(base, .86 + R() * .26); g.fillRect(i * W / 6, 0, W / 6, H); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(i * W / 6, 0, 1.5, H); }
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(W / 2 - 1.5, 0, 3, H);
+    g.fillStyle = '#34373d'; for (const y of [40, 150]) { g.fillRect(0, H - y, W, 9); for (let i = 0; i < 6; i++) { g.fillStyle = '#6a6e76'; g.beginPath(); g.arc(11 + i * 21, H - y + 4.5, 2.6, 0, 7); g.fill(); g.fillStyle = '#34373d'; } }
+    for (const x of [32, 96]) { g.fillStyle = '#34373d'; g.beginPath(); g.arc(x, 62, 15, 0, 7); g.fill(); g.fillStyle = '#9fc6e0'; g.beginPath(); g.arc(x, 62, 11, 0, 7); g.fill(); g.strokeStyle = '#34373d'; g.lineWidth = 2; g.beginPath(); g.moveTo(x - 11, 62); g.lineTo(x + 11, 62); g.moveTo(x, 51); g.lineTo(x, 73); g.stroke(); }
+    for (const x of [56, 72]) { g.fillStyle = '#c9a23a'; g.beginPath(); g.arc(x, 108, 4.5, 0, 7); g.fill(); }
+  }));
+}
+// i disegnini delle insegne
+const TD_ICO = {
+  mela(g, x, y, r) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - r * .28, y + r * .12, r * .62, 0, 7); g.arc(x + r * .28, y + r * .12, r * .62, 0, 7); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = r * .16; g.beginPath(); g.moveTo(x, y - r * .4); g.quadraticCurveTo(x + r * .1, y - r * .9, x + r * .4, y - r); g.stroke(); },
+  bersaglio(g, x, y, r) { for (let k = 3; k >= 1; k--) { g.fillStyle = k % 2 ? '#ffffff' : '#c8343a'; g.beginPath(); g.arc(x, y, r * k / 3, 0, 7); g.fill(); } },
+  divano(g, x, y, r) { g.fillStyle = '#ffffff'; tdRRect(g, x - r * .8, y - r * .5, r * 1.6, r * .8, r * .25); g.fill(); tdRRect(g, x - r, y - r * .1, r * 2, r * .7, r * .22); g.fill(); },
+  diamante(g, x, y, r) { g.fillStyle = '#f2d98a'; g.beginPath(); g.moveTo(x - r, y - r * .25); g.lineTo(x - r * .5, y - r * .8); g.lineTo(x + r * .5, y - r * .8); g.lineTo(x + r, y - r * .25); g.lineTo(x, y + r); g.fill(); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = r * .07; g.beginPath(); g.moveTo(x - r, y - r * .25); g.lineTo(x + r, y - r * .25); g.moveTo(x - r * .35, y - r * .25); g.lineTo(x, y + r); g.lineTo(x + r * .35, y - r * .25); g.stroke(); },
+  valigia(g, x, y, r) { g.fillStyle = '#ffffff'; tdRRect(g, x - r, y - r * .45, r * 2, r * 1.3, r * .22); g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = r * .18; tdRRect(g, x - r * .4, y - r * .85, r * .8, r * .5, r * .15); g.stroke(); },
+  croce(g, x, y, r) { g.fillStyle = '#ffffff'; tdRRect(g, x - r * .3, y - r, r * .6, r * 2, r * .12); g.fill(); tdRRect(g, x - r, y - r * .3, r * 2, r * .6, r * .12); g.fill(); },
+};
+// insegna tonda in piedi (o appesa): disco col bordo e il disegnino sulle due facce
+function tdDisco(T, key, x, y, z, r, o = {}) {
+  const tex = tdTex('dk' + key, 160, 160, (g, W) => { const gr = g.createRadialGradient(W * .4, W * .35, W * .05, W / 2, W / 2, W * .55); gr.addColorStop(0, tdSh(o.bg || '#2a8a4a', 1.25)); gr.addColorStop(1, tdSh(o.bg || '#2a8a4a', .85)); g.fillStyle = gr; g.fillRect(0, 0, W, W); g.strokeStyle = o.bd || '#ffffff'; g.lineWidth = 7; g.beginPath(); g.arc(W / 2, W / 2, W * .43, 0, 7); g.stroke(); if (o.ico) o.ico(g, W / 2, W / 2, W * .26); });
+  const rz = o.rz || 0, c = Math.cos(rz), s = Math.sin(rz), th = o.th || 1.1;
+  T.add(tdCylG(r, r, th, 28), 'gloss', o.rim || tdSh(o.bg || '#2a8a4a', .62), { x: x - s * th / 2, y: y + c * th / 2, z, rx: Math.PI / 2, rz });
+  for (const k of [-1, 1]) { const g = new THREE.CircleGeometry(r * .9, 28); g.rotateX(Math.PI / 2); T.add(g, tdLit('dk' + key, tex), '#ffffff', { x: x + s * k * (th / 2 + .05), y: y - c * k * (th / 2 + .05), z, rz: rz + (k > 0 ? 0 : Math.PI) }); }
+}
+// cassetta di frutta inclinata (per i banchi fuori dai negozi)
+function tdCassetta(T, x, y, z, col, rz, tilt) {
+  T.add(tdRBoxG(6.4, 4.4, .5, [[.5, 0], [0, 2.1], [.35, 2.1], [.8, .4]], { n: 2, capB: true }), tdWoodH(), '#d2ab78', { x, y, z, rz, rx: tilt || 0 });
+  for (let i = 0; i < 8; i++) T.add(tdSphG(.85, 7, 5), 'gloss', col[i % col.length], { x: x - 2 + (i % 4) * 1.35 + (i > 3 ? .5 : 0), y: y - .9 + (i > 3 ? 1.6 : 0) - (tilt ? .2 : 0), z: z + 1.5 + (i > 3 && tilt ? .55 : 0), rz });
+}
+// finestrelle sui fianchi, porta di servizio e tubi dietro: così l'edificio è bello da ogni lato
+function tdRetro(T, B, o = {}) {
+  const fc = o.fc || '#ffffff', z = o.z || 10, n = o.n || 2;
+  for (const side of [1, 3]) for (let i = 0; i < n; i++) tdFinestra(T, B, side, (i - (n - 1) / 2) * (B.d / n) * .9, z, o.ww || 6.5, o.wh || 8.5, { fc, r: o.wr == null ? 1 : o.wr, arch: o.arch || 0, my: 1, glass: i % 2 ? 'glassd' : 'glass' });
+  T.add(tdFrameG(8, 15, 0, 0, .8, .8, false), 'matte', fc, tdLato(B, 2, B.w * .22, 0, 0));
+  T.add(tdPaneG(8, 15, 0, 0), tdTM('servizio', tdTex('servizio', 64, 128, (g, W, H) => { g.fillStyle = '#7c8794'; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; tdRRect(g, 7, 8, W - 14, 50, 4); g.stroke(); tdRRect(g, 7, 66, W - 14, 52, 4); g.stroke(); g.fillStyle = '#d8dce2'; g.beginPath(); g.arc(W - 12, 64, 3.5, 0, 7); g.fill(); })), '#ffffff', tdLato(B, 2, B.w * .22, 0, .25));
+  for (const sx of [-1, 1]) T.add(tdTubeG([[0, 0, .3], [0, 0, B.h - 1]], .45, 7), 'metal', '#9aa0a8', tdLato(B, 2, sx * (B.w / 2 - (o.r || 5) - 1.5), 0, .5));
+  if (o.clima !== 0) tdClima(T, B.w * .2, B.d + 2.1, 9, Math.PI);
+}
+// ── SUPERMERCATO: muro crema, fascia verde, vetrine piene di frutta, tende a righe e mela tonda sul tetto ──
+function tdShopSuper() {
+  const T = tdNew(), B = { w: 73, d: 27, h: 33 }, V = '#2a8a4a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 5, col: ['#eee3cc', '#fff9ec'], fascia: [23.8, 31], fcol: V, ccol: '#fffdf6' });
+  tdPorta(T, B, 0, 0, 13, 20, { leaf: tdPortaVetri('super', V), fc: V, r: .8 });
+  T.add(tdSoftG(19, 6, 1, 2.4, .35, { n: 5 }), 'gloss', [tdSh(V, .8), V], { y: -2.6, z: 21.4 });
+  for (const sx of [-1, 1]) {
+    tdFinestra(T, B, 0, sx * 22.8, 4.4, 22, 14.6, { glass: tdVetrina('super'), fc: '#ffffff', r: 1.8, mx: 1, t: .9 });
+    tdTenda(T, B, 0, sx * 22.8, 23.6, 25.5, 6.6, 3.5, V, '#fbf6ea');
+    tdLume(T, B, 0, sx * 9.4, 15.5);
+  }
+  tdSign(T, 'super', 'SUPERMERCATO', 42, 6.6, { y: -.3, z: 24.1, bg: V, fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.mela, dep: .8, w: 640, h: 104 });
+  // il banco della frutta fuori e i vasi accanto alla porta
+  T.add(tdSoftG(15, 4.6, 3.4, .6, .3, { n: 2 }), tdWoodH(), '#b98a55', { x: -22.8, y: -3.1 });
+  tdCassetta(T, -26.4, -3.1, 3.4, ['#d8343a', '#e8503a'], 0, 0); tdCassetta(T, -19.2, -3.1, 3.4, ['#f08a2a', '#f6a23a'], 0, 0);
+  T.add(tdSoftG(8, 4.6, 2.2, .6, .3, { n: 2 }), tdWoodH(), '#b98a55', { x: 26, y: -3.1 });
+  tdCassetta(T, 26, -3.1, 2.2, ['#f2d23a', '#8ac43a'], 0, 0);
+  tdVaso(T, -10.6, -2.6, .82); tdVaso(T, 10.6, -2.6, .82);
+  // il tetto: la mela tonda sui due pali, condizionatori e sfiati
+  for (const sx of [-1, 1]) T.add(tdCylG(.42, .42, 5.2, 8), 'metal', '#8a9099', { x: sx * 3.4, y: 3.2, z: 33.5 });
+  tdDisco(T, 'super', 0, 3.2, 44.4, 6.6, { bg: V, ico: TD_ICO.mela });
+  tdClima(T, -22, 14, 33.9, 0); tdClima(T, 21, 17, 33.9, Math.PI / 2); tdSfiato(T, 9, 19, 33.5); tdSfiato(T, -8, 20, 33.5, .8);
+  T.add(tdSoftG(6, 6, 1.4, .8, .3, { n: 2 }), 'gloss', '#7c8794', { x: 28, y: 8, z: 33.5 });
+  tdRetro(T, B, { fc: '#ffffff', z: 10, r: 5 });
+  return T.done();
+}
+
+// tetto a padiglione con gli angoli tondi (scandole o tegole): sporge dal muro e sale fino al colmo
+function tdTettoPad(T, B, o = {}) {
+  const ov = o.ov == null ? 2 : o.ov, r = (o.r || 4) + ov, slope = o.slope || .62, top = B.d / 2 + ov - 1.2, rings = [], n = 6;
+  rings.push(tdRR(B.w + 2 * ov - .8, B.d + 2 * ov - .8, r, n, B.h - .5), tdRR(B.w + 2 * ov, B.d + 2 * ov, r, n, B.h - .5), tdRR(B.w + 2 * ov, B.d + 2 * ov, r, n, B.h + .3));
+  for (const f of [.25, .5, .75, 1]) rings.push(tdRR(B.w + 2 * ov - 2 * top * f, B.d + 2 * ov - 2 * top * f, Math.max(.7, r - top * f), n, B.h + .3 + top * f * slope));
+  T.add(tdLoftG(rings, { capB: true, capA: true, us: o.us || 7.4, vs: o.vs || 5.4 }), o.mat, o.col || '#ffffff', { y: B.d / 2 });
+  T.add(tdCylG(.75, .75, B.w - B.d + 1.5, 8), 'matte', o.rcol || '#5a3c30', { x: -(B.w - B.d + 1.5) / 2, y: B.d / 2, z: B.h + .3 + top * slope + .1, ry: Math.PI / 2 });
+  return B.h + .3 + top * slope;
+}
+// frontone tondo sopra il parapetto (mezzo ovale) con l'insegna dentro
+function tdFrontone(T, key, txt, w, hgt, z, o = {}) {
+  const sh = new THREE.Shape(); sh.moveTo(-w / 2, 0); sh.lineTo(w / 2, 0); sh.absellipse(0, 0, w / 2, hgt, 0, Math.PI, false, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 1.6, bevelEnabled: false, curveSegments: 14 }); g.rotateX(Math.PI / 2); g.userData.cr = 40;
+  T.add(g, o.mat || 'matte', o.col || '#ffffff', { y: .9, z });
+  const sh2 = new THREE.Shape(); sh2.moveTo(-w / 2 - .7, 0); sh2.lineTo(w / 2 + .7, 0); sh2.absellipse(0, 0, w / 2 + .7, hgt + .7, 0, Math.PI, false, 0); const ho = new THREE.Path(); ho.moveTo(-w / 2 + .5, .01); ho.lineTo(w / 2 - .5, .01); ho.absellipse(0, .01, w / 2 - .5, hgt - .5, 0, Math.PI, false, 0); sh2.holes.push(ho);
+  const g2 = new THREE.ExtrudeGeometry(sh2, { depth: 2.3, bevelEnabled: false, curveSegments: 14 }); g2.rotateX(Math.PI / 2); g2.userData.cr = 40;
+  T.add(g2, o.tmat || 'matte', o.trim || '#ffffff', { y: 1.25, z });
+  tdSign(T, key, txt, w * .78, hgt * .5, Object.assign({ y: -.7, z: z + hgt * .14, dep: .5 }, o.sign));
+}
+// ── ARMERIA: mattoni, finestre ad arco con le sbarre, portone di legno, tetto di scandole scure e bersaglio appeso ──
+function tdShopArmi() {
+  const T = tdNew(), B = { w: 73, d: 27, h: 29 }, K = '#3a3f48', RO = '#9c2a2e';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 4.5, mat: tdMattoni(), us: 12, vs: 6.4, col: ['#e2d6cc', '#ffffff'], bcol: '#b7b2a8', bh: 4, tetto: 0 });
+  T.add(tdRBoxG(B.w, B.d, 4.5, [[0, B.h - 3.2], [-.6, B.h - 2.9], [-.6, B.h - .2], [0, B.h]], { capB: false, n: 6 }), 'matte', K, { y: B.d / 2 });
+  tdTettoPad(T, B, { r: 4.5, mat: tdTM('ardesia', tdShingleTex('ardesia', '#5a5560', 23)), slope: .55 });
+  tdPorta(T, B, 0, 0, 12.5, 20.5, { arch: 5.2, leaf: tdPortaLegno('armi', '#7c5230'), fc: K, t: 1.2, man: 0 });
+  for (const sx of [-1, 1]) {
+    tdFinestra(T, B, 0, sx * 22.6, 5.2, 18.5, 15.5, { arch: 5.6, glass: tdVetrina('armi'), fc: K, t: 1, bars: 7 });
+    tdTenda(T, B, 0, sx * 22.6, 24.4, 22.5, 5.4, 2.9, RO, '#2e3238');
+    tdLume(T, B, 0, sx * 9.6, 14.5, '#ffe2a8');
+  }
+  tdSign(T, 'armi', 'ARMERIA', 25, 5.6, { y: -.5, z: 22.6, bg: '#24272d', fg: '#ffffff', bd: RO, ico: TD_ICO.bersaglio, dep: .8 });
+  // il bersaglio appeso al braccio di ferro, sull'angolo
+  T.add(tdTubeG([[-35.4, -.2, 24], [-35.4, -6.4, 24], [-35.4, -6.9, 23.5]], .22, 6), 'metal', '#2e3238');
+  T.add(tdTubeG([[-35.4, -.2, 20.5], [-35.4, -3.6, 23.9]], .16, 5), 'metal', '#2e3238');
+  for (const y of [-2.6, -5.6]) T.add(tdCylG(.09, .09, 1.6, 4), 'metal', '#2e3238', { x: -35.4, y, z: 22.3 });
+  tdDisco(T, 'armi', -35.4, -4.1, 18.7, 3.7, { bg: '#f4f0e6', bd: RO, ico: TD_ICO.bersaglio, rz: Math.PI / 2, th: .7, rim: '#2e3238' });
+  // botti e casse fuori
+  T.grp({ x: 30.5, y: -4.2, s: .82 }, tdBotteIn); T.grp({ x: 24.4, y: -3.6, s: .7 }, tdBotteIn);
+  T.grp({ x: -27.5, y: -4, s: .62, rz: .2 }, tdCassaIn); T.grp({ x: -27.2, y: -4.2, z: 5.55, s: .5, rz: -.3 }, tdCassaIn);
+  // comignolo tondo
+  T.add(tdCylG(1.7, 1.5, 7.5, 12), tdMattoni(), '#f0e6dc', { x: 21, y: 18, z: B.h + 2 }); T.add(tdRevG([[1.9, 0], [2.1, .3], [2.1, .9], [1.3, 1.2]], 12), 'matte', K, { x: 21, y: 18, z: B.h + 9.4 });
+  tdRetro(T, B, { fc: K, z: 10, r: 4.5, arch: 3, wh: 9 });
+  return T.done();
+}
+// ── ARREDAMENTO: intonaco giallo, grandi vetrine ad arco col divano dentro e frontone tondo con l'insegna ──
+function tdShopMobili() {
+  const T = tdNew(), B = { w: 73, d: 27, h: 31 }, TE = '#2f8f8a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 5, col: ['#e3ab3e', '#f8d072'], ccol: '#fffdf6', bcol: '#e8e2d4' });
+  tdPorta(T, B, 0, 0, 13, 21.5, { arch: 5.6, leaf: tdPortaVetri('mobili', '#ffffff', '#cfe9f5'), fc: '#ffffff', t: 1.1 });
+  tdCupola(T, B, 0, 0, 23.4, 18, 5.4, 4.2, TE, '#fbf6ea', 6);
+  for (const sx of [-1, 1]) {
+    tdFinestra(T, B, 0, sx * 22.8, 3.8, 23, 19.6, { arch: 7.5, glass: tdVetrina('mobili'), fc: '#ffffff', t: 1.1 });
+    tdLume(T, B, 0, sx * 9.8, 15);
+    tdVaso(T, sx * 9.9, -2.7, .8, ['#2a7d79', '#3aa8a2'], 1);
+  }
+  tdFrontone(T, 'mobili', 'ARREDAMENTO', 38, 10.5, B.h + 3, { col: '#f8d072', trim: '#fffdf6', sign: { bg: TE, fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.divano } });
+  // la poltrona in mostra fuori e il cartello a cavalletto
+  T.grp({ x: -29, y: -4.4, rz: .25 }, T2 => {
+    T2.add(tdSoftG(6.4, 5.6, 2.6, 1.2, .5, { n: 3 }), 'matte', [tdSh(TE, .8), TE], { z: 1 });
+    T2.add(tdSoftG(6.4, 1.8, 4.6, .8, .5, { n: 3 }), 'matte', TE, { y: 2.2, z: 3 });
+    for (const sx of [-1, 1]) T2.add(tdSoftG(1.7, 5.4, 2.4, .8, .5, { n: 3 }), 'matte', tdSh(TE, 1.12), { x: sx * 2.9, z: 3 });
+    T2.add(tdSoftG(3.2, 2.6, 1, .8, .35, { n: 3 }), 'matte', '#f2d23a', { y: .7, z: 3.6, rx: -.5 });
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) T2.add(tdCylG(.3, .22, 1, 6), 'matte', '#6a4526', { x: sx * 2.6, y: sy * 2.2 });
+  });
+  T.grp({ x: 29, y: -4.6, rz: -.2 }, T2 => {
+    for (const k of [-1, 1]) T2.add(tdSoftG(4.6, .35, 7, .5, .12, { n: 2 }), tdWood(), '#b98a55', { y: k * 1.1, rx: k * .16 });
+    T2.add(tdPaneG(3.9, 5.4, .4, 0), tdTM('saldi', tdSignTex('saldi', 'SALDI', { bg: '#2c3a33', fg: '#f4f0e0', w: 160, h: 220, fs: .16 })), '#ffffff', { y: -1.42, z: .9, rx: -.16 });
+  });
+  // sul tetto: lucernario a botte, condizionatore e sfiati
+  T.add(tdArchRoofG(20, 5, 3.4, .35, 10), 'glassd', '#6fa9c9', { x: 0, y: 15, z: B.h + .5 });
+  for (const sx of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-5, 0); sh.lineTo(5, 0); sh.absellipse(0, 0, 5, 3.4, 0, Math.PI, false, 0); const g = new THREE.ShapeGeometry(sh, 10); g.rotateX(Math.PI / 2); T.add(g, 'matte', '#fffdf6', { x: sx * 10, y: 15, z: B.h + .5, rz: sx * Math.PI / 2 }); }
+  tdClima(T, -25, 16, B.h + .9, 0); tdSfiato(T, 24, 18, B.h + .5); tdSfiato(T, 27, 12, B.h + .5, .8);
+  tdRetro(T, B, { fc: '#ffffff', z: 10, r: 5, arch: 3.2, wh: 9.5 });
+  return T.done();
+}
+// ── GIOIELLERIA: marmo nero con le vene d'oro, archi dorati, tende a cupola bordeaux e cupolina d'oro ──
+function tdShopGioielli() {
+  const T = tdNew(), B = { w: 73, d: 27, h: 32 }, ORO = '#d4a93c', BX = '#7a1830';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 5, mat: tdMarmoN(), us: 30, vs: 30, col: '#ffffff', cmat: 'metal', ccol: ORO, bmat: 'gloss', bcol: '#15151a', bh: 3.4, rcol: '#8a8d93' });
+  T.add(tdRBoxG(B.w, B.d, 5, [[0, 23.6], [-.25, 23.8], [-.25, 24.5], [0, 24.7]], { capB: false, n: 6 }), 'metal', ORO, { y: B.d / 2 });
+  tdPorta(T, B, 0, 0, 12.5, 21, { arch: 6.2, leaf: tdPortaVetri('gioielli', ORO, '#d9ecf5'), fc: ORO, fmat: 'metal', t: 1, mc: ORO, sc: '#2a2a30' });
+  tdCupola(T, B, 0, 0, 22.6, 17, 5.2, 4.4, BX, '#952240', 6);
+  for (const sx of [-1, 1]) {
+    tdFinestra(T, B, 0, sx * 22.8, 5.4, 17.5, 15.4, { arch: 8.7, glass: tdVetrina('gioielli'), fc: ORO, fmat: 'metal', t: .9 });
+    tdCupola(T, B, 0, sx * 22.8, 22.6, 21.5, 5.2, 4.4, BX, '#952240', 6);
+    tdLume(T, B, 0, sx * 10.4, 14.5, '#fff0c0');
+    tdVaso(T, sx * 10.2, -2.9, .8, ['#17171c', '#2e2e36'], 1);
+  }
+  tdSign(T, 'gioielli', 'GIOIELLERIA', 34, 5.6, { y: -.3, z: 25.6, bg: '#17171c', fg: '#f2d98a', bd: ORO, ico: TD_ICO.diamante, dep: .7, rim: ORO, gloss: 1 });
+  // tappeto rosso con i paletti d'oro e il cordone
+  T.add(tdRBoxG(11, 12, 1.6, [[0, 0], [0, .22]], { n: 4 }), 'matte', '#a3182e', { y: -7.4, z: .8 });
+  for (const sx of [-1, 1]) { for (const y of [-4.2, -12]) { T.add(tdRevG([[1.1, 0], [1.1, .3], [.3, .7], [.26, 6.4]], 10), 'metal', ORO, { x: sx * 6.9, y, z: 0 }); T.add(tdSphG(.5, 8, 6), 'metal', ORO, { x: sx * 6.9, y, z: 6.7 }); }
+    const P = []; for (let i = 0; i <= 8; i++) { const t = i / 8; P.push([sx * 6.9, -4.2 - t * 7.8, 6.3 - Math.sin(t * Math.PI) * 1.5]); } T.add(tdTubeG(P, .26, 6), 'matte', BX); }
+  // la cupolina d'oro sul tetto, con le palle agli angoli
+  T.add(tdRevG([[8, 0], [8, 1.2], [7.4, 1.6], [7.4, 2.2]], 28), tdMarmoN(), '#ffffff', { y: 13.5, z: B.h + .5 });
+  T.add(tdDomeG(7.4, 28, 8), 'metal', ORO, { y: 13.5, z: B.h + 2.7, s: [1, 1, .8] });
+  T.add(tdRevG([[.9, 0], [.5, .8], [.9, 1.6], [.25, 2.6], [.1, 4.6]], 10), 'metal', ORO, { y: 13.5, z: B.h + 8.5 });
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) T.add(tdSphG(1.25, 12, 8), 'metal', ORO, { x: sx * (B.w / 2 - 3.6), y: B.d / 2 + sy * (B.d / 2 - 3.6), z: B.h + 4.1 });
+  tdRetro(T, B, { fc: ORO, z: 10, r: 5, arch: 3.2, wh: 9.5 });
+  return T.done();
+}
+// ── dal gioco: gli edifici tondi (gli altri restano quelli di prima) ──
+const TD_SHOP = { super: tdShopSuper, armi: tdShopArmi, mobili: tdShopMobili, gioielli: tdShopGioielli };
+function tdEnt2(e) {
+  const t = e.t;
+  if (t === 'shop' && TD_SHOP[e.k]) return tdTry('tdshop' + e.k, TD_SHOP[e.k]);
+  return typeof tdEnt3 === 'function' ? tdEnt3(e) : null;
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  EDIFICI TONDI 2: il Centro per l'Impiego (palazzo di uffici), l'ospedale,
+//  la banca con le colonne, la polizia, il concessionario di vetro, la
+//  carrozzeria e i garage. Stesse misure e stesse porte di prima.
+// ════════════════════════════════════════════════════════════════════════════
+TD_ICO.scudo = (g, x, y, r) => { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(x - r * .8, y - r * .8); g.lineTo(x + r * .8, y - r * .8); g.lineTo(x + r * .8, y); g.quadraticCurveTo(x + r * .7, y + r * .8, x, y + r); g.quadraticCurveTo(x - r * .7, y + r * .8, x - r * .8, y); g.fill(); g.fillStyle = '#2e5ac8'; g.beginPath(); g.moveTo(x, y - r * .45); for (let i = 1; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * .2 : r * .48; g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.fill(); };
+TD_ICO.auto = (g, x, y, r) => { g.fillStyle = '#f2d98a'; g.beginPath(); g.moveTo(x - r, y + r * .25); g.quadraticCurveTo(x - r * .95, y - r * .15, x - r * .55, y - r * .2); g.quadraticCurveTo(x - r * .25, y - r * .7, x + r * .25, y - r * .62); g.quadraticCurveTo(x + r * .55, y - r * .5, x + r * .7, y - r * .15); g.quadraticCurveTo(x + r, y - r * .1, x + r, y + r * .25); g.fill(); g.fillStyle = '#17171c'; for (const sx of [-.55, .55]) { g.beginPath(); g.arc(x + r * sx, y + r * .28, r * .24, 0, 7); g.fill(); } };
+TD_ICO.chiave = (g, x, y, r) => { g.strokeStyle = '#ffffff'; g.lineWidth = r * .3; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - r * .6, y + r * .6); g.lineTo(x + r * .35, y - r * .35); g.stroke(); g.beginPath(); g.arc(x + r * .55, y - r * .55, r * .38, .9, 5.3); g.stroke(); };
+TD_ICO.euro = (g, x, y, r) => { g.fillStyle = '#f2d98a'; g.font = `800 ${r * 2}px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('€', x, y + r * .08); };
+// colonna tonda con la base e il capitello
+function tdColonna(T, x, y, z, h, r, col = '#ffffff', mat) {
+  T.add(tdRevG([[r * 1.45, 0], [r * 1.45, r * .35], [r * 1.2, r * .5], [r * 1.25, r * .8], [r, r * 1.05], [r * .88, h - r * 1.1], [r * 1.05, h - r * .9], [r * 1.3, h - r * .55], [r * 1.3, h - r * .4]], 14, { us: 8, vs: 8 }), mat || tdMarmoB(), col, { x, y, z });
+  T.add(tdSoftG(r * 3, r * 3, r * .45, r * .3, .12, { n: 2 }), mat || tdMarmoB(), col, { x, y, z: z + h - r * .45 });
+}
+// pensilina tonda sopra l'ingresso, su due colonne
+function tdPensilina(T, w, dep, z, col, o = {}) {
+  T.add(tdRBoxG(w, dep, Math.min(dep * .48, o.r || 4), [[.4, 0], [0, .35], [0, 1.1], [.5, 1.5]], { n: 6, capA: true }), o.mat || 'gloss', [tdSh(col, .82), col], { y: -dep / 2 + .3, z });
+  if (o.col !== 0) for (const sx of [-1, 1]) tdColonna(T, sx * (w / 2 - 2.4), -dep + 2.6, 0, z, o.cr || 1, o.cc || '#ffffff', o.cmat);
+  if (o.luci !== 0) for (const sx of [-1, 0, 1]) T.add(tdCylG(.7, .7, .12, 10), 'lux', '#fff2c8', { x: sx * w * .28, y: -dep * .5, z: z - .1 });
+}
+// le file di finestre dei piani alti (alcune accese di notte, altre no)
+function tdPiani(T, B, piani, cols, o = {}) {
+  const R = tdRnd(o.seed || 5);
+  for (const z of piani) for (const side of o.sides || [0, 1, 2, 3]) {
+    const L = side % 2 ? B.d : B.w, us = side % 2 ? (o.lat || [-.26, .26]) : cols;
+    for (const f of us) { if (side === 0 && o.salta && o.salta(f, z)) continue; tdFinestra(T, B, side, f * (side % 2 ? L : 1), z, o.ww || 8, o.wh || 8, { fc: o.fc || '#ffffff', r: o.wr == null ? 1.2 : o.wr, arch: o.arch || 0, my: o.my == null ? 1 : o.my, mx: o.mx || 0, glass: R() < .6 ? 'glass' : 'glassd', t: o.t || .7 }); }
+  }
+}
+// ── CENTRO PER L'IMPIEGO: palazzo di uffici a tre piani, fasce arancioni, pensilina tonda e valigetta sul tetto ──
+function tdImpiego() {
+  const T = tdNew(), B = { w: 72, d: 28, h: 44 }, AR = '#e8742a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 6, col: ['#eee6d6', '#fffaf0'], fascia: [15.6, 18.4], fcol: AR, ccol: AR, par: 3.4 });
+  T.add(tdRBoxG(B.w, B.d, 6, [[0, 29.4], [-.25, 29.6], [-.25, 30.6], [0, 30.8]], { capB: false, n: 6 }), 'matte', '#fffdf6', { y: B.d / 2 });
+  tdPorta(T, B, 0, 0, 15, 14.2, { leaf: tdPortaVetri('impiego', AR), fc: AR, r: .8 });
+  tdPensilina(T, 27, 9.5, 15.2, AR, { r: 4.5, cr: 1.05 });
+  for (const sx of [-1, 1]) { tdFinestra(T, B, 0, sx * 23.2, 4, 19, 9.6, { glass: tdVetrina('ufficio'), fc: '#ffffff', r: 1.5, mx: 1 }); tdVaso(T, sx * 14.6, -2.8, .8, ['#c85a1a', '#f08a4a']); }
+  tdPiani(T, B, [20.6, 32.8], [-30, -18, -6, 6, 18, 30], { ww: 8.4, wh: 7.4, seed: 11 });
+  // l'insegna grande sopra il cornicione e la valigetta tonda sul tetto
+  tdSign(T, 'impiego', "CENTRO PER L'IMPIEGO", 56, 7, { y: 0, z: B.h + 3.3, bg: AR, fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.valigia, dep: 1.1, w: 768, h: 96, due: 1 });
+  for (const sx of [-1, 1]) T.add(tdCylG(.4, .4, 6.4, 8), 'metal', '#8a9099', { x: 24 + sx * 3, y: 15, z: B.h + .5 });
+  tdDisco(T, 'impiego', 24, 15, B.h + 11.6, 6, { bg: AR, ico: TD_ICO.valigia });
+  tdClima(T, -22, 16, B.h + .9, 0); tdClima(T, -10, 19, B.h + .9, 0); tdSfiato(T, 2, 20, B.h + .5); tdCisterna(T, -28, 9, B.h + .5, .8);
+  T.add(tdFrameG(8, 15, 0, 0, .8, .8, false), 'matte', '#ffffff', tdLato(B, 2, B.w * .22, 0, 0));
+  T.add(tdPaneG(8, 15, 0, 0), tdTM('servizio', TD.tex.servizio || tdTex('servizio', 64, 128, (g, W, H) => { g.fillStyle = '#7c8794'; g.fillRect(0, 0, W, H); })), '#ffffff', tdLato(B, 2, B.w * .22, 0, .25));
+  for (const sx of [-1, 1]) T.add(tdTubeG([[0, 0, .3], [0, 0, B.h - 1]], .45, 7), 'metal', '#9aa0a8', tdLato(B, 2, sx * (B.w / 2 - 7.5), 0, .5));
+  return T.done();
+}
+// ── OSPEDALE: bianco con la fascia rossa, pensilina tonda, croce rossa accesa sul tetto ──
+function tdOspedale() {
+  const T = tdNew(), B = { w: 62, d: 28, h: 42 }, RO = '#d8343a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 6, col: ['#eef1f3', '#ffffff'], fascia: [18.2, 20.4], fcol: RO, ccol: '#ffffff', bcol: '#c9d0d6' });
+  tdPorta(T, B, 0, 0, 15.5, 16, { leaf: tdPortaVetri('osp', '#4a8ac0', '#cdeaf7'), fc: '#4a8ac0', r: .8 });
+  tdPensilina(T, 26, 9, 17.4, '#ffffff', { r: 4.3, cc: '#e8eef2' });
+  T.add(tdRBoxG(26.2, 9.2, 4.4, [[0, 0], [0, .5]], { n: 6, capB: false }), 'matte', RO, { y: -4.3, z: 17.9 });
+  for (const sx of [-1, 1]) { tdFinestra(T, B, 0, sx * 21.4, 4.2, 14, 10, { glass: tdVetrina('clinica'), fc: '#4a8ac0', r: 1.5, mx: 1 }); tdVaso(T, sx * 14.6, -2.8, .8, ['#c9d0d6', '#f4f6f8']); }
+  tdPiani(T, B, [24, 33], [-23, -11.5, 11.5, 23], { ww: 8.6, wh: 6.4, fc: '#4a8ac0', seed: 3 });
+  // la croce sopra la porta e quella grande, tonda, sul tetto
+  const croce = (key, x, y, z, r) => tdDisco(T, key, x, y, z, r, { bg: '#ffffff', bd: RO, rim: '#c9d0d6', ico: (g, cx, cy, rr) => { g.fillStyle = RO; tdRRect(g, cx - rr * .34, cy - rr * 1.05, rr * .68, rr * 2.1, rr * .1); g.fill(); tdRRect(g, cx - rr * 1.05, cy - rr * .34, rr * 2.1, rr * .68, rr * .1); g.fill(); } });
+  croce('osp', 0, -.5, 28.6, 5.2);
+  for (const sx of [-1, 1]) T.add(tdCylG(.4, .4, 5, 8), 'metal', '#8a9099', { x: sx * 3, y: 14, z: B.h + .5 });
+  croce('osp', 0, 14, B.h + 11.5, 6.4);
+  tdSign(T, 'osp', 'OSPEDALE', 30, 5.4, { y: 0, z: B.h + 3.2, bg: '#ffffff', fg: RO, bd: RO, dep: 1, rim: '#c9d0d6', due: 1 });
+  tdClima(T, -20, 17, B.h + .9, 0); tdClima(T, 20, 18, B.h + .9, Math.PI / 2); tdSfiato(T, -9, 21, B.h + .5); tdCisterna(T, 21, 8, B.h + .5, .75);
+  tdRetro(T, B, { fc: '#4a8ac0', z: 6, r: 6, n: 2, clima: 0 });
+  return T.done();
+}
+// ── BANCA: pietra chiara, gradini tondi, sei colonne vere, frontone ad arco col medaglione d'oro e cupola verde ──
+function tdBanca() {
+  const T = tdNew(), B = { w: 110, d: 39, h: 30 }, ORO = '#d4a93c', ST = tdMarmoB(), CP = '#e9dfc8';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 3.5, mat: ST, us: 30, vs: 30, col: [tdSh(CP, .9), CP], bmat: ST, bcol: '#cdbf9f', bh: 3, cmat: ST, ccol: '#f6efdd', par: 2.6, rcol: '#8f9aa2' });
+  // i tre gradini con gli angoli tondi e il portico
+  for (let i = 0; i < 3; i++) T.add(tdRBoxG(100 - i * 5, 9.6 - i * 2.2, 3 - i * .7, [[0, 0], [0, .75], [.25, .95]], { n: 5, us: 30, vs: 30 }), ST, '#d9ceb4', { y: -(9.6 - i * 2.2) / 2 + .2, z: i * .95 });
+  for (const x of [-40, -24, -8, 8, 24, 40]) tdColonna(T, x, -3.4, 2.85, 21.6, 1.75, '#f3ecda', ST);
+  T.add(tdRBoxG(92, 7.4, 1.2, [[.3, 0], [0, .3], [0, 4.6], [-.5, 4.9], [-.5, 5.6], [0, 5.9]], { n: 3, capA: true, us: 30, vs: 30 }), ST, '#f3ecda', { y: -3.2, z: 24.45 });
+  T.add(tdPaneG(44, 4, 1, 0), tdLit('sgbanca', tdSignTex('banca', 'BANCA', { bg: '#3d3024', fg: '#f2d98a', bd: ORO, w: 640, h: 76, fs: .7 })), '#ffffff', { y: -6.95, z: 24.9 });
+  // il frontone ad arco col medaglione
+  const sh = new THREE.Shape(); sh.moveTo(-46, 0); sh.lineTo(46, 0); sh.absellipse(0, 0, 46, 13, 0, Math.PI, false, 0);
+  const g = new THREE.ExtrudeGeometry(sh, { depth: 7.4, bevelEnabled: false, curveSegments: 18 }); g.rotateX(Math.PI / 2); g.userData.cr = 40; T.add(g, ST, CP, { y: .5, z: 30.3 });
+  const sh2 = new THREE.Shape(); sh2.moveTo(-47, 0); sh2.lineTo(47, 0); sh2.absellipse(0, 0, 47, 14, 0, Math.PI, false, 0); const ho = new THREE.Path(); ho.moveTo(-44.6, 1.2); ho.lineTo(44.6, 1.2); ho.absellipse(0, 1.2, 44.6, 10.6, 0, Math.PI, false, 0); sh2.holes.push(ho);
+  const g2 = new THREE.ExtrudeGeometry(sh2, { depth: 8.2, bevelEnabled: false, curveSegments: 18 }); g2.rotateX(Math.PI / 2); g2.userData.cr = 40; T.add(g2, ST, '#f6efdd', { y: .9, z: 30.3 });
+  tdDisco(T, 'banca', 0, -7.1, 36.4, 4.2, { bg: '#b8902a', bd: '#f2d98a', rim: ORO, ico: TD_ICO.euro, th: .7 });
+  // portone e finestre ad arco tra le colonne
+  tdPorta(T, B, 0, 0, 12.5, 19, { arch: 6.2, leaf: tdPortaLegno('banca', '#6a4a22'), fc: ORO, fmat: 'metal', t: 1, man: 0, step: 0 });
+  for (const x of [-48, -32, -16, 16, 32, 48]) tdFinestra(T, B, 0, x, 8.6, 7.6, 12, { arch: 3.8, fc: '#f6efdd', fmat: ST, glass: Math.abs(x) === 32 ? 'glassd' : 'glass', my: 1 });
+  for (const sx of [-1, 1]) { tdLume(T, B, 0, sx * 9.2, 13, '#fff0c0'); tdVaso(T, sx * 46.5, -7, .95, ['#3d3024', '#6a5540'], 1); }
+  // la cupola verde rame con la punta d'oro
+  T.add(tdRevG([[13, 0], [13, 2.4], [12.2, 3], [12.2, 4.2]], 32, { us: 30, vs: 30 }), ST, CP, { y: 22, z: B.h + .5 });
+  T.add(tdDomeG(12.2, 32, 9), 'gloss', ['#3f8f80', '#74c2ae'], { y: 22, z: B.h + 4.7, s: [1, 1, .72] });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, P = []; for (let k = 0; k <= 7; k++) { const f = k / 7 * Math.PI / 2; P.push([Math.cos(a) * 12.3 * Math.cos(f), 22 + Math.sin(a) * 12.3 * Math.cos(f), B.h + 4.7 + 12.3 * .72 * Math.sin(f)]); } T.add(tdTubeG(P, .22, 5), 'gloss', '#2f7568'); }
+  T.add(tdRevG([[1.6, 0], [.8, 1.2], [1.2, 2.2], [.3, 3.6], [.1, 6.4]], 10), 'metal', ORO, { y: 22, z: B.h + 13.3 });
+  for (const side of [1, 3]) for (const u of [-10, 0, 10]) tdFinestra(T, B, side, u, 8.6, 6.4, 12, { arch: 3.2, fc: '#f6efdd', fmat: ST, glass: u ? 'glass' : 'glassd', my: 1 });
+  for (const u of [-36, -18, 18, 36]) tdFinestra(T, B, 2, u, 8.6, 6.4, 12, { arch: 3.2, fc: '#f6efdd', fmat: ST, glass: 'glassd', my: 1 });
+  return T.done();
+}
+// ── POLIZIA: bianca con le fasce blu, pensilina tonda, stemma, lampeggiante blu e pista tonda sul tetto ──
+function tdQuestura() {
+  const T = tdNew(), B = { w: 91, d: 33, h: 31 }, BL = '#2e5ac8', BS = '#1e3a8a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 5.5, col: ['#eceef0', '#ffffff'], fascia: [13.4, 16.2], fcol: BL, ccol: BS, bcol: '#b9c0c8', par: 3 });
+  tdPorta(T, B, 0, 0, 14, 12.4, { leaf: tdPortaVetri('pol', BS, '#cfe3f7'), fc: BS, r: .8 });
+  tdPensilina(T, 25, 9, 13, BL, { r: 4.3 });
+  tdSign(T, 'polizia', 'POLIZIA', 33, 7.2, { y: -.2, z: 18.6, bg: BS, fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.scudo, dep: .9 });
+  const R = tdRnd(9);
+  for (const sx of [-1, 1]) {
+    for (const u of [15, 27, 39]) tdFinestra(T, B, 0, sx * u, 4.4, 8, 7, { fc: BS, r: 1.2, glass: R() < .6 ? 'glass' : 'glassd', bars: 4, t: .7 });
+    for (const u of [25, 37]) tdFinestra(T, B, 0, sx * u, 19, 8, 7.4, { fc: BS, r: 1.2, glass: R() < .6 ? 'glass' : 'glassd', my: 1, t: .7 });
+    tdLume(T, B, 0, sx * 10.2, 8.4, '#cfe0ff'); tdVaso(T, sx * 13.8, -2.8, .78, ['#1e3a8a', '#2e5ac8']);
+  }
+  tdPiani(T, B, [4.4, 19], [], { sides: [1, 3], lat: [-.27, .27], fc: BS, ww: 7.6, wh: 7.2, seed: 4 });
+  for (const u of [-33, -20, 20, 33]) tdFinestra(T, B, 2, u, 19, 7.6, 7.2, { fc: BS, r: 1.2, glass: 'glassd', my: 1, t: .7 });
+  // sul tetto: lampeggiante blu, antenna con la luce rossa, pista tonda con la H
+  T.add(tdRevG([[3.6, 0], [3.6, 1.6], [3, 2.1], [2.6, 2.1]], 16), 'gloss', BS, { x: 0, y: 6, z: B.h + .5 });
+  T.add(tdDomeG(2.6, 16, 6), 'lux', '#3a7aff', { x: 0, y: 6, z: B.h + 2.6 });
+  T.add(tdCylG(.34, .16, 17, 6), 'metal', '#4a4f57', { x: 36, y: 26, z: B.h + .5 }); T.add(tdSphG(.62, 8, 6), 'lux', '#ff4a4a', { x: 36, y: 26, z: B.h + 17.8 });
+  for (const zz of [6, 11]) T.add(tdTubeG([[36 - 2.4, 26, B.h + zz], [36 + 2.4, 26, B.h + zz]], .12, 4), 'metal', '#4a4f57');
+  const cg = new THREE.CircleGeometry(9.6, 32); T.add(cg, tdTM('pista', tdTex('pista', 128, 128, (g, W) => { g.fillStyle = '#5f6670'; g.fillRect(0, 0, W, W); g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.strokeStyle = '#f2d23a'; g.lineWidth = 3; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.stroke(); g.fillStyle = '#ffffff'; g.font = `800 58px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 64, 67); })), '#ffffff', { x: -26, y: 17.5, z: B.h + .58 });
+  tdClima(T, 16, 22, B.h + .9, 0); tdClima(T, 27, 12, B.h + .9, Math.PI / 2); tdSfiato(T, 8, 25, B.h + .5);
+  T.add(tdFrameG(8, 13, 0, 0, .8, .8, false), 'matte', BS, tdLato(B, 2, 0, 0, 0));
+  T.add(tdPaneG(8, 13, 0, 0), tdTM('servizio', TD.tex.servizio || tdTex('servizio', 64, 128, (g, W, H) => { g.fillStyle = '#7c8794'; g.fillRect(0, 0, W, H); })), '#ffffff', tdLato(B, 2, 0, 0, .25));
+  return T.done();
+}
+
+// saracinesca: cornice, quello che si vede dentro e le stecche che salgono (op 0 = chiusa, 1 = aperta)
+function tdSerranda(T, B, w, h, op, o = {}) {
+  const r = o.r == null ? 1.2 : o.r;
+  T.add(tdFrameG(w, h, r, 0, o.t || 1.3, 1.2, false, 3), o.fmat || 'matte', o.fc || '#2e333b', tdLato(B, 0, 0, 0, 0));
+  T.add(tdPaneG(w, h, r, 0, 3), o.dentro, '#ffffff', tdLato(B, 0, 0, 0, .62));
+  const hh = h * (1 - op);
+  if (hh > .25) {
+    const g = tdPaneG(w, hh, 0, 0, 2), U = g.attributes.uv; for (let i = 0; i < U.count; i++) U.setY(i, U.getY(i) * hh / 2.4);
+    T.add(g, tdTM('stecche', tdTex('stecche', 16, 32, (g2, W, H) => { const gr = g2.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffffff'); gr.addColorStop(.55, '#d2d5da'); gr.addColorStop(.9, '#8b8f97'); gr.addColorStop(1, '#5a5e66'); g2.fillStyle = gr; g2.fillRect(0, 0, W, H); }, true)), o.sc || '#ffffff', tdLato(B, 0, 0, h * op, .82));
+    T.add(tdSoftG(w - .3, .7, .8, .25, .15, { n: 1 }), 'metal', '#6c7179', tdLato(B, 0, 0, h * op, .86));
+  }
+}
+// ── CONCESSIONARIO: vetrina di vetro con gli angoli tondi, fascia nera e oro, tetto bianco che sporge e l'insegna tonda ──
+function tdDealer() {
+  const T = tdNew(), B = { w: 118, d: 39, h: 21 }, ORO = '#d4a93c', r = 9, y = B.d / 2;
+  T.add(tdRBoxG(B.w + 1, B.d + 1, r + .5, [[0, 0], [0, 2.2], [.5, 2.6]], { n: 8, capB: false }), 'gloss', '#1d1e23', { y });
+  T.add(tdRBoxG(B.w, B.d, r, [[0, 2.4], [0, B.h]], { n: 8, capB: false }), 'glass', ['#31557e', '#5b8ab8'], { y });
+  T.add(tdRBoxG(B.w, B.d, r, [[-.18, 11.6], [-.18, 12.2]], { n: 8, capB: false }), 'gloss', '#1d1e23', { y });
+  const out = tdRR(B.w + .3, B.d + .3, r + .15, 3), mull = [];
+  for (const q of out) mull.push([q[0], q[1] + y]);
+  for (let x = -(B.w / 2 - r) + 10; x < B.w / 2 - r - 1; x += 10) if (Math.abs(x) > 9.5) mull.push([x, -.15], [x, B.d + .15]); else mull.push([x, B.d + .15]);
+  for (let yy = r + 7; yy < B.d - r - 1; yy += 7) mull.push([-B.w / 2 - .15, yy], [B.w / 2 + .15, yy]);
+  for (const [mx, my] of mull) T.add(tdCylG(.3, .3, B.h - 2.4, 6), 'gloss', '#1d1e23', { x: mx, y: my, z: 2.4 });
+  // fascia nera con i fili d'oro e il tetto bianco tondo che sporge
+  T.add(tdRBoxG(B.w + 1.2, B.d + 1.2, r + .6, [[.3, B.h], [0, B.h + .3], [0, 28.7], [.3, 29]], { n: 8, capB: false }), 'gloss', '#17171c', { y });
+  for (const z of [B.h + .5, 28]) T.add(tdRBoxG(B.w + 1.2, B.d + 1.2, r + .6, [[-.15, z], [-.15, z + .45]], { n: 8, capB: false }), 'metal', ORO, { y });
+  T.add(tdRBoxG(B.w + 9, B.d + 9, r + 4.5, [[.8, 29], [0, 29.5], [0, 30.7], [.9, 31.2]], { n: 8, capA: true, cs: 16 }), 'gloss', ['#e6e8ec', '#ffffff'], { y });
+  tdSign(T, 'dealer', 'AUTO DI LUSSO', 46, 6.4, { y: -.7, z: B.h + .9, bg: '#17171c', fg: '#f2d98a', bd: ORO, ico: TD_ICO.auto, dep: .7, rim: ORO, gloss: 1 });
+  tdPorta(T, B, 0, 0, 17, 18.4, { leaf: tdPortaVetri('dealer', '#17171c', '#cfe6f5'), fc: '#17171c', fmat: 'gloss', r: .8, sc: '#c9c9cf' });
+  for (const sx of [-1, 1]) { tdVaso(T, sx * 13, -3, .9, ['#17171c', '#2e2e36'], 1); T.add(tdCylG(.8, .8, .14, 10), 'lux', '#fff2c8', { x: sx * 30, y: -2.6, z: 28.9 }); T.add(tdCylG(.8, .8, .14, 10), 'lux', '#fff2c8', { x: sx * 48, y: -2.6, z: 28.9 }); }
+  // l'insegna tonda sul palo e le cose del tetto
+  T.add(tdCylG(.7, .5, 13, 10), 'metal', '#c9ccd2', { x: -46, y: 10, z: 31.2 });
+  tdDisco(T, 'dealer', -46, 10, 51, 7, { bg: '#17171c', bd: ORO, rim: ORO, ico: TD_ICO.auto, th: 1.4 });
+  tdClima(T, 30, 24, 31.6, 0); tdClima(T, 42, 24, 31.6, 0); tdSfiato(T, 10, 27, 31.2); tdSfiato(T, -8, 28, 31.2, .8);
+  T.add(tdArchRoofG(30, 6, 3.6, .35, 10), 'glassd', '#6fa9c9', { x: 8, y: 14, z: 31.2 });
+  for (const sx of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-6, 0); sh.lineTo(6, 0); sh.absellipse(0, 0, 6, 3.6, 0, Math.PI, false, 0); const g = new THREE.ShapeGeometry(sh, 10); g.rotateX(Math.PI / 2); T.add(g, 'matte', '#e6e8ec', { x: 8 + sx * 15, y: 14, z: 31.2, rz: sx * Math.PI / 2 }); }
+  return T.done();
+}
+// ── CARROZZERIA: officina col tetto a botte di lamiera, grande saracinesca, striscia a quattro colori, gomme e bidoni ──
+const TD_PC = ['#e8343a', '#f0c030', '#2e8ae8', '#5ad06a'];
+function tdCarrozzeria(op) {
+  const T = tdNew(), B = { w: 60, d: 30, h: 21.5 }, K = '#2e333b';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 4, col: ['#55667a', '#7386a0'], bcol: '#8c929b', tetto: 0 });
+  T.add(tdRBoxG(B.w, B.d, 4, [[0, B.h - 1.6], [-.5, B.h - 1.3], [-.5, B.h - .2], [0, B.h]], { capB: true, n: 6 }), 'matte', '#dfe3e8', { y: B.d / 2 });
+  // il tetto a botte di lamiera ondulata, coi due timpani tondi
+  T.add(tdArchRoofG(B.w - 3, B.d / 2 - .6, 8, .6, 12, { us: 6, vs: 6 }), tdTM('lamiera', tdCorrTex('lamiera', '#b9c2cc')), '#c5d2e0', { y: B.d / 2, z: B.h });
+  for (const sx of [-1, 1]) { const sh = new THREE.Shape(); sh.moveTo(-B.d / 2 + 1.2, 0); sh.lineTo(B.d / 2 - 1.2, 0); sh.absellipse(0, 0, B.d / 2 - 1.2, 7.5, 0, Math.PI, false, 0); const g = new THREE.ShapeGeometry(sh, 12); g.rotateX(Math.PI / 2); T.add(g, tdMuro(), '#7386a0', { x: sx * (B.w / 2 - 1.7), y: B.d / 2, z: B.h, rz: sx * Math.PI / 2 }); T.add(tdCylG(2.2, 2.2, .3, 14), 'glassd', '#42668f', { x: sx * (B.w / 2 - 1.6), y: B.d / 2, z: B.h + 3.4, ry: sx * Math.PI / 2 }); }
+  const dentro = tdLit('officina', tdTex('officina', 256, 128, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3b3f47'); gr.addColorStop(1, '#17191d'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#2a2c31'; g.fillRect(0, H * .82, W, H * .18);
+    for (let i = 0; i < 3; i++) { const lg = g.createRadialGradient(44 + i * 84, 8, 2, 44 + i * 84, 8, 60); lg.addColorStop(0, 'rgba(255,240,190,.55)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H); }
+    g.fillStyle = '#5a5e66'; g.fillRect(14, 50, 96, 4); g.fillRect(14, 78, 96, 4);
+    for (let j = 0; j < 2; j++) for (let i = 0; i < 6; i++) { g.fillStyle = TD_PC[(i + j) % 4]; tdRRect(g, 18 + i * 15, 34 + j * 28, 11, 16, 2); g.fill(); g.fillStyle = '#c9ccd2'; g.fillRect(18 + i * 15, 34 + j * 28, 11, 3); }
+    for (let i = 0; i < 3; i++) { g.fillStyle = '#0e0f12'; g.beginPath(); g.ellipse(214, H * .82 - 7 - i * 13, 24, 8, 0, 0, 7); g.fill(); g.fillStyle = '#3a3d44'; g.beginPath(); g.ellipse(214, H * .82 - 9 - i * 13, 12, 3.4, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#8a8e96'; g.fillRect(134, 30, 46, 34); g.fillStyle = '#d8343a'; for (let i = 0; i < 4; i++) g.fillRect(140 + i * 10, 36, 4, 22);
+  }), false);
+  tdSerranda(T, B, 30, 15, op, { dentro, fc: K });
+  // la striscia dei quattro colori e l'insegna
+  for (let i = 0; i < 4; i++) T.add(tdSlabG(13.6, 1.3, .5, 0, .5, 3), 'gloss', TD_PC[i], { x: -21 + i * 14, y: 0, z: 16 });
+  tdSign(T, 'carrozz', 'CARROZZERIA', 42, 6, { y: 0, z: 22.4, bg: '#1a2a4a', fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.chiave, dep: 1, due: 1 });
+  for (const sx of [-1, 1]) T.add(tdBoxG(.6, .6, 1.4), 'metal', '#6c7179', { x: sx * 16, y: -.5, z: B.h });
+  // gomme impilate, bidoni di vernice, coni
+  for (let i = 0; i < 4; i++) T.add(tdTorG(2.3, 1.05, 8, 16), 'matte', '#1c1d21', { x: -25.2 + (i % 2) * .3, y: -4, z: 1.05 + i * 2 });
+  T.add(tdTorG(2.3, 1.05, 8, 16), 'matte', '#1c1d21', { x: -20.4, y: -2.2, z: 2.5, rx: 1.25 });
+  TD_PC.slice(0, 3).forEach((c, i) => { const x = 21.5 + i * 3.6, yy = -3.4 - (i % 2) * 1.6; T.add(tdRevG([[1.5, 0], [1.6, .2], [1.6, 4.4], [1.45, 4.6], [0, 4.6]], 12), 'gloss', [tdSh(c, .75), c], { x, y: yy }); for (const z of [1.2, 3.2]) T.add(tdTorG(1.62, .1, 4, 12), 'metal', '#8a8e96', { x, y: yy, z }); });
+  for (const [x, yy] of [[-17.5, -6.4], [17.6, -7]]) { T.add(tdRevG([[1.4, 0], [1.4, .25], [.95, .35], [.22, 3.6], [0, 3.7]], 10), 'gloss', '#f0781e', { x, y: yy }); T.add(tdRevG([[.78, 1.25], [.6, 2.05]], 10), 'gloss', '#ffffff', { x, y: yy, s: [1.04, 1.04, 1] }); }
+  tdRetro(T, B, { fc: '#dfe3e8', z: 8, r: 4, n: 2 });
+  return T.done();
+}
+// ── GARAGE: casetta con gli angoli tondi e la saracinesca; dentro si vede la macchina (se c'è) ──
+function tdGarage(k, op, cc) {
+  const T = tdNew(), B = { w: 28, d: 26, h: 17 }, vil = !k, KC = cc != null && typeof CAR_COLS !== 'undefined' ? CAR_COLS[cc % CAR_COLS.length] : null;
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 3, col: vil ? ['#e6dfd0', '#fffaf0'] : ['#858a93', '#aeb3bb'], ccol: vil ? '#fffdf6' : '#c9ccd2', bcol: vil ? '#cfcabf' : '#6c7179', par: 2.2, bh: 2.4 });
+  const dentro = tdLit('gar' + (KC ? cc % CAR_COLS.length : 'v'), tdTex('gar' + (KC ? cc % CAR_COLS.length : 'v'), 192, 128, (g, W, H) => {
+    const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#34373d'); gr.addColorStop(1, '#141518'); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.fillStyle = '#26282d'; g.fillRect(0, H * .84, W, H * .16);
+    const lg = g.createRadialGradient(W / 2, 6, 2, W / 2, 6, 80); lg.addColorStop(0, 'rgba(255,240,190,.5)'); lg.addColorStop(1, 'rgba(255,240,190,0)'); g.fillStyle = lg; g.fillRect(0, 0, W, H);
+    if (!KC) return;
+    const cx = W / 2, by = H * .86;
+    g.fillStyle = '#0c0c0e'; tdRRect(g, cx - 58, by - 16, 22, 18, 6); g.fill(); tdRRect(g, cx + 36, by - 16, 22, 18, 6); g.fill();
+    g.fillStyle = KC[1]; tdRRect(g, cx - 64, by - 46, 128, 36, 14); g.fill();
+    g.fillStyle = KC[2] || KC[1]; g.beginPath(); g.moveTo(cx - 44, by - 44); g.quadraticCurveTo(cx - 36, by - 76, cx - 22, by - 78); g.lineTo(cx + 22, by - 78); g.quadraticCurveTo(cx + 36, by - 76, cx + 44, by - 44); g.fill();
+    g.fillStyle = '#9fc6e0'; g.beginPath(); g.moveTo(cx - 36, by - 47); g.quadraticCurveTo(cx - 30, by - 70, cx - 19, by - 72); g.lineTo(cx + 19, by - 72); g.quadraticCurveTo(cx + 30, by - 70, cx + 36, by - 47); g.fill();
+    for (const sx of [-1, 1]) { g.fillStyle = '#fff6c8'; g.beginPath(); g.ellipse(cx + sx * 46, by - 33, 10, 6, 0, 0, 7); g.fill(); }
+    g.fillStyle = KC[0] || '#222'; tdRRect(g, cx - 26, by - 30, 52, 12, 5); g.fill(); g.fillStyle = '#e8e8ea'; g.fillRect(cx - 13, by - 17, 26, 6);
+  }), false);
+  tdSerranda(T, B, 22, 14.6, op, { dentro, fc: vil ? '#8f8a80' : '#4a4f57', sc: vil ? '#ffffff' : '#c2c6cc', r: 1 });
+  if (vil) { T.add(tdCylG(.5, .7, .3, 8), 'metal', '#3a3d44', { y: -1.1, z: 17 }); T.add(tdSphG(.85, 10, 7), 'lux', '#ffe9a8', { y: -1.1, z: 16.3 }); T.add(tdTubeG([[0, 0, 17.6], [0, -1.1, 17.6], [0, -1.1, 17.2]], .14, 5), 'metal', '#3a3d44'); }
+  else tdDisco(T, 'park', 0, -.2, 18.4, 2.5, { bg: '#2a5ac8', bd: '#ffffff', rim: '#1e3a8a', th: .6, ico: (g, x, y, r) => { g.fillStyle = '#ffffff'; g.font = `800 ${r * 2.3}px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('P', x, y + r * .1); } });
+  return T.done();
+}
+function tdEnt3(e) {
+  const t = e.t;
+  if (t === 'landmark' && !e.ru) return e.k === 'impiego' ? tdTry('tdimpiego', tdImpiego) : e.k === 'banca' ? tdTry('tdbanca', tdBanca) : e.k === 'questura' ? tdTry('tdquestura', tdQuestura) : null;
+  if (t === 'clinic') return tdTry('tdosp', tdOspedale);
+  if (t === 'dealer') return tdTry('tddealer', tdDealer);
+  if (t === 'body') { const st = Math.round(clamp(e.op || 0, 0, 1) * 5); return tdTry('tdbody' + st, () => tdCarrozzeria(st / 5)); }
+  if (t === 'garage') { const st = Math.round(clamp(e.op || 0, 0, 1) * 5), cc = e.car ? e.car.c : null; return tdTry('tdgar' + (e.k ? 1 : 0) + st + '_' + cc, () => tdGarage(e.k, st / 5, cc)); }
+  return null;
+}
+// ── il cane: tondo, col muso chiaro, le orecchie che pendono, il collare rosso e la coda a pennello ──
+// (gli stessi pezzi di prima: corpo, testa, 4 zampe e coda, così cammina, si siede e scodinzola uguale)
+function tdCane(v) {
+  const C = [['#9a6434', '#ecd9b8', '#6a421f'], ['#d6ad78', '#f8eedc', '#a67a48'], ['#4c392c', '#cdbba2', '#2c1e16']][((v | 0) % 3 + 3) % 3]; // pelo, pancia e muso, orecchie
+  const pezzo = fn => { const T = tdNew(); fn(T); return T.done(); };
+  const m = new THREE.Group(), body = new THREE.Group(); m.add(body);
+  body.add(pezzo(T => {
+    T.add(tdSphG(1, 16, 10), 'matte', [tdSh(C[0], .8), C[0]], { x: -.4, z: 7, s: [4.6, 2.45, 2.4] }); // il corpo
+    T.add(tdSphG(1, 12, 8), 'matte', C[1], { x: .3, z: 5.9, s: [3.3, 1.9, 1.5] }); // la pancia chiara
+    T.add(tdSphG(1, 12, 9), 'matte', C[0], { x: 3.1, z: 7.9, s: [2.2, 2.2, 2.5] }); // il petto
+    T.add(tdSphG(1, 12, 8), 'matte', C[1], { x: 4.1, z: 7.1, s: [1.3, 1.5, 1.7] }); // la macchia chiara sul petto
+    T.add(tdSphG(1, 12, 8), 'matte', C[0], { x: -3.5, z: 7.4, s: [2, 2.2, 2.2] }); // il sedere
+    T.add(tdTorG(1.95, .42, 6, 16), 'gloss', '#d8343a', { x: 4.3, z: 9.5, ry: .66 }); // il collare rosso
+    T.add(tdSphG(.45, 8, 6), 'metal', '#f0c040', { x: 5.75, z: 8.05 }); // la medaglietta
+  }));
+  const head = new THREE.Group(); head.position.set(4.6, 0, 8); body.add(head);
+  head.add(pezzo(T => {
+    T.add(tdSphG(2.4, 16, 12), 'matte', C[0], { x: 1, z: 3.1, s: [1, 1, .94] }); // la testa
+    T.add(tdSphG(1, 12, 9), 'matte', C[1], { x: 3.2, z: 2.3, s: [1.9, 1.3, 1.1] }); // il muso
+    T.add(tdSphG(.58, 9, 7), 'gloss', '#1c1414', { x: 5, z: 2.75 }); // il naso
+    T.add(tdSphG(1, 8, 5), 'matte', '#e8708c', { x: 4.3, z: 1.35, s: [.9, .55, .3] }); // la lingua
+    for (const sy of [-1, 1]) {
+      T.add(tdSphG(.5, 10, 8), 'matte', '#f6efe2', { x: 2.86, y: sy * 1.08, z: 3.76 }); // il bianco degli occhi
+      T.add(tdSphG(.4, 9, 7), 'gloss', '#161010', { x: 3.06, y: sy * 1.12, z: 3.74 }); // la pupilla
+      T.add(tdSphG(.14, 6, 4), 'gloss', '#ffffff', { x: 3.36, y: sy * 1.02, z: 3.93 }); // la lucina negli occhi
+      T.add(tdSphG(1, 10, 8), 'matte', C[2], { x: .5, y: sy * 2.2, z: 3.4, s: [1.05, .5, 1.75], rx: -sy * .32 }); // le orecchie che pendono
+    }
+  }));
+  const legs = [];
+  for (const [x, y] of [[3.2, 1.4], [3.2, -1.4], [-3.2, 1.4], [-3.2, -1.4]]) {
+    const lg = new THREE.Group(); lg.position.set(x, y, 5); body.add(lg);
+    lg.add(pezzo(T => {
+      T.add(tdSphG(1, 8, 6), 'matte', C[0], { z: -.2, s: [1.15, 1, 1.5] }); // la coscia
+      T.add(tdCylG(.72, .9, 4.2, 8), 'matte', C[0], { z: -4.6 }); // la zampa
+      T.add(tdSphG(1, 9, 6), 'matte', C[1], { x: .4, z: -4.4, s: [1.3, 1, .6] }); // il piedino chiaro
+    }));
+    legs.push(lg);
+  }
+  const tail = new THREE.Group(); tail.position.set(-4.4, 0, 8.4); body.add(tail);
+  tail.add(pezzo(T => T.grp({ ry: -1.72 }, () => { T.add(tdTubeG([[-.7, 0, 0], [1, 0, .25], [2.7, 0, .3], [4.2, 0, -.15]], .56, 8), 'matte', C[0]); T.add(tdSphG(.78, 9, 7), 'matte', C[1], { x: 4.45, z: -.22 }); })));
+  m.userData = { body, head, legs, tail };
+  return m;
+}
+if (typeof g3Dog === 'function') {
+  const prima = g3Dog;
+  g3Dog = function (v) {
+    if (!TD.on || TD.bad.cane) return prima(v);
+    const key = 'dogT' + ((v | 0) % 3 + 3) % 3; let m = G3.models.get(key);
+    if (!m) { try { m = tdCane(v | 0); } catch (err) { TD.bad.cane = 1; console.warn('cane tondo', err); return prima(v); } G3.models.set(key, m); }
+    return g3Clone(m);
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  GLI UFFICI DEI MESTIERI
+//  Dentro al Centro per l'impiego c'è una sala grande: una scrivania per ogni
+//  mestiere (con l'impiegato in divisa e l'insegna), il banco della signora
+//  Rosa all'ingresso, il bar del Centro coi tavolini e la sala d'attesa.
+//  I banchetti dei lavori in strada non servono più (vedi g3_lavori.js).
+// ════════════════════════════════════════════════════════════════════════════
+const UFF = { W: 560, H: 300, V: 1, t: -1e9, U: null, seed: null, look: {} };
+// dove sta ogni scrivania nella sala: [x, y del davanti] dall'angolo in alto a sinistra. La prima fila è contro il muro in fondo.
+const UFF_DESK = {
+  barista: [46, 60], cuoco: [112, 60], cassiere: [178, 60], fioraio: [244, 60], tassista: [316, 60], corriere: [382, 60], postino: [448, 60], netturbino: [514, 60],
+  animali: [46, 150], meccanico: [112, 150], cameriere: [178, 150], pompiere: [316, 150], medico: [382, 150], muratore: [448, 150], pilota: [514, 150],
+};
+const UFF_TAV = [[56, 212], [124, 232], [192, 212], [84, 272], [160, 272]]; // i tavolini del bar del Centro (il cameriere serve qui)
+const UFF_ROSA = [280, 238];
+
+// ── i disegni piccoli (per la mappa della stanza e quando non c'è il 3D) ──
+JAIL_FURN.lavdesk = () => {
+  const c = C(36, 22), g = c.getContext('2d');
+  px(g, 0, 8, '#e6dfd0', 36, 14); px(g, 0, 8, '#c9a06a', 36, 3); px(g, 3, 13, '#e8742a', 30, 7); px(g, 5, 15, '#ffffff', 26, 1); px(g, 5, 17, '#ffffff', 18, 1);
+  px(g, 31, 0, '#8a8f98', 1, 8); px(g, 28, 0, '#e8742a', 7, 5);
+  return outline(c);
+};
+JAIL_FURN.lavtav = () => {
+  const c = C(24, 16), g = c.getContext('2d');
+  px(g, 5, 3, '#f4efe4', 14, 5); px(g, 11, 8, '#6a6f78', 2, 6); px(g, 8, 14, '#6a6f78', 8, 2); px(g, 0, 8, '#c8343a', 4, 3); px(g, 20, 8, '#c8343a', 4, 3); px(g, 1, 11, '#6a6f78', 2, 5); px(g, 21, 11, '#6a6f78', 2, 5);
+  return outline(c);
+};
+FURN_SOLID.lavdesk = [18, 17]; SPECIAL_FURN.add('lavdesk'); // il banco più il posto dell'impiegato: non gli si passa attraverso
+FURN_SOLID.impdesk = [24, 17];
+FURN_SOLID.lavtav = [12, 10];
+JAIL_USE.lavdesk = e => { if (typeof lav_scheda !== 'function' || !LAV_JOBS[e.lk]) return; if (LAV.S) { lav_apri(); return; } LAV.cerca = null; lav_scheda(e.lk); };
+JAIL_LBL.lavdesk = e => LAV_JOBS[e.lk] ? LAV_JOBS[e.lk].n : 'Lavoro';
+
+// ── la sala: se la città ha ancora l'ufficetto vecchio lo svuota, così rinasce grande ──
+function uffIdx(h) { return h.hid >= 100 ? 1000 + h.hid : h.hid; }
+function uffPrepara(h) {
+  if (h.uv === UFF.V && h.rw === UFF.W && h.rh === UFF.H) return;
+  const dentro = !!P && h.hid !== undefined && P.inside === uffIdx(h) + 1;
+  let tolti = 0;
+  if (h.hid !== undefined && !h.lazy) {
+    const old = roomOf(uffIdx(h));
+    if (old) { const n = ents.length; ents = ents.filter(e => !(e.t === 'furn' && e.x >= old.ox - 2 && e.x <= old.ox + 598 && e.y > old.oy - 40 && e.y < old.oy + 420)); tolti = n - ents.length; }
+    h.lazy = 1;
+  }
+  h.rw = UFF.W; h.rh = UFF.H; h.uv = UFF.V;
+  if (h.hid !== undefined && typeof ROOM_CANVAS !== 'undefined') delete ROOM_CANVAS[uffIdx(h)];
+  if (dentro) { // eri proprio lì dentro: la sala nuova nasce subito e ti ritrovi alla porta
+    delete h.lazy; genInteriors([h]);
+    const rm = roomOf(uffIdx(h)); if (rm) { P.x = rm.doorX; P.y = rm.oy + rm.hh - 14; }
+  } else if (tolti) rebuildSolids();
+}
+// la sala del Centro per l'impiego (null se in questa città il Centro non c'è)
+function lav_ufficio() {
+  const t = performance.now();
+  if (t - UFF.t < 1000 && UFF.seed === seed && UFF.E === ents) return UFF.U; // si ricontrolla una volta al secondo, o subito se la città è un'altra (partita caricata)
+  UFF.t = t; UFF.seed = seed; UFF.E = ents; UFF.U = null;
+  if (typeof impiegoOf !== 'function' || typeof LAY === 'undefined' || LAY !== 3) return null;
+  const h = impiegoOf(); if (!h || h.ru || !h.ent) return null;
+  try { uffPrepara(h); } catch (err) { if (!UFF.err) { UFF.err = 1; console.warn('ufficio', err); } return null; }
+  if (h.hid === undefined) return null;
+  const rm = roomOf(uffIdx(h)); if (!rm || rm.w < UFF.W - 8) return null;
+  UFF.E = ents;
+  return UFF.U = { h, rm, ins: rm.i + 1, porta: [Math.round(h.x), Math.round(h.y + 14)] };
+}
+// dove ci si mette per parlare con l'impiegato di un mestiere
+function uffPosto(k) {
+  const U = lav_ufficio(), d = U && UFF_DESK[k]; if (!d) return null;
+  const p = { x: U.rm.ox + d[0], y: U.rm.oy + d[1] + 11, n: 'Centro per l\'impiego', ins: U.ins, uff: 1 };
+  if (k === 'cameriere') { p.tavoli = UFF_TAV.map(([x, y]) => [U.rm.ox + x, U.rm.oy + y + 11]); p.cucina = [p.x, p.y]; }
+  return p;
+}
+
+// ── i mobili della sala ──
+{
+  const vecchio = genImpiego;
+  genImpiego = function (rm, add) {
+    const { ox, oy, w } = rm;
+    if (w < UFF.W - 8 || typeof LAV_K === 'undefined') return vecchio(rm, add);
+    for (const k of LAV_K) { const d = UFF_DESK[k]; if (d) add('lavdesk', ox + d[0], oy + d[1], d[1] < 100 ? { lk: k, mu: d[1] + 1 - 32.5 } : { lk: k }); }
+    add('impdesk', ox + UFF_ROSA[0], oy + UFF_ROSA[1]);
+    UFF_TAV.forEach(([x, y], i) => add('lavtav', ox + x, oy + y, { v: i % 3 }));
+    // la sala d'attesa a destra della porta
+    add('divano', ox + 534, oy + 214, { ra: 90 }); add('divano', ox + 534, oy + 262, { ra: 90 });
+    add('tavolino', ox + 500, oy + 242);
+    for (const x of [348, 368, 388]) add('sedia', ox + x, oy + 290, { ra: 180, raA: 1 });
+    add('pianta', ox + 24, oy + 290); add('pianta', ox + 536, oy + 290); add('pianta', ox + 240, oy + 290); add('pianta', ox + 320, oy + 290);
+    add('pianta', ox + 24, oy + 196); add('pianta', ox + 536, oy + 186);
+  };
+  const disegno = mkImpiegoRoom;
+  mkImpiegoRoom = function (rm, c, g) {
+    const { w, hh } = rm, dx = rm.doorX - rm.ox;
+    if (w < UFF.W - 8) return disegno(rm, c, g);
+    // pavimento a piastrelle chiare
+    for (let y = 32; y < hh; y++) for (let x = 0; x < w; x++) { const q = ((x >> 4) + ((y - 32) >> 4)) & 1, v = hash(x >> 2, y >> 2, 515); px(g, x, y, (x & 15) === 0 || ((y - 32) & 15) === 0 ? '#cfc8ba' : q ? (v > .8 ? '#ebe5d8' : '#f2ede3') : (v > .8 ? '#dcd5c6' : '#e4ddcf')); }
+    // i tappeti delle due ali, la passatoia dalla porta, il parquet del bar e il tappeto della sala d'attesa
+    const tapp = (x0, y0, x1, y1, a, b, bordo) => { px(g, x0, y0, bordo, x1 - x0, y1 - y0); px(g, x0 + 2, y0 + 2, a, x1 - x0 - 4, y1 - y0 - 4); for (let y = y0 + 6; y < y1 - 4; y += 6) for (let x = x0 + 6 + ((y / 6) & 1) * 3; x < x1 - 4; x += 6) px(g, x, y, b); px(g, x0 + 4, y0 + 4, bordo, x1 - x0 - 8, 1); px(g, x0 + 4, y1 - 5, bordo, x1 - x0 - 8, 1); px(g, x0 + 4, y0 + 4, bordo, 1, y1 - y0 - 8); px(g, x1 - 5, y0 + 4, bordo, 1, y1 - y0 - 8); };
+    tapp(20, 40, 268, 176, '#f6dcb6', '#f0cf9e', '#e09a4e');
+    tapp(292, 40, 540, 176, '#d2e4f5', '#c2d8ee', '#6f9fd6');
+    tapp(336, 190, 540, 294, '#dcecd2', '#cde2c0', '#7fb46c');
+    for (let y = 190; y < 294; y++) for (let x = 20; x < 226; x++) { const r = (y - 190) >> 3, o = (r & 1) * 17, e = ((x + o) % 34) === 0 || ((y - 190) & 7) === 0; px(g, x, y, e ? '#a9793f' : hash((x + o) / 34 | 0, r, 77) > .5 ? '#cfa26a' : '#c4965e'); }
+    px(g, 20, 189, '#8a5f30', 206, 1); px(g, 225, 190, '#8a5f30', 1, 104);
+    px(g, 266, 40, '#c85a1a', 28, hh - 44); px(g, 268, 40, '#e8742a', 24, hh - 44); px(g, 270, 40, '#f4a868', 1, hh - 44); px(g, 289, 40, '#f4a868', 1, hh - 44);
+    for (let y = -26; y <= 26; y++) for (let x = -44; x <= 44; x++) { const d = (x / 44) ** 2 + (y / 26) ** 2; if (d < 1) px(g, UFF_ROSA[0] + x, UFF_ROSA[1] - 5 + y, d > .86 ? '#c85a1a' : d > .74 ? '#f4a868' : (x + y) & 1 ? '#fbe6c6' : '#f8dfba'); }
+    // il muro in fondo: righe chiare, fascia arancione, finestre fra una scrivania e l'altra
+    for (let y = 0; y < 32; y++) for (let x = 0; x < w; x++) px(g, x, y, y > 26 ? (y > 29 ? '#3a3a40' : '#c85a1a') : x % 12 < 6 ? '#f4efe4' : '#ece6d8');
+    px(g, 0, 0, '#3a3a40', w, 3);
+    for (const wx of [68, 134, 200, 269, 338, 404, 470]) { px(g, wx - 1, 8, '#4a4e58', 24, 16); px(g, wx, 9, '#9ad0f4', 22, 14); px(g, wx, 9, '#c8e8ff', 22, 4); px(g, wx + 11, 9, '#4a4e58', 1, 14); }
+    const WT = '#4a4e58', WD = '#2a2e36';
+    px(g, 0, 0, WT, 12, hh); px(g, 10, 0, WD, 2, hh); px(g, w - 12, 0, WT, 12, hh); px(g, w - 12, 0, WD, 2, hh);
+    px(g, 0, hh - 4, WT, dx - 12, 12); px(g, dx + 12, hh - 4, WT, w, 12);
+    px(g, dx - 12, hh - 4, '#8a8e98', 24, 12); px(g, dx - 10, hh - 10, '#2a5a8a', 20, 6); px(g, dx - 9, hh - 9, '#6a9ac8', 18, 4);
+    return c;
+  };
+}
+
+// ── gli impiegati: una persona diversa per ogni scrivania, con la divisa del mestiere ──
+function uffLook(k) {
+  if (UFF.look[k]) return UFF.look[k];
+  const J = LAV_JOBS[k], L = lookOf(randLook(rngOf(9100 + LAV_K.indexOf(k) * 173)));
+  if (J && J.div) Object.assign(L, J.div);
+  return UFF.look[k] = lookStr(L);
+}
+{
+  const prima = typeof staffOf === 'function' ? staffOf : null;
+  staffOf = function (e, k) {
+    if (k === 'lavdesk') return typeof LAV_JOBS !== 'undefined' && LAV_JOBS[e.lk] ? [uffLook(e.lk), 0, -13, null, 0, undefined, undefined, 'lo'] : null; // 15 impiegati: modello leggero
+    if (k === 'impdesk' && UFF.U) return [IMP_LOOK, 0, -13, null];
+    return prima ? prima(e, k) : null;
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I modelli (col kit tondo di g3_tondi.js). Davanti = sud; l'origine è il
+//  bordo davanti a terra, come tutti i mobili.
+// ════════════════════════════════════════════════════════════════════════════
+const UFF_EF = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+const uffEmoji = ic => (g, x, y, r) => { g.font = `${Math.round(r * 2)}px ${UFF_EF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(ic, x, y + r * .14); };
+function uffScritta(col) { const c = new THREE.Color(col); return c.r * .299 + c.g * .587 + c.b * .114 > .6 ? '#2a2622' : '#ffffff'; }
+// le cose sul banco: ogni mestiere ha le sue
+const UFF_PROP = {
+  barista(T, z) { // macchina del caffè e due tazzine
+    T.add(tdSoftG(7, 5, 5.6, 1.2, .3, { n: 3 }), 'metal', ['#aeb4bd', '#e6e9ee'], { x: -10.5, y: 5.2, z });
+    T.add(tdSoftG(7.4, 5.4, 1.3, 1.3, .3, { n: 3 }), 'gloss', '#c8343a', { x: -10.5, y: 5.2, z: z + 5.4 });
+    T.add(tdSoftG(5, .5, 1.2, .25, .1, { n: 2 }), 'gloss', '#2a2a30', { x: -10.5, y: 2.5, z: z + 3.5 });
+    for (const dx of [-1.5, 1.5]) T.add(tdCylG(.28, .2, 1.1, 6), 'metal', '#5a5e66', { x: -10.5 + dx, y: 2.3, z: z + 2.4 });
+    for (const dx of [0, 3]) { T.add(tdCylG(1.5, 1.6, .2, 12), 'gloss', '#f4f0e8', { x: -4.6 + dx, y: 3.2, z }); T.add(tdRevG([[.01, .2], [.6, .2], [1.05, .45], [1.15, 1.5], [.95, 1.5], [.85, .6], [.01, .6]], 10), 'gloss', '#ffffff', { x: -4.6 + dx, y: 3.2, z }); T.add(tdCylG(.9, .9, .1, 10), 'matte', '#5a3418', { x: -4.6 + dx, y: 3.2, z: z + 1.25 }); }
+  },
+  cuoco(T, z) { // pentolone col coperchio e cappello da cuoco
+    T.add(tdRevG([[.01, 0], [3, 0], [3.2, .4], [3.2, 3.4], [2.9, 3.4], [2.9, .6], [.01, .6]], 16), 'metal', ['#9aa0aa', '#d4d8de'], { x: -10.5, y: 4.8, z });
+    T.add(tdRevG([[3.3, 0], [2.7, .7], [.7, 1.1], [.01, 1.1]], 16), 'metal', '#c4c8ce', { x: -10.5, y: 4.8, z: z + 3.4 }); T.add(tdSphG(.55, 8, 6), 'gloss', '#2a2a30', { x: -10.5, y: 4.8, z: z + 4.8 });
+    for (const sx of [-1, 1]) T.add(tdSoftG(1.3, .8, .5, .2, .1, { n: 2 }), 'gloss', '#2a2a30', { x: -10.5 + sx * 3.7, y: 4.8, z: z + 2.6 });
+    T.add(tdCylG(1.55, 1.65, 1.8, 12), 'matte', '#ffffff', { x: -4.2, y: 4.2, z }); T.add(tdSphG(2.1, 12, 8), 'matte', ['#eeeeee', '#ffffff'], { x: -4.2, y: 4.2, z: z + 2.9, s: [1, 1, .8] });
+  },
+  cassiere(T, z) { // la cassa con lo schermo e il rotolino dello scontrino
+    T.add(tdSoftG(8, 6, 2.6, 1.1, .3, { n: 3 }), 'gloss', ['#3a3d44', '#565a63'], { x: -10, y: 4.6, z });
+    T.add(tdSoftG(6.4, 3, .5, .4, .12, { n: 2 }), 'matte', '#d8dce2', { x: -10, y: 3.2, z: z + 2.6, rx: -.25 });
+    T.add(tdSoftG(6, .9, 3.6, .5, .15, { n: 2 }), 'gloss', '#2a2a30', { x: -10, y: 6.6, z: z + 2.4, rx: .18 });
+    T.add(tdPaneG(5, 2.8, .3, 0, 2), 'lux', '#8ae0a8', { x: -10, y: 6.12, z: z + 2.85, rx: .18 });
+    T.add(tdCylG(.7, .7, 1.4, 10), 'matte', '#ffffff', { x: -4.4, y: 4, z, rx: 0 }); T.add(tdSoftG(1.2, .15, 2.4, .1, .04, { n: 1 }), 'matte', '#ffffff', { x: -4.4, y: 3.3, z: z + .1 });
+  },
+  fioraio(T, z) { // due vasi di fiori
+    T.grp({ x: -10.5, y: 4.8, z, s: .72 }, Q => tdVaso(Q, 0, 0, 1, ['#3f7fb8', '#74a9d8']));
+    tdFiori(T, -10.5, 4.8, z + 4.4, 1.5, ['#ff5a8a', '#ffd23b', '#ffffff', '#ff8a3a'], 11);
+    T.add(tdRevG([[.01, 0], [1.1, 0], [1.5, 2.2], [1.3, 2.2], [1, .3], [.01, .3]], 10), 'gloss', '#f4f0e8', { x: -4.6, y: 3.6, z });
+    tdFiori(T, -4.6, 3.6, z + 1.9, .95, ['#c08aff', '#ff8ac8', '#ffffff'], 5);
+  },
+  animali(T, z) { // un cagnolino seduto e la sua ciotola
+    const m = '#b07a48', c = '#8a5a30';
+    T.add(tdSphG(2.1, 12, 9), 'matte', m, { x: -10.5, y: 5.2, z: z + 1.9, s: [1, 1.05, 1.15] });
+    T.add(tdSphG(1.7, 12, 9), 'matte', m, { x: -10.5, y: 4.3, z: z + 4.9 });
+    T.add(tdSphG(.95, 9, 7), 'matte', '#e8cfa8', { x: -10.5, y: 2.95, z: z + 4.5, s: [1, 1.2, .8] }); T.add(tdSphG(.34, 7, 5), 'gloss', '#1a1a1e', { x: -10.5, y: 1.95, z: z + 4.75 });
+    for (const sx of [-1, 1]) { T.add(tdSphG(.8, 8, 6), 'matte', c, { x: -10.5 + sx * 1.55, y: 4.5, z: z + 5.4, s: [.6, .9, 1.35] }); T.add(tdSphG(.24, 6, 5), 'gloss', '#1a1a1e', { x: -10.5 + sx * .75, y: 2.95, z: z + 5.4 }); T.add(tdSphG(.7, 8, 6), 'matte', m, { x: -10.5 + sx * 1.3, y: 3.6, z: z + .6, s: [1, 1.4, .8] }); }
+    T.add(tdSphG(.6, 7, 5), 'matte', c, { x: -8.6, y: 6.6, z: z + 1.4, s: [1.8, .8, .8] });
+    T.add(tdRevG([[.01, 0], [1.7, 0], [1.35, 1], [1.1, 1], [1.1, .4], [.01, .4]], 12), 'gloss', '#4ab0e8', { x: -5, y: 3.4, z }); T.add(tdCylG(1.05, 1.05, .2, 10), 'matte', '#8a5a30', { x: -5, y: 3.4, z: z + .55 });
+  },
+  meccanico(T, z) { // una gomma appoggiata e la cassetta degli attrezzi
+    T.add(tdTorG(2.5, 1.05, 8, 18), 'matte', '#26262a', { x: -11, y: 5.6, z: z + 3.5, rx: Math.PI / 2 - .22 });
+    T.add(tdCylG(1.5, 1.5, .9, 12), 'metal', '#b8bcc4', { x: -11, y: 6, z: z + 3.5, rx: Math.PI / 2 - .22 });
+    T.add(tdSoftG(6, 3.4, 2.6, .6, .2, { n: 2 }), 'gloss', ['#b82a2e', '#de4a48'], { x: -4.6, y: 4, z });
+    T.add(tdSoftG(6.2, 3.6, .7, .6, .2, { n: 2 }), 'gloss', '#8a1e22', { x: -4.6, y: 4, z: z + 2.5 });
+    T.add(tdTubeG([[-6.2, 4, z + 3.1], [-6.2, 4, z + 4.1], [-3, 4, z + 4.1], [-3, 4, z + 3.1]], .22, 6), 'metal', '#3a3d44');
+  },
+  cameriere(T, z) { // il vassoio con la campana e un piatto pronto
+    T.add(tdCylG(3.6, 3.7, .3, 18), 'metal', '#c4c8ce', { x: -10.5, y: 4.8, z });
+    T.add(tdDomeG(3, 16, 6), 'metal', ['#b0b5be', '#eef0f3'], { x: -10.5, y: 4.8, z: z + .3 }); T.add(tdSphG(.5, 8, 6), 'metal', '#8a8f98', { x: -10.5, y: 4.8, z: z + 3.4 });
+    T.add(tdCylG(2.3, 2.5, .25, 14), 'gloss', '#ffffff', { x: -4.4, y: 3.6, z }); T.add(tdSphG(1.3, 10, 7), 'matte', '#e8b04a', { x: -4.4, y: 3.6, z: z + .5, s: [1, 1, .5] }); T.add(tdSphG(.5, 7, 5), 'gloss', '#d8343a', { x: -4.4, y: 3.6, z: z + 1.1 });
+  },
+  tassista(T, z) { // l'insegna del taxi che si mette sul tetto
+    T.add(tdSoftG(10, 3.2, .8, .8, .2, { n: 2 }), 'gloss', '#2a2a30', { x: -9, y: 4.6, z });
+    tdSign(T, 'ufftaxi', 'TAXI', 9.4, 3.6, { x: -9, y: 5.9, z: z + .8, bg: '#ffd23b', fg: '#1a1a1e', dep: 2.6, due: true, r: 1 });
+    for (let i = 0; i < 6; i++) T.add(tdBoxG(1.5, .1, .7), 'matte', i % 2 ? '#1a1a1e' : '#ffd23b', { x: -12.75 + i * 1.5, y: 3.24, z: z + .05 });
+  },
+  corriere(T, z) { // i pacchi
+    const pk = (x, y, zz, w, d, h, rz) => { T.add(tdSoftG(w, d, h, .35, .15, { n: 2 }), 'matte', ['#b8894e', '#d6a96c'], { x, y, z: zz, rz }); T.add(tdBoxG(w + .06, .9, h + .06), 'matte', '#e8d8b8', { x, y, z: zz, rz }); };
+    pk(-10.5, 5, z, 6.4, 4.6, 3.4, .08); pk(-10.2, 4.8, z + 3.4, 4.6, 3.6, 2.6, -.2); pk(-4.6, 3.8, z, 4.2, 3.6, 2.8, .3);
+  },
+  postino(T, z) { // la cassetta delle lettere rossa e un mazzetto di buste
+    T.add(tdSoftG(5.4, 4.2, 5.2, 1, .25, { n: 3 }), 'gloss', ['#b82a2e', '#e04a48'], { x: -10.5, y: 5, z });
+    T.add(tdCylG(2.7, 2.7, 4.2, 14), 'gloss', '#c8343a', { x: -10.5, y: 5, z: z + 5.2, rx: Math.PI / 2, s: [1, .62, 1] });
+    T.add(tdBoxG(3.6, .2, .6), 'matte', '#1a1a1e', { x: -10.5, y: 2.86, z: z + 4 }); T.add(tdBoxG(3, .15, 1.5), 'matte', '#ffe27a', { x: -10.5, y: 2.86, z: z + 1.6 });
+    for (let i = 0; i < 4; i++) T.add(tdSoftG(3.6, 2.4, .22, .2, .05, { n: 1 }), 'matte', i % 2 ? '#ffffff' : '#f0ead8', { x: -4.6 + i * .25, y: 3.6 + i * .2, z: z + i * .22, rz: i * .14 - .2 });
+  },
+  netturbino(T, z) { // il bidoncino verde col coperchio e la paletta
+    T.add(tdRevG([[.01, 0], [2, 0], [2.6, 4.6], [2.75, 4.7], [2.75, 5], [.01, 5]], 14), 'gloss', ['#2e8a48', '#52c070'], { x: -10.5, y: 5, z });
+    T.add(tdRevG([[2.95, 0], [2.6, .6], [.6, 1], [.01, 1]], 14), 'gloss', '#2a7a40', { x: -10.5, y: 5, z: z + 5 }); T.add(tdSphG(.45, 7, 5), 'matte', '#1a1a1e', { x: -10.5, y: 5, z: z + 6.2 });
+    T.add(tdPaneG(2.6, 2.6, 1.3, 0, 4), 'matte', '#ffffff', { x: -10.5, y: 2.56, z: z + 1.6 });
+    T.add(tdCylG(.2, .2, 7, 6), 'matte', '#c79f73', { x: -5, y: 5.6, z, rx: -.3 }); T.add(tdSoftG(3.4, .8, 1.6, .3, .1, { n: 1 }), 'matte', '#e8c060', { x: -5, y: 5.3, z });
+  },
+  pompiere(T, z) { // l'estintore e il casco giallo
+    T.add(tdCylG(1.7, 1.7, 5, 14), 'gloss', ['#b8262a', '#e84a44'], { x: -11, y: 5, z }); T.add(tdDomeG(1.7, 14, 5), 'gloss', '#e04a44', { x: -11, y: 5, z: z + 5 });
+    T.add(tdCylG(.5, .5, 1.1, 8), 'metal', '#3a3d44', { x: -11, y: 5, z: z + 6.4 }); T.add(tdSoftG(2.6, .7, .5, .2, .1, { n: 1 }), 'gloss', '#1a1a1e', { x: -10.2, y: 5, z: z + 7.4 });
+    T.add(tdTubeG([[-11, 4.6, z + 6.8], [-12.6, 3.6, z + 6.2], [-13, 3.4, z + 3.4], [-12.6, 3.3, z + 1.6]], .28, 6), 'matte', '#1a1a1e');
+    T.add(tdBoxG(2.4, .1, 1.6), 'matte', '#ffffff', { x: -11, y: 3.3, z: z + 2 });
+    T.add(tdDomeG(2.4, 16, 6), 'gloss', ['#e8b020', '#ffd84a'], { x: -4.8, y: 4, z: z + .5, s: [1, 1.12, 1] }); T.add(tdCylG(3.1, 3.2, .5, 16), 'gloss', '#e0a818', { x: -4.8, y: 4.2, z, s: [1, 1.15, 1] }); T.add(tdSoftG(.8, 5, .8, .3, .1, { n: 1 }), 'gloss', '#c88a10', { x: -4.8, y: 4, z: z + 2.4 });
+  },
+  medico(T, z) { // la valigetta del pronto soccorso e il flacone
+    T.add(tdSoftG(7.4, 3.6, 5, .9, .25, { n: 3 }), 'gloss', ['#e8e8ec', '#ffffff'], { x: -10.2, y: 4.8, z });
+    T.add(tdBoxG(1.1, .14, 3.2), 'matte', '#e0343a', { x: -10.2, y: 2.94, z: z + .9 }); T.add(tdBoxG(3.2, .14, 1.1), 'matte', '#e0343a', { x: -10.2, y: 2.94, z: z + 1.95 });
+    T.add(tdTubeG([[-11.6, 4.8, z + 5], [-11.6, 4.8, z + 6], [-8.8, 4.8, z + 6], [-8.8, 4.8, z + 5]], .22, 6), 'gloss', '#c8343a');
+    T.add(tdCylG(1.1, 1.1, 2.6, 12), 'gloss', '#ffffff', { x: -4.4, y: 3.8, z }); T.add(tdCylG(.85, .85, .7, 10), 'gloss', '#4ab0e8', { x: -4.4, y: 3.8, z: z + 2.6 }); T.add(tdBoxG(1.4, .1, 1.2), 'matte', '#e0343a', { x: -4.4, y: 2.68, z: z + .8 });
+  },
+  muratore(T, z) { // i mattoni e il casco da cantiere
+    for (let i = 0; i < 7; i++) { const r = i < 3 ? 0 : i < 5 ? 1 : 2, c = i < 3 ? i : i < 5 ? i - 3 : 0; T.add(tdSoftG(3.2, 1.8, 1.3, .2, .1, { n: 1 }), 'matte', (i + r) % 2 ? '#b8542a' : '#d8743a', { x: -13.2 + c * 3.4 + r * 1.7, y: 5, z: z + r * 1.35 }); }
+    T.add(tdDomeG(2.5, 16, 6), 'gloss', ['#e8b020', '#ffd84a'], { x: -4.6, y: 4, z: z + .4 }); T.add(tdCylG(2.9, 3, .4, 16), 'gloss', '#e0a818', { x: -4.6, y: 3.7, z, s: [1, 1.2, 1] }); T.add(tdSoftG(.7, 5, .7, .3, .1, { n: 1 }), 'gloss', '#c88a10', { x: -4.6, y: 4, z: z + 2.5 });
+  },
+  pilota(T, z) { // l'aeroplanino sul piedistallo
+    T.add(tdCylG(1.6, 1.8, .4, 12), 'metal', '#6a6f78', { x: -9.5, y: 4.8, z }); T.add(tdCylG(.25, .25, 3.4, 6), 'metal', '#8a8f98', { x: -9.5, y: 4.8, z });
+    T.grp({ x: -9.5, y: 4.8, z: z + 4.4, rz: .5, ry: -.12 }, Q => {
+      Q.add(tdSphG(1.2, 14, 10), 'gloss', ['#e8ecf2', '#ffffff'], { s: [4.2, 1, 1] });
+      Q.add(tdSoftG(2.6, 11, .35, 1, .12, { n: 3 }), 'gloss', '#c08aff', { x: .3, z: -.3 });
+      Q.add(tdSoftG(1.5, 4.4, .3, .6, .1, { n: 2 }), 'gloss', '#c08aff', { x: -4.2, z: .3 });
+      Q.add(tdSoftG(1.9, .3, 2.2, .1, .1, { n: 1 }), 'gloss', '#9a5ae8', { x: -4.3, z: .3 });
+      Q.add(tdSphG(.75, 10, 7), 'glassd', '#3a6a9a', { x: 3.1, z: .55, s: [1.5, 1, .7] });
+    });
+  },
+};
+// la scrivania di un mestiere: banco tondo con la fascia colorata e il nome, le sue cose sopra, il palo col disco;
+// «muro» (per la fila in fondo) = quanto è lontana la parete, dove sta appesa l'insegna grande
+function uffScrivania(k, muro) {
+  const J = LAV_JOBS[k], T = tdNew(), col = J.col, fg = uffScritta(col), W = 36, D = 9, H = 11, z = H + .6, nome = J.n.toUpperCase();
+  T.add(tdSoftG(W - 2.6, D - 2, .9, 2.2, .2, { n: 4 }), 'matte', '#4a4640', { y: D / 2 });
+  T.add(tdSoftG(W - 1.6, D - 1.2, H - .9, 2.6, .5, { n: 4 }), 'matte', ['#ddd6c8', '#f7f3ea'], { y: D / 2, z: .6 });
+  T.add(tdSlabG(W - 5, 6.6, 1.5, 0, .75, 5, .15), 'gloss', tdSh(col, .7), { y: .78, z: 2.5 });
+  T.add(tdPaneG(W - 5.8, 5.8, 1.2, 0, 5), tdTM('uffn' + k, tdSignTex('uffn' + k, nome, { bg: col, fg, ico: uffEmoji(J.ic), w: 384, h: 74, fs: .5 })), '#ffffff', { y: -.02, z: 2.9 });
+  T.add(tdSoftG(W, D + .8, 1.1, 2.9, .35, { n: 4 }), tdWoodH(), '#c9a06a', { y: D / 2 - .1, z: H - .5 });
+  // il computer dell'impiegato (si vede il dietro) e un foglio
+  T.add(tdSoftG(6.6, .7, 4.8, .7, .18, { n: 2 }), 'gloss', ['#c4c8ce', '#e4e7ec'], { x: 7.5, y: 6.4, z: z + 1.9 }); T.add(tdCylG(.5, .5, 2, 8), 'metal', '#8a8f98', { x: 7.5, y: 6.7, z }); T.add(tdCylG(1.7, 1.8, .3, 12), 'metal', '#8a8f98', { x: 7.5, y: 6.7, z });
+  T.add(tdSoftG(3.6, 4.6, .12, .2, .04, { n: 1 }), 'matte', '#ffffff', { x: 1.2, y: 3.6, z, rz: .12 }); T.add(tdCylG(.16, .16, 3, 6), 'gloss', '#2a5ac8', { x: 3.6, y: 2.6, z: z + .16, rx: Math.PI / 2, rz: .5 });
+  if (UFF_PROP[k]) UFF_PROP[k](T, z);
+  // il palo col disco del mestiere: si riconosce da lontano
+  const pxp = W / 2 - 2.4, pyp = D - 1.5;
+  if (!muro) {
+    T.add(tdCylG(1.3, .9, .6, 10), 'metal', '#6a6f78', { x: pxp, y: pyp, z }); T.add(tdCylG(.4, .4, 14.2, 8), 'metal', '#9aa0a8', { x: pxp, y: pyp, z });
+    tdDisco(T, 'uffd' + k, pxp, pyp - .3, z + 17.6, 4.3, { bg: col, bd: fg === '#ffffff' ? '#ffffff' : '#2a2622', ico: uffEmoji(J.ic), th: .9 });
+  }
+  if (muro) tdSign(T, 'uffw' + k, nome, 42, 8.4, { x: 0, y: muro, z: 24.6, bg: col, fg, bd: fg, ico: uffEmoji(J.ic), dep: .9, w: 512, h: 104 });
+  return T.done();
+}
+// il banco della signora Rosa: largo, tondo, arancione, con la scritta ACCOGLIENZA
+function uffAccoglienza() {
+  const T = tdNew(), W = 48, D = 9, H = 11.5, z = H + .7;
+  T.add(tdSoftG(W - 3, D - 2, .9, 3, .2, { n: 5 }), 'matte', '#4a4640', { y: D / 2 });
+  T.add(tdSoftG(W - 2, D - 1.2, H - .9, 3.6, .5, { n: 5 }), 'matte', ['#ddd6c8', '#f7f3ea'], { y: D / 2, z: .6 });
+  T.add(tdSoftG(W, 3.4, 2.4, 1.6, .4, { n: 4 }), 'gloss', ['#d8601c', '#f08a3c'], { y: 1.5, z: H - .4 });
+  T.add(tdSoftG(W - .6, D, 1, 3.2, .3, { n: 5 }), tdWoodH(), '#c9a06a', { y: D / 2 + .4, z: H - .5 });
+  T.add(tdSlabG(W - 8, 6.6, 1.5, 0, .75, 5, .15), 'gloss', '#a84a14', { y: .78, z: 2.4 });
+  T.add(tdPaneG(W - 8.8, 5.8, 1.2, 0, 5), tdTM('uffacc', tdSignTex('uffacc', 'ACCOGLIENZA', { bg: '#e8742a', fg: '#ffffff', ico: TD_ICO.valigia, w: 448, h: 74, fs: .5 })), '#ffffff', { y: -.02, z: 2.8 });
+  T.add(tdSoftG(7, .7, 5, .7, .18, { n: 2 }), 'gloss', ['#c4c8ce', '#e4e7ec'], { x: -9, y: 6.6, z: z + 1.9 }); T.add(tdCylG(.5, .5, 2, 8), 'metal', '#8a8f98', { x: -9, y: 6.9, z }); T.add(tdCylG(1.8, 1.9, .3, 12), 'metal', '#8a8f98', { x: -9, y: 6.9, z });
+  T.grp({ x: 16.5, y: 5.6, z, s: .7 }, Q => tdVaso(Q, 0, 0, 1, ['#f4efe4', '#ffffff'])); tdFiori(T, 16.5, 5.6, z + 4.3, 1.4, ['#ff8a3a', '#ffd23b', '#ffffff'], 21);
+  T.add(tdDomeG(1.2, 12, 5), 'metal', '#d8b040', { x: 9, y: 4.2, z: z + .2 }); T.add(tdCylG(1.4, 1.5, .25, 12), 'metal', '#8a6a20', { x: 9, y: 4.2, z }); T.add(tdSphG(.3, 6, 5), 'metal', '#8a6a20', { x: 9, y: 4.2, z: z + 1.4 });
+  for (let i = 0; i < 3; i++) T.add(tdSoftG(3.4, 4.4, .12, .2, .04, { n: 1 }), 'matte', i ? '#fff4df' : '#ffffff', { x: .6 + i * .5, y: 4.6 + i * .2, z: z + i * .12, rz: i * .2 - .15 });
+  const pxp = -W / 2 + 3, pyp = D - 1.5;
+  T.add(tdCylG(1.3, .9, .6, 10), 'metal', '#6a6f78', { x: pxp, y: pyp, z }); T.add(tdCylG(.4, .4, 14.2, 8), 'metal', '#9aa0a8', { x: pxp, y: pyp, z });
+  tdDisco(T, 'uffacc', pxp, pyp - .3, z + 17.6, 4.5, { bg: '#e8742a', ico: TD_ICO.valigia, th: .9 });
+  return T.done();
+}
+// il tavolino tondo del bar con due sgabelli
+function uffTavolino(v) {
+  const T = tdNew(), y = 6, z = 10.4;
+  T.add(tdRevG([[.01, 0], [3.2, 0], [3.3, .4], [.8, .9], [.6, 9.4], [1.6, 9.9], [.01, 9.9]], 14), 'metal', ['#6a6f78', '#9aa0a8'], { y });
+  T.add(tdRevG([[.01, 0], [5.6, 0], [6, .35], [6, .75], [5.7, 1], [.01, 1]], 22), 'gloss', ['#efe9dc', '#ffffff'], { y, z: 9.6 });
+  for (const sx of [-1, 1]) { T.add(tdRevG([[.01, 0], [2, 0], [2.1, .3], [.5, .7], [.45, 5.6], [.01, 5.6]], 10), 'metal', '#8a8f98', { x: sx * 9.6, y }); T.add(tdRevG([[.01, 0], [2.3, 0], [2.6, .5], [2.5, 1.1], [.01, 1.3]], 14), 'gloss', ['#b82a2e', '#e04a48'], { x: sx * 9.6, y, z: 5.6 }); }
+  if (v === 0) { T.add(tdCylG(1.5, 1.6, .2, 12), 'gloss', '#f4f0e8', { x: -1.6, y: y - .6, z: z + .2 }); T.add(tdRevG([[.01, .2], [.6, .2], [1.05, .45], [1.15, 1.5], [.95, 1.5], [.85, .6], [.01, .6]], 10), 'gloss', '#ffffff', { x: -1.6, y: y - .6, z: z + .2 }); T.add(tdCylG(.9, .9, .1, 10), 'matte', '#5a3418', { x: -1.6, y: y - .6, z: z + 1.45 }); }
+  else if (v === 1) { T.add(tdRevG([[.01, 0], [.8, 0], [1.1, 1.8], [.95, 1.8], [.7, .3], [.01, .3]], 10), 'gloss', '#4ab0e8', { y, z: z + .2 }); tdFiori(T, 0, y, z + 1.6, .8, ['#ff5a8a', '#ffd23b', '#ffffff'], 3); }
+  else { T.add(tdCylG(2.2, 2.4, .25, 14), 'gloss', '#ffffff', { x: 1.2, y: y + .4, z: z + .2 }); T.add(tdSphG(1.2, 10, 7), 'matte', '#e8b04a', { x: 1.2, y: y + .4, z: z + .7, s: [1, 1, .5] }); T.add(tdCylG(.7, .6, 1.8, 10), 'glassd', '#f0a040', { x: -2.6, y: y - 1.4, z: z + .2 }); }
+  return T.done();
+}
+function uffModello(e) {
+  if (typeof TD === 'undefined' || !TD.on) return null;
+  if (e.k === 'lavdesk') return typeof LAV_JOBS !== 'undefined' && LAV_JOBS[e.lk] ? tdTry('uffs' + e.lk + (e.mu ? 'm' + Math.round(e.mu) : ''), () => uffScrivania(e.lk, e.mu || 0)) : null;
+  if (e.k === 'lavtav') return tdTry('ufft' + ((e.v | 0) % 3), () => uffTavolino((e.v | 0) % 3));
+  if (e.k === 'impdesk') return tdTry('uffacc', uffAccoglienza);
+  return null;
+}
+if (typeof g3FurnModel === 'function') { const prima = g3FurnModel; g3FurnModel = function (e) { return uffModello(e) || prima(e); }; }
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

@@ -8545,7 +8545,7 @@ $('jobsBody').addEventListener('click', e => {
   else if (t.dataset.done != null) { const j = P.jobs[+t.dataset.done]; if (j && jobReady(j, b)) payJob(j, b); }
   else if (t.dataset.quit != null) { P.jobs.splice(+t.dataset.quit, 1); }
   else if (t.dataset.ex) { const n = t.dataset.ex === 'all' ? inv.oro || 0 : 1; if (n > 0 && has('oro', n)) { take('oro', n); give('monete', n * 60, true); sfx('pickup'); } }
-  else if (t.dataset.go != null) { const h = ents[+t.dataset.go]; if (h && h.mine) { const [dx, dy] = houseDoor(h); closeJobs(); if (P.car) trunkBack(P.car); P.car = null; P.boat = false; P.swim = false; P.x = dx; P.y = dy + 12; P.dir = 0; sfx('door'); toast('Sei tornato a casa tua!'); } return; }
+  else if (t.dataset.go != null) { const h = ents[+t.dataset.go]; if (h && h.mine) { const [dx, dy] = houseDoor(h); closeJobs(); if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, ...carTutto(P.car) }); P.car = null; rebuildSolids(); toast('La macchina resta parcheggiata dove l\'hai lasciata'); } P.boat = false; P.swim = false; P.x = dx; P.y = dy + 12; P.dir = 0; sfx('door'); toast('Sei tornato a casa tua!'); } return; }
   renderJobs();
 });
 $('jobsClose').onclick = closeJobs;
@@ -9317,6 +9317,7 @@ function enterCar(e) {
   if (!P.drove) { P.drove = 1; toast('Sei in macchina! Sulle strade vai velocissimo. Premi Scendi per uscire'); }
   hudDirty = true;
 }
+const carTutto = c => ({ stolen: c.stolen, pol: c.pol, tn: c.tn, dm: c.dm, dn: c.dn, dv: c.dv, fl: c.fl, lav: c.lav });
 function exitCar() {
   if (!airCanExit()) return;
   for (const [ox, oy] of isAir(P.car.m) ? [[0, 24], [0, -24], [-31, 0], [31, 0], [-24, 18], [24, 18], [0, 34]] : [[0, 14], [0, -14], [-18, 0], [18, 0], [-16, 12], [16, 12], [0, 22]]) {
@@ -9926,7 +9927,7 @@ function updateTraffic(dt) {
     const pi = Math.floor((P.x / TS - cx + 7 + RWD / 2) / MB_W), pj = Math.floor((P.y / TS - cy + 4 + RWD / 2) / MB_H);
     if (pi < -nx - 2 || pi > nx + 2 || pj < -ny - 2 || pj > ny + 2) continue;
     const ok = trafBlocks(ci);
-    for (let j = Math.max(-ny, pj - 2); j <= Math.min(ny, pj + 2); j++) for (let i = Math.max(-nx, pi - 2); i <= Math.min(nx, pi + 2); i++) {
+    for (let j = Math.max(-ny, pj - 4); j <= Math.min(ny, pj + 4); j++) for (let i = Math.max(-nx, pi - 3); i <= Math.min(nx, pi + 3); i++) {
       if (!ok.has(i + ',' + j)) continue;
       if (ONE1 && ci + ':' + i + ':' + j !== oneTrafBlock() && (i * 7 + j * 13 + 700) % (document.body.classList.contains('touch') || SET.q === 0 ? 3 : 2)) continue; // un po' di traffico vero
       let ex = 0, ey = 0;
@@ -10283,7 +10284,7 @@ function arrest() {
   for (const e of ents) if (e.t === 'landmark' && e.k === 'questura') { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; q = e; } }
   let parked = false;
   if (P.car) {
-    if (q) for (const [ox, oy] of [[70, 30], [70, 50], [100, 40], [40, 40], [-70, 30]]) if (!blocked(q.x + ox, q.y + oy, 8, null)) { ents.push({ t: 'car', x: q.x + ox, y: q.y + oy, c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: 1 }); parked = true; break; }
+    if (q) for (const [ox, oy] of [[70, 30], [70, 50], [100, 40], [40, 40], [-70, 30]]) if (!blocked(q.x + ox, q.y + oy, 8, null)) { ents.push({ t: 'car', x: q.x + ox, y: q.y + oy, c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: 1, ...carTutto(P.car) }); parked = true; break; }
     P.car = null;
   }
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = [];
@@ -10395,7 +10396,7 @@ function hospitalOut() {
   $('dead').classList.add('hidden');
   const lost = Math.min(P.lostH || 0, cash()); if (lost) take('monete', lost); P.lostH = 0;
   const [ox, oy] = P.inside ? outPos() : [P.x, P.y];
-  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir }); P.car = null; }
+  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, ...carTutto(P.car) }); P.car = null; }
   P.boat = null; P.swim = false; P.fish = null; P.inside = 0; P.jail = null; JAIL.on = false; JAIL.saw = null;
   P.wanted = 0; WANT.catch = 0; WANT.seen = 0; ROB = null; POLICE = []; wantedHUD();
   let c = null, bd = 1e9;
@@ -10829,7 +10830,7 @@ function phoneCar(g) {
   if (!P.creative) take('monete', cost);
   const car = g ? g.car : { c: Math.floor(rnd() * CAR_COLS.length), m: null };
   if (g) g.car = null;
-  ents.push({ t: 'car', x: Math.round(P.x + sp[0]), y: Math.round(P.y + sp[1]), c: car.c, m: car.m, trunk: car.trunk, dir: 2 }); rebuildSolids();
+  ents.push({ t: 'car', x: Math.round(P.x + sp[0]), y: Math.round(P.y + sp[1]), c: car.c, m: car.m, trunk: car.trunk, dir: 2, ...carTutto(car), dv: car.dn ? 1 : 0 }); rebuildSolids();
   closePhone(); sfx('engine'); emit(P.x + sp[0], P.y + sp[1] - 8, ['#ffffff', '#dcdee4'], 10, 40);
   toast(g ? `Ecco la tua ${carName(car.m)}! Te l'hanno portata qui: premi Guida` : 'La macchina a noleggio è arrivata: avvicinati e premi Guida');
 }
@@ -14516,7 +14517,7 @@ function netTick(dt) {
 function netDie() {
   if (P.dead) return;
   P.dead = 1; P.hp = 0; P.deadT = 8; P.moving = false; holdA = false; P.fish = null;
-  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang }); P.car = null; rebuildSolids(); }
+  if (P.car) { ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, ...carTutto(P.car) }); P.car = null; rebuildSolids(); }
   const lost = Math.floor(cash() * .1);
   if (lost > 0) take('monete', lost);
   sfx('death'); shakeT = .4; emit(P.x, P.y - 6, ['#c0303a', '#7a1a1a'], 14, 50, 8);

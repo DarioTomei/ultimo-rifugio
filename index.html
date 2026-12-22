@@ -27243,9 +27243,11 @@ function g3SyncCity() {
   for (const e of ents) {
     if (e.hidden || e.x < 0) continue;
     const m = e.t === 'site' || e.t === 'landmark' ? 380 : e.t === 'house' || e.t === 'shop' || e.t === 'dealer' || e.t === 'castle' ? 200 : 40;
-    if (Math.abs(e.x - tx) > R + m || Math.abs(e.y - ty) > R + m) continue;
+    const lon = Math.abs(e.x - tx) > R + m || Math.abs(e.y - ty) > R + m; // lontano: si disegnano solo gli edifici alti che spuntano dalla foschia (g3_lontano.js)
+    const alto = G3_BLD.has(e.t) && typeof lonAlto === 'function' && lonAlto(e); // gli edifici alti hanno sempre la stessa foschia dei grattacieli intorno, vicini o lontani
+    if (lon && !alto) continue;
     g3PutEnt(e);
-    if (e.t === 'house' && (e.sale || e.mine)) g3PutSign(e);
+    if (!lon && e.t === 'house' && (e.sale || e.mine)) g3PutSign(e);
   }
   aptSync3(tx, ty, R); // i portoni degli appartamenti e il negozio di vestiti
   for (const c of TRAFFIC) g3PutEnt(c);
@@ -33408,6 +33410,182 @@ function uffModello(e) {
   return null;
 }
 if (typeof g3FurnModel === 'function') { const prima = g3FurnModel; g3FurnModel = function (e) { return uffModello(e) || prima(e); }; }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LA CITTÀ DA LONTANO
+//  I trucchi classici dei giochi di città: da lontano modelli molto più semplici,
+//  finestre disegnate (non modellate) e la foschia che nasconde dove finisce il mondo.
+//  1) la foschia resta in basso: le cime dei palazzi alti spuntano sopra e si
+//     vedono da molto più lontano (di notte con le finestre accese)
+//  2) una «copia leggera» di tutti i palazzi alti: i muri con le finestre disegnate,
+//     il cornicione, il tetto e la punta, uguali a quelli veri ma senza i dettagli.
+//     Si disegna SOLO nei quartieri dove i palazzi veri non sono disegnati (quelli
+//     lontani, o quelli non ancora pronti): mai tutti e due insieme.
+//  La città non cambia: stessi palazzi, stessi posti, stesse misure.
+// ════════════════════════════════════════════════════════════════════════════
+const LON = { on: true, ok: false, ver: -1, seed: null, grp: null, sig: null, n: 0, tri: 0, vis: 0, solo: false,
+  HMIN: 68,   // la cima deve arrivare almeno qui (sotto è tutta foschia: non serve)
+  HB: 150,    // da qui in su anche fasce e balconi
+  CAM: 5200,  // fin dove arriva la telecamera all'aperto
+  FAR: 4.2, Z0: 55, Z1: 235, // in alto (da Z0 a Z1) la foschia arriva FAR volte più lontano
+  X1: 4500 }; // dove finisce la città a est: oltre, verso le montagne, la foschia resta quella di sempre
+
+// ── 1) la foschia a strati: sotto fitta (come prima), sopra più leggera ──
+(function lonNebbia() {
+  try {
+    const C = THREE.ShaderChunk, a = 'varying float vFogDepth;', b = 'vFogDepth = - mvPosition.z;', c = 'gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );';
+    if (C.fog_fragment.includes('HAZE_H')) { LON.ok = true; return; }
+    if (!C.fog_pars_vertex.includes(a) || !C.fog_pars_fragment.includes(a) || !C.fog_vertex.includes(b) || !C.fog_fragment.includes(c)) return; // un motore diverso: non tocco niente
+    const v = a + '\n\t#ifdef HAZE_H\n\t\tvarying vec2 vHz;\n\t#endif';
+    C.fog_pars_vertex = C.fog_pars_vertex.replace(a, v);
+    C.fog_pars_fragment = C.fog_pars_fragment.replace(a, v);
+    // vHz = (x del mondo, altezza)
+    C.fog_vertex = C.fog_vertex.replace(b, b + '\n\t#ifdef HAZE_H\n\t\t#ifdef USE_INSTANCING\n\t\t\tvHz = ( modelMatrix * instanceMatrix * vec4( transformed, 1.0 ) ).xz;\n\t\t#else\n\t\t\tvHz = ( modelMatrix * vec4( transformed, 1.0 ) ).xz;\n\t\t#endif\n\t#endif');
+    C.fog_fragment = C.fog_fragment.replace(c, '#if defined( HAZE_H ) && ! defined( FOG_EXP2 )\n\t\tfogFactor = mix( fogFactor, smoothstep( fogNear * 1.5, fogFar * HAZE_H, vFogDepth ), smoothstep( HAZE_Z0, HAZE_Z1, vHz.y ) * ( 1.0 - smoothstep( HAZE_X1, HAZE_X1 + 240.0, vHz.x ) ) );\n\t#endif\n\t' + c);
+    LON.ok = true;
+  } catch (err) { console.warn('foschia a strati', err); }
+})();
+// un materiale che usa la foschia a strati (numeri fissi: il programma della scheda video si prepara una volta sola)
+function lonMat(m) {
+  if (!m || !m.isMaterial || m.fog === false || (m.defines && m.defines.HAZE_H)) return;
+  const d = m.defines || (m.defines = {}), f = v => v.toFixed(1);
+  d.HAZE_H = f(LON.FAR); d.HAZE_Z0 = f(LON.Z0); d.HAZE_Z1 = f(LON.Z1); d.HAZE_X1 = f(LON.X1); m.needsUpdate = true;
+}
+// tutti i materiali della città (muri, tetti, vetri, insegne…)
+function lonMats(M) { if (LON.ok && LON.on && M) for (const k in M) lonMat(M[k]); return M; }
+if (typeof g3cMats === 'function') { const f = g3cMats; g3cMats = function () { return lonMats(f()); }; }
+if (typeof phMats === 'function') { const f = phMats; phMats = function () { return lonMats(f()); }; }
+
+// ── 2) la copia leggera dei palazzi ──
+// come G, ma butta via i pezzi piccoli (le chiavi 'materiale:d' che da vicino fanno i dettagli): tranne le luci, che di notte si vedono da lontano
+const lonSenza = G => { const W = new Map(), via = k => k.endsWith(':d') && k !== 'lampH:d'; return { get: k => (via(k) ? W : G).get(k), set(k, v) { (via(k) ? W : G).set(k, v); return this; } }; };
+// un palazzo: gli stessi numeri e gli stessi punti di quello vero (g3cBld in g3_city.js), solo i pezzi grandi
+function lonBld(G, b) {
+  if (b.bridge || b.pod || !(b.h >= LON.HMIN)) return 0;
+  const R = rngOf(b.s), T = g3cTpl(), tint = g3cRGB(b.tint), trim = g3cRGB(FIL_TRIM[b.st] || '#e0dcd4');
+  const { x0, y0, x1, y1, zg } = b, st = b.st, ex = b.ex || { S: 1, N: 1, E: 1, W: 1 }, gl = st === 'glass' || st === 'glassG';
+  const u0 = ((R() * 8) | 0) * FIL_BW, v0 = ((R() * 8) | 0) / 8;
+  const zt = b.gf === 'shop' || b.gf === 'res' || b.gf === 'lobby' ? zg + FIL_GF + 2.5 : zg;
+  const tiers = [[0, 0]].concat(b.tiers || []), zl = f => zt + Math.round((b.h - zt) * f / FIL_FH) * FIL_FH, lv = [];
+  for (let i = 0; i < tiers.length; i++) { const za = i === 0 ? zt : zl(tiers[i][1]), zb = i + 1 < tiers.length ? zl(tiers[i + 1][1]) : b.h; if (zb - za >= 6) lv.push([tiers[i][0], za, zb]); }
+  if (!lv.length) return 0;
+  const exb = (o, i) => i ? [o, o, o, o] : [ex.W ? o : 0, ex.N ? o : 0, ex.E ? o : 0, ex.S ? o : 0], tetto = b.roof === 'hip' || b.roof === 'gable';
+  let tx0 = x0, ty0 = y0, tx1 = x1, ty1 = y1;
+  for (let i = 0; i < lv.length; i++) {
+    const [ins, za, zb] = lv[i];
+    tx0 = x0 + ins; ty0 = y0 + ins; tx1 = x1 - ins; ty1 = y1 - ins;
+    gbFac(G, st, tx0, ty0, tx1, ty1, i === 0 ? zg : za, zb, zt, tint, u0 + ins, v0, null); // i muri (il piano terra vero è nella foschia: qui continuano le finestre)
+    if ((b.bands || b.balc) && b.h >= LON.HB) for (let z = za + FIL_FH; z < zb - 4; z += FIL_FH) { // fasce tra i piani, o i balconi (senza ringhiere e piante)
+      if (b.balc) { for (const sd of ['S', 'N']) { if (i === 0 && !ex[sd]) continue; const yy = sd === 'S' ? ty1 : ty0, s = sd === 'S' ? 1 : -1; gbBox(G, 'plain', tx0 + 3, Math.min(yy, yy + s * 5.5), z - .8, tx1 - 3, Math.max(yy, yy + s * 5.5), z + .6, g3cRGB('#f6f4ee'), { bot: 1 }); } }
+      else { const e = exb(1.1, i); gbBox(G, 'plain', tx0 - e[0], ty0 - e[1], z - .5, tx1 + e[2], ty1 + e[3], z + 1, trim, { bot: 1 }); }
+    }
+    // il cornicione: i fianchi e il bordo che sporge (il sopra, sotto al tetto, non serve)
+    const co = gl ? 1 : st === 'office' || st === 'resid' ? 1.3 : 2.6, ec = exb(co, i), cm = gl ? 'metal' : 'plain';
+    gbBox(G, cm, tx0 - ec[0], ty0 - ec[1], zb - (gl ? 2 : 3), tx1 + ec[2], ty1 + ec[3], zb + .4, trim, { bot: 1, noTop: true });
+    for (const [a0, b0, a1, b1] of [[tx0 - ec[0], ty0 - ec[1], tx1 + ec[2], ty0], [tx0 - ec[0], ty1, tx1 + ec[2], ty1 + ec[3]], [tx0 - ec[0], ty0, tx0, ty1], [tx1, ty0, tx1 + ec[2], ty1]]) if (a1 - a0 > .01 && b1 - b0 > .01) gbBox(G, cm, a0, b0, zb, a1, b1, zb + .4, trim, { skip: ['S', 'N', 'E', 'W'] });
+    if (b.tower && typeof g3cSkin === 'function') g3cSkin(lonSenza(G), b, i, lv.length, tx0, ty0, tx1, ty1, za, zb, ex); // lo stile del grattacielo (lame, travi, anelli, luci…)
+    gbBox(G, 'roof', tx0, ty0, zb, tx1, ty1, zb + .5, [1, 1, 1], { s: 64, sc: 1, skip: ['S', 'N', 'E', 'W'] }); // la terrazza del gradone (o il tetto)
+    if (b.roof === 'flat' && (i < lv.length - 1 || !b.crown || b.crown === 'mech' || b.crown === 'heli' || b.crown === 'ant')) { // il muretto intorno al tetto
+      gbBox(G, 'plain', tx0, ty0, zb, tx1, ty0 + 1.5, zb + 3.6, trim, { skip: ['E', 'W'] }); gbBox(G, 'plain', tx0, ty1 - 1.5, zb, tx1, ty1, zb + 3.6, trim, { skip: ['E', 'W'] });
+      gbBox(G, 'plain', tx0, ty0, zb, tx0 + 1.5, ty1, zb + 3.6, trim, { skip: ['S', 'N'] }); gbBox(G, 'plain', tx1 - 1.5, ty0, zb, tx1, ty1, zb + 3.6, trim, { skip: ['S', 'N'] });
+    }
+  }
+  const zr = b.h + .5, cx = (tx0 + tx1) / 2, cy = (ty0 + ty1) / 2, w = tx1 - tx0, d = ty1 - ty0, metal = g3cRGB('#c4ccd4'), copper = g3cRGB('#5f9e88');
+  if (tetto) { gbHip(G, x0, y0, x1, y1, b.h, Math.min(w, d) * (b.roof === 'hip' ? .34 : .42), 3.5, [1, 1, 1], b.roof === 'gable', tint); return 1; } // il tetto a falde con le tegole
+  // le punte dei grattacieli
+  if (b.crown === 'pyr') {
+    gbPyr(G, 'plain', tx0 - 1.5, ty0 - 1.5, tx1 + 1.5, ty1 + 1.5, zr, Math.min(w, d) * .75, copper);
+    gbGeo(G, 'metal', T.cyl, cx, cy, zr + Math.min(w, d) * .7, .8, .8, 20, metal);
+  } else if (b.crown === 'dome') {
+    gbGeo(G, 'plain', T.cyl16, cx, cy, zr, w * .36, d * .36, 10, trim);
+    gbGeo(G, 'plain', T.dome, cx, cy, zr + 10, w * .37, d * .37, Math.min(w, d) * .36, copper);
+  } else if (b.crown === 'spire') {
+    let a0 = tx0, a1 = tx1, c0 = ty0, c1 = ty1, z = zr;
+    for (let k = 0; k < 3; k++) { a0 += 6; a1 -= 6; c0 += 6; c1 -= 6; if (a1 - a0 < 8 || c1 - c0 < 8) break; gbFac(G, st, a0, c0, a1, c1, z, z + 12, zg, tint, u0, v0); gbBox(G, 'plain', a0 - 1.5, c0 - 1.5, z + 10, a1 + 1.5, c1 + 1.5, z + 12.5, trim); z += 12.5; }
+    gbGeo(G, 'metal', T.cone, cx, cy, z, Math.max(4, (a1 - a0) * .45), Math.max(4, (c1 - c0) * .45), 44, metal);
+    gbGeo(G, 'metal', T.cyl, cx, cy, z + 40, .6, .6, 24, metal); gbGeo(G, 'red', T.ico, cx, cy, z + 64, 1.2, 1.2, 1.2, [1, 1, 1]);
+  } else if (b.crown === 'slant') { // il tetto di vetro inclinato
+    const hh = d * .55, c = tint;
+    gbQ(G, st, [tx1, ty1, zr], [tx0, ty1, zr], [tx0, ty0, zr + hh], [tx1, ty0, zr + hh], [0, hh, d], [[0, 0], [w / 128, 0], [w / 128, .5], [0, .5]], c);
+    gbQ(G, st, [tx1, ty0, zr], [tx0, ty0, zr], [tx0, ty0, zr + hh], [tx1, ty0, zr + hh], [0, -1, 0], [[0, 0], [w / 128, 0], [w / 128, hh / 144], [0, hh / 144]], c);
+    gbQ(G, st, [tx1, ty1, zr], [tx1, ty0, zr], [tx1, ty0, zr + hh], [tx1, ty0, zr + hh], [1, 0, 0], [[0, 0], [d / 128, 0], [d / 128, hh / 144], [d / 128, hh / 144]], c);
+    gbQ(G, st, [tx0, ty0, zr], [tx0, ty1, zr], [tx0, ty0, zr + hh], [tx0, ty0, zr + hh], [-1, 0, 0], [[0, 0], [d / 128, 0], [0, hh / 144], [0, hh / 144]], c);
+    gbGeo(G, 'metal', T.cyl, tx0 + 6, ty0 + 4, zr + hh, .7, .7, 26, metal); gbGeo(G, 'red', T.ico, tx0 + 6, ty0 + 4, zr + hh + 27, 1.1, 1.1, 1.1, [1, 1, 1]);
+  } else if (b.crown === 'heli') { // l'eliporto (la H un pelo più su: da lontano non deve tremolare)
+    gbBox(G, 'plain', cx - w * .32 - 4, cy - 6, zr, cx - w * .32 + 8, cy + 6, zr + 10, g3cRGB('#b8bcc0'));
+    gbGeo(G, 'plain', T.cyl16, cx + 4, cy, zr + 6, Math.min(w, d) * .34, Math.min(w, d) * .34, 1.6, g3cRGB('#4a4a4e'));
+    const r = Math.min(w, d) * .2, su = 3 / 4, sv = 1 - 6 / 8, zz = zr + 8.2;
+    gbQ(G, 'sign', [cx + 4 - r, cy + r * .5, zz], [cx + 4 + r, cy + r * .5, zz], [cx + 4 + r, cy - r * .5, zz], [cx + 4 - r, cy - r * .5, zz], [0, 0, 1], [[su + .004, sv + .004], [su + .246, sv + .004], [su + .246, sv + .121], [su + .004, sv + .121]], [1, 1, 1]);
+  } else if (b.crown === 'ant' || b.crown === 'mech') { // la stanza delle macchine in cima (e l'antenna con la lucina rossa)
+    gbFac(G, 'office', cx - w * .25, cy - d * .25, cx + w * .25, cy + d * .25, zr, zr + 14, zr, g3cRGB('#d8d8d4'), 0, 0);
+    gbBox(G, 'plain', cx - w * .25 - 1, cy - d * .25 - 1, zr + 14, cx + w * .25 + 1, cy + d * .25 + 1, zr + 15.5, trim);
+    if (b.crown === 'ant') { gbGeo(G, 'metal', T.cyl, cx, cy, zr + 15.5, 1.1, 1.1, 46, metal); gbGeo(G, 'red', T.ico, cx, cy, zr + 62, 1.3, 1.3, 1.3, [1, 1, 1]); }
+  }
+  return 1;
+}
+// tutta la città: una mesh per materiale; per ogni quartiere (gli stessi pezzi 3×3 isolati di g3cTick) si ricorda dove stanno i suoi triangoli
+function lonBuild() {
+  const per = new Map(); let n = 0;
+  for (const p of FILL_BK) {
+    const k = Math.floor(p.I / 3) + ',' + Math.floor(p.J / 3); let G = per.get(k); if (!G) per.set(k, G = new Map());
+    for (const b of p.b) { try { n += lonBld(G, b); } catch (err) { if (!LON.err) { LON.err = 1; console.warn('copia leggera', err); } } }
+  }
+  const M = phMats(), parts = new Map(), grp = new THREE.Group(); let tri = 0;
+  for (const [k, G] of per) for (const [key, a] of G) {
+    const mk = key.split(':')[0]; if (!a.I.length || !M[mk]) continue;
+    let t = parts.get(mk); if (!t) parts.set(mk, t = { P: [], N: [], U: [], C: [], I: [], rng: [] });
+    const base = t.P.length / 3, s0 = t.I.length;
+    for (let i = 0; i < a.P.length; i++) { t.P.push(a.P[i]); t.N.push(a.N[i]); t.C.push(a.C[i]); }
+    for (let i = 0; i < a.U.length; i++) t.U.push(a.U[i]);
+    for (let i = 0; i < a.I.length; i++) t.I.push(a.I[i] + base);
+    t.rng.push([k, s0, a.I.length]);
+  }
+  for (const [mk, t] of parts) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(t.P, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(t.N, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(t.U, 2)); geo.setAttribute('color', new THREE.Float32BufferAttribute(t.C, 3));
+    const full = t.P.length / 3 > 65000 ? new Uint32Array(t.I) : new Uint16Array(t.I), ix = new THREE.BufferAttribute(full.slice(), 1); ix.setUsage(THREE.DynamicDrawUsage);
+    geo.setIndex(ix); geo.computeBoundingSphere(); geo.setDrawRange(0, 0); tri += full.length / 3;
+    const m = new THREE.Mesh(geo, M[mk]);
+    m.castShadow = false; m.receiveShadow = mk !== 'red' && mk !== 'glow'; m.visible = false; // come i pezzi veri (stesso programma della scheda video), ma senza fare ombra
+    m.matrixAutoUpdate = false; m.updateMatrix(); m.userData.lon = { full, rng: t.rng }; grp.add(m);
+  }
+  grp.matrixAutoUpdate = false;
+  LON.n = n; LON.tri = tri;
+  return grp;
+}
+// quali quartieri mostrare: solo quelli dove i palazzi veri non si vedono. Si rifà l'elenco dei triangoli solo quando cambia qualcosa.
+function lonMostra() {
+  const veri = new Set(); let sig = '';
+  if (!LON.solo) for (const [k, c] of G3C.sc) if (c.o && c.o.visible) { veri.add(k); sig += k + ';'; }
+  if (sig === LON.sig) return; LON.sig = sig; let tot = 0;
+  for (const m of LON.grp.children) {
+    const u = m.userData.lon, ix = m.geometry.index; let n = 0;
+    for (const [k, s0, c] of u.rng) { if (veri.has(k)) continue; ix.array.set(u.full.subarray(s0, s0 + c), n); n += c; }
+    ix.needsUpdate = true; m.geometry.setDrawRange(0, n); m.visible = n > 0; tot += n;
+  }
+  LON.vis = tot / 3;
+}
+function lonTick(room) {
+  if (!LON.ok || !LON.on || typeof FILL_BK === 'undefined' || !G3.scene) { if (LON.grp) LON.grp.visible = false; return; }
+  if (LON.ver !== FILL_VER || LON.seed !== seed) { // la città è cambiata (partita nuova o caricata): si rifà, è leggera
+    if (LON.grp) { G3.scene.remove(LON.grp); LON.grp.traverse(o => { if (o.geometry) o.geometry.dispose(); }); LON.grp = null; }
+    LON.ver = FILL_VER; LON.seed = seed; LON.sig = null;
+    if (FILL_BK.length) { LON.grp = lonBuild(); G3.scene.add(LON.grp); }
+  }
+  if (LON.grp) { LON.grp.visible = !room; if (!room) lonMostra(); }
+}
+if (typeof g3cTick === 'function') { const f = g3cTick; g3cTick = function (tx, ty, room) { f(tx, ty, room); try { lonTick(room); } catch (err) { if (!LON.err2) { LON.err2 = 1; console.warn('città da lontano', err); } LON.on = false; if (LON.grp) LON.grp.visible = false; } }; }
+
+// ── gli edifici alti in cui si entra (la torre degli appartamenti, il palazzo con gli alberi sui balconi) ──
+// restano disegnati anche da lontano come gli altri grattacieli, se no spunterebbero dal niente quando ti avvicini (lo chiede g3SyncCity)
+function lonAlto(e) {
+  if (!LON.ok || !LON.on || !LON.grp || !(e.t === 'landmark' ? e.k === 'tower' || e.k === 'greentower' : e.t === 'house' && e.hm === 10)) return false;
+  const r = G3.objs.get(e);
+  if (r && r.lonK !== r.key) { r.lonK = r.key; r.o.traverse(o => { if (o.isMesh && !Array.isArray(o.material)) { lonMat(o.material); lonMat(o.userData.fo); } }); } // stessa foschia dei palazzi intorno
+  return true;
+}
+// la telecamera deve arrivare fin là (il cielo viene chiamato per ultimo, subito prima di disegnare)
+if (typeof g3Sky === 'function') { const f = g3Sky; g3Sky = function (room, cam) { if (!room && cam && LON.ok && LON.on && LON.grp && cam.far < LON.CAM) { cam.far = LON.CAM; cam.updateProjectionMatrix(); } return f(room, cam); }; }
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

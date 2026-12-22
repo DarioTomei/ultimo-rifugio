@@ -3926,6 +3926,7 @@ function update(dt) {
     mx = ca * fw - sa * st * .85; my = sa * fw + ca * st * .85; // di lato si va un po' più piano
   }
   if (P.roll) g3RollTick(dt);
+  if (stick.id === null && !mx && !my) DOORL.yaw = null;
   const len = seatGate(bg || P.dead || P.car || P.roll || P.kd || P.vl ? 0 : Math.hypot(mx, my), bg, dt);
   P.moving = len > .15; sprintTick(dt, len, bg);
   if (P.car) { P.mvV = 0; driveCar(dt, bg || P.dead); }
@@ -3934,15 +3935,15 @@ function update(dt) {
     mx /= len; my /= len;
     if (P.swing <= 0) P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     if (G3.on && !FP.on) { // 3D vera: su sullo schermo = dove guarda la telecamera (che giri tu)
-      const f3 = g3Fwd(), r3 = g3Right(), wx = r3[0] * mx - f3[0] * my, wy = r3[1] * mx - f3[1] * my, wl = Math.hypot(wx, wy) || 1;
+      const yk = doorYaw(mx, my, len), f3 = [-Math.cos(yk), -Math.sin(yk)], r3 = [Math.sin(yk), -Math.cos(yk)], wx = r3[0] * mx - f3[0] * my, wy = r3[1] * mx - f3[1] * my, wl = Math.hypot(wx, wy) || 1;
       mx = wx / wl; my = wy / wl;
-      if (my < -.5 && !P.inside && !P.car && !P.boat) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
+      if (my < -.5 && !P.inside && !P.car && !P.boat && doorOk()) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
       if (P.swing <= 0) { P.fx = mx; P.fy = my; P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0); }
     } else if (isoView()) { // visuale 3D: su sullo schermo = nord-ovest nel mondo
       const wx = mx * .5 + my, wy = my - mx * .5, wl = Math.hypot(wx, wy) || 1;
       mx = wx / wl; my = wy / wl;
       // vicino a una porta e vai verso su: ti aiuta a entrare (in 3D le porte sono di sbieco)
-      if (my < -.5 && !P.inside && !P.car && !P.boat) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
+      if (my < -.5 && !P.inside && !P.car && !P.boat && doorOk()) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
       if (P.swing <= 0) { P.fx = mx; P.fy = my; }
     }
     if (P.cov) [mx, my] = covMove(mx, my, dt); else P.covS = 1;
@@ -3972,8 +3973,9 @@ function update(dt) {
   killFlashTick(dt); hud2Tick(dt); afTick(dt); poTick(dt); audio2Tick(dt); updateGates(dt); updateTraffic(dt); polTick(dt); dmgTick(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
   updateMons(dt);
   exploreTick();
-  if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); else aptDoorTick(); }
-  if (P.moving && P.inside && facingN()) hallDoorTick();
+  doorTick(dt);
+  if (P.moving && facingN() && !P.inside && !P.car && doorOk()) { const h = nearDoor(); if (h) enterHouse(h); else aptDoorTick(); }
+  if (P.moving && P.inside && facingN() && doorOk()) hallDoorTick();
   aptTick();
   if (P.inside) { const rm = roomOf(P.inside - 1); if (!rm || P.y > rm.oy + rm.hh - 6) exitHouse(); }
   P.cd -= dt; P.swing -= dt;
@@ -5897,7 +5899,7 @@ function enterHouse(h) {
   const idx = h.t === 'castle' ? 100 + h.cid : h.hid >= 100 ? 1000 + h.hid : h.hid, rm = roomOf(idx);
   if (!rm) return;
   sfx('door');
-  P.inside = idx + 1; P.x = rm.doorX; P.y = rm.oy + rm.hh - 14; P.dir = 3;
+  P.inside = idx + 1; P.x = rm.doorX; P.y = rm.oy + rm.hh - 14; P.dir = 3; P.fx = 0; P.fy = -1; doorPass(); DOORL.on = 0;
   if (h.t === 'landmark' && (h.k === 'questura' || h.k === 'impiego') && !P.jail) setTimeout(() => toast(h.k === 'questura' ? 'Sei in questura: parla con l\'agente allo sportello 👮' : 'Centro per l\'impiego: parla con la signora Rosa al bancone per avere un lavoro 💼'), 300);
   emit(P.x, P.y - 6, ['#e8c060'], 4, 20);
   if (!P.visited) P.visited = {};
@@ -5906,13 +5908,29 @@ function enterHouse(h) {
   if (h.t === 'shop') { const first = !P.visited[idx]; P.visited[idx] = 1; setTimeout(() => toast(first ? `${SHOP_NAME[h.k]}: guarda gli scaffali e cammina sui cerchietti per terra per comprare 🛒` : `${SHOP_NAME[h.k]}: vai sui cerchietti per comprare`), 300); }
   if (!P.visited[idx] && !(h.t === 'landmark' && (h.k === 'impiego' || h.k === 'questura'))) { P.visited[idx] = 1; toast(h.t === 'castle' ? 'Sei sceso nei sotterranei del castello: scheletri, trappole e il tesoro del Re!' : h.t === 'landmark' && h.k === 'banca' ? 'Sei in banca! Allo sportello metti al sicuro le monete. Il caveau in fondo... si può rapinare 🤫' : h.t === 'landmark' ? `Sei nel grattacielo: prendi l'ascensore per salire ai ${floorsOf(h) - 1} piani! In cima c'è l'attico con la cassaforte` : h.mine && h.t === 'house' ? (h.bare && !h.arr ? 'Casa tua! È vuota: compra i mobili al negozio ARREDAMENTO e premi 🛋️ Arreda per metterli' : h.arr ? 'Casa tua! È già arredata e ha 3 stanze: passa dalle porte per andare in bagno e in camera. Con 🛋️ Arreda sposti, giri o togli i mobili' : 'Casa tua! Premi 🛋️ Arreda per spostare i mobili') : floorsOf(h) > 1 ? 'Sei entrato in casa: cerca nei mobili! Con l\'ascensore vai ai piani di sopra' : 'Sei entrato in casa: cerca nei mobili!'); }
 }
+// dopo aver passato una porta: finché tieni premuto lo stesso tasto (o la levetta) vai nella stessa direzione di prima, e la porta appena usata non ti riprende
+const DOORL = { on: 0, x: 0, y: 0, rel: 0, yaw: null, ia: 0 };
+function doorPass() { DOORL.on = 1; DOORL.x = P.x; DOORL.y = P.y; DOORL.rel = 0; DOORL.ins = P.inside; holdA = false; P.cd = Math.max(P.cd || 0, .5); }
+function doorOk() { return !DOORL.on; }
+function doorTick(dt) { // si può rientrare quando ti sei allontanato, o quando hai lasciato i tasti e poi vai di nuovo verso la porta
+  if (!DOORL.on) return; if (DOORL.ins !== P.inside || Math.hypot(P.x - DOORL.x, P.y - DOORL.y) > 20) { DOORL.on = 0; return; }
+  if (!P.moving) DOORL.rel += dt; else if (DOORL.rel > .25) DOORL.on = 0;
+}
+function doorYaw(ix, iy, len) { // la visuale con cui leggere i tasti
+  if (DOORL.yaw == null) return G3.yaw; const a = Math.atan2(iy, ix); if (DOORL.ia == null) DOORL.ia = a;
+  let d = a - DOORL.ia; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); let r = G3.yaw - DOORL.yaw2; r = Math.abs(Math.atan2(Math.sin(r), Math.cos(r)));
+  if (len <= .15 || d > .6 || r > .5) { DOORL.yaw = null; return G3.yaw; } return DOORL.yaw;
+}
+function doorFlip(y) { // la telecamera cambia lato di colpo: i tasti già premuti continuano come prima
+  let d = y - G3.yaw; d = Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); if (P && P.moving && !FP.on && d > .3) { if (DOORL.yaw == null) { DOORL.yaw = G3.yaw; DOORL.ia = null; } DOORL.yaw2 = y; } else DOORL.yaw = null; G3.yaw = y;
+}
 function exitHouse() {
   const rm = roomOf(P.inside - 1), old = P.inside;
   if (rm && rm.h && rm.h.apt && !rm.h.hall && hallBack(rm.h)) return;
   P.inside = 0; sfx('door');
   if (!rm) return;
   const [dx, dy] = houseDoor(rm.h);
-  P.x = dx; P.y = dy + 7; P.dir = 0; P.fx = 0; P.fy = 1;
+  P.x = dx; P.y = dy + 7; P.dir = 0; P.fx = 0; P.fy = 1; doorPass();
   if (P.jail && rm.h.k === 'questura') { addRep(-5); P.jail = null; JAIL.on = false; JAIL.saw = null; sfx('fanfare'); hudDirty = true; setTimeout(() => setWanted(2, 'Sei evaso! ★★ La polizia ti cerca: seminala o vai in carrozzeria'), 400); }
   // gli zombie rimasti dentro escono con te
   for (const z of ents) if (z.t === 'zombie' && z.inside === old && !z.dun) { z.inside = 0; z.x = dx + (rnd() - .5) * 10; z.y = dy + 14; }
@@ -9939,7 +9957,7 @@ function updateTraffic(dt) {
         let c = TRAF.get(key);
         if (!c) {
           const h = hash(ci * 31 + i, j * 17 + k, seed + 77), h2 = hash(i + 9, j + 3 * k, seed + 78);
-          c = { t: 'car', npc: 1, key, x: 0, y: 0, dir: 2, c: Math.floor(h2 * 10) % CAR_COLS.length, m: h2 > .78 ? LUX2[Math.floor(h * 120) % LUX2.length] : h2 > .3 ? C3_CITY[Math.floor(h * 97) % C3_CITY.length] : null, ph: h + k * .5, lag: 0, gone: 0 };
+          c = { t: 'car', npc: 1, key, x: 0, y: 0, dir: 2, c: Math.floor(h2 * 10) % CAR_COLS.length, m: h2 > .78 ? LUX3()[Math.floor(h * 8400) % LUX3().length] : h2 > .3 ? C3_CITY[Math.floor(h * 97) % C3_CITY.length] : null, ph: h + k * .5, lag: 0, gone: 0 };
           TRAF.set(key, c);
         }
         if (c.gone > time) continue;
@@ -9960,7 +9978,7 @@ function updateTraffic(dt) {
   }
 }
 // il giocatore non passa attraverso le macchine del traffico
-function trafficHit(x, y, r) { for (const c of TRAFFIC) if (Math.abs(x - c.x) < (c.fx ? 15 : 8) + r && Math.abs(y - c.y) < (c.fx ? 6 : 12) + r * .5) return true; return false; }
+function trafficHit(x, y, r) { for (const c of TRAFFIC) if (Math.abs(x - c.x) < (c.fx ? 12 : 7) + r && Math.abs(y - c.y) < (c.fx ? 5 : 10) + r * .5) return true; return false; }
 function trafficNear() { if (P.car || P.inside) return null; let best = null, bd = 22; for (const c of TRAFFIC) { const d = Math.hypot(c.x - P.x, c.y - P.y); if (d < bd) { bd = d; best = c; } } return best; }
 function stealCar(c) {
   c.gone = time + 120; P.car = { c: c.c, m: c.m, ang: c.ang, stolen: 1 }; addRep(-3); P.x = c.x; P.y = c.y; P.dir = c.dir; P.fish = null; P.cd = .5;
@@ -13542,7 +13560,7 @@ $('pgEdit').onclick = () => openCreator('edit');
 $('pgEdit2').onclick = () => openCreator('edit');
 $('pgEdit3').onclick = () => openCreator('edit');
 function startPlay() {
-  state = 'play'; lastDay = day(); hudDirty = true; lastLabels = '';
+  autosaloni(); state = 'play'; lastDay = day(); hudDirty = true; lastLabels = '';
   setTimeout(() => { if (!NOMON && state === 'play' && P && !team().length) openStarter(); }, 1500);
   $('menu').classList.add('hidden'); $('dead').classList.add('hidden');
   showUI(true);
@@ -24841,7 +24859,7 @@ function aptMake(d, u) {
 function aptPlace(h) { const d = APT.map.get(h.pk) || (aptPal(), APT.map.get(h.pk)); return (d ? d.name + ', ' : '') + (h.att ? 'attico' : h.fl + '° piano') + ' · ' + C1.name; }
 // camminando contro il portone di un palazzo: il citofono
 function aptDoorTick() {
-  if (!G3.on || state !== 'play' || P.inside || P.car || P.boat || P.swim || !isC1() || !FILL_BK.length) return false;
+  if (!G3.want || state !== 'play' || P.inside || P.car || P.boat || P.swim || !isC1() || !FILL_BK.length) return false;
   for (const d of aptPal()) if (Math.abs(P.x - d.x) < 9 && P.y - d.y < 9 && P.y - d.y > -3) { hallEnter(d); return true; }
   return false;
 }
@@ -25279,7 +25297,7 @@ function hallBack(a) {
   const rm = roomOf(1000 + h.hid); if (!rm) return false;
   const old = roomOf(P.inside - 1), f = clamp(a.fl | 0, 1, floorsOf(h) - 1);
   if (!P.visited) P.visited = {}; P.visited[1000 + h.hid] = 1;
-  P.inside = 1000 + h.hid + 1; P.x = hallDoorX(rm, a.ai | 0); P.y = IY - f * FLOOR_DY + 64; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .6; sfx('door');
+  P.inside = 1000 + h.hid + 1; P.x = hallDoorX(rm, a.ai | 0); P.y = IY - f * FLOOR_DY + 64; P.dir = 0; P.fx = 0; P.fy = 1; P.cd = .6; sfx('door'); doorPass();
   if (PET.on) { PET.inside = P.inside; PET.x = P.x + 10; PET.y = P.y + 4; }
   if (old && typeof frhLeave === 'function') frhLeave(old);
   return true;
@@ -27033,7 +27051,7 @@ function g3Put(id, km, x, y, z, a) {
   }
   r.f = G3.fr;
   // le persone e il cane fuori sono più piccoli (giusti rispetto a case e macchine); dentro le stanze restano grandi come i mobili
-  const k0 = km[0], ps = k0.startsWith('ch') ? (G3.inR ? 1 : G3_PS) : k0.startsWith('dog') ? (G3.inR ? .8 : .5) : 1;
+  const k0 = km[0], ps = k0.startsWith('ch') ? (G3.inR ? 1 : G3_PS) : k0.startsWith('dog') ? (G3.inR ? .8 : .5) : k0.startsWith('car') || k0.startsWith('ambul') || k0.startsWith('poneon') ? G3_CS : 1;
   if (r.ps !== ps) { r.o.scale.setScalar(ps); r.ps = ps; }
   r.o.position.set(x, -y, z);
   r.o.rotation.set(0, 0, a == null ? 0 : -a);
@@ -27275,7 +27293,7 @@ function g3Render() {
   if (document.body.classList.contains('cock') !== cock) document.body.classList.toggle('cock', cock); // dentro la macchina il tachimetro è sul cruscotto
   // entri: guardi dentro la stanza (la porta alle spalle); esci: guardi la strada (la casa alle spalle)
   const rk = room ? room.ox + ':' + room.oy : '';
-  if (rk !== G3.rk) { if (rk) G3.yaw = Math.PI / 2; else if (G3.rk) G3.yaw = Math.PI * 1.5; G3.rk = rk; }
+  if (rk !== G3.rk) { if (rk) doorFlip(Math.PI / 2); G3.rk = rk; } // esci: la visuale resta com'era, così il tasto che tieni premuto continua ad allontanarti dalla porta
   g3Keys(dt);
   // misure: la tela 3D sta sotto quella del gioco, grande uguale
   const cw = VW * scale, ch = VH * scale, dpr = devicePixelRatio || 1;
@@ -27391,7 +27409,7 @@ function g3Over(room) {
   }
   if (!room) for (const e of ents) {
     if (e.t === 'boss' && !e.g) { const d = Math.hypot(P.x - e.x, P.y - e.y); if (d < 120) { const sx = Math.round(SX(e.x, e.y)), sy = Math.round(g3sy(e.x, e.y, zAt(e.x, e.y) + g3HeadH() + 4)); ctx.font = 'bold 8px "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'bottom'; ctx.fillStyle = '#1a110a'; ctx.fillText('Il Barone', sx + 1, sy + 1); ctx.fillStyle = '#ffd23b'; ctx.fillText('Il Barone', sx, sy); ctx.textBaseline = 'alphabetic'; } }
-    else if (e.t === 'car' && e.sale && Math.hypot(P.x - e.x, P.y - e.y) < 90) {
+    else if (e.t === 'car' && e.sale && Math.abs(P.x - e.x) < 44 && Math.abs(P.y - e.y) < 90) {
       const sx = Math.round(SX(e.x, e.y)), sy = Math.round(g3sy(e.x, e.y, zAt(e.x, e.y) + 16)), col = has('monete', e.sale) ? '#9ae89a' : '#ffd166';
       ctx.font = '600 8px "Tiny5", "Pixelify Sans", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 2; ctx.strokeStyle = '#1a110a';
       for (const [t, dy] of [[carName(e.m), -8], [fmtN(e.sale) + ' monete', 0]]) { ctx.strokeText(t, sx, sy + dy); ctx.fillStyle = col; ctx.fillText(t, sx, sy + dy); }
@@ -29196,7 +29214,7 @@ function mkPostoRoom(rm, c, g) { // pareti e pavimento di ogni posto
 function poTick(dt) {
   if (!P || LAY !== 3) return; if (PO.dance && (P.moving || !poClub() || state !== 'play' && state !== 'buy')) PO.dance = 0; if (PO.dance) P.hp = Math.min(100, P.hp + dt * .8);
   let n = null; if (state === 'play' && !P.dead && isC1()) { const rm = poRoom(); if (rm) { let bd = 1e9; for (const s of PO_ST[rm.h.posto] || []) { const d = Math.hypot(P.x - rm.ox - s[0], P.y - rm.oy - s[1]); if (d < s[2] && d - (s[4] === 'balla' ? -20 : 0) < bd) { bd = d; n = { t: s[3], a: s[4] }; } } if (n && n.a === 'balla' && PO.dance) n.t = '🕺 Cambia ballo'; }
-    else if (!P.inside && !P.boat && !P.swim) { const L = poList(); for (const id in L) { const q = L[id], D = POSTI[id], dx = P.x - q.x, dy = P.y - q.y; if (D.car) { if (Math.hypot(dx, dy - 14) < 40) n = P.car ? isAir(P.car.m) ? null : { t: D.ic + ' ' + D.n, a: id } : { t: D.ic + ' Vieni qui in macchina', a: 'info:' + id }; } else if (id === 'raduno') { if (Math.hypot(dx, dy) < 66) n = { t: '🏁 Raduno', a: 'raduno' }; } else if (id === 'yacht') { if (!P.car && Math.hypot(dx, dy) < 26) n = { t: poOwn('yacht') ? '🛥️ Sali a bordo' : '🛥️ Yacht in vendita', a: 'yacht' }; } else if (!P.car && Math.abs(dx) < 10 && dy > -3 && dy < 10 && P.cd <= 0) { if (D.p && !poOwn(id)) { poBuy(id); P.y += 6; } else poEnter(id); n = null; break; } } } }
+    else if (!P.inside && !P.boat && !P.swim) { const L = poList(); for (const id in L) { const q = L[id], D = POSTI[id], dx = P.x - q.x, dy = P.y - q.y; if (D.car) { if (Math.hypot(dx, dy - 14) < 40) n = P.car ? isAir(P.car.m) ? null : { t: D.ic + ' ' + D.n, a: id } : { t: D.ic + ' Vieni qui in macchina', a: 'info:' + id }; } else if (id === 'raduno') { if (Math.hypot(dx, dy) < 66) n = { t: '🏁 Raduno', a: 'raduno' }; } else if (id === 'yacht') { if (!P.car && Math.hypot(dx, dy) < 26) n = { t: poOwn('yacht') ? '🛥️ Sali a bordo' : '🛥️ Yacht in vendita', a: 'yacht' }; } else if (!P.car && Math.abs(dx) < 10 && dy > -3 && dy < 10 && P.cd <= 0 && P.moving && facingN() && doorOk()) { if (D.p && !poOwn(id)) { poBuy(id); P.y += 6; } else poEnter(id); n = null; break; } } } }
   if (!PO.btn) { const b = PO.btn = document.createElement('button'); b.id = 'poBtn'; b.className = 'mk hidden'; document.body.appendChild(b); b.addEventListener('click', () => poAct()); }
   const k = n ? n.t + (document.body.classList.contains('touch') ? '' : P.car ? ' (L)' : ' (E)') : ''; if (PO.k !== k) { PO.k = k; PO.btn.classList.toggle('hidden', !n); if (n) PO.btn.textContent = k; } PO.near = n;
 }
@@ -29362,7 +29380,7 @@ function g3PoSync() {
     else g3Put(o, ['pofr' + id + Math.round(q.w), poFront(id, Math.round(q.w))], q.x, q.y - 3.2, q.z || 0, 0); }
   // le luci sotto le macchine
   const neon = (e, x, y, z, a) => { const n = e.tn && e.tn.n; if (!n) return; const k = e.nk || Object.defineProperty(e, 'nk', { value: {}, enumerable: false }).nk, r = g3Put(k, ['poneon' + n, g3Make('poneon' + n, () => { const m = new THREE.Group(); poFlat(m, 42, 26, 0, 0, .35, poDisc(NEON[n], .95)); return m; })], x, y, z, a); }; if (P.car && !isAir(P.car.m)) neon(P.car, P.x, P.y, zAt(P.x, P.y), P.car.ang || 0); if (P.nn == null || P.nn) for (const e of ents) if (e.t === 'car' && e.tn && e.tn.n && Math.abs(e.x - P.x) < 400 && Math.abs(e.y - P.y) < 400) neon(e, e.x, e.y, zAt(e.x, e.y), e.ang || 0);
-  const C = PO.cube; if (C) { C.t += Math.min(.05, G3.dt || .016); if (C.t > 5) PO.cube = null; else { const k = clamp(C.t / 1.2, 0, 1), r = g3Put(C, g3CarMake(C.c, C.m), C.x, C.y, zAt(C.x, C.y), 0); if (r) r.o.scale.set(1 - .62 * k, 1 - .25 * k, 1 - .1 * k); } }
+  const C = PO.cube; if (C) { C.t += Math.min(.05, G3.dt || .016); if (C.t > 5) PO.cube = null; else { const k = clamp(C.t / 1.2, 0, 1), r = g3Put(C, g3CarMake(C.c, C.m), C.x, C.y, zAt(C.x, C.y), 0); if (r) r.o.scale.set(G3_CS * (1 - .62 * k), G3_CS * (1 - .25 * k), G3_CS * (1 - .1 * k)); } }
 }
 function poPins(out) { if (LAY !== 3) return; const L = poList(); for (const id in L) out.push({ c: ['posti', POSTI[id].ic, POSTI[id].n], x: L[id].x, y: L[id].y, e: { t: 'posto', x: L[id].x, y: L[id].y } }); }
 MAP_CAT.push(['posti', '✨', 'Posti nuovi: barbiere, giochi, club, officina…', e => false]);
@@ -30250,6 +30268,22 @@ $('cldTog').addEventListener('click', cldToggle); $('cldOut').addEventListener('
 $('cldRow').classList.toggle('hidden', !inClaude()); setInterval(() => { if (CLD.on && P && state === 'play' && !document.hidden) cldPush(); }, 90000); document.addEventListener('visibilitychange', () => { if (document.hidden && CLD.on && P && !NET.role && state !== 'menu') cldPush(); });
 if (CLD.on && inClaude()) setTimeout(async () => { try { const D = await cldDoc(), s = D && await cldRace(D.get()); if (s && s.exists && !s.metadata.fromCache && s.data().t !== CLD.last && state === 'menu') { CLD.ask = s.data(); cldAsk(); } } catch (e) { /* si riprova al prossimo salvataggio */ } }, 1500);
 WEB.push(['salva', 'Salvare e portare la partita su un altro dispositivo', 'salvare salvataggio online codice file telefono computer partita perdere account claude portare', '<p>La partita si salva da sola su questo dispositivo. In <b>⚙️ → Partita</b>:</p><ul><li><b>Porta la partita</b>: un codice (o un file) da aprire sull\'altro telefono o computer.</li><li><b>Salvataggio online</b> (solo sulla pagina di Claude, col tuo account): la ritrovi uguale su iPhone e computer.</li></ul>']);
+
+// ── macchine: grandezza giusta, tutti i modelli in vetrina e in strada ──
+const G3_CS = .8; // le macchine in città: più piccole, stanno nella loro corsia
+Object.assign(STOLEN_P, { bisonte: 15000, ramarro: 20000, brace: 55000, calabrone: 75000, dorata: 95000, saetta: 105000, aliante: 130000, artiglio: 140000, cometa: 180000 });
+const LUX3 = () => LUX3.l || (LUX3.l = LUX2.concat(['bisonte', 'ramarro', 'brace', 'calabrone', 'dorata', 'saetta', 'aliante', 'artiglio', 'cometa'].filter(m => CAR_MODELS[m])));
+const VETRINE = [['hyper', 'cuneo', 'volt', 'track', 'aliante', 'artiglio', 'cometa'], ['gt', 'mega', 'lusso', 'super', 'calabrone', 'saetta', 'dorata'], ['spider', 'sport', 'suv', 'retro', 'bisonte', 'ramarro', 'brace']];
+function autosaloni() { // ogni concessionario espone 7 modelli, una macchina accanto all'altra (anche nelle partite vecchie; se ne compri una, la prossima volta c'è di nuovo)
+  if (LAY !== 3 || !P || NET.role === 'client') return 0; let n = 0; const used = new Set();
+  const D = ents.filter(e => e.t === 'dealer').sort((a, b) => a.x - b.x || a.y - b.y), vic = D.map(d => ents.filter(e => e.t === 'car' && e.sale && !e.mine && Math.abs(e.x - d.x) < 130 && Math.abs(e.y - d.y) < 80));
+  const quale = D.map((d, i) => { let b = -1, bs = 0; VETRINE.forEach((V, q) => { const s = vic[i].filter(c => V.includes(c.m)).length; if (s > bs && !used.has(q)) { bs = s; b = q; } }); if (b >= 0) used.add(b); return b; });
+  D.forEach((d, i) => { let q = quale[i]; if (q < 0) { q = [0, 1, 2].find(k => !used.has(k)); if (q == null) q = i % 3; used.add(q); }
+    VETRINE[q].forEach((m, k) => { if (!CAR_MODELS[m]) return; const x = d.x - 87 + k * 29, y = d.y + 33; let c = vic[i].find(c => c.m === m);
+      if (!c) { if (ents.some(e => e.t === 'car' && !vic[i].includes(e) && Math.abs(e.x - x) < 22 && Math.abs(e.y - y) < 26)) return; c = { t: 'car', x, y, c: CAR_MODELS[m].col ?? 6 + (k + i) % 4, m, dir: 0 }; ents.push(c); n++; }
+      c.x = x; c.y = y; c.dir = 0; c.ang = Math.PI / 2; c.sale = CAR_MODELS[m].price; }); });
+  if (n) rebuildSolids(); return n;
+}
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

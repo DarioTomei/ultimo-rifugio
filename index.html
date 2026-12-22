@@ -163,6 +163,7 @@ body.touch #touch{display:block}
 .tb{position:fixed;border-radius:50%;border:3px solid var(--dark);font-weight:700;display:grid;place-items:center;padding:0;line-height:1;text-shadow:1px 1px 0 #0008;touch-action:none}
 #btnA{right:calc(16px + env(safe-area-inset-right));bottom:calc(80px + env(safe-area-inset-bottom));width:86px;height:86px;background:#d8663a;box-shadow:inset 0 -5px 0 #93381c,inset 0 3px 0 #f8a070;font-size:15px}
 #btnRun{--st:100%;right:calc(118px + env(safe-area-inset-right));bottom:calc(146px + env(safe-area-inset-bottom));width:52px;height:52px;font-size:24px;background:radial-gradient(circle,#2f7a3c 0 58%,transparent 59%),conic-gradient(#ffd23b var(--st),#0006 0);box-shadow:0 2px 0 #0006}
+#btnCov{right:calc(186px + env(safe-area-inset-right));bottom:calc(78px + env(safe-area-inset-bottom));width:50px;height:50px;font-size:21px;background:#3a5a4a;box-shadow:inset 0 -4px 0 #22382c}#btnCov.on2{background:#4a9a5a}body.driving #btnCov{display:none!important}
 #btnMira{right:calc(92px + env(safe-area-inset-right));bottom:calc(206px + env(safe-area-inset-bottom));width:60px;height:60px;font-size:27px;background:#5a3a6a;box-shadow:inset 0 -4px 0 #38204a}#btnMira.on2{background:#c83a3a;box-shadow:inset 0 -4px 0 #7a1c1c,0 0 0 3px #fff6}body.driving #btnMira{display:none!important}
 #btnRun.on2{background:radial-gradient(circle,#e8892a 0 58%,transparent 59%),conic-gradient(#ffd23b var(--st),#0006 0);transform:scale(1.06)}#btnRun.tired{filter:grayscale(.8) brightness(.8)}body.driving #btnRun{display:none}
 #stamBar{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));width:140px;height:8px;margin-left:-70px;border-radius:5px;background:#0008;border:2px solid #000a;overflow:hidden;pointer-events:none;z-index:3}#stamBar i{display:block;height:100%;width:100%;background:linear-gradient(#ffe27a,#e8a82a);border-radius:3px}#stamBar.tired i{background:linear-gradient(#d8d0c0,#8a8478)}
@@ -303,6 +304,7 @@ body.touch #arrBar{bottom:calc(54px + env(safe-area-inset-bottom))}
   .toast{font-size:13px;padding:4px 10px}
   #btnA{width:74px;height:74px;font-size:13px;right:calc(14px + env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom))}
   #btnB{width:54px;height:54px;font-size:12px;right:calc(98px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom))}
+  #btnCov{width:46px;height:46px;font-size:19px;right:calc(160px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom))}
   #btnMira{width:50px;height:50px;font-size:22px;right:calc(84px + env(safe-area-inset-right));bottom:calc(128px + env(safe-area-inset-bottom))}
   #btnRun{width:46px;height:46px;font-size:21px;right:calc(102px + env(safe-area-inset-right));bottom:calc(76px + env(safe-area-inset-bottom))}#stamBar{bottom:calc(70px + env(safe-area-inset-bottom))}
   #stickHint{left:calc(22px + env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));width:84px;height:84px}
@@ -425,6 +427,7 @@ body.nv #nvOv{display:block}
   <button class="tb" id="btnB">Usa</button>
   <button class="tb" id="btnA">Colpisci</button>
   <button class="tb" id="btnMira" aria-label="Mira" style="display:none">🎯</button>
+  <button class="tb" id="btnCov" aria-label="Riparo o abbassati" style="display:none">🛡️</button>
   <button class="tb" id="btnRun" aria-label="Scatta">🏃</button>
   <button class="tb" id="btnWheel" aria-label="Ruota delle armi">🔫</button>
   <div id="drive"><button class="dv" id="dvL" aria-label="Gira a sinistra">◀</button><button class="dv" id="dvR" aria-label="Gira a destra">▶</button><button class="dv ped" id="dvBrk" aria-label="Freno e retromarcia">FRENO</button><button class="dv ped" id="dvGas" aria-label="Acceleratore">GAS</button><button class="dv" id="dvCam" aria-label="Visuale da dentro la macchina">👁</button><button class="dv" id="dvHorn" aria-label="Clacson">📯</button><button class="dv air" id="dvUp" aria-label="Sali">▲<small>SALI</small></button><button class="dv air" id="dvDn" aria-label="Scendi">▼<small>GIÙ</small></button></div>
@@ -502,7 +505,7 @@ body.nv #nvOv{display:block}
   <div class="bagMain"><div id="bagGrid"></div><div id="bagInfo"></div></div>
 </div></div>
 <div id="specBox" class="hidden" role="dialog" aria-label="Caratteristiche"><div class="specIn panel"><button class="sq close" id="specClose" aria-label="Chiudi">X</button><div id="specBody"></div></div></div>
-<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Tasto destro tenuto premuto: gira la visuale; con un'arma in mano MIRA 🎯<br>E o un clic destro: usa / indossa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>Rotella, 1-8 o Q: scegli l'oggetto nella barra<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>In elicottero e aereo: Shift sali, Ctrl (o C) scendi<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Ctrl + rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
+<div id="keysHelp" class="hidden"><b>Comandi da computer</b><br>WASD o frecce: muoviti<br>Shift tenuto premuto: scatta (finché hai fiato) · un colpetto su Shift: capriola<br>Clic sinistro: colpisci / spara dove punti<br>Tasto destro tenuto premuto: gira la visuale; con un'arma in mano MIRA 🎯<br>E o un clic destro: usa / indossa l'oggetto<br>Spazio: azione (entra, parla, raccogli)<br>Rotella o 1-8: scegli l'oggetto nella barra<br>Q: riparo dietro un muro, o abbassati<br>Shift verso un muretto: scavalca<br>Tab (tienilo premuto): ruota delle armi<br>B vicino a una macchina: bagagliaio<br>In elicottero e aereo: Shift sali, Ctrl (o C) scendi<br>H in macchina: clacson · N: mappa e GPS<br>I: zaino · T: squadra · N: mappa · M: suoni · V: visuale 3D vera / disegnata<br>Z e X (o tasto destro trascinato): gira la visuale a 360°<br>U e L (o tasto destro trascinato su e giù): alza e abbassa la visuale<br>Ctrl + rotella: avvicina e allontana<br>F: telefono · R: ricarica l'arma<br>B: arreda casa tua (Spazio mette o sposta un mobile)<br>O: prima persona sì / no<br>G: messaggi agli amici (online)<br>P o Esc: impostazioni ⚙️ · H: chiudi questo aiuto</div>
 <div id="fsHelp" class="overlay hidden" role="dialog" aria-label="Schermo intero">
   <div class="card panel" style="max-width:440px"><h2>⛶ Schermo intero</h2><p id="fsHelpTxt" style="text-align:left;line-height:1.45"></p><button class="big" id="fsOk">Ho capito</button></div>
 </div>
@@ -536,6 +539,7 @@ body.nv #nvOv{display:block}
       <section class="setBox"><h3>👁️ Visuale</h3>
         <button class="big alt" id="viewBtn">Visuale: 3D</button>
         <div class="setRow"><span>Prima persona a casa</span><button class="tog" id="fpTog">Sì</button></div>
+        <div class="setRow"><span>Mira assistita</span><button class="tog" id="aaTog">Sì</button></div>
         <div class="setRow"><span>Prima persona in città</span><button class="tog" id="fpcTog">No</button></div>
         <div class="setRow"><span>In macchina</span><button class="tog" id="cockTog">Da fuori</button></div>
         <div class="setRow"><span>Distanza</span><input type="range" id="camR" min="70" max="160" step="5" aria-label="Distanza della telecamera"></div>
@@ -3772,12 +3776,12 @@ function shoot() {
   if (P.clip[P.sel] <= 0) setTimeout(() => startReload(true), Math.max(60, g.cd * 1000));
   const base = aimAngle(), f = [Math.cos(base), Math.sin(base)];
   P.aim = base; faceTo(Math.cos(base), Math.sin(base));
-  if (NET.role) netShot(base);
+  if (NET.role) netShot(base); shotKick(g);
   if (!P.aimHint) { P.aimHint = 1; setTimeout(() => toast(document.body.classList.contains('touch') ? (G3.on ? 'Per mirare gira la visuale col dito a destra: spari verso il mirino col tasto Spara' : 'Per mirare: muoviti verso il nemico, oppure tocca lo schermo a destra dove vuoi sparare') : 'Per mirare usa il mouse: clicca dove vuoi sparare'), 600); }
   for (let i = 0; i < g.pellets; i++) {
     const a = base + (g.pellets > 1 ? (i / (g.pellets - 1) - .5) * g.spread * 2 : (rnd() - .5) * g.spread * 2);
     const lf = g.life * (g.boom ? 1 : .85 + rnd() * .3);
-    bullets.push({ x: P.x + f[0] * 8, y: P.y + f[1] * 6, vx: Math.cos(a) * g.spd, vy: Math.sin(a) * g.spd, life: lf, l0: lf, t: 0, dmg: g.dmg, pierce: g.pierce || 0, boom: g.boom || 0, fx: g.fx });
+    const mk = muzzleOk(f) ? 1 : .1; bullets.push({ pt: shotPart(), x: P.x + f[0] * 8 * mk, y: P.y + f[1] * 6 * mk, vx: Math.cos(a) * g.spd, vy: Math.sin(a) * g.spd, life: lf, l0: lf, t: 0, dmg: g.dmg, pierce: g.pierce || 0, boom: g.boom || 0, fx: g.fx });
   }
   P.cd = g.cd; P.swing = .1; P.flashT = time; g3ShotNew(g.pellets); fpvKick(); shakeT = (g.boom || g.pierce > 1 ? .22 : g.pellets > 1 ? .18 : .06) * (modOn(P.sel, 'grip') ? .5 : 1);
   emit(P.x + f[0] * 12, P.y - 9 + f[1] * 8, ['#ffe27a', '#ffb02e'], 4, 30, 0);
@@ -3900,11 +3904,11 @@ function update(dt) {
     mx = ca * fw - sa * st * .85; my = sa * fw + ca * st * .85; // di lato si va un po' più piano
   }
   if (P.roll) g3RollTick(dt);
-  const len = seatGate(bg || P.dead || P.car || P.roll ? 0 : Math.hypot(mx, my), bg, dt);
+  const len = seatGate(bg || P.dead || P.car || P.roll || P.kd || P.vl ? 0 : Math.hypot(mx, my), bg, dt);
   P.moving = len > .15; sprintTick(dt, len, bg);
   if (P.car) { P.mvV = 0; driveCar(dt, bg || P.dead); }
   else if (P.moving) {
-    const s = (P.boat || P.swim || P.car ? Math.min(1, len) * 64 : AIM.on ? len * 30 : len > .72 ? runSpd() : len * 50) * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
+    const s = (P.boat || P.swim || P.car ? Math.min(1, len) * 64 : AIM.on ? len * 30 : P.cr || P.cov ? len * 34 : len > .72 ? runSpd() : len * 50) * dt * (P.car ? carSpeed() : P.boat ? (isEarth() ? 2.2 : 1.6) : P.swim ? .6 : 1);
     mx /= len; my /= len;
     if (P.swing <= 0) P.dir = Math.abs(mx) > Math.abs(my) ? (mx < 0 ? 1 : 2) : (my < 0 ? 3 : 0);
     if (G3.on && !FP.on) { // 3D vera: su sullo schermo = dove guarda la telecamera (che giri tu)
@@ -3919,13 +3923,14 @@ function update(dt) {
       if (my < -.5 && !P.inside && !P.car && !P.boat) { const d = doorAhead(); if (d !== null) { mx = clamp(d / 5, -1, 1) * .9; my = -1; const l = Math.hypot(mx, my); mx /= l; my /= l; } }
       if (P.swing <= 0) { P.fx = mx; P.fy = my; }
     }
+    if (P.cov) [mx, my] = covMove(mx, my, dt); else P.covS = 1;
     if (!(aimHold.id !== null || time < mouseAimT)) P.aim = Math.atan2(my, mx); // si mira nella direzione in cui ti muovi (anche in diagonale)
     let s2 = s;
     if (G3.on && !FP.on && !P.boat && !P.swim && dt > 0) { // a piedi: la velocità sale e scende in un attimo (non di colpo) e la direzione gira ad arco
       const tv = s / dt, a1 = Math.atan2(my, mx), v0 = P.mvV || 0;
       P.mvV = v0 + (tv - v0) * Math.min(1, dt * (tv > v0 ? 7.5 : 10));
       P.mvA = P.mvA == null || P.mvV < 14 ? a1 : g3AngTo(P.mvA, a1, Math.min(1, dt * (P.spr ? 9 : 12)));
-      mx = Math.cos(P.mvA); my = Math.sin(P.mvA); s2 = P.mvV * dt;
+      if (P.cov) P.mvA = a1; mx = Math.cos(P.mvA); my = Math.sin(P.mvA); s2 = P.mvV * dt * (P.covS ?? 1);
     } else { P.mvV = 0; P.mvA = null; }
     if (canGo(P.x + mx * s2, P.y)) P.x += mx * s2; // il giocatore può entrare in acqua e nuotare
     if (canGo(P.x, P.y + my * s2)) P.y += my * s2;
@@ -3942,7 +3947,7 @@ function update(dt) {
   else g3AimTick();
   updateSwim(dt);
   updateCar(dt);
-  updateGates(dt); updateTraffic(dt); updatePolice(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
+  updateGates(dt); updateTraffic(dt); polTick(dt); dmgTick(dt); updateRob(dt); gta4Tick(dt); updatePeople(dt); siteTick(dt); airTick(dt); invTick(dt); gpsTick(dt); shopCircleTick();
   updateMons(dt);
   exploreTick();
   if (P.moving && facingN() && !P.inside && !P.car) { const h = nearDoor(); if (h) enterHouse(h); else aptDoorTick(); }
@@ -3951,7 +3956,7 @@ function update(dt) {
   if (P.inside) { const rm = roomOf(P.inside - 1); if (!rm || P.y > rm.oy + rm.hh - 6) exitHouse(); }
   P.cd -= dt; P.swing -= dt;
   if (holdA && !bg) action();
-  aimTick(dt); msTick();
+  cbTick(dt); aimTick(dt); msTick();
   if (ITEMS[P.sel]?.k === 'gun' && !P.car && !FP.on && (aimHold.id !== null || time < mouseAimT)) { if (P.aimPt) P.aim = Math.atan2(P.aimPt[1] - (P.y - 9), P.aimPt[0] - P.x); if (P.swing <= 0 || aimHold.id !== null) faceTo(Math.cos(P.aim), Math.sin(P.aim)); }
   if (aimHold.id !== null && !bg && ITEMS[P.sel]?.k === 'gun' && !P.car && !P.swim && !P.boat) action();
 
@@ -3989,7 +3994,7 @@ function update(dt) {
         hit = true; break;
       }
     }
-    if (!hit && !b.ghost && !P.inside && LAY === 3) { const pe = pedHitAt(b.x, b.y); if (pe) { if (!b.boom) damagePed(pe, b.dmg, 'P'); hit = true; } else { const u = copHitAt(b.x, b.y); if (u) { if (!b.boom) damageCop(u, b.dmg, 'P'); hit = true; } } }
+    if (!hit && !b.ghost && !P.inside && LAY === 3) { const pe = pedHitAt(b.x, b.y); if (pe) { if (!b.boom) damagePed(pe, partDmg(b, pe), 'P'); hit = true; } else { const u = copHitAt(b.x, b.y); if (u) { if (!b.boom) damageCop(u, partDmg(b, u), 'P'); hit = true; } } }
     if (hit) { if (b.boom) { if (b.ghost) blastFx(b.x, b.y, b.boom); else blast(b.x, b.y, b.boom, b.dmg); } else emit(b.x, b.y, ['#ffe27a', '#999'], 4, 30, 9); bullets.splice(i, 1); break; }
     }
   }
@@ -9280,7 +9285,8 @@ function enterCar(e) {
     return;
   }
   if (e.m && !P.drove2) { P.drove2 = 1; setTimeout(() => toast(`${carName(e.m)}: ${CAR_MODELS[e.m].d} Parcheggiala in un garage per tenerla al sicuro`), 600); }
-  P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), stolen: e.stolen, pol: e.pol, trunk: e.trunk }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
+  if (carDead(e) && carRescue(e)) return;
+  P.car = { c: e.c || 0, m: e.m, ang: e.ang ?? dirAng(e.dir || 1), stolen: e.stolen, pol: e.pol, trunk: e.trunk, dm: e.dm, dn: e.dn, dv: e.dv, fire: e.fire }; P.x = e.x; P.y = e.y; P.dir = e.dir || 1; P.fish = null;
   removeEnt(e); sfx('door'); setTimeout(() => sfx('carstart'), 150);
   if (!P.drove) { P.drove = 1; toast('Sei in macchina! Sulle strade vai velocissimo. Premi Scendi per uscire'); }
   hudDirty = true;
@@ -9289,7 +9295,7 @@ function exitCar() {
   if (!airCanExit()) return;
   for (const [ox, oy] of [[0, 14], [0, -14], [-18, 0], [18, 0], [-16, 12], [16, 12], [0, 22]]) {
     if (blocked(P.x + ox, P.y + oy, 4, null)) continue;
-    ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, stolen: P.car.stolen, pol: P.car.pol });
+    ents.push({ t: 'car', x: Math.round(P.x), y: Math.round(P.y), c: P.car.c, m: P.car.m, trunk: P.car.trunk, dir: P.dir, ang: P.car.ang, stolen: P.car.stolen, pol: P.car.pol, dm: P.car.dm, dn: P.car.dn, dv: P.car.dv, fire: P.car.fire });
     P.car = null; P.x += ox; P.y += oy; P.cd = .4; rebuildSolids(); sfx('door'); hudDirty = true;
     return;
   }
@@ -9336,7 +9342,7 @@ function driveCar(dt, off) {
     if (stick.id !== null) { st += clamp(stick.dx * 1.5, -1, 1); if (stick.dy < -.35) gas = 1; else if (stick.dy > .35) brk = 1; } // levetta: su = gas, giù = freno, ai lati = sterzo
   }
   st = clamp(st, -1, 1);
-  let v = C.v || 0; const vmax = carMax(C);
+  let v = C.v || 0; const vmax = carMax(C) * carWeak(C); if (carDead(C)) gas = brk = 0;
   if (gas && !brk) { if (v < 0) v = Math.min(0, v + 280 * dt); else v = Math.min(Math.max(v, vmax), v + perf[1] * dt * (1.2 - .7 * Math.max(0, v) / vmax)); }
   else if (brk) { if (v > 3) v = Math.max(0, v - 280 * dt); else v = Math.max(-50, v - 60 * dt); } // prima frena, poi va in retromarcia
   else { const d = (16 + Math.abs(v) * .14) * dt; v = Math.abs(v) <= d ? 0 : v - Math.sign(v) * d; } // senza gas rallenta piano piano
@@ -9350,7 +9356,8 @@ function driveCar(dt, off) {
     if (canGo(P.x, P.y + sa * s)) P.y += sa * s; else hy = Math.abs(sa) > .2;
   }
   if (hx && hy || (hx || hy) && sp > 20 && Math.abs(hx ? ca : sa) > .7) { // botta contro un muro
-    if (sp > 110) { sfx('hit'); shakeT = .25; P.carHits = (P.carHits || 0) + 1; }
+    if (sp > 110) P.carHits = (P.carHits || 0) + 1;
+    carCrash(C, sp, hx ? ca * Math.sign(v) : ca * .35 * Math.sign(v), hy ? sa * Math.sign(v) : sa * .35 * Math.sign(v)); // si ammacca
     v = sp > 30 ? -v * .2 : 0;
   } else if (hx || hy) v *= 1 - 2.5 * dt; // strisci contro il muro
   C.v = v;
@@ -10100,10 +10107,10 @@ function paintCar() {
   if (!P.creative && !has('monete', cost)) { toast(`La carrozzeria costa ${fmtN(cost)} monete: fai qualche lavoro!`); P.cd = .5; return; }
   if (!P.creative) take('monete', cost);
   let c = P.car.c; while (c === P.car.c) c = Math.floor(rnd() * CAR_COLS.length);
-  P.car.c = c; P.cd = 1;
+  P.car.c = c; P.cd = 1; carFix(P.car);
   const w = P.wanted; clearWanted();
   sfx('craft'); emit(P.x, P.y - 10, [...CAR_COLS[c], '#ffffff'], 30, 60); hudDirty = true;
-  toast(w ? 'Macchina riverniciata! 🎨 La polizia non ti riconosce più' : 'Macchina riverniciata di un colore nuovo! 🎨');
+  toast(w ? 'Macchina riverniciata! 🎨 La polizia non ti riconosce più' : 'Macchina riparata e riverniciata! 🎨');
 }
 // ── conto in banca (allo sportello o al bancomat) ──
 // ── rapina in banca: stai vicino al caveau finché non si apre ──
@@ -10158,12 +10165,12 @@ function wantedHUD() {
   el.innerHTML = w ? '<b>RICERCATO</b> ' + '★'.repeat(w) + '<i>' + '★'.repeat(5 - w) + '</i>' : '';
 }
 function spawnPolice(car) {
-  if (ONE1 && POLICE.some(u => !u.leave && u.t === (car ? 'car' : 'cop'))) return null; // una sola macchina e un solo agente a piedi
   for (let t = 0; t < 40; t++) {
     const a = rnd() * Math.PI * 2, d = car ? 230 + rnd() * 90 : 150 + rnd() * 60, x = Math.round(P.x + Math.cos(a) * d), y = Math.round(P.y + Math.sin(a) * d);
     if (x < 20 || y < 20 || x > WPX - 20 || y > WPY - 20) continue;
     if (car && tileAt(Math.floor(x / TS), Math.floor(y / TS)) !== PATH) continue;
     if (isWater(x, y) || blocked(x, y, car ? 8 : 4, null)) continue;
+    if (t < 34 && polInView(x, y)) continue; // non davanti ai tuoi occhi
     const u = car ? { t: 'car', npc: 1, pol: 1, c: 4, x, y, dir: 1, fx: 1, fy: 0 } : { t: 'cop', x, y, dir: 0, anim: 0, moving: false };
     POLICE.push(u); return u;
   }
@@ -10212,7 +10219,7 @@ function updatePolice(dt) {
       if (d < 320) siren = true;
       const k = tileAt(Math.floor(u.x / TS), Math.floor(u.y / TS)), road = k === PATH || k === PLAZA;
       // ti vede solo se sei abbastanza vicino: se no va dove ti ha visto l'ultima volta e poi ti cerca in giro
-      const see = d < (pc ? 250 : 170);
+      const see = d < (pc ? 250 : 170 * seeK());
       if (see || u.lx == null) { u.lx = P.x; u.ly = P.y; u.srch = 0; }
       const out = POLICE.find(w => w.home === u);
       if (out) u.moving = false; // l'agente è sceso: la macchina resta ferma ad aspettarlo
@@ -10801,7 +10808,7 @@ const WEB = [
   ['gioca', 'Come si gioca a Ultimo Rifugio', 'come si gioca gioco guida inizio iniziare regole scopo obiettivo vincere',
     `<p>Sei in una grande città e parti senza soldi. <b>Lo scopo è diventare ricchissimo</b>: da Squattrinato fino a <b>Re della città</b> (2.000.000 di monete di patrimonio).</p><ol><li>Vai alla <b>bacheca dei lavori</b> in piazza e accetta un lavoro.</li><li>Con le monete compra armi, macchine e case.</li><li>Metti i soldi in <b>banca</b>: lì sono al sicuro.</li><li>Le case che compri ti pagano l'<b>affitto</b> ogni mattina.</li><li>Se vuoi rischiare puoi <b>rapinare la banca</b>… ma poi arriva la polizia!</li></ol><p>In alto a sinistra vedi il tuo livello e il <b>patrimonio</b> (💎).</p>`],
   ['comandi', 'Tutti i comandi: tastiera e telefono', 'comandi tasti tastiera telefono touch muoversi sparare mirare guidare pulsanti',
-    `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o <b>Q</b>: cambia oggetto</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
+    `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o la rotella: cambia oggetto</li><li><b>Q</b>: riparo o abbassati</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
   ['soldi', 'Come fare tanti soldi in fretta', 'soldi monete ricco ricchezza guadagnare lavoro lavori patrimonio livelli affitto vendere',
     `<ul><li><b>Lavori</b> della bacheca: consegne, cantiere, giardiniere, medico…</li><li><b>Affitti</b>: ogni casa che compri ti paga il 4% del suo prezzo ogni mattina, direttamente in banca.</li><li><b>Rapina in banca</b>: da 6.000 a 12.000 monete, una volta al giorno per ogni banca.</li><li><b>Vendi</b> pesce, carne e frutta al supermercato.</li><li><b>Mostrilli</b>: batti gli allenatori e le palestre per i premi.</li><li>Nelle case, nei grattacieli e nei castelli trovi monete nei mobili e nelle casseforti.</li></ul><p>Livelli: Squattrinato → Lavoratore (10.000) → Benestante (50.000) → Ricco (150.000) → Riccone (400.000) → Magnate (900.000) → <b>Re della città</b> (2.000.000).</p>`],
   ['banca', 'La banca: conto, banconote, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare deposito prelevare prelievo banconote banconota contanti resto',
@@ -11369,13 +11376,13 @@ const furnLbl = (e) => { const L = FURN_USE[e.k][0]; return typeof L === 'functi
 //  finché hai fiato (la barra gialla); poi riprendi fiato e puoi riscattare.
 // ════════════════════════════════════════════════════════════════════════════
 const SPRT = { on: false, still: 0, rest: 0, ui: -1 };
-function sprintOk() { return !AIM.on && !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !(typeof SEAT !== 'undefined' && SEAT) && !ARR.on && !(typeof JAIL !== 'undefined' && JAIL.on); }
+function sprintOk() { return !AIM.on && !P.cr && !P.cov && !P.kd && !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !(typeof SEAT !== 'undefined' && SEAT) && !ARR.on && !(typeof JAIL !== 'undefined' && JAIL.on); }
 function sprintTick(dt, len, bg) {
   if (P.stam == null) P.stam = 1;
   const want = !bg && (keys.has('shift') || SPRT.on) && sprintOk();
   P.spr = want && !P.tired && P.stam > 0 && len > .5 ? 1 : 0;
   if (P.spr) {
-    SPRT.rest = 0; P.stam = Math.max(0, P.stam - dt / 9);
+    SPRT.rest = 0; P.stam = Math.max(0, P.stam - dt / (9 * skStam()));
     if (P.stam <= 0) { P.tired = 1; P.spr = 0; SPRT.on = false; toast('Hai il fiatone! 😮‍💨 Riprendi fiato e poi scatta di nuovo'); }
   } else if (!bg) {
     SPRT.rest += dt;
@@ -12205,7 +12212,7 @@ function drawMini() {
   m.globalAlpha = .8;
   if (sn !== null) for (let cy = Math.floor(my / 8); cy < Math.min(NY, (my + (big ? WIN : MH)) / 8 + 1); cy++) for (let cx = Math.floor(mx / 8); cx < Math.min(N, (mx + (big ? WIN : MW)) / 8 + 1); cx++) if (sn[cy * N + cx] !== '1') px(m, cx * 8, cy * 8, '#14202c', 8, 8);
   m.globalAlpha = 1;
-  bandMini(m);
+  bandMini(m); polMini(m);
   if (NET.role) netMini(m);
   gpsMini(m, mx, my, big ? WIN : MW);
   const x = Math.round(pox / TS), y = Math.round(poy / TS);
@@ -12255,6 +12262,7 @@ addEventListener('keydown', e => {
     else if (k === 'b' && myRoom()) { if (ARR.on) arrStop(); else arrStart(); ARR.key = ''; }
     else if (k === 'escape' || k === 'p') pauseGame();
     else if (/^[1-8]$/.test(k)) { const it = (P.slots || [])[+k - 1]; if (it) { P.sel = it; hudDirty = true; } }
+    else if (k === 'q' && !P.car) covToggle();
     else if (k === 'q') { const it = P.creative ? (P.slots || []).slice(0, BAR_N).filter(Boolean) : barItems(); if (it.length) { P.sel = it[(it.indexOf(P.sel) + 1) % it.length]; hudDirty = true; } }
     keys.add(k);
   } else if (state === 'craft' && (k === 'c' || k === 'escape')) closeCraft();
@@ -13780,7 +13788,7 @@ function renderBag() {
       ${bars.slice(0, 3).map(([n, v, col, t]) => `<div class="spBar sm"><span>${n}</span><b><i style="width:${Math.round(v * 100)}%;background:${col}"></i></b><em>${t}</em></div>`).join('')}
       <div class="biBtns">${actionsFor(k).map(([a, t]) => `<button class="mk${a.startsWith('drop') ? ' alt' : ''}" data-a="${a}">${t}</button>`).join('')}</div>`;
   } else {
-    $('bagInfo').innerHTML = `<div class="biEmpty"><p><b>Tocca</b> un oggetto per usarlo, mangiarlo, metterlo o buttarlo.</p><p><b>Tienilo premuto</b> per vedere tutte le caratteristiche.</p><p>La prima riga è la barra in basso: ci metti le cose da avere subito in mano.</p>${P.armor ? `<p>Indossi: <b>${ITEMS[P.armor].n}</b></p>` : ''}${(() => { const fr = NET.role && !P.creative ? friendNear(56) : null; return fr && (inv.monete || 0) >= 10 ? `<div class="biBtns"><button class="mk" data-a="giftcoins">Regala 10 monete a ${cleanName(fr.st.n).slice(0, 10)}</button></div>` : ''; })()}</div>`;
+    $('bagInfo').innerHTML = `<div class="biEmpty"><p><b>Tocca</b> un oggetto per usarlo, mangiarlo, metterlo o buttarlo.</p><p><b>Tienilo premuto</b> per vedere tutte le caratteristiche.</p><p>La prima riga è la barra in basso: ci metti le cose da avere subito in mano.</p>${skHtml()}${P.armor ? `<p>Indossi: <b>${ITEMS[P.armor].n}</b></p>` : ''}${(() => { const fr = NET.role && !P.creative ? friendNear(56) : null; return fr && (inv.monete || 0) >= 10 ? `<div class="biBtns"><button class="mk" data-a="giftcoins">Regala 10 monete a ${cleanName(fr.st.n).slice(0, 10)}</button></div>` : ''; })()}</div>`;
   }
 }
 function bagAction(a) {
@@ -14918,13 +14926,13 @@ function updatePeople(dt) {
   if (PED.t <= 0) { PED.t = .35; if (ONE1) { for (const k of ['cit', 'crim']) if (!PEOPLE.some(e => e.k === k && e.st !== 'dead')) { spawnPed(k); break; } } else if (PEOPLE.filter(e => e.st !== 'dead').length < 26) spawnPed(); }
   for (const e of PEOPLE) pedTick(e, dt);
   PEOPLE = PEOPLE.filter(e => !(e.gone || Math.hypot(e.x - P.x, e.y - P.y) > 640 || (e.st === 'dead' && e.dt > 45)));
-  ebulletsTick(dt); copsShoot(dt);
+  ebulletsTick(dt);
   if (P.career === 'pol') { PED.radio -= dt; if (PED.radio <= 0) { PED.radio = 50 + rnd() * 40; radioCall(); } }
   PED.alertT -= dt;
   if (PED.call && (PED.call.gone || PED.call.st === 'dead' || PED.call.st === 'cuffed' || !PEOPLE.includes(PED.call))) PED.call = null;
 }
 function pedTick(e, dt) {
-  if (e.st === 'dead') { e.dt = (e.dt || 0) + dt; return; }
+  if (e.st === 'dead') { e.dt = (e.dt || 0) + dt; deadTick(e, dt); return; }
   e.cd -= dt; if (e.hitT > 0) e.hitT -= dt;
   if (e.say && (e.say.t -= dt) <= 0) e.say = null;
   const dP = Math.hypot(P.x - e.x, P.y - e.y);
@@ -15059,7 +15067,7 @@ function copLook(e, dP) {
 }
 function gangLook(e, dP) {
   if (e.st === 'fight' || e.st === 'cuffed') return;
-  if (e.band != null && !P.inside && !P.dead && dP < 135) { gangAggro(e, 'P', 'Questa è zona nostra!'); return; }
+  if (e.band != null && !P.inside && !P.dead && dP < 135 * seeK()) { gangAggro(e, 'P', 'Questa è zona nostra!'); return; }
   const hostile = !P.inside && !P.dead && !P.creative && P.career !== 'crim' && (P.career === 'pol' || (P.rep || 0) >= 35);
   if (hostile && dP < 95) { gangAggro(e, 'P', P.career === 'pol' ? 'È uno sbirro! Prendetelo!' : 'Ecco l\'eroe… prendiamolo!'); return; }
   for (const c of PEOPLE) if (c.k === 'cop' && c.st !== 'dead' && c.st !== 'escort' && Math.hypot(c.x - e.x, c.y - e.y) < 110) { gangAggro(e, c, 'Gli sbirri!'); if (c.st !== 'chase') { c.st = 'chase'; c.tg = e; c.fast = 1; } return; }
@@ -15090,7 +15098,7 @@ function robPed(e) {
 // ── spari: chi colpisci può morire ──
 function pedShoot(e, tx, ty) {
   const a = Math.atan2(ty - e.y, tx - e.x) + (rnd() - .5) * (e.band != null ? .5 : .24);
-  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.band != null ? 3 : e.k === 'gang' ? 5 : 4 });
+  ebullets.push({ x: e.x + Math.cos(a) * 7, y: e.y + Math.sin(a) * 5, vx: Math.cos(a) * 640, vy: Math.sin(a) * 640, life: .3, t: 0, from: e, dmg: e.sq ? 4 : e.band != null ? 3 : e.k === 'gang' ? 5 : 4 });
   setPedDir(e, tx - e.x, ty - e.y);
   if (Math.hypot(P.x - e.x, P.y - e.y) < 320) sfx('pistola');
   emit(e.x + Math.cos(a) * 9, e.y - 9 + Math.sin(a) * 6, ['#ffe27a', '#ffb02e'], 3, 25, 0);
@@ -15101,7 +15109,7 @@ function ebulletsTick(dt) {
     for (let bs = 0; bs < bn; bs++) {
     b.x += b.vx * bdt; b.y += b.vy * bdt; b.life -= bdt; b.t = (b.t || 0) + bdt;
     let hit = b.life <= 0 || blocked(b.x, b.y, 1, null, true);
-    if (!hit && !P.dead && !P.inside && Math.hypot(P.x - b.x, P.y - b.y) < 7) { hurt(P.car ? Math.ceil(b.dmg / 2) : b.dmg); hit = true; }
+    if (!hit && !P.dead && !P.inside && Math.hypot(P.x - b.x, P.y - b.y) < (P.car ? 9 : hitR())) { if (!P.car && covStops(b)) sfx('clink'); else { if (P.car) carHurt(P.car, b.dmg * .5, 0, 0, 0); hurt(P.car ? Math.ceil(b.dmg / 2) : b.dmg); } hit = true; }
     if (!hit) for (const o of PEOPLE) if (o !== b.from && o.st !== 'dead' && !(b.from && b.from.k === o.k && o.k !== 'cit') && Math.hypot(o.x - b.x, o.y - b.y) < 7) { damagePed(o, b.dmg, b.from); hit = true; break; }
     if (!hit && b.from && b.from.k === 'gang') for (const u of POLICE) if (u.t === 'cop' && Math.hypot(u.x - b.x, u.y - b.y) < 7) { damageCop(u, b.dmg, b.from); hit = true; break; }
     if (hit) { emit(b.x, b.y, ['#ffe27a', '#999'], 3, 25, 9); ebullets.splice(i, 1); break; }
@@ -15122,7 +15130,7 @@ const pedHitAt = (x, y) => { for (const e of PEOPLE) if (e.st !== 'dead' && Math
 const copHitAt = (x, y) => { for (const u of POLICE) if (u.t === 'cop' && Math.hypot(u.x - x, u.y - y) < 8) return u; return null; };
 function damagePed(e, dmg, by) {
   if (e.st === 'dead') return;
-  e.hp -= dmg; e.hitT = .2;
+  e.hp -= dmg; e.hitT = .2; if (by === 'P') hitMark(e.hp <= 0);
   emit(e.x, e.y - 8, ['#c0303a', '#8a1a22', '#e05050'], 6, 40, 8);
   texts.push({ x: e.x, y: e.y - 24, txt: `-${dmg}`, life: .7, col: '#ffb0a0' });
   const me = by === 'P', active = e.st === 'run' || e.st === 'steal' || e.st === 'fight';
@@ -15138,7 +15146,7 @@ function damagePed(e, dmg, by) {
   scarePeds(e.x, e.y, 120, e);
 }
 function killPed(e, me, active) {
-  e.st = 'dead'; e.dt = 0; e.hp = 0; e.moving = false; e.fast = 0; e.say = null; e.fall = rnd() < .5 ? 1 : -1;
+  if (me) deadPush(e); e.st = 'dead'; e.dt = 0; e.hp = 0; e.moving = false; e.fast = 0; e.say = null; e.fall = rnd() < .5 ? 1 : -1;
   emit(e.x, e.y - 6, ['#c0303a', '#8a1a22'], 14, 60, 6); sfx('kill');
   scarePeds(e.x, e.y, 180, e);
   if (e.loot && rnd() < .9) dropItem('monete', 200 + Math.floor(rnd() * 400), e.x, e.y);
@@ -15154,7 +15162,7 @@ function killPed(e, me, active) {
   }
 }
 function damageCop(u, dmg, by) {
-  dmg = Math.min(dmg, 16); u.hp = (u.hp ?? 45) - dmg; u.hitT = .2; // regge almeno tre colpi
+  dmg = Math.min(dmg, CB.head === time ? 26 : 16); u.hp = (u.hp ?? 45) - dmg; u.hitT = .2; if (by === 'P') hitMark(u.hp <= 0); // regge almeno tre colpi
   emit(u.x, u.y - 8, ['#c0303a', '#8a1a22'], 6, 40, 8);
   texts.push({ x: u.x, y: u.y - 24, txt: `-${dmg}`, life: .7, col: '#ffb0a0' });
   if (by === 'P' && !u.hit) { u.hit = 1; setWanted(Math.max(2, (P.wanted || 0) + 1)); addRep(-6); }
@@ -18788,8 +18796,8 @@ function g3Loco(u, g) {
     if (a >= 0) h = G.H + dH - G.C * Math.sin(Math.PI * a);
     else { const q = g.p % .5, fl = (q - G.duty) / Math.max(.01, .5 - G.duty); h = G.H + dH + G.F * Math.sin(Math.PI * clamp(fl, 0, 1)); }
   }
-  h = HIP + (h - HIP) * w;
-  const lean = G.lean * w + (g.al || 0), hipY = R ? HIP : G3B_HIP;
+  h = HIP + (h - HIP) * w - (g.cr || 0) * 3.7;
+  const lean = G.lean * w * (1 - (g.cr || 0) * .6) + (g.al || 0) + (g.cr || 0) * .34, hipY = R ? HIP : G3B_HIP;
   u.body.rotation.set(g.b || 0, lean, 0);
   u.body.position.set(-hipY * Math.sin(lean), 0, h - hipY * Math.cos(lean));
   // gambe: due ossa (coscia e stinco) che arrivano al piede
@@ -26774,6 +26782,7 @@ function g3Put(id, km, x, y, z, a) {
   if (r.ps !== ps) { r.o.scale.setScalar(ps); r.ps = ps; }
   r.o.position.set(x, -y, z);
   r.o.rotation.set(0, 0, a == null ? 0 : -a);
+  if (id && (id.dn || r.dv) && id.t === 'car') carDents(r, id);
   return r;
 }
 function g3Movers(o, x, y) { return o._iz = G3.inR ? 0 : isoZ(o, x, y, G3.dt); }
@@ -26786,15 +26795,15 @@ function g3PutEnt(e) {
     r.o.rotation.z = -a;
     g3Pose(r.o, { moving: e.moving && !dead, anim: e.anim || 0, hands: e.st === 'hands', cuffed: e.st === 'cuffed' && e.k !== 'cop', seed: e.x, g: dead ? null : g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS) });
     const u = r.o.userData;
-    if (dead) { u.body.rotation.x = (e.fall || 1) > 0 ? Math.PI / 2 : -Math.PI / 2; u.body.position.z = 3.3; r.o.visible = (45 - (e.dt || 0)) / 5 > .1; }
+    if (dead) { u.body.rotation.x = (e.fall || 1) > 0 ? Math.PI / 2 : -Math.PI / 2; u.body.position.z = 3.3; if (e.zz) { r.o.position.z += e.zz; u.body.rotation.z = e.tum; } r.o.visible = (45 - (e.dt || 0)) / 5 > .1; }
     else { u.body.rotation.x = 0; r.o.visible = true; }
     g3Hit(r, e.hitT);
     return;
   }
   if (t === 'cop') {
-    const r = g3Put(e, g3CharRec(null, 'chcop', 'poliziotto'), e.x, e.y, g3Movers(e, e.x, e.y), 0); if (!r) return;
+    const r = g3Put(e, g3CharRec(null, e.look ? null : 'chcop', e.look || 'poliziotto'), e.x, e.y, g3Movers(e, e.x, e.y), 0); if (!r) return;
     r.o.rotation.z = -g3Face(r, e, e.moving, Math.atan2(DIRV[e.dir & 3][1], DIRV[e.dir & 3][0]));
-    g3SetHeld(r, 'pistola'); r.gk = (r.gk || 0) + ((e.aim != null ? 1 : 0) - (r.gk || 0)) * Math.min(1, G3.dt * 10); g3Pose(r.o, { moving: e.moving, anim: e.anim || 0, aim: e.aim != null ? 1 : null, gun: 'pistol', gk: r.gk, seed: e.x, g: g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS) }); g3Hit(r, e.hitT);
+    g3SetHeld(r, e.sq ? 'assalto' : 'pistola'); r.gk = (r.gk || 0) + ((e.aim != null ? 1 : 0) - (r.gk || 0)) * Math.min(1, G3.dt * 10); g3Pose(r.o, { moving: e.moving, anim: e.anim || 0, aim: e.aim != null ? 1 : null, gun: e.sq ? 'ar' : 'pistol', gk: r.gk, seed: e.x, g: g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS) }); g3Hit(r, e.hitT);
     return;
   }
   if (t === 'boss') {
@@ -26879,6 +26888,7 @@ function g3PutPlayer(id, o) {
   if (o.car) {
     const r = g3Put(id, o.car.pol ? g3CarMake(4, 'pol') : g3CarMake(o.car.c || 0, o.car.m), o.x, o.y, o.iz, o.car.ang ?? dirAng(o.dir || 0)); if (!r) return;
     if (isAir(o.car.m)) { g3AirPose(r, o.car, o.iz, o.moving); return; } // in volo
+    if (o.car.dn || r.dv) carDents(r, o.car);
     mtnTilt(r, o.x, o.y, o.car.ang ?? dirAng(o.dir || 0));
     const pl = r.o.userData.pl; if (pl && pl.length === 3) { const k = Math.floor(time * 6) % 2; pl.forEach((m, i) => m.visible = i === k); }
     if (o.moving) r.o.position.z += Math.floor((o.anim || 0) * 3) % 2 ? .25 : 0;
@@ -26906,10 +26916,12 @@ function g3PutPlayer(id, o) {
     const a = r.a || 0, s = r.gStep ? -1 : 1;
     for (let k = 0; k < 3; k++) parts.push({ x: o.x - Math.cos(a) * 2 + Math.sin(a) * s * 1.2 + (Math.random() - .5) * 2, y: o.y - Math.sin(a) * 2 - Math.cos(a) * s * 1.2 + (Math.random() - .5) * 2, z: .5, vx: -Math.cos(a) * 10 + (Math.random() - .5) * 8, vy: -Math.sin(a) * 10 + (Math.random() - .5) * 8, vz: 6 + Math.random() * 6, life: .35 + Math.random() * .2, col: '#d8d0c0', pf: 1 });
   }
+  if (o.me && gg) gg.cr = CB.crK;
   // con l'arma: bassa con due mani; si alza e mira quando spari (e per un po' dopo) o tieni premuto per mirare
   const gt = gun && !o.swim && !o.boat && typeof G3_GUN !== 'undefined' && G3_GUN[o.sel] ? G3_GUN[o.sel].t : null;
   r.gk = gt ? (r.gk || 0) + ((o.aimOn ? 1 : 0) - (r.gk || 0)) * Math.min(1, G3.dt * (o.aimOn ? 16 : 7)) : 0;
   g3Pose(r.o, { moving: o.moving, run: o.run, roll: o.roll, anim: o.anim || 0, aim: gun && o.roll == null ? o.aim : null, gun: gt, gk: r.gk, kick: o.flashT != null ? clamp(1 - (time - o.flashT) / .1, 0, 1) : 0, swing: gt ? 0 : o.swing || 0, sit: o.sit, seed: 1, g: gg, sup: gt && r.hm && r.hm.userData.mano2 || null });
+  if (o.me) cbPose(r);
   if (r.hm) {
     if (r.o.userData.bl && !gun && !/trivella|motosega/.test(o.sel)) { r.hm.rotation.set(0, .25, 0); r.hm.position.set(-.7, 0, .47); } // corpo nuovo: il manico passa dentro il pugno
     else r.hm.rotation.y = gun || r.o.userData.bl ? Math.PI / 2 : .4;
@@ -26932,7 +26944,7 @@ function g3SyncCity() {
   }
   aptSync3(tx, ty, R); // i portoni degli appartamenti e il negozio di vestiti
   for (const c of TRAFFIC) g3PutEnt(c);
-  for (const u of POLICE) g3PutEnt(u);
+  for (const u of POLICE) g3PutEnt(u); g3PolSync();
   for (const e of PEOPLE) if (Math.abs(e.x - tx) < R && Math.abs(e.y - ty) < R) g3PutEnt(e);
   // l'aereo che decolla
   if (PLANE.t >= 0) {
@@ -26953,7 +26965,7 @@ function g3PutSign(h) {
 }
 function g3SyncPlayers() {
   P._iz = G3.inR ? 0 : isoZ(P, P.x, P.y, G3.dt);
-  if (!(G3.fp && !P.car) && !(aimSc() && !G3.fp)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz, look: nvLook(P.skin || LOOK_DEF), jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: AIM.on || (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
+  if (!(G3.fp && !P.car) && !(aimSc() && !G3.fp)) g3PutPlayer(P, { x: P.x, y: P.y, iz: P._iz + hopZ(), me: 1, look: nvLook(P.skin || LOOK_DEF), jn: P.jn, jr: P.jr, jb: P.jb, arm: P.arm, dead: P.dead, car: P.car, swim: P.swim, boat: P.boat, moving: P.moving || !!P.roll || (P.mvV > 10 && !P.car), run: P.run, spr: P.spr, roll: P.roll ? P.roll.t / P.roll.d : null, flash: P.flashT != null && time - P.flashT < .07, flashT: P.flashT, aimOn: AIM.on || (P.flashT != null && time - P.flashT < 1.5) || (typeof aimHold !== 'undefined' && aimHold.id !== null), anim: P.anim, aim: P.aim, sel: P.sel, swing: P.swing, dir: P.dir, fx: P.fx, fy: P.fy, useDir: true, sit: P.sit, seat: typeof SEAT !== 'undefined' && SEAT && G3.inR ? SEAT : null });
   if (NET.role) for (const r of NET.peers.values()) {
     if (r.slot == null || !r.st) continue;
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
@@ -27150,7 +27162,7 @@ function g3AimTick() {
   return true;
 }
 function g3AimDot() {
-  if (!g3AimOn()) return;
+  if (!g3AimOn()) return; hitDraw(VW >> 1, Math.round(VH * .47));
   const x = VW >> 1, y = Math.round(VH * .47); // sempre al centro: il dito a destra lo sposta girando la visuale
   ctx.lineWidth = 1;
   for (const [c, r] of [['rgba(26,17,10,.85)', 5], ['#ffffff', 4]]) { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + .5, y + .5, r, 0, 7); ctx.stroke(); }
@@ -27176,7 +27188,7 @@ function g3FPOver() {
 }
 // ── la capriola: doppio tocco a destra (telefono) o un colpetto su Maiuscole (computer) ──
 function g3RollStart() {
-  if (P.roll || P.car || P.swim || P.boat || P.dead || state !== 'play' || FP.on || G3.fp) return false;
+  if (P.roll || P.kd || P.vl || P.car || P.swim || P.boat || P.dead || state !== 'play' || FP.on || G3.fp) return false;
   let dx = P.fx, dy = P.fy, kx = 0, ky = 0;
   // la capriola va dove stai andando: tasti o levetta premuti adesso, rispetto alla visuale (anche se miri da un'altra parte)
   if (keys.has('a') || keys.has('arrowleft')) kx--; if (keys.has('d') || keys.has('arrowright')) kx++;
@@ -27184,7 +27196,7 @@ function g3RollStart() {
   if (stick.id !== null) { kx += stick.dx; ky += stick.dy; }
   if (G3.on && Math.hypot(kx, ky) > .15) { const f = g3Fwd(), r = g3Right(); dx = r[0] * kx - f[0] * ky; dy = r[1] * kx - f[1] * ky; }
   else if (!P.moving || dx == null || !(Math.hypot(dx, dy) > .1)) { if (G3.on) [dx, dy] = g3Fwd(); else { dx = P.fx ?? 0; dy = P.fy ?? 1; } }
-  const l = Math.hypot(dx, dy) || 1;
+  const l = Math.hypot(dx, dy) || 1; if (vaultTry(dx / l, dy / l)) return true; covEnd(); P.cr = 0;
   P.roll = { t: 0, d: .62, dx: dx / l, dy: dy / l };
   sfx('swing');
   return true;
@@ -27267,6 +27279,7 @@ function setRender() {
   for (const b of document.querySelectorAll('#qSeg [data-q]')) b.classList.toggle('on', +b.dataset.q === SET.q);
   $('qInfo').textContent = (SET_Q[SET.q] || SET_Q[2])[2];
   $('fpTog').textContent = SET.fp ? 'Sì' : 'No'; $('fpTog').classList.toggle('off', !SET.fp);
+  $('aaTog').textContent = aaOn() ? 'Sì' : 'No'; $('aaTog').classList.toggle('off', !aaOn());
   $('fpcTog').textContent = SET.fpc ? 'Sì' : 'No'; $('fpcTog').classList.toggle('off', !SET.fpc);
   $('cockTog').textContent = SET.cock ? 'Da dentro' : 'Da fuori';
   $('camR').value = Math.round(SET.cz * 100); $('sensR').value = Math.round(SET.sens * 100);
@@ -27325,6 +27338,7 @@ body.touch #keysBtn{display:none}
   on('qSeg', 'click', e => { const b = e.target.closest('[data-q]'); if (!b) return; SET.q = +b.dataset.q; setApply(); setSave(); setRender(); sfx('pickup'); });
   on('fpTog', 'click', () => { SET.fp = !(FP.want !== false); FP.want = SET.fp; setSave(); setRender(); sfx('pickup'); });
   on('fpcTog', 'click', () => fpCityToggle());
+  on('aaTog', 'click', () => { SET.aa = !aaOn(); setSave(); setRender(); sfx('pickup'); });
   on('cockTog', 'click', () => { SET.cock = !G3.cock; G3.cock = SET.cock; setSave(); setRender(); sfx('pickup'); });
   on('camR', 'input', e => { SET.cz = +e.target.value / 100; G3.cz = clamp(SET.cz, .7, 1.6); setSave(); });
   on('sensR', 'input', e => { SET.sens = +e.target.value / 100; G3.sens = SET.sens; setSave(); });
@@ -27482,7 +27496,7 @@ addEventListener('pointermove', e => {
   const dx = e.clientX - MB.x, dy = e.clientY - MB.y; MB.x = e.clientX; MB.y = e.clientY;
   if (e.buttons !== MB.b) mbSet(e);
   if (!(e.buttons & 6) || !mbOk() || (!dx && !dy)) return;
-  MB.mv += Math.abs(dx) + Math.abs(dy);
+  MB.mv += Math.abs(dx) + Math.abs(dy); CB.dragT = time;
   const q = aimSens(); if (FP.on) fpLookMove(dx * q, dy * q); else { g3Rot(dx * .0085 * q * (G3.sens || 1)); g3Tilt(dy * (AIM.on ? .0065 * q : .004)); G3.manT = performance.now(); }
 }, true);
 const mbEnd = e => { if (e.pointerId !== MB.id) return; if (e.type === 'pointercancel') MB.mv = 99; mbSet({ pointerId: e.pointerId, buttons: 0, clientX: e.clientX, clientY: e.clientY }); MB.id = null; };
@@ -27520,7 +27534,7 @@ function msPoint(cx, cy) {
     if ((e.inside || 0) !== pin || Math.abs(e.x - P.x) > 420 || Math.abs(e.y - P.y) > 420) return;
     const g = G3.inR ? 0 : zAt(e.x, e.y), a = g3prj(e.x, e.y, g), b = g3prj(e.x, e.y, g + H * S), hh = a[1] - b[1]; if (a[0] < -900 || hh < 1) return;
     if (Math.abs(mx - a[0]) > hh * .24 + 2 || my < b[1] - 2 || my > a[1] + 2) return;
-    const d = Math.hypot(e.x - cam.x, -e.y - cam.y); if (d < bd) { bd = d; AIM.hot = e; x = e.x; y = e.y; z = g + H * S * clamp((a[1] - my) / hh, .1, .95); }
+    const d = Math.hypot(e.x - cam.x, -e.y - cam.y); if (d < bd) { bd = d; AIM.hot = e; AIM.hy = clamp((a[1] - my) / hh, 0, 1); x = e.x; y = e.y; z = g + H * S * clamp((a[1] - my) / hh, .1, .95); }
   };
   for (const e of PEOPLE) if (e.st !== 'dead') look(e, 24);
   for (const u of POLICE) if (u.t === 'cop') look(u, 24);
@@ -27533,7 +27547,7 @@ function msCross() {
   if (!on) return false;
   if (AIM.k > .3 && AIM.on) { aimCross(); return true; }
   const r = cv.getBoundingClientRect(), x = Math.round((MS.x - r.left) / r.width * VW), y = Math.round((MS.y - r.top) / r.height * VH);
-  for (const [c2, o] of [['#1a110a', 1], ['#ffffff', 0]]) { px(ctx, x - 6 + o, y + o, c2, 4, 1); px(ctx, x + 3 + o, y + o, c2, 4, 1); px(ctx, x + o, y - 6 + o, c2, 1, 4); px(ctx, x + o, y + 3 + o, c2, 1, 4); }
+  const q = bloomPx(); hitDraw(x, y); for (const [c2, o] of [['#1a110a', 1], [AIM.hot ? '#ff3a3a' : '#ffffff', 0]]) { px(ctx, x - 6 - q + o, y + o, c2, 4, 1); px(ctx, x + 3 + q + o, y + o, c2, 4, 1); px(ctx, x + o, y - 6 - q + o, c2, 1, 4); px(ctx, x + o, y + 3 + q + o, c2, 1, 4); }
   px(ctx, x, y, '#ff3a3a', 1, 1);
   return true;
 }
@@ -27560,10 +27574,12 @@ function aimTick(dt) {
       let a = Math.atan2(dy, dx) - Math.atan((AIM.scoped ? 0 : 7 * S) / d) + Math.PI - G3.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
       AIM.da = a; AIM.p = clamp(Math.atan2(P.aimZ - (z + 25 * S), d), -.7, .6);
     }
+    if (aaOn()) aaTick(dt, true);
     if (!P.aimT1) { P.aimT1 = 1; toast('MIRA 🎯 Muovi la visuale e metti il puntino sul bersaglio: i colpi sono molto più precisi'); }
   }
   AIM.on = on; AIM.k = clamp(AIM.k + (on ? dt : -dt) * 6.5, 0, 1); if (!on && AIM.k <= 0) AIM.scoped = false;
   if (on && AIM.da) { const s = AIM.da * Math.min(1, dt * 14); G3.yaw += s; AIM.da -= s; if (Math.abs(AIM.da) < .004) AIM.da = 0; }
+  if (on) aaTick(dt);
   const b = $('btnMira'); if (b) { const show = aimCan() || AIM.on; if (b._s !== show) { b._s = show; b.style.display = show ? '' : 'none'; } if (b._o !== on) { b._o = on; b.classList.toggle('on2', on); } }
 }
 // la telecamera dietro la spalla destra (o nell'occhio, col cannocchiale)
@@ -27576,10 +27592,10 @@ function aimCam(cam, px, py, z, f) {
   cam.position.lerp(new THREE.Vector3(x, -y, zz), k); cam.lookAt(T.add(cam.position));
   const zf = aimZoom(); if (zf < 1) cam.fov = cam.fov * (1 - k + k * zf);
 }
-function aimSpread(g) { return AIM.on ? { ...g, spread: g.spread * (g.pellets > 1 ? .6 : .3) } : g; }
+function aimSpread(g) { return { ...g, spread: (g.spread + (g.pellets > 1 ? 0 : CB.bloom * .03 * (AIM.on ? .4 : 1))) * (AIM.on ? (g.pellets > 1 ? .6 : .3) : 1) * (g.pellets > 1 ? 1 : bloomK()) }; }
 // il mirino al centro mentre miri; rosso quando c'è qualcuno
 function aimCross() {
-  const x = VW >> 1, y = VH >> 1, c = AIM.hot ? '#ff3a3a' : '#ffffff', g = 3 + Math.round((1 - AIM.k) * 6);
+  const x = VW >> 1, y = VH >> 1, c = AIM.hot ? '#ff3a3a' : '#ffffff', g = 3 + Math.round((1 - AIM.k) * 6) + bloomPx(); hitDraw(x, y);
   if (aimSc()) { // dentro al cannocchiale: tondo, bordo nero e croce sottile
     const R = Math.min(VW, VH) * .43; ctx.fillStyle = '#050607'; ctx.beginPath(); ctx.rect(0, 0, VW, VH); ctx.moveTo(x + R, y); ctx.arc(x, y, R, 0, Math.PI * 2, true); ctx.closePath(); ctx.fill('evenodd');
     ctx.strokeStyle = '#000'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, R, 0, 7); ctx.stroke();
@@ -27721,6 +27737,246 @@ WEB.push(['bande', 'Le bande di criminali e il bottino', 'banda bande criminali 
   `<p>In città ci sono <b>sei bande</b>: sulla mappa hanno il teschio 💀. Appena ti avvicini ti sparano: porta un'arma, munizioni e il giubbotto antiproiettile.</p><ul><li>Quando li batti lasciano per terra <b>soldi, munizioni, armi, anelli, collane, orologi e telefoni</b>: cammina sopra per raccoglierli.</li><li>Il <b>capo</b> è più resistente ma lascia le cose migliori.</li><li><b>Dove si vende</b>: le armi all'<b>Armeria</b>, i gioielli, gli orologi e l'oro in <b>Gioielleria</b>, telefoni e radio al <b>Supermercato</b>.</li><li>Una banda battuta torna il giorno dopo.</li></ul>`]);
 WEB.push(['mirare', 'Come si mira con le armi', 'mira mirare mirino cannocchiale laser puntare sparare preciso precisione arma spalla',
   `<p><b>Computer</b>: con l'arma in mano tieni premuto il <b>tasto destro</b> e muovi il mouse; spari col <b>sinistro</b>.</p><p><b>Telefono</b>: tocca il pulsante <b>🎯</b> per mirare, trascina il dito a destra per spostare il mirino, poi Spara. Ritocca 🎯 per smettere.</p><ul><li>Mentre miri cammini più piano ma i colpi sono molto più precisi.</li><li>Il mirino diventa <b>rosso</b> quando c'è qualcuno sotto.</li><li>I fucili col <b>cannocchiale</b> ti fanno guardare dentro la lente.</li><li>Il <b>laser</b> (Officina armi) esce dalla canna e ti mostra dove va il colpo.</li></ul>`]);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Movimento e combattimento: riparo dietro muri e macchine, abbassarsi, scavalcare,
+//  cadere quando ti investono, la X quando colpisci, il mirino che si allarga,
+//  mira assistita (telefono) e abilità che migliorano usandole.
+// ════════════════════════════════════════════════════════════════════════════
+const CB = { bloom: 0, hm: 0, hk: 0, crK: 0, out: 0, tp: new WeakMap(), sayT: 0 };
+const skOf = k => clamp(((P && P.sk) || {})[k] || 0, 0, 100);
+function skUp(k, n) { // k: mira, fiato, passo
+  if (!P || P.creative) return; const S = P.sk || (P.sk = {}), a = S[k] || 0; S[k] = Math.min(100, a + n);
+  if (Math.floor(a / 20) < Math.floor(S[k] / 20)) toast({ mira: '🎯 Mira', fiato: '🏃 Fiato', passo: '🤫 Passo leggero' }[k] + ` migliorata: livello ${Math.floor(S[k] / 20)} su 5`);
+}
+const skStam = () => 1 + skOf('fiato') / 100 * 1.5;
+const footOk = () => !!(P && state === 'play' && !P.car && !P.swim && !P.boat && !P.dead && !P.roll && !P.kd && !P.vl && !ARR.on && !(typeof SEAT !== 'undefined' && SEAT));
+const lowK = () => P && (P.cr || P.cov) && footOk() ? 1 : 0; // abbassato o al riparo
+// ── il muro più vicino ──
+function covFind(max = 14) {
+  let best = null; const D = [];
+  for (let i = 0; i < 24; i++) { const a = i * Math.PI / 12, cx = Math.cos(a), cy = Math.sin(a); let t = 3; while (t <= max && !blocked(P.x + cx * t, P.y + cy * t, 1, null, true)) t += 1; D.push(t); if (t <= max && (!best || t < best[0])) best = [t, i]; }
+  if (!best) return null; let nx = 0, ny = 0; // la direzione media verso il muro
+  for (let k = -3; k <= 3; k++) { const i = (best[1] + k + 24) % 24; if (D[i] > max) continue; const w = 1 / D[i]; nx += Math.cos(i * Math.PI / 12) * w; ny += Math.sin(i * Math.PI / 12) * w; }
+  const l = Math.hypot(nx, ny) || 1; return { d: best[0], nx: -nx / l, ny: -ny / l };
+}
+function covToggle() {
+  if (!footOk()) return; if (P.cov) { covEnd(); return; }
+  if (P.cr) { P.cr = 0; return; }
+  const w = P.inside ? null : covFind();
+  if (w) { const m = w.d - 5.5; if (canGo0(P.x - w.nx * m, P.y - w.ny * m)) { P.x -= w.nx * m; P.y -= w.ny * m; } P.cov = { nx: w.nx, ny: w.ny }; CB.out = 0; sfx('swing'); if (!P.covT) { P.covT = 1; toast(document.body.classList.contains('touch') ? 'AL RIPARO 🛡️ I colpi dall\'altra parte non ti prendono. Mira per sporgerti, spingi via dal muro per uscire' : 'AL RIPARO 🛡️ I colpi dall\'altra parte non ti prendono. Tasto destro per sporgerti e mirare, Q o cammina via per uscire'); } }
+  else { P.cr = 1; sfx('swing'); if (!P.crT) { P.crT = 1; toast('Ti sei abbassato 🤫 Cammini piano e ti vedono da meno lontano (Q per rialzarti)'); } }
+}
+function covEnd() { P.cov = null; P.covS = 1; }
+function covMove(mx, my, dt) { // al riparo ci si muove solo lungo il muro; spingendo via si esce
+  const c = P.cov, o = mx * c.nx + my * c.ny; CB.out = o > .55 ? CB.out + dt : 0; if (CB.out > .22) { covEnd(); return [mx, my]; }
+  const tx = -c.ny, ty = c.nx, t = mx * tx + my * ty, s = Math.sign(t) || 1, x = P.x + tx * s * 4, y = P.y + ty * s * 4;
+  P.covS = Math.abs(t) > .3 && blocked(x - c.nx * 9, y - c.ny * 9, 1, null, true) ? .8 : 0; // all'angolo ci si ferma (e da lì ti sporgi)
+  return [tx * s, ty * s];
+}
+// un colpo che arriva dalla parte del muro non ti prende, se non ti stai sporgendo
+function covStops(b) { const c = P.cov; if (!c || AIM.on) return false; const l = Math.hypot(b.vx, b.vy) || 1; return (b.vx * c.nx + b.vy * c.ny) / l > .15; }
+const hitR = () => lowK() ? 4.6 : 7;
+const seeK = () => (P.cr && !P.cov ? .55 - skOf('passo') / 100 * .2 : P.cov ? .8 : 1) * (darkness() > .4 ? .85 : 1); // quanto lontano ti vedono
+// ── scavalcare: capriola contro un muretto, una siepe o una panchina bassa ──
+function vaultTry(dx, dy) {
+  if (P.inside || P.vl) return false; const free = t => canGo0(P.x + dx * t, P.y + dy * t); let a = 0; for (let t = 2; t <= 9; t++) if (!free(t)) { a = t; break; } if (!a) return false;
+  for (let t = a + 1; t <= a + 13; t++) { const x = P.x + dx * t, y = P.y + dy * t; if (fillHit(x, y, 1) || isWater(x, y)) return false; if (free(t) && free(t + 2)) {
+    let ok = 0; for (let i = 0; i < 8; i++) if (canGo0(x + Math.cos(i * .785) * 9, y + Math.sin(i * .785) * 9)) ok++; if (ok < 4) return false; // non dentro un buco
+    P.vl = { t: 0, d: .5 + (t - a) * .012, x0: P.x, y0: P.y, x1: P.x + dx * (t + 1), y1: P.y + dy * (t + 1), dx, dy }; covEnd(); P.cr = 0; sfx('swing'); return true; } }
+  return false;
+}
+const hopZ = () => P.vl ? Math.sin(Math.min(1, P.vl.t / P.vl.d) * Math.PI) * 13 : 0;
+// ── cadere a terra (investito o vicino a un'esplosione) ──
+function knock(dx, dy, v, dmg) { if (!P || P.dead || P.car || P.inside || P.kd || P.swim) return; const l = Math.hypot(dx, dy) || 1; P.kd = { t: 0, dx: dx / l, dy: dy / l, v }; P.roll = null; P.vl = null; covEnd(); P.cr = 0; if (dmg) hurt(dmg); shakeT = .3; sfx('hit'); }
+function cbTick(dt) { // ogni fotogramma, prima di muoversi
+  CB.bloom = Math.max(0, CB.bloom - dt * (AIM.on ? 2.6 : 1.7)); CB.hm = Math.max(0, CB.hm - dt);
+  if (!P) return; if ((P.cov || P.cr) && !footOk()) { covEnd(); P.cr = 0; }
+  const k = P.vl ? .75 : P.cov ? (AIM.on ? .12 : .8) : P.cr ? (AIM.on ? .7 : 1) : 0; CB.crK += (k - CB.crK) * Math.min(1, dt * 11);
+  if (P.vl) { const v = P.vl; v.t += dt; const q = Math.min(1, v.t / v.d); P.x = v.x0 + (v.x1 - v.x0) * q; P.y = v.y0 + (v.y1 - v.y0) * q; P.fx = v.dx; P.fy = v.dy; if (q >= 1) P.vl = null; if (P.car || P.dead || P.inside) P.vl = null; }
+  if (P.kd) { const d = P.kd; d.t += dt; const s = d.v * Math.max(0, 1 - d.t / .45) * dt; if (canGo0(P.x + d.dx * s, P.y)) P.x += d.dx * s; if (canGo0(P.x, P.y + d.dy * s)) P.y += d.dy * s; if (d.t > 1.55 || P.dead || P.car || P.inside) P.kd = null; }
+  if (P.cr && P.moving) skUp('passo', dt * .35); if (P.spr) skUp('fiato', dt * .22);
+  if (P.cov) { if (P.inside || !blocked(P.x - P.cov.nx * 10, P.y - P.cov.ny * 10, 2, null, true)) covEnd(); else if (!AIM.on && !(aimHold.id !== null)) { P.fx = P.cov.nx; P.fy = P.cov.ny; } }
+  if (!P.inside && !P.car && !P.dead && !P.kd && !P.vl) for (const L of [TRAFFIC, POLICE]) for (const c of L) { // le macchine che corrono ti buttano a terra
+    if (L === POLICE && c.t !== 'car') continue; const o = CB.tp.get(c); CB.tp.set(c, [c.x, c.y, time]); if (!o || Math.abs(c.x - P.x) > 40 || Math.abs(c.y - P.y) > 40) continue; const T = time - o[2]; if (T <= 0 || T > .3) continue;
+    const vx = (c.x - o[0]) / T, vy = (c.y - o[1]) / T, v = Math.hypot(vx, vy), d = Math.hypot(P.x - c.x, P.y - c.y); if (v > 55 && v < 500 && d < 13 && (vx * (P.x - c.x) + vy * (P.y - c.y)) > 0) knock(vx, vy, Math.min(190, v * .9), Math.round(clamp(v / 12, 5, 22)));
+  }
+  const b = $('btnCov'); if (b) { const show = footOk() || !!P.cov, on = !!(P.cov || P.cr); if (b._s !== show) { b._s = show; b.style.display = show ? '' : 'none'; } if (b._o !== on) { b._o = on; b.classList.toggle('on2', on); } }
+}
+// ── hai colpito: una X sul mirino, rossa se l'hai steso ──
+function hitMark(kill) { CB.hm = kill ? .45 : .22; CB.hk = kill ? 1 : 0; skUp('mira', kill ? 1.2 : .35); }
+function hitDraw(x, y) { if (CB.hm <= 0) return; const c = CB.hk ? '#ff3030' : '#ffffff', a = 4, n = CB.hk ? 4 : 3; ctx.globalAlpha = Math.min(1, CB.hm * 6); for (let i = 0; i < n; i++) for (const [sx, sy] of [[1, 1], [1, -1], [-1, 1], [-1, -1]]) { px(ctx, x + sx * (a + i) + 1, y + sy * (a + i) + 1, '#1a110a', 1, 1); px(ctx, x + sx * (a + i), y + sy * (a + i), c, 1, 1); } ctx.globalAlpha = 1; }
+// dove colpisci: testa ×2,2 · gambe ×0,65 (se il mirino era su quella persona)
+function shotPart() { const e = AIM.hot; if (!e || !(MS.on || AIM.on)) return null; return { e, k: AIM.hy > .82 ? 2.2 : AIM.hy < .34 ? .65 : 1 }; }
+function partDmg(b, who) { const q = b.pt; if (!q || q.e !== who || q.k === 1) return b.dmg; if (q.k > 1) { CB.head = time; texts.push({ x: who.x, y: who.y - 32, txt: 'TESTA!', life: .9, col: '#ffd23b' }); } return Math.max(1, Math.round(b.dmg * q.k)); }
+// la canna non deve stare dentro un muro: se c'è un muro attaccato, il colpo parte da te
+function muzzleOk(f) { return !blocked(P.x + f[0] * 8, P.y + f[1] * 6, 1, null, true); }
+const bloomPx = () => Math.round(CB.bloom * 7);
+function shotKick(g) { CB.bloom = Math.min(1, CB.bloom + (g.pellets > 1 ? .5 : clamp(g.cd * 1.1, .1, .5))); }
+const bloomK = () => (1 + CB.bloom * 1.3) * (P.cov && !AIM.on ? 2.2 : 1) * (1 - skOf('mira') / 100 * .35) * (P.cr ? .8 : 1);
+// ── mira assistita: quando miri il mirino si aggancia piano al nemico più vicino al centro ──
+const aaOn = () => SET.aa != null ? !!SET.aa : document.body.classList.contains('touch');
+function aaFind() {
+  if (!P || P.inside) return null; const f = FP.on ? [Math.cos(FP.a), Math.sin(FP.a)] : g3Fwd(); let best = null, bs = .42;
+  const T = e => { const dx = e.x - P.x, dy = e.y - P.y, d = Math.hypot(dx, dy); if (d < 8 || d > 260) return; const c = (dx * f[0] + dy * f[1]) / d; if (c < .6) return; const a = Math.acos(clamp(c, -1, 1)) + d / 2600; if (a < bs) { const z = zAt(P.x, P.y) + 14, zz = zAt(e.x, e.y) + 12; if (fillRay(P.x, P.y, z, e.x, e.y, zz) >= 1) { bs = a; best = e; } } };
+  for (const e of PEOPLE) if (e.st !== 'dead' && (e.k === 'gang' || (e.k === 'crim' && e.st === 'run'))) T(e); if (P.wanted) for (const u of POLICE) if (u.t === 'cop' && !u.leave) T(u); for (const e of ents) if (e.t === 'zombie') T(e);
+  return best;
+}
+function aaTick(dt, start) {
+  if (!aaOn() || !AIM.on) return; const e = aaFind(); if (!e) return; const S = G3_PS, d = Math.max(10, Math.hypot(e.x - P.x, e.y - P.y)), z = P._iz ?? zAt(P.x, P.y);
+  if (FP.on) { let a = Math.atan2(e.y - P.y, e.x - P.x) - FP.a; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; FP.a += a * Math.min(1, dt * (start ? 60 : 4)); return; }
+  let a = Math.atan2(e.y - P.y, e.x - P.x) - Math.atan((AIM.scoped ? 0 : 7 * S) / d) + Math.PI - G3.yaw; while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2;
+  const p = clamp(Math.atan2(zAt(e.x, e.y) + 15 * S - (z + (AIM.scoped ? 21.5 : 25) * S), d), -.7, .6), drag = G3.tdrag || (MB.b & 2 && time - (CB.dragT || 0) < .15);
+  if (start) { AIM.da = a; AIM.p = p; } else { const k = Math.min(1, dt * (drag ? 1.2 : 5)); G3.yaw += a * k; AIM.p += (p - AIM.p) * k; }
+}
+// posa: a terra dopo una botta
+function cbPose(r) { const d = P.kd; if (!d || !r.o.userData.body) return; const u = r.o.userData, k = d.t < .22 ? d.t / .22 : d.t > 1.1 ? Math.max(0, 1 - (d.t - 1.1) / .45) : 1, s = k * k * (3 - 2 * k); u.body.rotation.y = -Math.PI / 2 * s; u.body.position.z += (3.2 - 11.5) * s + Math.sin(Math.min(1, d.t / .35) * Math.PI) * 3; u.body.position.x += 9 * s; for (let i = 0; i < 2; i++) { u.arms[i].rotation.y = -.4 * s; u.arms[i].rotation.x = (i ? -1 : 1) * 1.1 * s; u.legs[i].rotation.y = (i ? .18 : -.12) * s; } }
+// chi cade viene spinto davvero: indietro col colpo, lontano se lo investi
+function deadPush(e) {
+  let dx = e.x - P.x, dy = e.y - P.y; const l = Math.hypot(dx, dy) || 1; let v = 34, up = 0; if (P.car && Math.abs(P.car.v || 0) > 40) { const a = P.car.ang ?? 0, s = P.car.v; dx = Math.cos(a) * Math.sign(s); dy = Math.sin(a) * Math.sign(s); v = Math.min(260, Math.abs(s) * .95); up = Math.min(95, Math.abs(s) * .42); } else { dx /= l; dy /= l; }
+  e.kx = dx * v; e.ky = dy * v; e.kz = up; e.zz = up ? .1 : 0; e.tum = 0; e.fall = rnd() < .5 ? 1 : -1;
+}
+function deadTick(e, dt) { if (!e.kx && !e.ky && !e.zz) return; const air = e.zz > 0; if (!blocked(e.x + e.kx * dt, e.y, 3, null, true)) e.x += e.kx * dt; else e.kx *= -.25; if (!blocked(e.x, e.y + e.ky * dt, 3, null, true)) e.y += e.ky * dt; else e.ky *= -.25; if (air) { e.kz -= 190 * dt; e.zz += e.kz * dt; e.tum += dt * 9; if (e.zz <= 0) { if (e.kz < -45) { e.kz *= -.3; e.zz = .1; } else { e.zz = 0; e.tum = Math.round(e.tum / (Math.PI * 2)) * Math.PI * 2; } } } const f = Math.exp(-dt * (air ? .5 : 6)); e.kx *= f; e.ky *= f; if (!air && Math.hypot(e.kx, e.ky) < 2) e.kx = e.ky = 0; }
+function skHtml() { const S = [['🎯 Mira', 'mira'], ['🏃 Fiato', 'fiato'], ['🤫 Passo leggero', 'passo']]; return '<p><b>Le tue abilità</b> (migliorano usandole)</p>' + S.map(([n, k]) => `<div class="spBar sm"><span>${n}</span><b><i style="width:${Math.round(skOf(k))}%;background:#5ad06a"></i></b><em>${Math.floor(skOf(k) / 20)}/5</em></div>`).join(''); }
+$('btnCov').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); if (state === 'play') covToggle(); });
+WEB.push(['riparo', 'Riparo, abbassarsi, scavalcare e abilità', 'riparo copertura muro coprirsi abbassarsi furtivo accovacciarsi scavalcare muretto saltare mira assistita abilità resistenza',
+  `<ul><li><b>Riparo</b>: vicino a un muro, una macchina o un cassone premi <b>Q</b> (telefono: 🛡️). I colpi dall'altra parte non ti prendono. Mira per sporgerti; spari senza mirare = colpi alla cieca, poco precisi.</li><li><b>Abbassarsi</b>: lo stesso tasto lontano dai muri. Ti vedono da molto meno lontano.</li><li><b>Scavalcare</b>: fai la capriola contro un muretto o una siepe.</li><li><b>La X</b> sul mirino vuol dire che hai colpito; rossa = steso. A raffica il mirino si allarga.</li><li><b>Mira assistita</b>: nelle impostazioni ⚙️ (sul telefono è già accesa).</li><li><b>Abilità</b>: mira, fiato e passo leggero migliorano usandole. Le vedi nello zaino.</li></ul>`]);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  Danni alle macchine: si ammaccano dove colpisci, si graffiano, fumano e il motore muore.
+// ════════════════════════════════════════════════════════════════════════════
+function carHurt(C, n, lx, ly, pw) { // lx avanti, ly destra (misure della macchina)
+  if (!C || isAir(C.m)) return; const was = C.dm || 0; C.dm = Math.min(100, was + n);
+  if (pw) { const D = C.dn || (C.dn = []); D.push([Math.round(lx * 10) / 10, Math.round(ly * 10) / 10, Math.round(Math.min(1, pw) * 100) / 100]); if (D.length > 9) D.shift(); C.dv = (C.dv || 0) + 1; }
+  if (was < 55 && C.dm >= 55) toast('La macchina fuma! 💨 Portala in carrozzeria (🎨 sulla mappa)');
+  if (was < 100 && C.dm >= 100 && C === P.car) { C.fire = 5; toast('🔥 Il motore va a fuoco! Scendi subito!'); }
+}
+function carCrash(C, sp, dirx, diry) { // botta: dirx, diry = da che parte sta quello che hai preso (nel mondo)
+  if (sp < 55 || (C.crT || 0) > time) return; C.crT = time + .35; const a = C.ang || 0, ca = Math.cos(a), sa = Math.sin(a), l = Math.hypot(dirx, diry) || 1, fx = (dirx * ca + diry * sa) / l, sx = (-dirx * sa + diry * ca) / l, tough = C.m === 'suv' ? .6 : 1;
+  carHurt(C, clamp((sp - 45) / 9, 1, 24) * tough, fx * 13, sx * 6, clamp((sp - 40) / 220, .15, 1)); shakeT = Math.max(shakeT, clamp(sp / 500, .08, .35)); sfx('hit'); if (sp > 130) sfx('break'); emit(P.x + dirx / l * 12, P.y + diry / l * 10 - 6, ['#ffd23b', '#ffffff', '#9aa0aa'], sp > 130 ? 14 : 6, 60);
+  if (sp > 190 && !P.creative) hurt(Math.round((sp - 170) / 14));
+}
+const carDead = C => !!C && (C.dm || 0) >= 100;
+const carWeak = C => C && C.dm > 40 ? 1 - Math.min(1, (C.dm - 40) / 60) * .4 : 1;
+function carFix(C) { C.dm = 0; C.dn = null; C.dv = (C.dv || 0) + 1; C.fire = 0; }
+function carBoom(x, y) { emit(x, y - 6, ['#ff7a1a', '#ffd23b', '#ffffff', '#3a3a3e'], 40, 120); sfx('boom'); shakeT = .5; const d = Math.hypot(P.x - x, P.y - y); if (d < 46 && !P.car) knock(P.x - x, P.y - y, 170, Math.round(38 * (1 - d / 60))); for (const e of PEOPLE) if (e.st !== 'dead' && Math.hypot(e.x - x, e.y - y) < 40) damagePed(e, 30, null); }
+let dmgT = 0;
+function dmgTick(dt) { // fumo e fuoco
+  const C = P.car; if ((dmgT -= dt) <= 0) { dmgT = .09; const smoke = (o, x, y) => { const a = o.ang || 0, fx = x + Math.cos(a) * 9, fy = y + Math.sin(a) * 9, dk = o.dm > 78; parts.push({ x: fx + (rnd() - .5) * 4, y: fy + (rnd() - .5) * 4, z: 8, vx: (rnd() - .5) * 6, vy: (rnd() - .5) * 6, vz: 16 + rnd() * 8, life: 1 + rnd() * .5, col: o.fire > 0 ? (rnd() < .5 ? '#ff7a1a' : '#ffd23b') : dk ? '#2a2a2e' : '#c8ccd2', pf: 1 }); };
+    if (C && C.dm > 55) smoke(C, P.x, P.y); for (const e of ents) if (e.t === 'car' && e.dm > 55 && Math.abs(e.x - P.x) < 300 && Math.abs(e.y - P.y) < 300) smoke(e, e.x, e.y); }
+  if (C && C.fire > 0) { C.fire -= dt; if (C.fire <= 0) { const x = P.x, y = P.y; C.fire = 0; C.v = 0; hurt(35); exitCar(); carBoom(x, y); } }
+  for (const e of ents) if (e.t === 'car' && e.fire > 0) { e.fire -= dt; if (e.fire <= 0) { e.fire = 0; e.v = 0; carBoom(e.x, e.y); } }
+}
+function carRescue(e) { // macchina distrutta: il soccorso stradale la aggiusta sul posto
+  const cost = 900; if (!P.creative && !has('monete', cost)) { toast(`Il motore è rotto. Il soccorso stradale costa ${cost} monete`); P.cd = .5; return true; }
+  if (!P.creative) take('monete', cost); carFix(e); sfx('craft'); emit(e.x, e.y - 8, ['#ffffff', '#ffd23b'], 16, 50); toast('🔧 Il soccorso stradale ha aggiustato la macchina! Premi di nuovo per salire'); P.cd = .6; hudDirty = true; return true;
+}
+// le ammaccature sul modello: i punti vicino alla botta vanno verso il centro e il colore si graffia
+function carDents(r, C) {
+  const v = C.dn && C.dn.length ? C.dv || 1 : 0; if ((r.dv || 0) === v && r.dc === C) return; r.dv = v; r.dc = C;
+  r.o.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(r.o.matrixWorld).invert(), M = new THREE.Matrix4(), q = new THREE.Vector3(), q2 = new THREE.Vector3();
+  r.o.traverse(m => { if (!m.isMesh || m.userData.nd) return; if (!m.userData.g0) { if (!v) return; m.userData.g0 = m.geometry; } if (m.geometry !== m.userData.g0) m.geometry.dispose(); m.geometry = m.userData.g0; if (!v) return;
+    const g = m.userData.g0.clone(), A = g.attributes.position, K = g.attributes.color; M.multiplyMatrices(inv, m.matrixWorld); const N = new THREE.Matrix4().copy(M).invert(); let ch = false;
+    for (let i = 0; i < A.count; i++) { q.fromBufferAttribute(A, i).applyMatrix4(M); if (q.z < 4.4) continue; let dx = 0, dy = 0, dz = 0, sc = 1; for (const [lx, ly, p] of C.dn) { const d = Math.hypot(q.x - lx, -q.y - ly), R = 5 + 5 * p; if (d > R) continue; const w = (1 - d / R) ** 1.3 * p * 3.4, l = Math.hypot(lx, ly) || 1, j = .75 + .5 * Math.abs(Math.sin(q.x * 7.1 + q.y * 5.3 + q.z * 9.7)); dx -= lx / l * w * j; dy += ly / l * w * j; dz -= w * .22 * (q.z > 6 ? 1 : 0); sc = Math.min(sc, 1 - .5 * (1 - d / R) * p); }
+      if (dx || dy) { ch = true; q2.set(q.x + dx, q.y + dy, q.z + dz).applyMatrix4(N); A.setXYZ(i, q2.x, q2.y, q2.z); if (K) K.setXYZ(i, K.getX(i) * sc, K.getY(i) * sc, K.getZ(i) * sc); } }
+    if (ch) { A.needsUpdate = true; if (K) K.needsUpdate = true; g.computeVertexNormals(); m.geometry = g; } else g.dispose(); });
+}
+// ════════════════════════════════════════════════════════════════════════════
+//  Polizia a stati: ti vede davvero (cono, muri), ricorda l'ultimo posto, ti aggira e si
+//  ripara; con più stelle arrivano elicottero, blocchi stradali e la Squadra Falco.
+// ════════════════════════════════════════════════════════════════════════════
+const POL = { lx: null, ly: null, saw: 0, heli: null, blT: 14, coT: 0, told: 0 };
+const FALCO_LOOK = lookStr({ pe: 2, ca: 6, cc: 1, oc: 0, oo: 0, ba: 0, ac: 7, ma: 12, mc: 1, pa: 8, pc: 1, sc: 1 });
+function polSee(u, d, pc) { // ti vede? distanza, da che parte guarda, muri in mezzo
+  const R = (pc ? 250 : 175 * seeK()) * (P.wanted >= 4 ? 1.15 : 1); if (d > R) return false;
+  if (d > 60 && u.fx != null) { const c = ((P.x - u.x) * u.fx + (P.y - u.y) * u.fy) / d; if (c < (POL.saw > 0 ? -.2 : .25)) return false; }
+  if (P.cov && !AIM.on && d > 30 && covStops({ vx: P.x - u.x, vy: P.y - u.y })) return false;
+  if ((u.lsT || 0) > time) return u.ls; u.lsT = time + .18; return u.ls = fillRay(u.x, u.y, zAt(u.x, u.y) + 13, P.x, P.y, (P._iz ?? zAt(P.x, P.y)) + 13) >= 1; // il raggio non attraversa i palazzi
+}
+function polInView(x, y) { // non devono comparire davanti ai tuoi occhi
+  if (!G3.on && !G3.fp) return false; const f = FP.on ? [Math.cos(FP.a), Math.sin(FP.a)] : g3Fwd(), dx = x - P.x, dy = y - P.y, d = Math.hypot(dx, dy) || 1; return (dx * f[0] + dy * f[1]) / d > .5 && d < 330 && fillRay(P.x, P.y, zAt(P.x, P.y) + 16, x, y, zAt(x, y) + 10) >= 1;
+}
+function polHide(u) { // cerca un riparo vicino: un posto con qualcosa di solido tra lui e te
+  let best = null, bd = 1e9; const ax = Math.atan2(P.y - u.y, P.x - u.x);
+  for (let i = 0; i < 12; i++) for (const r of [10, 20, 32]) { const a = i * Math.PI / 6, x = u.x + Math.cos(a) * r, y = u.y + Math.sin(a) * r; if (blocked(x, y, 4, null)) continue; const b = Math.atan2(P.y - y, P.x - x); if (!blocked(x + Math.cos(b) * 9, y + Math.sin(b) * 9, 2, null, true)) continue; const d = r + Math.abs(Math.hypot(P.x - x, P.y - y) - 75) * .5; if (d < bd) { bd = d; best = [x, y]; } }
+  return best;
+}
+function polCopTick(u, dt, want, pc) {
+  const d = Math.hypot(P.x - u.x, P.y - u.y), see = polSee(u, d, pc); u.anim += dt * 8; u.see = see; if (see) { POL.lx = P.x; POL.ly = P.y; POL.saw = 6; }
+  if (u.home && POLICE.includes(u.home) && (d > 230 || (pc && Math.abs(P.car.v || 0) > 60 && d > 80))) { if (Math.hypot(u.home.x - u.x, u.home.y - u.y) < 15) { u.gone = 1; return see; } polMove(u, u.home.x, u.home.y, 62, dt); u.aim = null; return see; }
+  const armed = ITEMS[P.sel]?.k === 'gun' && !P.car, shoot = want >= 3 || (want === 2 && (armed || (P.flashT != null && time - P.flashT < 25))) || u.hit;
+  if (!shoot) { u.aim = null; const [tx, ty] = see || POL.lx == null ? [P.x, P.y] : [POL.lx, POL.ly]; if (Math.hypot(tx - u.x, ty - u.y) > 7) polMove(u, tx, ty, 54, dt); else u.moving = false; return see; } // 1 stella: vuole arrestarti
+  u.cd = (u.cd ?? 1 + rnd()) - dt; u.st = (u.st || 0) - dt;
+  if (u.hid) { if (Math.hypot(u.hid[0] - u.x, u.hid[1] - u.y) > 5) polMove(u, u.hid[0], u.hid[1], 58, dt); else { u.moving = false; u.hidT -= dt; } if (u.hidT <= 0 || (u.hidM = (u.hidM || 0) + dt) > 5) { u.hid = null; u.st = 2 + rnd() * 2; } u.aim = null; return see; }
+  if (see) {
+    const R = u.sq ? 60 : 78; if (!u.fl) u.fl = rnd() < .5 ? 1 : -1; const a = Math.atan2(u.y - P.y, u.x - P.x) + u.fl * .55, tx = P.x + Math.cos(a) * R, ty = P.y + Math.sin(a) * R; // ti gira intorno per prenderti di fianco
+    if (Math.hypot(tx - u.x, ty - u.y) > 8 && !(u.cd < .25)) { if (!polMove(u, tx, ty, u.sq ? 46 : 38, dt)) u.fl *= -1; } else u.moving = false;
+    setPedDir(u, P.x - u.x, P.y - u.y); u.fx = (P.x - u.x) / d; u.fy = (P.y - u.y) / d; u.aim = 1;
+    if (u.cd <= 0 && d < 175 && d > 8) { u.cd = u.sq ? (u.bn = ((u.bn || 0) + 1) % 4) ? .16 : 1.5 + rnd() * .6 : [9, 1.8, 1.7, 1.4, 1.2, 1][want] + rnd() * .7; pedShoot(u, P.x, P.y); if (u.st <= 0 && rnd() < (u.sq ? .2 : .4)) { const h = polHide(u); if (h) { u.hid = h; u.hidT = 1 + rnd() * 1.2; u.hidM = 0; } } }
+  } else { u.aim = null; const tx = u.sx ?? POL.lx ?? P.x, ty = u.sy ?? POL.ly ?? P.y; if (Math.hypot(tx - u.x, ty - u.y) < 12 || (u.stk = (u.stk || 0) + dt) > 6) { const a = rnd() * 6.283, r = 30 + rnd() * 80; u.sx = (POL.lx ?? u.x) + Math.cos(a) * r; u.sy = (POL.ly ?? u.y) + Math.sin(a) * r; u.stk = 0; } else polMove(u, tx, ty, 48, dt); if (POL.saw > 5) u.sx = u.sy = null; }
+  return see;
+}
+function polCarTick(u, dt, want, pc) {
+  const d = Math.hypot(P.x - u.x, P.y - u.y), see = polSee(u, d, pc); u.see = see; if (see) { POL.lx = P.x; POL.ly = P.y; POL.saw = 6; }
+  if (u.block) { u.moving = false; u.block -= dt; if (u.block <= 0 && d > 200) u.gone = 1; }
+  const crew = POLICE.filter(w => w.home === u), pv = pc ? Math.abs(P.car.v || 0) : 0, k = tileAt(Math.floor(u.x / TS), Math.floor(u.y / TS)), road = k === PATH || k === PLAZA;
+  if (!u.block && !crew.length && !(u.out > time)) {
+    const back = u.crewed && u.lost; if (back) { u.leave = .01; return see; } // equipaggio a terra: la macchina se ne va
+    if (see) { let v = want >= 3 ? 172 : 150; if (d > 170) v = Math.max(v, Math.min(195, pc ? carMax(P.car) * .93 : v)); if (d > (pc ? 22 : 48)) polMove(u, P.x, P.y, (road ? v : 96) * (d < 80 ? .62 : 1), dt); else u.moving = false; // più lontana corre un po' di più, ma mai più di te
+      if (pc && want >= 3 && d < 27 && pv > 80 && (u.pit || 0) < time) { u.pit = time + 6; const C = P.car, s = Math.sign((u.x - P.x) * -Math.sin(C.ang) + (u.y - P.y) * Math.cos(C.ang)) || 1; C.ang -= s * .55; C.v *= .72; carCrash(C, 90, u.x - P.x, u.y - P.y); sfx('hit'); } }
+    else { if (u.sx == null || Math.hypot(u.sx - u.x, u.sy - u.y) < 30 || (u.srch = (u.srch || 0) + dt) > 5) { const a = rnd() * 6.283, r = POL.saw > 0 ? 0 : 160; u.sx = (POL.lx ?? u.x) + Math.cos(a) * r; u.sy = (POL.ly ?? u.y) + Math.sin(a) * r; u.srch = 0; } if (POL.saw > 5.5) { u.sx = POL.lx; u.sy = POL.ly; } if (!polMove(u, u.sx, u.sy, road ? 118 : 78, dt)) u.srch = 9; }
+  } else u.moving = false;
+  // ferma vicino a te: scendono
+  const max = [0, 1, 1, 2, 3, 5][want], alive = POLICE.reduce((n, w) => n + (w.t === 'cop' && !w.leave ? 1 : 0), 0);
+  if (!crew.length && !u.crewed && see && !u.moving && d < 95 && pv < 25 && alive < max) { u.crewed = 1; for (let i = 0; i < (u.sq ? 2 : 1); i++) for (const [ox, oy] of [[9, 7], [-9, 7], [9, -8], [-9, -8], [0, 12]]) { if (blocked(u.x + ox * (i ? -1 : 1), u.y + oy, 4, null)) continue; POLICE.push({ t: 'cop', x: u.x + ox * (i ? -1 : 1), y: u.y + oy, dir: 0, anim: 0, moving: false, home: u, sq: u.sq, hp: u.sq ? 80 : 45, look: u.sq ? FALCO_LOOK : null }); u.lost = 0; break; } }
+  if (u.crewed && !crew.length && !u.lost) { if (u.rode) { u.crewed = 0; u.rode = 0; } else u.lost = 1; }
+  return see;
+}
+function polHeli(dt, want) {
+  let H = POL.heli; const on = want >= 3 && !P.dead; if (!H) { if (!on || P.inside || WANT.t3 < 10) return false; const a = rnd() * 6.283; H = POL.heli = { x: P.x + Math.cos(a) * 520, y: P.y + Math.sin(a) * 520, z: 80, ang: a + Math.PI, m: 'heli', c: 1, rpm: 1, v: 0, cd: 3 }; toast('🚁 Arriva l\'elicottero della polizia! Nasconditi in un edificio per seminarlo'); }
+  const tx = on && !P.inside ? (POL.lx ?? P.x) : H.x + Math.cos(H.ang) * 900, ty = on && !P.inside ? (POL.ly ?? P.y) : H.y + Math.sin(H.ang) * 900; H.w = (H.w || 0) + dt * .35;
+  const gx = on ? tx + Math.cos(H.w) * 55 : tx, gy = on ? ty + Math.sin(H.w) * 55 : ty, dx = gx - H.x, dy = gy - H.y, d = Math.hypot(dx, dy) || 1, sp = Math.min(on ? 118 : 150, d * 1.2); H.x += dx / d * sp * dt; H.y += dy / d * sp * dt; H.v = sp; if (sp > 12) { let a = Math.atan2(dy, dx) - H.ang; a = Math.atan2(Math.sin(a), Math.cos(a)); H.ang += a * Math.min(1, dt * 2); H.bank = clamp(a, -.35, .35); H.pitch = .12 * Math.min(1, sp / 100); }
+  const pd = Math.hypot(P.x - H.x, P.y - H.y), g = zAt(H.x, H.y); H.gz = Math.max(H.gz == null ? g : H.gz + (g - H.gz) * Math.min(1, dt), 0);
+  if (!on && pd > 620) { POL.heli = null; return false; } if ((H.snd = (H.snd || 0) - dt) <= 0 && pd < 330) { H.snd = .22; sfx('engine'); }
+  const see = on && !P.inside && pd < 190 && fillRay(H.x, H.y, H.gz + H.z, P.x, P.y, (P._iz ?? 0) + 14) >= 1; H.see = see; if (see) { POL.lx = P.x; POL.ly = P.y; POL.saw = 6; if (want >= 4 && (H.cd -= dt) <= 0) { H.cd = 1.6 + rnd(); const a = rnd() * 6.283, r = rnd() * 15; ebullets.push({ x: P.x + Math.cos(a) * r - 12, y: P.y + Math.sin(a) * r, vx: 300, vy: 0, life: .06, t: 0, from: H, dmg: 5 }); sfx('mitra'); } }
+  return see;
+}
+function polBlock(dt, want) { // blocco stradale davanti a te
+  if (want < 3 || !P.car || Math.abs(P.car.v || 0) < 70 || isAir(P.car.m)) return; if ((POL.blT -= dt) > 0) return; POL.blT = 4; if (POLICE.some(u => u.block > 0)) return; const a = P.car.ang || 0;
+  for (let r = 330; r >= 240; r -= 15) { const x = P.x + Math.cos(a) * r, y = P.y + Math.sin(a) * r; if (tileAt(Math.floor(x / TS), Math.floor(y / TS)) !== PATH || blocked(x, y, 9, null)) continue; let n = 0; for (const s of [-15, 15]) { const u = x - Math.sin(a) * s, v = y + Math.cos(a) * s; if (tileAt(Math.floor(u / TS), Math.floor(v / TS)) !== PATH || blocked(u, v, 8, null)) continue; POLICE.push({ t: 'car', npc: 1, pol: 1, c: 4, x: u, y: v, dir: 1, fx: 1, fy: 0, ang: a + Math.PI / 2, block: 26, out: time + 99, crewed: 1 }); n++; } if (n) { POL.blT = 30; toast('🚧 Blocco stradale! Giraci intorno'); return; } }
+}
+function polTick(dt) {
+  const want = P.wanted || 0; WANT.t3 = want >= 3 ? (WANT.t3 || 0) + dt : 0; if (!want) { POL.lx = POL.ly = null; POL.blT = 14; } else if (POL.lx == null) { POL.lx = P.x; POL.ly = P.y; POL.saw = 6; } // la chiamata dice dov'è successo
+  if (!want && !POLICE.length && !POL.heli) { wantedHUD(); return; }
+  if (P.dead || !isEarth()) { POLICE = []; POL.heli = null; P.wanted = 0; ROB = null; WANT.catch = 0; wantedHUD(); return; }
+  POL.saw = Math.max(0, POL.saw - dt); const pc = !!P.car;
+  if (!P.inside && want) { const nc = [0, 1, 1, 2, 2, 3][want], cars = POLICE.reduce((n, u) => n + (u.t === 'car' && !u.leave && !u.block ? 1 : 0), 0); WANT.spawnT -= dt; if (WANT.spawnT <= 0 && cars < nc && WANT.seen < 4) { WANT.spawnT = want >= 4 ? 5 : 8; const u = spawnPolice(true); if (u && want >= 4 && !POLICE.some(w => w.t === 'car' && w.sq && !w.leave)) { u.sq = 1; u.m = 'suv'; u.c = 1; u.pol = 0; if (POL.told < time) { POL.told = time + 120; toast('⚫ Arriva la Squadra Falco! Sono in due, ben armati'); } } } polBlock(dt, want); }
+  let seen = false, near = false, siren = false;
+  for (const u of POLICE.slice()) {
+    const d = Math.hypot(P.x - u.x, P.y - u.y); if (u.leave || !want) { u.leave = (u.leave || 0) + dt; u.aim = null; if (!P.inside) polMove(u, P.x, P.y, u.t === 'car' ? 150 : 50, dt, true); continue; }
+    if (P.inside) { u.moving = false; continue; }
+    if (u.t === 'car') { if (d < 320 && !u.sq) siren = true; if (polCarTick(u, dt, want, pc)) seen = true; if (pc && d < 18 && !P.moving) near = true; }
+    else { if (polCopTick(u, dt, want, pc)) seen = true; if (u.gone && u.home) u.home.rode = 1; if (d < (pc ? 13 : 10) && (!pc || !P.moving) && want <= 2) near = true; }
+  }
+  if (polHeli(dt, want)) seen = true;
+  POLICE = POLICE.filter(u => { const d = Math.hypot(P.x - u.x, P.y - u.y); return !(u.gone || u.leave > 8 || (u.leave && d > 420) || d > 700); });
+  if (want) { if (seen) WANT.seen = 0; else WANT.seen += dt; if (WANT.seen > 7 + want * 3) clearWanted(P.inside ? 'La polizia non ti ha trovato: non sei più ricercato' : 'Hai seminato la polizia! Non sei più ricercato'); WANT.catch = clamp(WANT.catch + (near ? dt : -dt * .6), 0, 2); if (WANT.catch >= 1.6) arrest(); }
+  WANT.siren -= dt; if (siren && WANT.siren <= 0) { WANT.siren = 1.3; sfx('siren'); } wantedHUD();
+}
+// l'elicottero e il suo faro
+let HLBEAM = null;
+function g3PolSync() {
+  const H = POL.heli; if (HLBEAM) HLBEAM.visible = false; if (!H || G3.inR) return; const r = g3Put(H, g3CarMake(1, 'heli'), H.x, H.y, H.gz, H.ang); if (!r) return; g3AirPose(r, H, H.gz, true); if (darkness() < .25) return;
+  if (!HLBEAM) { const g = new THREE.ConeGeometry(1, 1, 24, 1, true); g.translate(0, -.5, 0); HLBEAM = new THREE.Group(); HLBEAM.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0xcfe0ff, transparent: true, opacity: .1, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, fog: false })), new THREE.Mesh(new THREE.CircleGeometry(1, 28), new THREE.MeshBasicMaterial({ color: 0xe8f0ff, transparent: true, opacity: .22, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }))); G3.scene.add(HLBEAM); }
+  const tx = POL.lx ?? P.x, ty = POL.ly ?? P.y, tz = zAt(tx, ty) + .6, A = new THREE.Vector3(H.x, -H.y, H.gz + H.z - 2), B = new THREE.Vector3(tx, -ty, tz), L = A.distanceTo(B), [c, s] = HLBEAM.children; HLBEAM.visible = true; c.position.copy(A); c.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), B.clone().sub(A).normalize()); c.scale.set(24, L, 24); s.position.copy(B); s.scale.setScalar(24);
+}
+function polMini(m) { // sulla mappina: dove guardano
+  if (!P.wanted) return; m.save(); for (const u of [...POLICE, POL.heli]) { if (!u || u.leave) continue; const x = u.x / TS, y = u.y / TS, a = u === POL.heli ? null : Math.atan2(u.fy ?? 0, u.fx ?? 1); m.fillStyle = u.see ? 'rgba(255,60,50,.4)' : 'rgba(90,150,255,.35)'; m.beginPath(); if (a == null) m.arc(x, y, 9, 0, 7); else { m.moveTo(x, y); m.arc(x, y, 10, a - .7, a + .7); } m.fill(); px(m, Math.round(x) - 1, Math.round(y) - 1, time * 4 % 2 < 1 ? '#ff4a3a' : '#4a8aff', 2, 2); } if (POL.lx != null && WANT.seen > 1.5) { m.strokeStyle = '#ffd23b'; m.lineWidth = 1; m.beginPath(); m.arc(POL.lx / TS, POL.ly / TS, 8, 0, 7); m.stroke(); } m.restore();
+}
+WEB.push(['polizia2', 'La polizia: come ti cerca e come seminarla', 'polizia stelle ricercato seminare scappare elicottero blocco squadra falco nascondersi vista cono',
+  `<ul><li><b>1 stella</b>: un agente prova ad arrestarti. <b>2</b>: spara se sei armato. <b>3</b>: due macchine, <b>elicottero</b> e blocchi stradali. <b>4 e 5</b>: arriva la <b>Squadra Falco</b>.</li><li>Ti vedono solo se guardano verso di te e non c'è un palazzo in mezzo: sulla mappina vedi dove guardano.</li><li>Se ti perdono vanno dove ti hanno visto l'ultima volta (cerchio giallo): allontanati, abbassati (Q) o entra in un edificio.</li><li>La <b>carrozzeria</b> ripara, rivernicia e toglie le stelle.</li></ul>`]);
+WEB.push(['danni', 'Danni alle macchine e soccorso stradale', 'danni ammaccatura rotta fumo fuoco macchina riparare carrozzeria soccorso motore',
+  `<p>Le macchine si <b>ammaccano</b> dove le sbatti. Più sono rotte, più vanno piano: prima fumano, poi il motore va a fuoco (scendi subito!).</p><ul><li>La <b>carrozzeria</b> la rimette nuova e la rivernicia.</li><li>Se il motore è morto, avvicinati e premi il pulsante: il <b>soccorso stradale</b> la aggiusta sul posto per 900 monete.</li></ul>`]);
 
 // ═════════════════════════════════════════════════════════════════
 //  GPS: tocchi un punto (o un segno) sulla mappa e una linea viola ti porta lì per le strade.

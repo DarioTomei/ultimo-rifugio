@@ -18763,7 +18763,7 @@ function g3Lights(room) {
   const add = (x, y, z, col, I, d) => Lc.push([x, y, z, col, I, d, (x - tx) ** 2 + (y - ty) ** 2]);
   if (room) {
     add(room.ox + room.w / 2, room.oy + room.hh * .55, 30, 0xffe2b0, 1, 220);
-    if (room.h && room.h.posto === 'casino') csLights(room, add);
+    if (room.h && room.h.posto === 'casino') csLights(room, add); else if (room.h && room.h.gz && typeof gzLights === 'function') gzLights(room, add);
     const pq = typeof roomParts === 'function' ? roomParts(room) : null; if (pq) for (const lx of [(room.ox + 12 + pq.xs[0]) / 2, (pq.xs[1] + room.ox + room.w - 12) / 2]) add(lx, room.oy + room.hh * .55, 30, 0xffe2b0, .85, 170);
     for (const e of ents) if (e.t === 'furn' && e.x > room.ox && e.x < room.ox + room.w && e.y > room.oy && e.y < room.oy + room.hh + 8) {
       if (e.k === 'camino') add(e.x, e.y - 4, 8, 0xff8a3a, .9 + Math.sin(time * 9) * .1, 140);
@@ -20569,7 +20569,7 @@ function g3Room(rm) {
   const R = G3.roomGrp, u = R.userData; R.visible = true;
   // i muri restano interi (quello che ti copre diventa trasparente: g3RoomWalls); il lampadario solo in prima persona
   for (const w of u.walls) { w.full.visible = true; w.low.visible = false; }
-  const alto = !!(rm.h && rm.h.posto === 'casino'); // il casinò ha il suo soffitto, più alto: niente tappo a 36
+  const alto = !!(rm.h && (rm.h.posto === 'casino' || rm.h.gz)); // il casinò ha il suo soffitto, più alto: niente tappo a 36
   for (const o of u.fpOnly) o.visible = !alto;
   if (u.lamp) u.lamp.visible = G3.fp && !alto;
   { const d = clamp(darkness() / .7, 0, 1); for (const m of [u.glass, u.door && u.door.material]) if (m) m.color.setRGB(1 - .78 * d, 1 - .76 * d, 1 - .62 * d); } // fuori fa buio
@@ -20656,7 +20656,7 @@ function g3BuildRoom(rm, rc) {
   }
   // i dettagli delle case: fascia di legno a metà muro, finestre con la luce di fuori e le tende, termosifone, interruttore
   let glass = null;
-  if (rm.h && rm.h.t === 'house') {
+  if (rm.h && rm.h.t === 'house' && !rm.h.gz) {
     const rail = g3Lam('#7a5232'), wN = walls[0].full, wW = walls[1].full, wE = walls[2].full, wS = walls[3].full;
     g3Box(wN, xR - xL, .7, .9, (xL + xR) / 2, -(yN + .35), 11, rail, false);
     g3Box(wW, .7, yS - yN, .9, xL + .35, -(yN + yS) / 2, 11, rail, false);
@@ -20703,7 +20703,7 @@ function g3BuildRoom(rm, rc) {
       grp.add(full); walls.push({ part: px, n: [0, 0], p: [px, 0], full, low: new THREE.Group(), op: 1 });
     }
   }
-  if (rm.h && rm.h.t === 'house') { try { g3RoomDecor(rm, walls, PQ, { xL, xR, yN, yS }); if (rm.h.hall) g3HallDecor(rm, grp, walls, { xL, xR, yN, yS }); } catch (err) { console.warn('dettagli casa', err); } }
+  if (rm.h && rm.h.t === 'house' && !rm.h.gz) { try { g3RoomDecor(rm, walls, PQ, { xL, xR, yN, yS }); if (rm.h.hall) g3HallDecor(rm, grp, walls, { xL, xR, yN, yS }); } catch (err) { console.warn('dettagli casa', err); } }
   // soffitto, lampadario (si vedono solo in prima persona)
   const ce = g3Quad([xL, yN, H], [xR, yN, H], [xR, yS, H], [xL, yS, H], g3Lam('#efeae0'), mid); ce.castShadow = false; ce.receiveShadow = false; grp.add(ce); fpOnly.push(ce);
   const LX = ox + W / 2, LY = oy + HH * .55, lamp = new THREE.Group(); lamp.position.set(LX, -LY, H);
@@ -34511,6 +34511,738 @@ function zonaPix(col, k, qx, py, tx, ty, lx, ly, n) {
   }
   return col;
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PALAZZI GRANDI (1): la banca, la questura e l'ospedale diventano palazzi
+//  veri, grossi come il casinò. Fuori: un palazzo intero al posto della casetta
+//  (la porta resta dov'era, niente viene spostato). Dentro: una sala enorme con
+//  uffici e reparti (g3_grandi2.js). La rapina al caveau, la prigione, le cure
+//  e i lavori restano quelli di prima.
+// ════════════════════════════════════════════════════════════════════════════
+const GZ = { on: true, hold: 0, S: [], ids: {}, np: {}, V: 1 };
+// i pezzi di ogni palazzo rispetto alla porta (x a est, y a nord): [x0, x1, y0, y1, altezza]
+const GZD = {
+  banca: { p: 'gz_banca', hid: 2520, box: [[-88, 88, 0, 56, 52]] },
+  polizia: { p: 'gz_polizia', hid: 2521, box: [[-46, 78, 0, 50, 46]] },
+  osp: { p: 'gz_osp', hid: 2522, box: [[-92, 92, 0, 34, 23], [-56, 56, 34, 78, 76], [-92, -56, 34, 78, 37], [56, 92, 34, 78, 37]] },
+};
+const GZ_W = 560, GZ_H = 300;
+const GZ_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'iron', 'lamp', 'umbrella', 'log', 'mushroom', 'crate', 'barrel', 'hay', 'flower', 'stump']);
+const gzKind = e => !e || e.hidden || e.ru ? null : e.t === 'clinic' ? 'osp' : e.t === 'landmark' ? (e.k === 'banca' ? 'banca' : e.k === 'questura' ? 'polizia' : null) : null;
+// quanto è grosso in pianta quello che non si può coprire: [mezza larghezza, profondità verso nord]
+function gzExt(e) {
+  const t = e.t;
+  if (t === 'house') return [e.hw || 30, 26]; if (t === 'shop') return [36, 24]; if (t === 'clinic') return [30, 26]; if (t === 'castle') return [78, 70];
+  if (t === 'landmark') return e.k === 'fort' ? [58, 62] : lmBox(e.k); if (t === 'dealer') return [60, 40]; if (t === 'body') return [30, 30]; if (t === 'garage') return [14, 26];
+  if (t === 'site') return [e.bw || 30, e.bd || 30]; if (t === 'pool') return [(e.w || 40) / 2 + 3, (e.h || 30) + 11]; if (t === 'atm') return [4, 4]; if (t === 'stall') return [15, 11];
+  if (t === 'well' || t === 'jobs' || t === 'tlight') return [SR[t] || 6, SR[t] || 6]; if (t === 'vwall') return e.o ? [3, e.len || 16] : [(e.len || 16) / 2, 4]; if (t === 'gate') return [(e.w || 16) / 2 + 3, 4];
+  if (t === 'wall') return [7, 5]; if (t === 'fence') return e.o ? [2, 48] : [8, 4];
+  return null;
+}
+// i palazzi grandi di questo mondo: dove sono e se ci stanno (sotto niente strada, acqua o altri edifici)
+function gzScan() {
+  const L = [];
+  if (!GZ.on || typeof isC1 !== 'function' || !isC1() || !tiles || !ents) return GZ.S = L;
+  for (const e of ents) { const id = e.x > 0 ? gzKind(e) : null; if (id) L.push({ e, id, D: GZD[id], fit: true }); }
+  for (const q of L) {
+    const B = q.D.box, e = q.e, x0 = e.x + Math.min(...B.map(b => b[0])), x1 = e.x + Math.max(...B.map(b => b[1])), y0 = e.y - Math.max(...B.map(b => b[3])), y1 = e.y;
+    q.P = B.map(b => ({ x0: e.x + b[0], x1: e.x + b[1], y0: e.y - b[3], y1: e.y - b[2], h: b[4] }));
+    if (x0 < 8 || y0 < 8 || x1 > WPX - 8) q.fit = false;
+    for (let y = y0 + 2; y < y1 && q.fit; y += 8) for (let x = x0 + 2; x < x1; x += 8) { const k = tileAt(Math.floor(x / TS), Math.floor(y / TS)); if (k === WATER || k === PATH) { q.fit = false; break; } }
+    if (q.fit) for (const o of ents) { if (o === e || o.x < 0 || o.hidden) continue; const X = gzExt(o); if (!X) continue; if (o.x + X[0] > x0 - 2 && o.x - X[0] < x1 + 2 && o.y > y0 - 2 && o.y - X[1] < y1 + 2) { q.fit = false; break; } }
+    if (q.fit && typeof ZONA !== 'undefined' && ZONA && ZONA.rects) for (const r of ZONA.rects) if (r.x1 > x0 && r.x0 < x1 && r.y1 > y0 && r.y0 < y1) { q.fit = false; break; }
+  }
+  return GZ.S = L;
+}
+const gzIn = (L, x, y, m, ms) => L.some(q => q.P.some(p => x > p.x0 - m && x < p.x1 + m && y > p.y0 - m && y < p.y1 + (ms == null ? m : ms)));
+// alberi, cespugli e lampioni che finirebbero dentro i muri nuovi: via (le macchine parcheggiate lì si spostano davanti)
+function gzClean() {
+  const L = gzScan().filter(q => q.fit); if (!L.length) return 0;
+  const via = o => o.x > 0 && !o.hidden && !o.mine && !o.my && GZ_VIA.has(o.t) && gzIn(L, o.x, o.y, 7, 3);
+  let n = 0; for (const o of ents) if (via(o)) n++;
+  if (n) ents = ents.filter(o => !via(o));
+  for (const o of ents) if (o.t === 'car' && o.x > 0 && (!P || P.car !== o) && gzIn(L, o.x, o.y, 6)) { const q = L.find(q => gzIn([q], o.x, o.y, 6)); o.y = q.e.y + 22; n++; }
+  return n;
+}
+function gzGrid(r, n) { for (let gy = Math.floor(r.y0 / 64); gy <= Math.floor(r.y1 / 64); gy++) for (let gx = Math.floor(r.x0 / 64); gx <= Math.floor(r.x1 / 64); gx++) { const q = gx + ',' + gy; let a = FILLG.get(q); if (!a) FILLG.set(q, a = []); a.push(n); } }
+// i muri invisibili dei palazzi grandi: fermano te, le macchine e la telecamera (come i palazzi di contorno)
+function gzFill() {
+  if (typeof FILL === 'undefined' || !FILL) return;
+  const c1 = typeof isC1 === 'function' && isC1();
+  // se proprio lì c'è già un palazzo di contorno, resta la casetta di prima
+  if (c1) for (const q of GZ.S) if (q.fit) for (const r of FILL) { if (r.tr || r.gz) continue; if (q.P.some(p => r.x1 > p.x0 + 1 && r.x0 < p.x1 - 1 && r.y1 > p.y0 + 1 && r.y0 < p.y1 - 1)) { q.fit = false; break; } }
+  const L = c1 ? GZ.S.filter(q => q.fit) : [], key = L.length ? seed + ':' + MW + ':' + L.map(q => q.id + '@' + Math.round(q.e.x) + ',' + Math.round(q.e.y)).join(';') : '';
+  if ((FILL.gz || '') === key) return;
+  // gli alberelli di contorno che starebbero dentro il palazzo
+  let cut = 0;
+  if (L.length && typeof FILL_BK !== 'undefined') for (const b of FILL_BK) if (b.t && b.t.length) { const t = b.t.filter(q => !gzIn(L, q[0], q[1], 8)); if (t.length !== b.t.length) { cut += b.t.length - t.length; b.t = t; } }
+  const keep = FILL.filter(r => !r.gz && !(r.tr && L.length && gzIn(L, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2, 8)));
+  if (keep.length !== FILL.length) { FILL.length = 0; for (const r of keep) FILL.push(r); FILLG = new Map(); FILL.forEach((r, n) => gzGrid(r, n)); }
+  FILL.gz = key;
+  for (const q of L) { const z = zAt(q.e.x, q.e.y); for (const p of q.P) { const r = { x0: p.x0, y0: p.y0, x1: p.x1, y1: p.y1, z0: z, h: z + p.h, gz: 1 }; FILL.push(r); gzGrid(r, FILL.length - 1); } }
+  if (cut) FILL_VER++;
+  if (L.length) { try { fillMini(); } catch (err) { /* non ancora */ } fillEject(); }
+}
+if (typeof genWorld === 'function') { const f = genWorld; genWorld = function (w, h) { GZ.hold++; try { f(w, h); } finally { GZ.hold--; } if (gzClean()) rebuildSolids(); else gzFill(); }; }
+if (typeof rebuildSolids === 'function') { const f = rebuildSolids; rebuildSolids = function () { if (!GZ.hold && !(typeof ZONA_HOLD !== 'undefined' && ZONA_HOLD)) { if (typeof zonaApply === 'function') zonaApply(); gzClean(); } return f.apply(this, arguments); }; }
+if (typeof c1FillSync === 'function') { const f = c1FillSync; c1FillSync = function () { f(); if (!GZ.hold && !(typeof ZONA_HOLD !== 'undefined' && ZONA_HOLD)) gzFill(); }; }
+const gzBig = e => { for (const q of GZ.S) if (q.e === e) return q.fit ? q : null; return null; };
+
+// ── facciate disegnate (i piani alti): di giorno muro e finestre, di notte se ne accendono solo alcune ──
+function gzWinShape(g, x, y, w, h, arch) { g.beginPath(); if (arch) { const a = Math.min(w / 2, h * .4); g.moveTo(x, y + h); g.lineTo(x, y + a); g.ellipse(x + w / 2, y + a, w / 2, a, 0, Math.PI, 0, false); g.lineTo(x + w, y + h); g.closePath(); } else g.rect(x, y, w, h); }
+function gzFac(key, o) {
+  const k = 'gzf' + key; if (TD.mat[k]) return TD.mat[k];
+  const W = o.W || 1024, H = o.H || 512, cols = o.cols, rows = o.rows;
+  const paint = (g, w, h, notte) => {
+    const R = tdRnd(o.seed || 7), R2 = tdRnd((o.seed || 7) + 91), cw = w / cols, rh = h / rows, ww = cw * (o.ww || .56), wh = rh * (o.wh || .58), u = Math.min(cw, rh);
+    if (notte) { g.fillStyle = '#000000'; g.fillRect(0, 0, w, h); }
+    else {
+      const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, o.wall); gr.addColorStop(1, tdSh(o.wall, .9)); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+      tdSpeck(g, w, h, 700, R2, .05);
+      if (o.band) for (let r = 0; r <= rows; r++) { g.fillStyle = o.band; g.fillRect(0, r * rh - rh * .07, w, rh * .14); }
+      if (o.les) for (let c = 0; c <= cols; c++) { g.fillStyle = o.les; g.fillRect(c * cw - cw * .06, 0, cw * .12, h); }
+    }
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = c * cw + (cw - ww) / 2, y = r * rh + (rh - wh) * (o.wy == null ? .5 : o.wy), lit = R() < (o.lit || .5), tone = R();
+      if (notte) { if (!lit) continue; g.globalAlpha = .6 + tone * .4; g.fillStyle = tone < (o.fredda == null ? .2 : o.fredda) ? '#cfe2ff' : tone < .6 ? '#ffd98a' : '#ffe9b8'; gzWinShape(g, x, y, ww, wh, o.arch); g.fill(); g.globalAlpha = 1; if (tone > .72) { g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(x, y, ww, wh * .32); } continue; }
+      g.fillStyle = o.frame || '#ffffff'; gzWinShape(g, x - u * .035, y - u * .035, ww + u * .07, wh + u * .07, o.arch); g.fill();
+      const gg = g.createLinearGradient(0, y, 0, y + wh); gg.addColorStop(0, o.g0 || '#86abcc'); gg.addColorStop(1, o.g1 || '#34526f'); g.fillStyle = gg; gzWinShape(g, x, y, ww, wh, o.arch); g.fill();
+      g.save(); gzWinShape(g, x, y, ww, wh, o.arch); g.clip(); g.fillStyle = 'rgba(255,255,255,.17)'; g.beginPath(); g.moveTo(x, y + wh * .75); g.lineTo(x + ww * .5, y); g.lineTo(x + ww * .78, y); g.lineTo(x, y + wh * 1.1); g.fill(); if (tone > .72) { g.fillStyle = 'rgba(240,240,235,.55)'; g.fillRect(x, y, ww, wh * .32); } g.restore();
+      g.fillStyle = o.frame || '#ffffff'; for (let i = 1; i <= (o.mx == null ? 1 : o.mx); i++) g.fillRect(x + ww * i / ((o.mx == null ? 1 : o.mx) + 1) - u * .012, y, u * .024, wh); if (o.my) g.fillRect(x, y + wh * .4, ww, u * .022);
+      g.fillStyle = 'rgba(0,0,0,.2)'; g.fillRect(x - u * .05, y + wh + u * .035, ww + u * .1, u * .04);
+    }
+  };
+  const day = tdTex(k + 'd', W, H, (g, w, h) => paint(g, w, h, 0)), ngt = tdTex(k + 'n', W >> 1, H >> 1, (g, w, h) => paint(g, w, h, 1));
+  return TD.mat[k] = tdNight(new THREE.MeshLambertMaterial({ map: day, emissiveMap: ngt, emissive: 0x000000, vertexColors: true }));
+}
+// una facciata disegnata su un lato del corpo B, tra due lesene vere (così non sembra un adesivo)
+function gzFacc(T, B, side, w, z, h, mat, lc) {
+  T.add(tdPaneG(w, h, 0, 0), mat, '#ffffff', tdLato(B, side, 0, z, .16));
+  if (lc) for (const sx of [-1, 1]) T.add(tdSoftG(1.7, .9, h + .6, .3, .15, { n: 1 }), 'matte', lc, tdLato(B, side, sx * (w / 2 + .5), z - .3, .45));
+}
+const gzBuio = () => tdTM('gzbuio', tdFlat('gzbuio', '#1c2028'));
+// asta con la bandiera (a strisce di due colori: nessuna bandiera vera)
+function gzBandiera(T, x, y, z, h, a, b) {
+  T.add(tdCylG(.32, .2, h, 7), 'metal', '#c9ced6', { x, y, z }); T.add(tdSphG(.5, 8, 6), 'metal', '#d4a93c', { x, y, z: z + h + .3 });
+  const g = new THREE.PlaneGeometry(8, 4.6, 6, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * .9) * .45); g.rotateX(Math.PI / 2); g.translate(4.2, 0, 0); g.computeVertexNormals();
+  T.add(g, tdStripes(a, b), '#ffffff', { x, y, z: z + h - 3 });
+}
+
+// ── BANCA CENTRALE: palazzo di pietra a due piani, otto colonne, frontone a triangolo col medaglione, attico e cupola verde ──
+function gzBanca() {
+  const T = tdNew(), B = { w: 176, d: 56, h: 38 }, ORO = '#d4a93c', ST = tdMarmoB(), CP = '#e9dfc8', CH = '#f6efdd';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 3.5, mat: ST, us: 30, vs: 30, col: [tdSh(CP, .9), CP], bmat: ST, bcol: '#cdbf9f', bh: 3.4, cmat: ST, ccol: CH, par: 2.4, rcol: '#8f9aa2', fascia: [22.8, 24.4], fmat: ST, fcol: CH });
+  // il sagrato basso (ci si cammina sopra) e le otto colonne
+  T.add(tdRBoxG(146, 14.5, 2.6, [[0, 0], [0, .4], [.25, .55]], { n: 5, us: 30, vs: 30 }), ST, '#d9ceb4', { y: -7, z: 0 });
+  for (const x of [-58, -42, -26, -10, 10, 26, 42, 58]) tdColonna(T, x, -9.4, .5, 25.6, 2.1, '#f3ecda', ST);
+  T.add(tdRBoxG(128, 13.4, 1.2, [[.3, 0], [0, .3], [0, 4.5], [-.5, 4.8], [-.5, 5.5], [0, 5.8]], { n: 3, capA: true, us: 30, vs: 30 }), ST, '#f3ecda', { y: -6.3, z: 26.1 });
+  T.add(tdPaneG(70, 4, 1, 0), tdLit('sggzbanca', tdSignTex('gzbanca', 'BANCA CENTRALE', { bg: '#3d3024', fg: '#f2d98a', bd: ORO, w: 960, h: 76, fs: .7 })), '#ffffff', { y: -13.06, z: 26.6 });
+  // il frontone a triangolo con la cornice e il medaglione d'oro
+  const tri = (hw, hgt, dep, y0, col, t) => { const s = new THREE.Shape(); s.moveTo(-hw, 0); s.lineTo(hw, 0); s.lineTo(0, hgt); s.lineTo(-hw, 0); if (t) { const th = Math.atan2(hgt, hw), sn = Math.sin(th), cs = Math.cos(th), ix = hw - (t + t * cs) / sn, iy = (hw * sn - t) / cs, ho = new THREE.Path(); ho.moveTo(-ix, t); ho.lineTo(ix, t); ho.lineTo(0, iy); ho.lineTo(-ix, t); s.holes.push(ho); } const g = new THREE.ExtrudeGeometry(s, { depth: dep, bevelEnabled: false }); g.rotateX(Math.PI / 2); g.userData.cr = 40; T.add(g, ST, col, { y: y0, z: 31.9 }); };
+  tri(64, 14.5, 12.6, -.2, CP, 0); tri(66.5, 16, 13.6, .3, CH, 1.7);
+  tdDisco(T, 'gzbanca', 0, -13.5, 37.4, 4.4, { bg: '#b8902a', bd: '#f2d98a', rim: ORO, ico: TD_ICO.euro, th: .7 });
+  // portone di bronzo e finestroni ad arco tra le colonne; sulle ali un finestrone sotto e una finestra sopra
+  tdPorta(T, B, 0, 0, 14, 21, { arch: 7, leaf: tdPortaLegno('banca', '#6a4a22'), fc: ORO, fmat: 'metal', t: 1.1, man: 0, step: 0 });
+  for (const x of [-50, -34, -18, 18, 34, 50]) tdFinestra(T, B, 0, x, 7.4, 8, 13, { arch: 4, fc: CH, fmat: ST, glass: Math.abs(x) === 34 ? 'glassd' : 'glass', my: 1 });
+  for (const sx of [-1, 1]) {
+    tdFinestra(T, B, 0, sx * 76, 7.4, 9.5, 13, { arch: 4.7, fc: CH, fmat: ST, glass: 'glass', my: 1, mx: 1 });
+    tdFinestra(T, B, 0, sx * 76, 27.4, 9.5, 7, { fc: CH, fmat: ST, glass: sx < 0 ? 'glass' : 'glassd', r: .6, mx: 1 });
+    tdLume(T, B, 0, sx * 10.4, 14, '#fff0c0'); tdVaso(T, sx * 78, -4.5, 1.05, ['#3d3024', '#6a5540'], 1);
+  }
+  // fianchi e retro: finestroni veri a terra, sopra una fila disegnata
+  for (const side of [1, 3]) { for (const u of [-16, 0, 16]) tdFinestra(T, B, side, u, 7.4, 8, 13, { arch: 4, fc: CH, fmat: ST, glass: u ? 'glass' : 'glassd', my: 1 }); gzFacc(T, B, side, 44, 26.2, 9.4, gzFac('bancaL' + side, { W: 512, H: 128, cols: 3, rows: 1, wall: '#e6dcc4', frame: '#f6efdd', ww: .42, wh: .74, seed: 5 + side, lit: .5 }), CH); }
+  gzFacc(T, B, 2, 160, 5.2, 15.6, gzFac('bancaR0', { W: 1024, H: 128, cols: 9, rows: 1, wall: '#e6dcc4', frame: '#f6efdd', ww: .4, wh: .8, arch: 1, seed: 12, lit: .35, my: 1 }), CH);
+  gzFacc(T, B, 2, 160, 26.2, 9.4, gzFac('bancaR1', { W: 1024, H: 128, cols: 9, rows: 1, wall: '#e6dcc4', frame: '#f6efdd', ww: .4, wh: .74, seed: 13, lit: .45 }), CH);
+  T.add(tdFrameG(9, 15, 0, 0, .9, .8, false), ST, CH, tdLato(B, 2, 62, 0, 0)); T.add(tdPaneG(9, 15, 0, 0), tdPortaLegno('banca', '#6a4a22'), '#b9b2a2', tdLato(B, 2, 62, 0, .25));
+  // l'attico arretrato e la cupola verde rame con la punta d'oro
+  const ZA = B.h + .5, AH = 10;
+  T.grp({ y: 8, z: ZA }, Q => { tdCorpo(Q, { w: 150, d: 40, h: AH, r: 3, mat: ST, us: 30, vs: 30, col: CP, bh: 0, cmat: ST, ccol: CH, par: 1.8, rcol: '#8f9aa2' }); const A = { w: 150, d: 40, h: AH }; for (const s of [0, 2]) gzFacc(Q, A, s, 136, 1.6, 6, gzFac('bancaA' + s, { W: 1024, H: 64, cols: 12, rows: 1, wall: '#e6dcc4', frame: '#f6efdd', ww: .5, wh: .7, seed: 20 + s, lit: .4, mx: 0 })); });
+  const ZD = ZA + AH + .5, DY = 28, DR = 16;
+  T.add(tdRevG([[DR + 1.2, 0], [DR + 1.2, 2.6], [DR + .3, 3.3], [DR + .3, 5.6]], 36, { us: 30, vs: 30 }), ST, CP, { y: DY, z: ZD });
+  for (let i = 0; i < 12; i++) { const a = (i + .5) / 12 * 6.2832; T.add(tdPaneG(3, 3.2, 1.2, 0), 'glass', '#42668f', { x: Math.sin(a) * (DR + .42), y: DY - Math.cos(a) * (DR + .42), z: ZD + 1.6, rz: a }); }
+  T.add(tdDomeG(DR, 36, 10), 'gloss', ['#3f8f80', '#74c2ae'], { y: DY, z: ZD + 5.6, s: [1, 1, .76] });
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832, Pq = []; for (let k = 0; k <= 7; k++) { const f = k / 7 * Math.PI / 2; Pq.push([Math.cos(a) * (DR + .1) * Math.cos(f), DY + Math.sin(a) * (DR + .1) * Math.cos(f), ZD + 5.6 + (DR + .1) * .76 * Math.sin(f)]); } T.add(tdTubeG(Pq, .26, 5), 'gloss', '#2f7568'); }
+  T.add(tdRevG([[2.2, 0], [1.1, 1.6], [1.6, 3], [.4, 4.8], [.12, 8.4]], 10), 'metal', ORO, { y: DY, z: ZD + 5.6 + DR * .76 - .2 });
+  for (const sx of [-1, 1]) gzBandiera(T, sx * 68, 13, ZA + AH + .4, 13, '#1e3a8a', '#f2d98a');
+  tdClima(T, -58, 44, ZA + AH + .9, 0); tdClima(T, 56, 43, ZA + AH + .9, Math.PI / 2); tdSfiato(T, 40, 44, ZA + AH + .5); tdCisterna(T, -80, 46, ZA, .8); tdSfiato(T, 80, 6, ZA);
+  return T.done();
+}
+
+// ── QUESTURA: palazzo di tre piani, fasce blu, portale d'ingresso con lo scudo, garage delle volanti, antenne sul tetto ──
+function gzQuestura() {
+  const T = tdNew(), W = 124, CX = 16, B = { w: W, d: 50, h: 43 }, BL = '#2e5ac8', BS = '#1e3a8a';
+  T.grp({ x: CX }, Q => {
+    tdCorpo(Q, { w: W, d: B.d, h: B.h, r: 4, col: ['#e2e6ea', '#f7f8fa'], fascia: [14.8, 16.8], fcol: BL, ccol: BS, bcol: '#aab2bc', bh: 3.2, par: 3 });
+    // i due piani alti: finestre disegnate tra le lesene blu
+    const fa = gzFac('pol', { W: 1024, H: 256, cols: 10, rows: 2, wall: '#eef0f3', frame: '#1e3a8a', band: '#cfd6de', ww: .7, wh: .5, seed: 11, lit: .45, g0: '#8fb4d8', g1: '#2c4a6e', fredda: .45 }), fl = gzFac('polL', { W: 512, H: 256, cols: 4, rows: 2, wall: '#eef0f3', frame: '#1e3a8a', band: '#cfd6de', ww: .7, wh: .5, seed: 15, lit: .4, g0: '#8fb4d8', g1: '#2c4a6e', fredda: .45 });
+    for (const s of [0, 2]) gzFacc(Q, B, s, W - 14, 17.6, 22.6, fa, BS);
+    for (const s of [1, 3]) gzFacc(Q, B, s, B.d - 12, 17.6, 22.6, fl, BS);
+    // piano terra: fianchi e retro con le finestre con le sbarre
+    for (const s of [1, 3]) for (const u of [-12, 12]) tdFinestra(Q, B, s, u, 4.6, 8, 7, { fc: BS, r: 1.2, glass: u > 0 ? 'glass' : 'glassd', bars: 4, t: .7 });
+    for (const u of [-46, -28, -10, 10, 28]) tdFinestra(Q, B, 2, u, 4.6, 8, 7, { fc: BS, r: 1.2, glass: 'glassd', bars: 4, t: .7 });
+    Q.add(tdFrameG(8, 13, 0, 0, .8, .8, false), 'matte', BS, tdLato(B, 2, 46, 0, 0)); Q.add(tdPaneG(8, 13, 0, 0), gzBuio(), '#8a94a2', tdLato(B, 2, 46, 0, .25));
+  });
+  // il portale: una fascia blu alta intorno alla porta a vetri, pensilina, insegna e scudo
+  const P0 = { w: 34, d: 0, h: 32 };
+  T.add(tdSoftG(34, .9, 31.5, .5, .2, { n: 2 }), 'matte', BS, { y: -.45, z: 0 });
+  T.add(tdPaneG(26, 11.4, 1, 0), tdLit('gzpolv', tdTex('gzpolv', 256, 112, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9cc4ea'); gr.addColorStop(1, '#3d638e'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#1e3a8a'; for (let i = 1; i < 6; i++) g.fillRect(i * w / 6 - 2, 0, 4, h); g.fillRect(0, h / 2 - 2, w, 4); g.fillStyle = 'rgba(255,255,255,.2)'; g.beginPath(); g.moveTo(0, h * .8); g.lineTo(w * .4, 0); g.lineTo(w * .55, 0); g.lineTo(0, h); g.fill(); }), true), '#ffffff', { y: -.96, z: 18.6 });
+  tdPorta(T, P0, 0, 0, 16, 14, { leaf: tdPortaVetri('pol', BS, '#cfe3f7'), fc: '#ffffff', r: .8, step: 0 });
+  T.add(tdRBoxG(26, 5, 1.6, [[0, 0], [0, .35], [.3, .5]], { n: 4, us: 9, vs: 9 }), tdStone(), '#c9ced6', { y: -2.2, z: 0 });
+  tdPensilina(T, 30, 9, 15.2, BL, { r: 4.3 });
+  tdSign(T, 'gzpol', 'QUESTURA', 26, 4.6, { y: -9.2, z: 15.9, bg: BS, fg: '#ffffff', bd: '#ffffff', dep: .6, r: 1.2 });
+  tdDisco(T, 'gzpol', 0, -1.3, 33.4, 4.6, { bg: BS, bd: '#ffffff', rim: '#c9ced6', ico: TD_ICO.scudo, th: .8 });
+  const R = tdRnd(9);
+  for (const x of [-36, -24, 24, 35]) tdFinestra(T, P0, 0, x, 4.6, 8, 7, { fc: BS, r: 1.2, glass: R() < .6 ? 'glass' : 'glassd', bars: 4, t: .7 });
+  for (const sx of [-1, 1]) { tdLume(T, P0, 0, sx * 19.4, 9, '#cfe0ff'); tdVaso(T, sx * 19.5, -3, .8, ['#1e3a8a', '#2e5ac8']); }
+  // il garage delle volanti: due serrande mezze alzate, col buio dentro
+  for (const x of [50, 65]) T.grp({ x }, Q => { tdSerranda(Q, P0, 12.6, 11.6, x === 50 ? .55 : 0, { fc: BS, dentro: gzBuio() }); });
+  T.add(tdPaneG(22, 2.6, .8, 0), tdLit('sggzvol', tdSignTex('gzvol', 'VOLANTI', { bg: '#f2d23a', fg: '#1a1d24', w: 384, h: 48, fs: .72 })), '#ffffff', { x: 57.5, y: -.2, z: 12.4 });
+  // sul tetto: lampeggiante blu, antenna con la luce rossa, parabola, pista con la H
+  const ZR = B.h + .5;
+  T.add(tdRevG([[3.6, 0], [3.6, 1.6], [3, 2.1], [2.6, 2.1]], 16), 'gloss', BS, { x: 0, y: 7, z: ZR }); T.add(tdDomeG(2.6, 16, 6), 'lux', '#3a7aff', { x: 0, y: 7, z: ZR + 2.1 });
+  T.add(tdCylG(.4, .18, 22, 6), 'metal', '#4a4f57', { x: 66, y: 40, z: ZR }); T.add(tdSphG(.7, 8, 6), 'lux', '#ff4a4a', { x: 66, y: 40, z: ZR + 22.4 });
+  for (const zz of [8, 13, 18]) T.add(tdTubeG([[66 - 2.8, 40, ZR + zz], [66 + 2.8, 40, ZR + zz]], .13, 4), 'metal', '#4a4f57');
+  T.add(tdCylG(.3, .3, 3.4, 6), 'metal', '#6c7179', { x: 50, y: 38, z: ZR }); T.add(tdRevG([[.2, 0], [1.6, .5], [2.8, 1.5], [3.1, 1.9]], 16, { capB: false }), 'both', '#dfe3e8', { x: 50, y: 37.4, z: ZR + 3.2, rx: -.9 });
+  const cg = new THREE.CircleGeometry(11, 32); T.add(cg, tdTM('gzpista', tdTex('gzpista', 128, 128, (g, w) => { g.fillStyle = '#5f6670'; g.fillRect(0, 0, w, w); g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.strokeStyle = '#f2d23a'; g.lineWidth = 3; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.stroke(); g.fillStyle = '#ffffff'; g.font = `800 58px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 64, 67); })), '#ffffff', { x: 28, y: 26, z: ZR + .1 });
+  tdClima(T, -30, 38, ZR + .4, 0); tdClima(T, -18, 40, ZR + .4, 0); tdSfiato(T, -34, 20, ZR); tdCisterna(T, -32, 9, ZR, .7);
+  gzBandiera(T, -38, 2.5, ZR + 2.6, 12, '#1e3a8a', '#ffffff');
+  return T.done();
+}
+
+// ── OSPEDALE: piano terra largo con l'ingresso e il pronto soccorso, torre dei reparti, due ali, la H blu sul tetto ──
+function gzOspedale() {
+  const T = tdNew(), TE = '#1f9e8f', AZ = '#2f7fd0', BI = '#ffffff', GR = '#c2ccd2', B0 = { w: 184, d: 34, h: 20 };
+  const croce = (key, x, y, z, r, rz) => tdDisco(T, key, x, y, z, r, { bg: '#ffffff', bd: TE, rim: '#c9d0d6', rz, ico: (g, cx, cy, rr) => { g.fillStyle = TE; tdRRect(g, cx - rr * .34, cy - rr * 1.05, rr * .68, rr * 2.1, rr * .1); g.fill(); tdRRect(g, cx - rr * 1.05, cy - rr * .34, rr * 2.1, rr * .68, rr * .1); g.fill(); } });
+  const fin = { wall: '#f4f7f8', frame: '#ffffff', band: '#bfe6df', ww: .72, wh: .5, g0: '#9fcbe0', g1: '#3a6a8c', fredda: .7 };
+  // il piano terra largo
+  tdCorpo(T, { w: B0.w, d: B0.d, h: B0.h, r: 5, col: ['#e9eef0', BI], fascia: [15.4, 17.2], fcol: TE, ccol: BI, bcol: GR, bh: 3, par: 2.4 });
+  tdPorta(T, B0, 0, 0, 18, 14.6, { leaf: tdPortaVetri('osp', '#2f8f9f', '#cdeaf7'), fc: '#2f8f9f', r: .8, step: 0 });
+  T.add(tdRBoxG(30, 5, 1.6, [[0, 0], [0, .35], [.3, .5]], { n: 4, us: 9, vs: 9 }), tdStone(), '#d5dbe0', { y: -2.2, z: 0 });
+  tdPensilina(T, 40, 9, 15.6, '#ffffff', { r: 4.3, cc: '#e8eef2' });
+  T.add(tdRBoxG(40.2, 9.2, 4.4, [[0, 0], [0, .5]], { n: 6, capB: false }), 'matte', TE, { y: -4.3, z: 16.1 });
+  tdSign(T, 'gzosp', 'OSPEDALE', 44, 6.6, { y: -.2, z: 22.9, bg: '#ffffff', fg: TE, bd: TE, dep: 1, rim: '#c9d0d6', due: 1 });
+  croce('gzosp', 0, -9.9, 19.4, 2.5);
+  for (const sx of [-1, 1]) { for (const x of [30, 45]) tdFinestra(T, B0, 0, sx * x, 4.2, 11, 9.6, { glass: tdVetrina('clinica'), fc: '#2f8f9f', r: 1.5, mx: 1 }); tdVaso(T, sx * 23, -3, .85, [GR, '#f4f6f8']); }
+  // a destra il pronto soccorso con l'entrata delle ambulanze, a sinistra gli ambulatori
+  T.grp({ x: 72 }, Q => { tdSerranda(Q, B0, 20, 12.4, .7, { fc: '#c8343a', dentro: gzBuio(), r: 1.4 }); });
+  tdSign(T, 'gzps', 'PRONTO SOCCORSO', 30, 3.6, { x: 72, y: -.2, z: 17.6, bg: '#c8343a', fg: '#ffffff', bd: '#ffffff', dep: .6, r: 1 });
+  T.add(tdRBoxG(26, 6.4, 2.4, [[.3, 0], [0, .3], [0, .9], [.4, 1.2]], { n: 5, capA: true }), 'gloss', ['#b3282e', '#c8343a'], { x: 72, y: -3, z: 13.8 });
+  for (const x of [-64, -78]) tdFinestra(T, B0, 0, x, 4.2, 10, 9.6, { fc: '#2f8f9f', r: 1.5, mx: 1, glass: x === -64 ? 'glass' : 'glassd' });
+  tdSign(T, 'gzamb', 'AMBULATORI', 24, 3.4, { x: -71, y: -.2, z: 17.7, bg: AZ, fg: '#ffffff', bd: '#ffffff', dep: .6, r: 1 });
+  for (const s of [1, 3]) for (const u of [-8, 8]) tdFinestra(T, B0, s, u, 4.2, 9, 9, { fc: '#2f8f9f', r: 1.5, mx: 1, glass: u > 0 ? 'glass' : 'glassd' });
+  // la torre dei reparti
+  const BT = { w: 112, d: 44, h: 73 };
+  T.grp({ y: 34 }, Q => {
+    tdCorpo(Q, { w: BT.w, d: BT.d, h: BT.h, r: 5, col: ['#eef2f4', BI], ccol: BI, bcol: GR, bh: 0, par: 3, fascia: [20.6, 22.2], fcol: TE });
+    gzFacc(Q, BT, 0, 98, 23.2, 46.4, gzFac('ospF', Object.assign({ W: 1024, H: 512, cols: 8, rows: 4, seed: 3, lit: .62 }, fin)), TE);
+    gzFacc(Q, BT, 2, 98, 3.4, 66.2, gzFac('ospR', Object.assign({ W: 1024, H: 1024, cols: 8, rows: 6, seed: 4, lit: .5 }, fin)), TE);
+    for (const s of [1, 3]) gzFacc(Q, BT, s, 32, 37.6, 32, gzFac('ospT' + s, Object.assign({ W: 512, H: 512, cols: 3, rows: 3, seed: 5 + s, lit: .55 }, fin)), TE);
+    // la H blu, grande, sul tetto (si vede da lontano) e le macchine dell'aria
+    const ZT = BT.h + .5;
+    for (const sx of [-1, 1]) Q.add(tdCylG(.5, .5, 6, 8), 'metal', '#8a9099', { x: sx * 5, y: 8, z: ZT });
+    tdSign(Q, 'gzH', 'H', 15, 15, { y: 8, z: ZT + 5.4, bg: AZ, fg: '#ffffff', bd: '#ffffff', dep: 1.4, rim: '#1f5aa0', due: 1, r: 3, w: 192, h: 192, fs: .74 });
+    tdClima(Q, -40, 30, ZT + .4, 0); tdClima(Q, -28, 32, ZT + .4, 0); tdClima(Q, 38, 30, ZT + .4, Math.PI / 2); tdSfiato(Q, 24, 34, ZT); tdCisterna(Q, -42, 12, ZT, .8); tdCisterna(Q, 42, 12, ZT, .8);
+    Q.add(tdCylG(.36, .16, 16, 6), 'metal', '#4a4f57', { x: 0, y: 36, z: ZT }); Q.add(tdSphG(.66, 8, 6), 'lux', '#ff4a4a', { x: 0, y: 36, z: ZT + 16.4 });
+  });
+  croce('gzosp', 0, 33.3, 64, 5.4);
+  // le due ali; su quella a est la pista dell'elicottero
+  for (const sx of [-1, 1]) T.grp({ x: sx * 74, y: 34 }, Q => {
+    const BA = { w: 36, d: 44, h: 34 };
+    tdCorpo(Q, { w: BA.w, d: BA.d, h: BA.h, r: 5, col: ['#eef2f4', BI], ccol: BI, bcol: GR, bh: 0, par: 2.6, fascia: [20.6, 22.2], fcol: TE });
+    gzFacc(Q, BA, 0, 24, 23, 9.6, gzFac('ospA0' + sx, Object.assign({ W: 256, H: 128, cols: 2, rows: 1, seed: 8 + sx, lit: .55 }, fin, { wh: .64 })), TE);
+    gzFacc(Q, BA, sx > 0 ? 1 : 3, 32, 4, 28.6, gzFac('ospA1' + sx, Object.assign({ W: 512, H: 512, cols: 3, rows: 3, seed: 10 + sx, lit: .5 }, fin)), TE);
+    gzFacc(Q, BA, 2, 24, 4, 28.6, gzFac('ospA2' + sx, Object.assign({ W: 256, H: 512, cols: 2, rows: 3, seed: 12 + sx, lit: .45 }, fin)), TE);
+    if (sx > 0) { const cg = new THREE.CircleGeometry(13, 32); Q.add(cg, tdTM('gzpistaH', tdTex('gzpistaH', 128, 128, (g, w) => { g.fillStyle = '#3c6f66'; g.fillRect(0, 0, w, w); g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke(); g.strokeStyle = '#f2d23a'; g.lineWidth = 3; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.stroke(); g.fillStyle = '#ffffff'; g.font = `800 58px ${TD_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('H', 64, 67); })), '#ffffff', { y: 22, z: BA.h + .6 }); for (let i = 0; i < 4; i++) Q.add(tdSphG(.5, 6, 5), 'lux', '#7dffb0', { x: Math.cos(i * 1.571 + .785) * 14, y: 22 + Math.sin(i * 1.571 + .785) * 14, z: BA.h + 1 }); }
+    else { tdClima(Q, 0, 14, BA.h + .9, 0); tdSfiato(Q, 6, 30, BA.h + .5); tdSfiato(Q, -8, 28, BA.h + .5); }
+  });
+  // sul tetto del piano terra, davanti alla torre: lucernari e una siepe
+  for (const x of [-34, 34]) { T.add(tdRBoxG(16, 8, 1.5, [[0, 0], [0, .8], [.8, 1.8]], { n: 3 }), 'glassd', '#8fc4dd', { x, y: 18, z: B0.h + .5 }); }
+  return T.done();
+}
+const GZ_MK = { banca: gzBanca, polizia: gzQuestura, osp: gzOspedale };
+if (typeof tdEnt3 === 'function') { const f = tdEnt3; tdEnt3 = function (e) { const q = GZ.on && (e.t === 'landmark' || e.t === 'clinic') ? gzBig(e) : null; if (q) { const m = tdTry('gz' + q.id, GZ_MK[q.id]); if (m) return m; } return f(e); }; }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I PALAZZI GRANDI, DENTRO: il salone della banca, la questura con gli uffici
+//  e le celle, l'ospedale con l'accettazione, il pronto soccorso e i reparti.
+//  Ogni salone è una stanza grande (560 × 300) come quella del casinò: un solo
+//  modello fermo (muri, pavimenti, mobili), la gente che ci lavora e i punti
+//  dove si fa qualcosa. Le misure sono in passi di stanza: x verso destra,
+//  y verso la porta (la porta è in basso al centro, a x = 280).
+// ════════════════════════════════════════════════════════════════════════════
+const GZ_A = { S: Math.PI / 2, N: -Math.PI / 2, E: 0, W: Math.PI };
+const GZL = {}; // le piante dei saloni (solo numeri: si fanno una volta)
+const GZ_HI = { banca: '🏦 Banca Centrale: agli sportelli c\'è il tuo conto. Il caveau è in fondo a destra…', polizia: '👮 Questura: parla con l\'agente al bancone d\'ingresso', osp: '🏥 Ospedale: all\'accettazione ti curano. A sinistra ambulatori e farmacia, a destra il pronto soccorso' };
+const gzOn = () => GZ.on && G3.on && isC1();
+function gzEnt(id) { // la stanza nascosta del salone (come quelle dei posti)
+  for (const e of ents) if (e.gz === id && e.posto) { e.bare = 1; return e; }
+  const D = GZD[id], used = new Set(ents.filter(e => e.hid !== undefined).map(e => e.hid)); let hid = D.hid; while (used.has(hid)) hid += 40013;
+  const e = { t: 'house', apt: 1, hall: 1, posto: D.p, gz: id, hidden: 1, bare: 1, hk: 'gz-' + id, x: 0, y: 0, w: HALL_W, c: 0, s: 900 + D.hid, hs: 'palazzo', pf: 1, rw: GZ_W, rh: GZ_H, lazy: 1, hw: houseHW(HALL_W), hid };
+  ents.push(e); return e;
+}
+function gzEnter(id, x, y) {
+  const h = gzEnt(id); h.x = x; h.y = y; if (!P.visited) P.visited = {}; P.visited[1000 + h.hid] = 1;
+  GZ.enter(h); if (!P.inside) return;
+  gzArreda(h); P.cd = .5; setTimeout(() => toast(GZ_HI[id]), 250);
+}
+// i mobili veri (sportelli, caveau, cassaforte): si mettono una volta; se la pianta cambia si rifanno
+function gzArreda(h) {
+  const rm = curRoom(); if (!rm || rm.h !== h) return;
+  const want = gzLay(h.gz).furn || [], inR = e => e.t === 'furn' && e.x >= rm.ox && e.x <= rm.ox + rm.w && e.y >= rm.oy - 30 && e.y <= rm.oy + rm.hh + 8, old = ents.filter(inR);
+  if (h.gzv === GZ.V && old.length === want.length && old.every(e => e.gzf)) return;
+  ents = ents.filter(e => !inR(e)); // quelli che ci sono già (e sono al posto giusto) restano come sono: il caveau aperto resta aperto
+  for (const [k, x, y, ex] of want) ents.push(old.find(q => q.gzf && q.k === k && Math.abs(q.x - rm.ox - x) < 1 && Math.abs(q.y - rm.oy - y) < 1) || Object.assign({ t: 'furn', k, x: rm.ox + x, y: rm.oy + y, v: 0, gzf: 1 }, ex));
+  h.gzv = GZ.V; h.bare = 1; rebuildSolids();
+}
+function gzLay(id) { return GZL[id] || (GZL[id] = GZ_PIANTE[id]()); }
+// i pezzi pieni di un muro, tolti i passaggi [da, a] (misurati dal primo capo)
+function gzSegs(x0, y0, x1, y1, gaps) {
+  const len = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len, uy = (y1 - y0) / len, out = []; let t = 0;
+  for (const [a, b] of (gaps || []).slice().sort((p, q) => p[0] - q[0])) { if (a > t) out.push([t, a]); t = b; } if (t < len) out.push([t, len]);
+  return out.map(([a, b]) => [x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b]);
+}
+// dove non si passa: mobili, vetrate e muri della pianta
+function gzBoxes(id) {
+  const L = gzLay(id); if (L.B) return L.B; const B = (L.bx || []).slice(), seg = (s, th) => B.push([(s[0] + s[2]) / 2, (s[1] + s[3]) / 2, Math.max(Math.abs(s[2] - s[0]) / 2, th), Math.max(Math.abs(s[3] - s[1]) / 2, th)]);
+  for (const [k, x, y, a, o] of L.it) { const p = GZP[k], b = typeof p.b === 'function' ? p.b(o || {}) : p.b; if (!b) continue; const v = a === GZ_A.E || a === GZ_A.W; B.push([x, y, v ? b[1] : b[0], v ? b[0] : b[1]]); }
+  for (const w of L.gw || []) for (const s of gzSegs(w[0], w[1], w[2], w[3], w[4])) seg(s, 1.2);
+  for (const w of L.sw || []) for (const s of gzSegs(w[0], w[1], w[2], w[3], w[4])) seg(s, 2);
+  return L.B = B;
+}
+function gzBlock(rm, lx, ly, r) {
+  if (lx < -40 || lx > GZ_W + 40 || ly < -40 || ly > GZ_H + 40) return false;
+  for (const b of gzBoxes(rm.h.gz)) if (Math.abs(lx - b[0]) < b[2] + r * .7 && Math.abs(ly - b[1]) < b[3] + r * .5) return true; return false;
+}
+const gzCross = (ax, ay, bx, by, cx, cy, dx, dy) => { // i due tratti si incrociano?
+  const d = (bx - ax) * (dy - cy) - (by - ay) * (dx - cx); if (Math.abs(d) < 1e-6) return false;
+  const t = ((cx - ax) * (dy - cy) - (cy - ay) * (dx - cx)) / d, u = ((cx - ax) * (by - ay) - (cy - ay) * (bx - ax)) / d; return t > 0 && t < 1 && u > -.04 && u < 1.04;
+};
+function gzLook(k) { return typeof k === 'number' ? csLook(k) : STAFF_L[k] || k; }
+// ── ogni fotogramma: il salone, i muri che si fanno trasparenti se ti coprono, la gente ──
+function gzSync(rm) {
+  const id = rm.h.gz, L = gzLay(id), r = g3Put(GZ.ids[id] || (GZ.ids[id] = {}), ['gzhall' + id, g3Make('gzhall' + id, () => gzHall(id))], rm.ox + rm.w / 2, rm.oy, 0, 0); if (!r) return;
+  const U = r.o.userData, cam = G3.cam.position, cx = cam.x - rm.ox, cy = -cam.y - rm.oy, px = P.x - rm.ox, py = P.y - rm.oy, k = Math.min(1, (G3.dt || .016) * 9);
+  for (const w of U.pw || []) {
+    const s = w.userData.seg, want = !G3.fp && gzCross(cx, cy, px, py, s[0], s[1], s[2], s[3]) ? .14 : 1; let op = w.userData.op == null ? 1 : w.userData.op;
+    if (want === 1 && op === 1) continue; op += (want - op) * k; if (want === 1 && op > .97) op = 1; w.userData.op = op; g3FadeGrp(w, op);
+  }
+  if (GZ.chk !== rm.h) { GZ.chk = rm.h; gzArreda(rm.h); } // dopo aver ricaricato la partita: i mobili veri ci sono ancora?
+  if (L.anim) L.anim(U, rm);
+  const rob = id === 'banca' && !!ROB;
+  // si vedono solo le persone più vicine (e quelle davanti a te contano di più): il salone resta leggero come quello del casinò
+  if (GZ.vk !== id || !GZ.vis || Math.abs(G3.fr - (GZ.vf || 0)) > 20) { const f = g3Fwd(), qx = px + f[0] * 70, qy = py + f[1] * 70, old = GZ.vk === id ? GZ.vis : null; GZ.vk = id; GZ.vf = G3.fr; GZ.vis = new Set(L.np.map((n, i) => [Math.hypot(n[0] - qx, n[1] - qy) - (old && old.has(i) ? 16 : 0), i]).sort((a, b) => a[0] - b[0]).slice(0, L.nmax || 13).map(q => q[1])); }
+  L.np.forEach((n, i) => {
+    if (!GZ.vis.has(i)) return;
+    const o = GZ.np[id + i] || (GZ.np[id + i] = { l: gzLook(n[2]) }), q = g3Put(o, g3CharRec(null, null, o.l, 0, 0, 'lo'), rm.ox + n[0], rm.oy + n[1], n[5] || 0, 0); if (!q) return; const p = n[4];
+    q.o.rotation.order = 'ZYX'; q.o.rotation.z = -n[3]; q.o.rotation.y = p === 'lie' ? -(Math.PI / 2 - .1) : 0;
+    g3Pose(q.o, p === 'lie' ? { lie: true, seed: i } : p === 'sit' ? { sit: n[6] || 6.3, seed: i } : { moving: false, anim: 0, seed: n[0], hands: rob && p !== 'g' ? 1 : 0 });
+  });
+}
+function gzLights(room, add) { for (const [x, y, z, c, I, d] of gzLay(room.h.gz).lg) add(room.ox + x, room.oy + y, z, c, I, d); }
+// il disegno piatto della stanza (in 3D lo coprono i pavimenti e i muri veri del salone)
+function gzFloor(rm, c, g) {
+  const { w, hh } = rm, L = gzLay(rm.h.gz), W = L.w2;
+  for (let y = 32; y < hh; y++) for (let x = 0; x < w; x++) px(g, x, y, ((x >> 4) + ((y - 32) >> 4)) & 1 ? W[3] : W[4]);
+  for (const [x0, y0, x1, y1, a, b] of L.z2 || []) for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) px(g, x, y, ((x >> 3) + (y >> 3)) & 1 ? a : b);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < w; x++) px(g, x, y, y > 27 ? pgShade(W[2], -.3) : y > 18 && y < 21 ? W[2] : (x >> 3) & 1 ? W[0] : W[1]);
+  for (const b of gzBoxes(rm.h.gz)) px(g, Math.round(b[0] - b[2]), Math.round(b[1] - b[3]), pgShade(W[2], -.15), Math.round(b[2] * 2), Math.round(b[3] * 2));
+  const T = pgShade(W[2], -.45); px(g, 0, 0, T, w, 2); px(g, 0, 0, T, 12, hh); px(g, w - 12, 0, T, 12, hh); px(g, 0, hh - 4, T, rm.doorX - rm.ox - 12, 12); px(g, rm.doorX - rm.ox + 12, hh - 4, T, w, 12); px(g, rm.doorX - rm.ox - 12, hh - 4, '#7a5030', 24, 12); px(g, rm.doorX - rm.ox - 10, hh - 10, '#2a2e36', 20, 6); return c;
+}
+// ── gli agganci al gioco ──
+{ const f = enterHouse; GZ.enter = f; enterHouse = function (h) { // banca e questura: si entra nel salone grande (da ricercato in questura ti arrestano come prima)
+  if (h && h.t === 'landmark' && !h.ruin && gzOn() && GZ.S.some(q => q.e === h && q.fit)) { if (h.k === 'banca') return gzEnter('banca', h.x, h.y); if (h.k === 'questura' && !(P.wanted && !P.creative) && !P.jail) return gzEnter('polizia', h.x, h.y); } // solo il palazzo che fuori è diventato grande
+  return f.apply(this, arguments);
+}; }
+{ const f = poTick; poTick = function (dt) { f(dt); // l'ospedale non aveva la porta: ora ci si entra camminandoci contro
+  if (!P || !gzOn() || state !== 'play' || P.dead || P.inside || P.car || P.boat || P.swim || P.cd > 0 || !P.moving) return;
+  for (const q of GZ.S) if (q.id === 'osp' && q.fit) { const dx = P.x - q.e.x, dy = P.y - q.e.y; if (Math.abs(dx) < 10 && dy > -3 && dy < 10 && facingN() && doorOk()) { gzEnter('osp', q.e.x, q.e.y); break; } }
+}; }
+{ const f = poAct; poAct = function () { const n = PO.near; if (n && state === 'play' && typeof n.a === 'string' && n.a.startsWith('gz:')) { sfx('beep'); return gzAct(n.a.slice(3)); } return f(); }; }
+{ const f = poDo; poDo = function (q, was) { if (typeof q === 'string' && q.startsWith('gz:')) return gzDo(q.slice(3)); return f(q, was); }; }
+{ const f = poBlock; poBlock = function (x, y, r) { if (x < 0) { const rm = poRoom(); if (rm && rm.h.gz) return gzBlock(rm, x - rm.ox, y - rm.oy, r); } return f(x, y, r); }; }
+{ const f = mkPostoRoom; mkPostoRoom = function (rm, c, g) { return rm.h.gz ? gzFloor(rm, c, g) : f(rm, c, g); }; }
+{ const f = poRoomSync; poRoomSync = function (rm) { return rm.h.gz ? gzSync(rm) : f(rm); }; }
+{ const f = g3FurnModel, vuoto = () => new THREE.Group(); g3FurnModel = function (e) { return e.gzf && e.k !== 'cassaforte' ? ['gzvuoto', vuoto] : f(e); }; } // sportelli e caveau li disegna il salone: qui resta solo chi ci lavora
+// ── i materiali dei saloni ──
+const gzGlass = () => TD.mat.gzglass || (TD.mat.gzglass = new THREE.MeshPhongMaterial({ vertexColors: true, transparent: true, opacity: .3, shininess: 120, specular: 0xffffff, depthWrite: false }));
+const gzGlow = () => TD.mat.gzglow || (TD.mat.gzglow = new THREE.MeshBasicMaterial({ vertexColors: true })); // le cose accese: plafoniere, schermi
+function gzScreen(key, w, h, paint) { return TD.mat['gzs' + key] || (TD.mat['gzs' + key] = new THREE.MeshBasicMaterial({ map: tdTex('gzs' + key, w, h, paint) })); }
+function gzCarta(key, w, h, paint) { return tdTM('gzc' + key, tdTex('gzc' + key, w, h, paint)); } // un disegno appeso (non acceso)
+// i pavimenti: [quanto è grande il disegno, come si dipinge, lucido]; il colore lo dà chi lo stende
+const GZ_PAV = {
+  marmo: [32, (g, w, h) => { const R = tdRnd(3), q = w / 2;
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) & 1 ? '#dccdb0' : '#f3ebdb'; g.fillRect(i * q, j * q, q, q); }
+    g.lineWidth = 1.3; for (let k = 0; k < 30; k++) { g.strokeStyle = R() < .5 ? `rgba(120,96,60,${.08 + R() * .14})` : `rgba(255,255,255,${.15 + R() * .2})`; g.beginPath(); let x = R() * w, y = R() * h; g.moveTo(x, y); for (let s = 0; s < 4; s++) { x += (R() - .5) * 70; y += (R() - .5) * 70; g.lineTo(x, y); } g.stroke(); }
+    g.fillStyle = 'rgba(96,74,44,.5)'; for (const v of [0, q]) { g.fillRect(0, v - 1, w, 2); g.fillRect(v - 1, 0, 2, h); }
+    g.fillStyle = '#7d5f30'; for (const x of [0, q, w]) for (const y of [0, q, h]) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-8, -8, 16, 16); g.restore(); } }, 60],
+  parquet: [40, (g, w, h) => { const R = tdRnd(8), n = 8, ph = h / n;
+    for (let j = 0; j < n; j++) { let x = -R() * 90; while (x < w) { const pw = 70 + R() * 60, t = R(); g.fillStyle = `rgb(${172 + t * 26 | 0},${124 + t * 22 | 0},${76 + t * 16 | 0})`; g.fillRect(x, j * ph, pw, ph); g.fillStyle = 'rgba(70,44,20,.5)'; g.fillRect(x, j * ph, 1.5, ph); x += pw; } g.fillStyle = 'rgba(70,44,20,.45)'; g.fillRect(0, j * ph, w, 1.5); }
+    for (let k = 0; k < 90; k++) { g.fillStyle = `rgba(80,50,24,${R() * .12})`; g.fillRect(R() * w, R() * h, 20 + R() * 50, 1); } }, 25],
+  piastra: [24, (g, w, h) => { const R = tdRnd(5), q = w / 2; for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { g.fillStyle = (i + j) & 1 ? '#eceff1' : '#ffffff'; g.fillRect(i * q, j * q, q, q); } tdSpeck(g, w, h, 500, R, .05); g.fillStyle = 'rgba(110,122,134,.5)'; for (const v of [0, q]) { g.fillRect(0, v - 1, w, 2); g.fillRect(v - 1, 0, 2, h); } }, 45],
+  granito: [24, (g, w, h) => { const R = tdRnd(6), q = w / 2; g.fillStyle = '#d2d2d2'; g.fillRect(0, 0, w, h); tdSpeck(g, w, h, 2600, R, .3); g.fillStyle = 'rgba(20,22,26,.55)'; for (const v of [0, q]) { g.fillRect(0, v - 1, w, 2); g.fillRect(v - 1, 0, 2, h); } }, 50],
+  moquette: [16, (g, w, h) => { const R = tdRnd(7); g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, w, h); tdSpeck(g, w, h, 5000, R, .13); }, 0],
+  acciaio: [16, (g, w, h) => { g.fillStyle = '#dfe4ea'; g.fillRect(0, 0, w, h); const s = w / 8; for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { g.save(); g.translate((i + .5) * s, (j + .5) * s); g.rotate((i + j) & 1 ? Math.PI / 4 : -Math.PI / 4); g.fillStyle = 'rgba(255,255,255,.75)'; g.fillRect(-9, -2.5, 18, 5); g.fillStyle = 'rgba(40,50,60,.35)'; g.fillRect(-9, 2.5, 18, 1.5); g.restore(); } }, 80],
+  cemento: [32, (g, w, h) => { const R = tdRnd(9); g.fillStyle = '#e8e8e4'; g.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { const x = R() * w, y = R() * h, r = 20 + R() * 50, gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(0,0,0,${.05 + R() * .06})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); } tdSpeck(g, w, h, 1500, R, .1); g.fillStyle = 'rgba(40,40,40,.35)'; g.fillRect(0, 0, w, 2); g.fillRect(0, 0, 2, h); }, 6],
+  passatoia: [32, (g, w, h) => { const R = tdRnd(2); g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); tdSpeck(g, w, h, 2500, R, .1); g.fillStyle = '#d8b048'; g.fillRect(0, 0, 22, h); g.fillRect(w - 22, 0, 22, h); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(22, 0, 3, h); g.fillRect(w - 25, 0, 3, h); g.fillStyle = 'rgba(255,225,150,.5)'; for (let y = 0; y < h; y += 64) { g.save(); g.translate(w / 2, y + 32); g.rotate(Math.PI / 4); g.fillRect(-12, -12, 24, 24); g.restore(); } }, 0],
+};
+function gzPav(k) { const D = GZ_PAV[k]; return TD.mat['gzp' + k] || (TD.mat['gzp' + k] = new THREE.MeshPhongMaterial({ map: tdTex('gzp' + k, 256, 256, D[1], true), shininess: D[2] || 4, specular: D[2] ? 0x3a3a3a : 0x080808, vertexColors: true, alphaTest: .5 })); }
+// i muri: zoccolo, fascia, intonaco con la cornice di stucco, cornicione
+function gzMuroPaint(o) { return (g, w, h) => { const R = tdRnd(o.seed || 7), u = h / o.hc, zy = z => h - z * u;
+  g.fillStyle = o.wall; g.fillRect(0, 0, w, h); tdSpeck(g, w, h, 700, R, .035);
+  if (o.quadro) { g.strokeStyle = o.quadro; g.lineWidth = 2.5; g.strokeRect(w * .12, zy(o.hc - 9), w * .76, (o.hc - 13 - o.dz - o.rh) * u); }
+  g.fillStyle = o.dado; g.fillRect(0, zy(o.dz), w, o.dz * u);
+  if (o.pan) { g.strokeStyle = tdSh(o.dado, 1.3); g.lineWidth = 3; g.strokeRect(w * .08, zy(o.dz) + u * 1.6, w * .84, (o.dz - 4.2) * u); g.strokeStyle = tdSh(o.dado, .68); g.lineWidth = 1.5; g.strokeRect(w * .08 + 3, zy(o.dz) + u * 1.6 + 3, w * .84 - 6, (o.dz - 4.2) * u - 6); }
+  g.fillStyle = tdSh(o.dado, .6); g.fillRect(0, zy(1.4), w, 1.4 * u);
+  g.fillStyle = o.riga; g.fillRect(0, zy(o.dz + o.rh), w, o.rh * u); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, zy(o.dz), w, 2);
+  g.fillStyle = o.corn; g.fillRect(0, 0, w, 3.2 * u); g.fillStyle = o.riga; g.fillRect(0, 3.2 * u, w, .9 * u); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(0, 4.1 * u, w, 3);
+  if (o.dent) { g.fillStyle = tdSh(o.corn, .82); for (let i = 0; i < 8; i++) g.fillRect(i * w / 8 + 4, 1.2 * u, w / 8 - 10, 1.4 * u); }
+}; }
+const GZ_MURO = {
+  banca: { hc: 52, wall: '#efe6d2', dado: '#6a4426', dz: 11, pan: 1, riga: '#c9a24a', rh: .9, quadro: '#dccfb2', corn: '#f6efdf', dent: 1 },
+  polizia: { hc: 44, wall: '#e6eaee', dado: '#8fa3b8', dz: 12, riga: '#1e3a8a', rh: 1.3, corn: '#cfd6de' },
+  osp: { hc: 44, wall: '#f6f8f8', dado: '#cfe6e0', dz: 10, riga: '#2a9d8f', rh: 1.2, corn: '#e3ecec' },
+};
+const gzMuroMat = id => tdTM('gzm' + id, tdTex('gzm' + id, 256, 512, gzMuroPaint(GZ_MURO[id]), true));
+const gzSoffMat = id => tdTM('gzso' + (id === 'banca' ? 'B' : 'M'), tdTex('gzso' + (id === 'banca' ? 'B' : 'M'), 256, 256, id === 'banca'
+  ? (g, w, h) => { g.fillStyle = '#efe6d2'; g.fillRect(0, 0, w, h); g.fillStyle = '#d8cbae'; g.fillRect(18, 18, w - 36, h - 36); g.fillStyle = '#e9dfc8'; g.fillRect(30, 30, w - 60, h - 60); g.strokeStyle = '#c9a24a'; g.lineWidth = 4; g.strokeRect(14, 14, w - 28, h - 28); g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(w / 2, h / 2, 26, 0, 7); g.fill(); g.fillStyle = '#efe6d2'; g.beginPath(); g.arc(w / 2, h / 2, 15, 0, 7); g.fill(); g.fillStyle = '#c9a24a'; for (let i = 0; i < 8; i++) { g.beginPath(); g.arc(w / 2 + Math.cos(i * Math.PI / 4) * 20, h / 2 + Math.sin(i * Math.PI / 4) * 20, 5, 0, 7); g.fill(); } }
+  : (g, w, h) => { g.fillStyle = '#f3f5f6'; g.fillRect(0, 0, w, h); const R = tdRnd(4); g.fillStyle = 'rgba(120,130,140,.2)'; for (let i = 0; i < 900; i++) g.fillRect(R() * w, R() * h, 1.5, 1.5); g.fillStyle = '#c4cad2'; for (const v of [0, w / 2]) { g.fillRect(0, v - 1.5, w, 3); g.fillRect(v - 1.5, 0, 3, h); } }, true));
+// lastre col disegno che si ripete: per terra (e sul soffitto) e sui muri
+function gzPlaneG(w, d, us, vs, cx, cy) { const g = new THREE.PlaneGeometry(w, d), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + cx) / us, (P.getY(i) + cy) / vs); return g; }
+function gzWallG(len, h, us, v0 = 0, v1 = 1) { const g = new THREE.PlaneGeometry(len, h), P = g.attributes.position, U = g.attributes.uv; for (let i = 0; i < P.count; i++) U.setXY(i, (P.getX(i) + len / 2) / us, v0 + (P.getY(i) / h + .5) * (v1 - v0)); g.rotateX(Math.PI / 2); g.translate(0, 0, h / 2); return g; }
+// il guscio: pavimenti, i quattro muri fino al soffitto, il soffitto con le plafoniere
+function gzShell(T, L, id) {
+  const W = GZ_W, H = GZ_H, hc = L.hc, X = x => x - W / 2, wm = gzMuroMat(id), e = .5;
+  for (const [x0, y0, x1, y1, k, col, z, rel] of L.floor) { const D = GZ_PAV[k], w = x1 - x0, d = y1 - y0; T.add(gzPlaneG(w, d, D[0], D[0], rel ? w / 2 : (x0 + x1) / 2, rel ? d / 2 : -(y0 + y1) / 2), gzPav(k), col || '#ffffff', { x: X((x0 + x1) / 2), y: -(y0 + y1) / 2, z: z || .12 }); }
+  const wall = (len, x, y, rz, h0, h1) => T.add(gzWallG(len, h1 - h0, 32, h0 / hc, h1 / hc), wm, '#ffffff', { x: X(x), y: -y, z: h0, rz });
+  wall(W - 24, W / 2, 32 + e, 0, 0, hc); wall(H - 36, 12 + e, (28 + H) / 2, Math.PI / 2, 0, hc); wall(H - 36, W - 12 - e, (28 + H) / 2, -Math.PI / 2, 0, hc);
+  wall(W / 2 - 24, W / 4, H - 4 - e, Math.PI, 0, hc); wall(W / 2 - 24, W * 3 / 4, H - 4 - e, Math.PI, 0, hc); wall(24, W / 2, H - 4 - e, Math.PI, 27, hc);
+  { const g = gzPlaneG(W - 24, H - 36, 32, 32, 0, 0); g.rotateX(Math.PI); T.add(g, gzSoffMat(id), '#ffffff', { x: 0, y: -(28 + H) / 2, z: hc }); }
+  for (const [x, y, w, d] of L.lp || []) { T.add(tdBoxG(w + 1.4, d + 1.4, .4), 'matte', '#c9ced6', { x: X(x), y: -y, z: hc - .4 }); T.add(tdBoxG(w, d, .3), gzGlow(), L.lpc || '#fffbea', { x: X(x), y: -y, z: hc - .7 }); }
+}
+// vetrata da ufficio: muretto basso, vetro, montanti; sopra i passaggi resta la traversa. Con «bars» è una cancellata, con «tenda» una tenda
+function gzVetrata(T, w) {
+  const [x0, y0, x1, y1, gaps, o0] = w, o = o0 || {}, hz = Math.abs(y1 - y0) < .01, c = o.c || '#e8e4dc', fr = o.fr || '#8a9098', top = o.top || 26, low = o.low == null ? 10 : o.low, len0 = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len0, uy = (y1 - y0) / len0;
+  const pezzo = (ax, ay, bx, by, pieno) => { const len = Math.hypot(bx - ax, by - ay); T.grp({ x: (ax + bx) / 2 - GZ_W / 2, y: -(ay + by) / 2, rz: hz ? 0 : Math.PI / 2 }, Q => {
+    if (pieno && o.bars) { const n = Math.max(2, Math.round(len / 2.6)); for (let i = 0; i <= n; i++) Q.add(tdCylG(.32, .32, top, 6), 'metal', fr, { x: -len / 2 + i * len / n }); for (const z of [1.2, top * .55]) Q.add(tdBoxG(len, .9, .7), 'metal', fr, { z }); }
+    else if (pieno && o.tenda) { const n = Math.max(3, Math.round(len / 3)); for (let i = 0; i < n; i++) Q.add(tdCylG(1.5, 1.5, top - 4, 6), 'matte', i & 1 ? tdSh(c, .93) : c, { x: -len / 2 + (i + .5) * len / n, z: 3, s: [1, .45, 1] }); }
+    else if (pieno) { if (low) Q.add(tdBoxG(len, 1.4, low), 'matte', c, {}); Q.add(tdBoxG(len - .6, .3, top - low), gzGlass(), o.g || '#bfe0f0', { z: low }); for (const s of [-1, 1]) Q.add(tdBoxG(1, 1.6, top), 'metal', fr, { x: s * (len / 2 - .5) }); const n = Math.floor(len / 22); for (let i = 1; i < n; i++) Q.add(tdBoxG(.6, 1, top - low), 'metal', fr, { x: -len / 2 + i * len / n, z: low }); }
+    Q.add(tdBoxG(len, o.tenda ? .6 : 1.6, o.tenda ? .6 : 1), 'metal', fr, { z: top - (o.tenda ? 1 : 0) });
+  }); };
+  for (const s of gzSegs(x0, y0, x1, y1, gaps)) pezzo(s[0], s[1], s[2], s[3], 1);
+  for (const [a, b] of gaps || []) pezzo(x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b, 0);
+}
+// muro pieno fino al soffitto (un pezzo a parte: si fa trasparente quando ti copre); sopra i passaggi resta l'architrave
+function gzMuroPieno(w, L, id) {
+  const [x0, y0, x1, y1, gaps, o0] = w, o = o0 || {}, T = tdNew(), hz = Math.abs(y1 - y0) < .01, H = o.h || L.hc, th = o.th || 3.2, gh = o.gh || 27, mat = gzMuroMat(id), len0 = Math.hypot(x1 - x0, y1 - y0), ux = (x1 - x0) / len0, uy = (y1 - y0) / len0;
+  const pezzo = (ax, ay, bx, by, z0, z1) => { const len = Math.hypot(bx - ax, by - ay); T.grp({ x: (ax + bx) / 2 - GZ_W / 2, y: -(ay + by) / 2, rz: hz ? 0 : Math.PI / 2 }, Q => { for (const s of [-1, 1]) Q.add(gzWallG(len, z1 - z0, 32, z0 / L.hc, z1 / L.hc), mat, o.c || '#ffffff', { y: -s * th / 2, z: z0, rz: s > 0 ? 0 : Math.PI }); Q.add(tdBoxG(len, th - .1, z1 - z0), 'matte', o.e || '#d8d2c4', { z: z0 }); }); };
+  for (const s of gzSegs(x0, y0, x1, y1, gaps)) pezzo(s[0], s[1], s[2], s[3], 0, H);
+  for (const [a, b] of gaps || []) pezzo(x0 + ux * a, y0 + uy * a, x0 + ux * b, y0 + uy * b, gh, H);
+  if (o.dec) o.dec(T, x => x - GZ_W / 2); // quello che è appeso al muro sparisce insieme al muro
+  const g = T.done(); g.userData.seg = [x0, y0, x1, y1]; return g;
+}
+function gzHall(id) {
+  const L = gzLay(id), T = tdNew(), X = x => x - GZ_W / 2;
+  gzShell(T, L, id);
+  for (const [k, x, y, a, o] of L.it) T.grp({ x: X(x), y: -y, rz: Math.PI / 2 - (a == null ? GZ_A.S : a) }, Q => GZP[k].mk(Q, o || {}));
+  for (const w of L.gw || []) gzVetrata(T, w);
+  if (L.extra) L.extra(T, X);
+  const m = T.done(), pw = [];
+  for (const w of L.sw || []) { const q = gzMuroPieno(w, L, id); m.add(q); pw.push(q); }
+  for (const [seg, mk] of L.fd || []) { const Q = tdNew(); mk(Q, X); const q = Q.done(); q.userData.seg = seg; m.add(q); pw.push(q); } // cartelli appesi: spariscono se stanno tra la telecamera e te
+  if (L.vivo) L.vivo(m, X, pw);
+  m.traverse(o => { if (o.isMesh) o.castShadow = false; }); // dentro non serve l'ombra dei mobili (come nel casinò): la fanno solo le persone
+  m.userData.pw = pw; return m;
+}
+// ── i disegni di schermi, lavagne e manifesti ──
+const GZ_TEX = {
+  cctv: () => gzScreen('cctv', 384, 256, (g, w, h) => { g.fillStyle = '#05080c'; g.fillRect(0, 0, w, h); const R = tdRnd(12), cw = w / 3, ch = h / 2;
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const x = i * cw + 4, y = j * ch + 4, a = cw - 8, b = ch - 8, gr = g.createLinearGradient(x, y, x, y + b); gr.addColorStop(0, ['#24384a', '#2c3a30', '#3a3428'][(i + j) % 3]); gr.addColorStop(1, '#0c1218'); g.fillStyle = gr; g.fillRect(x, y, a, b);
+      g.fillStyle = 'rgba(150,180,200,.35)'; for (let k = 0; k < 4; k++) g.fillRect(x + R() * a * .8, y + b * (.35 + R() * .45), 10 + R() * 30, 6 + R() * 22); g.fillStyle = 'rgba(255,255,255,.75)'; g.font = '700 11px monospace'; g.fillText('CAM ' + (i + j * 3 + 1), x + 5, y + 13); g.fillStyle = '#ff3a3a'; g.beginPath(); g.arc(x + a - 9, y + 9, 3.5, 0, 7); g.fill(); } }),
+  mappa: () => gzCarta('mappa', 384, 256, (g, w, h) => { g.fillStyle = '#e9e4d2'; g.fillRect(0, 0, w, h); g.fillStyle = '#9cc8e6'; g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * .72); g.quadraticCurveTo(w * .3, h * .6, w * .52, h * .82); g.quadraticCurveTo(w * .8, h * .98, w, h * .7); g.lineTo(w, h); g.fill();
+    g.fillStyle = '#c9dcb0'; g.fillRect(w * .62, h * .1, w * .2, h * .22); g.strokeStyle = '#ffffff'; g.lineWidth = 5; for (let i = 1; i < 8; i++) { g.beginPath(); g.moveTo(i * w / 8, 0); g.lineTo(i * w / 8, h * .7); g.stroke(); } for (let j = 1; j < 5; j++) { g.beginPath(); g.moveTo(0, j * h / 7); g.lineTo(w, j * h / 7); g.stroke(); }
+    g.strokeStyle = '#f0b040'; g.lineWidth = 3; g.strokeRect(8, 8, w - 16, h * .66); const R = tdRnd(21); for (let k = 0; k < 9; k++) { const x = 20 + R() * (w - 40), y = 14 + R() * h * .6; g.fillStyle = k % 3 ? '#d8343a' : '#2e6fd8'; g.beginPath(); g.arc(x, y, 6, 0, 7); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x - 1.5, y - 1.5, 2, 0, 7); g.fill(); } }),
+  ricercati: () => gzCarta('ricerc', 384, 256, (g, w, h) => { g.fillStyle = '#9a6a3c'; g.fillRect(0, 0, w, h); g.fillStyle = '#b98652'; g.fillRect(8, 8, w - 16, h - 16); g.textAlign = 'center';
+    for (let i = 0; i < 4; i++) { const x = 22 + i * 90, y = 26 + (i & 1) * 10; g.fillStyle = '#f4efdf'; g.fillRect(x, y, 70, 150); g.fillStyle = '#b02a2a'; g.font = '800 11px ' + TD_FONT; g.fillText('RICERCATO', x + 35, y + 16); g.fillStyle = ['#56606e', '#6a5a4a', '#4a6a5a', '#6a4a6a'][i]; g.beginPath(); g.arc(x + 35, y + 58, 19, 0, 7); g.fill(); g.fillRect(x + 12, y + 80, 46, 34); g.fillStyle = '#f4efdf'; g.fillRect(x + 12, y + 104, 46, 12); g.fillStyle = '#1c1c1c'; g.fillRect(x + 22, y + 52, 26, 7); g.font = '700 10px ' + TD_FONT; g.fillText(['Il Gatto', 'Manolesta', 'La Volpe', 'Ombra'][i], x + 35, y + 130); g.fillStyle = '#d8343a'; g.beginPath(); g.arc(x + 35, y + 4, 4, 0, 7); g.fill(); }
+    g.fillStyle = '#f4efdf'; g.fillRect(40, 200, 300, 36); g.fillStyle = '#1e3a8a'; g.font = '800 17px ' + TD_FONT; g.fillText('CHI LI VEDE CHIAMI LA QUESTURA', w / 2, 224); }),
+  tassi: () => gzScreen('tassi', 384, 128, (g, w, h) => { g.fillStyle = '#0a1410'; g.fillRect(0, 0, w, h); g.font = '700 22px monospace'; g.fillStyle = '#ffd24a'; g.fillText('BANCA CENTRALE  ·  CONTI SICURI', 12, 30); g.fillStyle = '#5aff8a'; g.fillText('DEPOSITI  ▲  APERTI', 12, 66); g.fillStyle = '#7fd0ff'; g.fillText('PRELIEVI  ▼  SPORTELLI 1-4', 12, 102); }),
+  numero: () => gzScreen('numero', 256, 128, (g, w, h) => { g.fillStyle = '#0c0c10'; g.fillRect(0, 0, w, h); g.fillStyle = '#ff4a3a'; g.font = '800 64px monospace'; g.textAlign = 'center'; g.fillText('A 27', w / 2, 82); g.fillStyle = '#8fd8ff'; g.font = '700 18px ' + TD_FONT; g.fillText('SERVIAMO IL NUMERO', w / 2, 24); }),
+  ecg: () => gzScreen('ecg', 128, 96, (g, w, h) => { g.fillStyle = '#04100c'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3aff7a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 40); for (let x = 0; x < w; x += 32) { g.lineTo(x + 10, 40); g.lineTo(x + 14, 30); g.lineTo(x + 18, 54); g.lineTo(x + 22, 12); g.lineTo(x + 26, 46); g.lineTo(x + 32, 40); } g.stroke(); g.fillStyle = '#ffd24a'; g.font = '800 26px monospace'; g.fillText('72', 8, 86); g.fillStyle = '#7fd0ff'; g.fillText('98', 76, 86); }),
+  occhi: () => gzCarta('occhi', 128, 192, (g, w, h) => { g.fillStyle = '#fbfbf6'; g.fillRect(0, 0, w, h); g.fillStyle = '#16181c'; g.textAlign = 'center'; let y = 44; for (const [t, s] of [['E', 44], ['F P', 30], ['T O Z', 22], ['L P E D', 16], ['P E C F D', 12], ['E D F C Z P', 9]]) { g.font = `800 ${s}px ${TD_FONT}`; g.fillText(t, w / 2, y); y += s * .7 + 14; } }),
+  corpo: () => gzCarta('corpo', 128, 192, (g, w, h) => { g.fillStyle = '#f2f6f8'; g.fillRect(0, 0, w, h); g.fillStyle = '#e8b49a'; g.beginPath(); g.arc(64, 30, 16, 0, 7); g.fill(); g.fillRect(44, 48, 40, 66); g.fillRect(28, 50, 12, 56); g.fillRect(88, 50, 12, 56); g.fillRect(46, 114, 16, 64); g.fillRect(66, 114, 16, 64); g.fillStyle = '#d8343a'; g.beginPath(); g.arc(58, 68, 8, 0, 7); g.fill(); g.strokeStyle = '#2e6fb8'; g.lineWidth = 2; for (const [x, y, t] of [[100, 30, 16], [18, 72, 58], [104, 140, 82]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(t, y); g.stroke(); } }),
+  turni: () => gzCarta('turni', 256, 160, (g, w, h) => { g.fillStyle = '#fafafa'; g.fillRect(0, 0, w, h); const R = tdRnd(31); g.lineWidth = 2.5; for (let j = 0; j < 5; j++) { g.strokeStyle = ['#2e6fb8', '#d8343a', '#2a8a4a', '#16181c'][j % 4]; g.beginPath(); let x = 16; const y = 26 + j * 27; g.moveTo(x, y); while (x < w - 30 - R() * 60) { x += 6 + R() * 10; g.lineTo(x, y + (R() - .5) * 7); } g.stroke(); } g.strokeStyle = '#d8343a'; g.strokeRect(w - 76, 14, 60, 40); }),
+  quadro: () => gzCarta('quadro', 192, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f6c98a'); gr.addColorStop(.55, '#e88a6a'); gr.addColorStop(.56, '#2f6a8a'); gr.addColorStop(1, '#1a3a5a'); g.fillStyle = gr; g.fillRect(0, 0, w, h); g.fillStyle = '#fff2c8'; g.beginPath(); g.arc(w * .68, h * .4, 16, 0, 7); g.fill(); g.fillStyle = '#3a4a3a'; g.beginPath(); g.moveTo(0, h * .56); g.lineTo(w * .2, h * .3); g.lineTo(w * .42, h * .56); g.fill(); }),
+  vend: () => gzScreen('vend', 128, 256, (g, w, h) => { g.fillStyle = '#10161c'; g.fillRect(0, 0, w, h); const R = tdRnd(17); for (let j = 0; j < 5; j++) { g.fillStyle = '#c9d2dc'; g.fillRect(4, 44 + j * 44, w - 8, 3); for (let i = 0; i < 5; i++) { g.fillStyle = ['#e8343a', '#2e8fd8', '#f0b030', '#3aa860', '#f08a2a', '#ffffff'][(R() * 6) | 0]; const bw = 14 + R() * 6, bh = 24 + R() * 12; g.fillRect(10 + i * 23, 44 + j * 44 - bh, bw, bh); } } }),
+  croce: () => gzScreen('croce', 128, 128, (g, w, h) => { g.fillStyle = '#0e3a2a'; g.fillRect(0, 0, w, h); g.fillStyle = '#3aff9a'; g.fillRect(48, 16, 32, 96); g.fillRect(16, 48, 96, 32); }),
+};
+// ── i mobili: b = quanto ingombrano [mezza larghezza, mezza profondità], mk = come sono fatti (il davanti guarda la porta) ──
+const GZP = {
+  desk: { b: [13.5, 6.5], mk(Q, o) { const c = o.c || '#8a5a34';
+    Q.add(tdSoftG(26, 12, 1.2, .8, .25), tdWoodH(), c, { z: 8.4 }); Q.add(tdBoxG(24, .8, 7.4), 'matte', tdSh(c, .8), { y: -4.6, z: 1 }); for (const s of [-1, 1]) Q.add(tdBoxG(.9, 10.6, 8.4), 'matte', tdSh(c, .7), { x: s * 12 });
+    Q.add(tdBoxG(7.4, .5, 4.6), 'matte', '#1c2026', { x: -5, y: -1.5, z: 11 }); Q.add(tdBoxG(6.6, .12, 3.9), gzGlow(), o.scr || '#8fd0f4', { x: -5, y: -1.2, z: 11.35 }); Q.add(tdCylG(.4, .4, 1.5, 6), 'matte', '#2a2e36', { x: -5, y: -1.5, z: 9.6 }); Q.add(tdCylG(1.6, 1.6, .25, 10), 'matte', '#2a2e36', { x: -5, y: -1.5, z: 9.6 });
+    Q.add(tdBoxG(5.4, 2, .3), 'matte', '#2a2e36', { x: -5, y: 2, z: 9.6 }); Q.add(tdBoxG(4.2, 5.6, .2), 'matte', '#f4f1e8', { x: 4, y: .5, z: 9.6, rz: .2 }); Q.add(tdCylG(.7, .8, 1.6, 8), 'matte', o.mug || '#c8343a', { x: 9.5, y: 2.5, z: 9.6 }); } },
+  chair: { b: null, mk(Q, o) { const c = o.c || '#2a3a5a';
+    Q.add(tdSoftG(6.4, 6.2, 1.3, 1.4, .4), 'matte', c, { z: 5 }); Q.add(tdSoftG(6.2, 1.3, 7, .55, .3), 'matte', c, { y: 3, z: 6.4 }); Q.add(tdCylG(.5, .5, 4.4, 6), 'metal', '#8a9098', { z: .6 });
+    for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5; Q.add(tdBoxG(3.4, .6, .5), 'metal', '#8a9098', { x: Math.cos(a) * 1.7, y: Math.sin(a) * 1.7, z: .2, rz: a }); } } },
+  bench: { b: o => [(o.n || 3) * 3.6, 3.6], mk(Q, o) { const n = o.n || 3, c = o.c || '#3a6ea8', w = n * 7.2;
+    Q.add(tdBoxG(w, .8, .8), 'metal', '#8a9098', { y: 1, z: 4.4 }); for (const s of [-1, 1]) { Q.add(tdBoxG(.8, 5.4, .6), 'metal', '#8a9098', { x: s * (w / 2 - 1.2) }); Q.add(tdBoxG(.8, .8, 4.4), 'metal', '#8a9098', { x: s * (w / 2 - 1.2), y: 1 }); }
+    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 7.2; Q.add(tdSoftG(6.2, 6, 1, 1.6, .35), 'gloss', c, { x, y: -.4, z: 5.1 }); Q.add(tdSoftG(6.2, 1.1, 6.4, .5, .3), 'gloss', c, { x, y: 3, z: 6 }); } } },
+  sofa: { b: o => [(o.n || 2) * 4.5 + 2.6, 5.2], mk(Q, o) { const n = o.n || 2, c = o.c || '#7a2a2a', w = n * 9 + 5;
+    Q.add(tdSoftG(w, 10, 4.2, 1.6, .6), 'matte', tdSh(c, .85), { z: .6 }); for (let i = 0; i < n; i++) Q.add(tdSoftG(8.6, 7.4, 2, 1.6, .7), 'matte', c, { x: (i - (n - 1) / 2) * 9, y: -1, z: 4.4 });
+    Q.add(tdSoftG(w, 2.8, 11, 1.2, .6), 'matte', c, { y: 3.8, z: .6 }); for (const s of [-1, 1]) Q.add(tdSoftG(2.8, 10, 8.4, 1.2, .6), 'matte', tdSh(c, .92), { x: s * (w / 2 - 1.4), z: .6 });
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) Q.add(tdCylG(.5, .4, .7, 6), 'matte', '#2a2420', { x: sx * (w / 2 - 1.6), y: sy * 4 }); } },
+  plant: { b: [3, 3], mk(Q, o) { tdVaso(Q, 0, 0, o.s || 1.25, o.pc || ['#d8d2c6', '#f2efe8'], o.due); } },
+  counter: { b: o => [o.L / 2 + .6, 4.8], mk(Q, o) { const L = o.L, c = o.c || '#6a4426';
+    Q.add(tdRBoxG(L, 8, 1.2, [[0, 0], [0, 10.4]], { us: 12, vs: 12 }), o.mat || tdWood(), c, {}); Q.add(tdRBoxG(L + 1.6, 9.6, 1.6, [[.3, 0], [0, .3], [0, .9], [.3, 1.2]], { capA: true, us: 12, vs: 12 }), o.tmat || tdMarmoB(), o.top || '#f1ede5', { z: 10.4 });
+    Q.add(tdBoxG(L - 2, .5, 1.2), 'metal', o.kick || '#b08d3c', { y: -4.15, z: .3 }); const n = Math.max(1, Math.round(L / 20)); for (let i = 0; i < n; i++) Q.add(tdBoxG(L / n - 3, .3, 6), 'matte', tdSh(c, 1.18), { x: -L / 2 + (i + .5) * L / n, y: -4.1, z: 2.6 }); } },
+  vetro: { b: null, mk(Q, o) { const w = o.w || 40, G = '#c9a24a';
+    for (const s of [-1, 1]) Q.add(tdCylG(.45, .45, 12, 8), 'metal', G, { x: s * w / 2, z: 11.6 }); Q.add(tdBoxG(w, .9, .8), 'metal', G, { z: 23.2 }); Q.add(tdBoxG(w - 1, .25, 9.6), gzGlass(), '#cfe8f4', { z: 13.6 }); Q.add(tdBoxG(w - 1, .5, .5), 'metal', G, { z: 13.2 });
+    tdSign(Q, 'gzsp' + o.n, 'SPORTELLO ' + o.n, 17, 3.2, { y: -.3, z: 24.2, bg: '#2f4a3c', fg: '#f0d890', bd: '#c9a24a', dep: .5, r: .6 }); } },
+  gate: { b: [5, 1.4], mk(Q, o) { for (const s of [-1, 1]) { Q.add(tdSoftG(4.6, 1, 7.6, .3, .2), o.c ? 'gloss' : tdWood(), o.c || '#6a4426', { x: s * 2.5, z: 1.6 }); Q.add(tdCylG(.5, .5, 10.6, 8), 'metal', o.p || '#c9a24a', { x: s * 5 }); } } },
+  bed: { b: [7.2, 14.6], mk(Q, o) { const fr = o.exam ? '#aab2bc' : '#dfe5ec';
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) Q.add(tdCylG(.5, .5, 5.2, 6), 'metal', '#aab2bc', { x: sx * 5.6, y: sy * 12.6 });
+    Q.add(tdSoftG(13, 27, 1.2, 1, .3), 'matte', '#c9d2dc', { z: 5 }); Q.add(tdSoftG(12, 26, 1.8, 1.4, .6), 'matte', o.exam ? '#3d6a8a' : '#f6f8fa', { z: 6 });
+    if (!o.exam) { Q.add(tdSoftG(12.4, 16, 1.2, 1.6, .5), 'matte', o.c || '#8ec5e8', { y: -5, z: 7.3 }); Q.add(tdSoftG(13, 1, 9, .45, .2), 'matte', fr, { y: 13.6, z: 3 }); Q.add(tdSoftG(13, 1, 5, .45, .2), 'matte', fr, { y: -13.6, z: 3 }); }
+    Q.add(tdSoftG(8, 4.6, 1.6, 1.6, .7), 'matte', '#ffffff', { y: 10.4, z: 7.7 }); } },
+  branda: { b: [6.4, 13], mk(Q, o) { for (const sx of [-1, 1]) for (const sy of [-1, 1]) Q.add(tdBoxG(.8, .8, 5), 'metal', '#5a6068', { x: sx * 5.4, y: sy * 12 }); Q.add(tdBoxG(12, 25.4, .8), 'metal', '#5a6068', { z: 5 }); Q.add(tdSoftG(11.4, 24.6, 1.5, 1, .5), 'matte', '#9a8f7a', { z: 5.8 }); Q.add(tdSoftG(7, 4, 1.3, 1.2, .5), 'matte', '#d8d2c4', { y: 9.6, z: 7.2 }); } },
+  cab: { b: o => [(o.n || 1) * 4.1, 3.3], mk(Q, o) { const n = o.n || 1, c = o.c || '#8a9098'; for (let j = 0; j < n; j++) { const x = (j - (n - 1) / 2) * 8.2; Q.add(tdSoftG(8, 6, 15, .5, .25), 'matte', c, { x }); for (let i = 0; i < 3; i++) { Q.add(tdBoxG(7, .2, 4.2), 'matte', tdSh(c, 1.14), { x, y: -3.05, z: .7 + i * 4.8 }); Q.add(tdBoxG(2.4, .3, .5), 'metal', '#e0e4e8', { x, y: -3.2, z: 3.6 + i * 4.8 }); } } } },
+  lock: { b: o => [(o.n || 4) * 2.7 + .2, 3.3], mk(Q, o) { const n = o.n || 4, c = o.c || '#3d5a80', w = n * 5.4; Q.add(tdSoftG(w + .4, 6, 22, .4, .2), 'matte', tdSh(c, .78), {});
+    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * 5.4; Q.add(tdBoxG(4.9, .25, 20.4), 'matte', c, { x, y: -3.05, z: .8 }); for (let k = 0; k < 3; k++) Q.add(tdBoxG(3, .1, .35), 'matte', tdSh(c, .55), { x, y: -3.2, z: 17 + k * .9 }); Q.add(tdBoxG(.5, .35, 1.6), 'metal', '#e0e4e8', { x: x + 1.7, y: -3.25, z: 10.5 }); } } },
+  shelf: { b: o => [(o.w || 20) / 2 + .3, 2.9], mk(Q, o) { const w = o.w || 20, c = o.c || '#e8e4dc', R = tdRnd(o.seed || 5), cols = o.cols || ['#c8343a', '#2e6fb8', '#3aa860', '#e0a030', '#f4f4f4'], nr = o.rows || 4, dz = 21 / nr;
+    Q.add(tdBoxG(w, .5, 22), 'matte', tdSh(c, .8), { y: 2.2 }); for (const s of [-1, 1]) Q.add(tdBoxG(.6, 5, 22), 'matte', c, { x: s * (w / 2 - .3) }); for (let i = 0; i <= nr; i++) Q.add(tdBoxG(w - 1, 5, .5), 'matte', c, { z: Math.min(21.5, i * dz) });
+    for (let i = 0; i < nr; i++) { let x = -w / 2 + 1.2; while (x < w / 2 - 3) { const bw = (o.bw || 1) + R() * (o.bw || 1) * 1.6, bh = dz * (.45 + R() * .35); Q.add(tdBoxG(bw, 3.2, bh), 'matte', cols[(R() * cols.length) | 0], { x: x + bw / 2, y: -.3, z: i * dz + .5 }); x += bw + .15 + (R() < .15 ? 1.5 : 0); } } } },
+  col: { b: o => [(o.r || 5) * 1.1, (o.r || 5) * 1.1], mk(Q, o) { tdColonna(Q, 0, 0, 0, o.h, o.r || 5, o.c || '#f1ede5', tdMarmoB()); } },
+  vend: { b: [5.3, 4.3], mk(Q, o) { Q.add(tdSoftG(10, 8, 21, .8, .3), 'gloss', o.c || '#c8343a', {}); Q.add(tdPaneG(6.4, 13.5, .5, 0), GZ_TEX.vend(), '#ffffff', { x: -1.2, y: -4.06, z: 5.6 }); Q.add(tdBoxG(1.8, .2, 4), 'matte', '#22262c', { x: 3.6, y: -4.05, z: 11 }); Q.add(tdBoxG(6.4, .2, 2.4), 'matte', '#16181c', { x: -1.2, y: -4.05, z: 1.8 }); } },
+  tavolo: { b: o => [o.w / 2, o.d / 2], mk(Q, o) { const c = o.c || '#8a5a34', z = o.z || 4.2; Q.add(tdSoftG(o.w, o.d, 1, Math.min(o.w, o.d) * .2, .3), tdWoodH(), c, { z: z - 1 }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) Q.add(tdCylG(.5, .4, z - 1, 6), 'matte', tdSh(c, .6), { x: sx * (o.w / 2 - 1.6), y: sy * (o.d / 2 - 1.6) }); } },
+  pane: { b: null, mk(Q, o) { Q.add(tdBoxG(o.w + 1.2, .6, o.h + 1.2), 'matte', o.fr || '#2a2e36', { y: .15, z: o.z - .6 }); Q.add(tdPaneG(o.w, o.h, 0, 0), GZ_TEX[o.t](), '#ffffff', { y: -.2, z: o.z }); } },
+  scritta: { b: null, mk(Q, o) { tdSign(Q, o.k, o.txt, o.w, o.h, { z: o.z, bg: o.bg, fg: o.fg, bd: o.bd, dep: .6, due: o.due, r: o.r == null ? 1 : o.r }); if (o.pal) for (const s of [-1, 1]) Q.add(tdCylG(.25, .25, o.pal, 5), 'metal', '#8a9098', { x: s * o.w * .36, y: -.3, z: o.z - o.pal }); } },
+  orologio: { b: null, mk(Q, o) { tdDisco(Q, 'gzorol', 0, -.2, o.z, o.r || 4, { bg: '#fbf8ee', bd: '#c9a24a', rim: '#8a6a34', th: .6, ico: (g, cx, cy, r) => { g.strokeStyle = '#2a2622'; g.lineWidth = r * .07; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.beginPath(); g.moveTo(cx + Math.cos(a) * r * .8, cy + Math.sin(a) * r * .8); g.lineTo(cx + Math.cos(a) * r * .95, cy + Math.sin(a) * r * .95); g.stroke(); } g.lineWidth = r * .1; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + r * .45, cy - r * .3); g.moveTo(cx, cy); g.lineTo(cx - r * .1, cy - r * .75); g.stroke(); } }); } },
+  atm: { b: [5, 3.6], mk(Q, o) { Q.add(tdSoftG(9.4, 6.6, 20, .7, .3), 'gloss', '#2f4a3c', {}); Q.add(tdBoxG(6.4, .2, 5), gzGlow(), '#8fd8ff', { y: -3.35, z: 11.6 }); Q.add(tdBoxG(5, 1.6, .5), 'matte', '#c9ced6', { y: -3.8, z: 9.2 }); Q.add(tdBoxG(4.4, .2, 1), 'matte', '#16181c', { y: -3.35, z: 6.4 }); tdSign(Q, 'gzatm', 'BANCOMAT', 8.4, 2, { y: -3.3, z: 17.4, bg: '#c9a24a', fg: '#2f4a3c', dep: .3, r: .4 }); } },
+  kiosk: { b: [2.6, 2.6], mk(Q, o) { Q.add(tdCylG(1.6, 1.2, 9, 10), 'metal', '#aab2bc', {}); Q.add(tdSoftG(5, 3.4, 6, .8, .3), 'gloss', o.c || '#2f4a3c', { z: 9, rx: -.25 }); Q.add(tdBoxG(3.4, .2, 3), gzGlow(), '#8fffc8', { y: -1.5, z: 11.2, rx: -.25 }); } },
+  acqua: { b: [2.6, 2.6], mk(Q, o) { Q.add(tdSoftG(4.6, 4.6, 12, .8, .3), 'gloss', '#eef2f5', {}); Q.add(tdCylG(1.9, 1.9, 5, 12), gzGlass(), '#7fc4f0', { z: 12 }); Q.add(tdDomeG(1.9, 12, 4), gzGlass(), '#7fc4f0', { z: 17 }); Q.add(tdBoxG(1.2, .6, .8), 'matte', '#2e6fb8', { x: -.9, y: -2.4, z: 8 }); Q.add(tdBoxG(1.2, .6, .8), 'matte', '#d8343a', { x: .9, y: -2.4, z: 8 }); } },
+  flag: { b: [1.6, 1.6], mk(Q, o) { Q.add(tdCylG(1.5, 1.2, .8, 10), 'metal', '#c9a24a', {}); gzBandiera(Q, 0, 0, .8, 23, o.a || '#2a8a4a', o.b || '#c8343a'); } },
+  monitor: { b: null, mk(Q, o) { Q.add(tdCylG(.35, .35, 13, 6), 'metal', '#aab2bc', {}); for (let i = 0; i < 4; i++) Q.add(tdBoxG(3.4, .5, .4), 'metal', '#aab2bc', { rz: i * Math.PI / 2, x: Math.cos(i * Math.PI / 2) * 1.5, y: Math.sin(i * Math.PI / 2) * 1.5 }); Q.add(tdSoftG(5.6, 2.4, 4.4, .5, .2), 'matte', '#e6eaee', { z: 13 }); Q.add(tdPaneG(4.6, 3.4, .2, 0), GZ_TEX.ecg(), '#ffffff', { y: -1.25, z: 13.5 }); } },
+  flebo: { b: null, mk(Q, o) { Q.add(tdCylG(.3, .3, 19, 6), 'metal', '#c9ced6', {}); for (let i = 0; i < 4; i++) Q.add(tdBoxG(3, .4, .4), 'metal', '#c9ced6', { rz: i * Math.PI / 2, x: Math.cos(i * Math.PI / 2) * 1.3, y: Math.sin(i * Math.PI / 2) * 1.3 }); Q.add(tdBoxG(4, .3, .3), 'metal', '#c9ced6', { z: 18.6 }); Q.add(tdSoftG(1.8, .8, 3.4, .35, .2), gzGlass(), '#bfe8ff', { x: 1.4, z: 14.8 }); } },
+  carrello: { b: [4, 3], mk(Q, o) { Q.add(tdSoftG(7.6, 5.4, 9, .6, .25), 'gloss', o.c || '#d8343a', { z: 1.6 }); for (let i = 0; i < 3; i++) Q.add(tdBoxG(6.6, .2, 2.2), 'matte', '#f4f6f8', { y: -2.75, z: 2.4 + i * 2.8 }); for (const sx of [-1, 1]) for (const sy of [-1, 1]) Q.add(tdSphG(.8, 8, 6), 'matte', '#2a2e36', { x: sx * 3, y: sy * 2, z: .8 }); Q.add(tdSoftG(4, 3, 2.4, .5, .2), 'matte', '#eef2f5', { z: 10.6 }); } },
+  barella: { b: [6.4, 13.4], mk(Q, o) { for (const sx of [-1, 1]) for (const sy of [-1, 1]) { Q.add(tdCylG(.4, .4, 6.4, 6), 'metal', '#aab2bc', { x: sx * 4.8, y: sy * 10, z: 1.4 }); Q.add(tdSphG(1, 8, 6), 'matte', '#2a2e36', { x: sx * 4.8, y: sy * 10, z: 1 }); } Q.add(tdSoftG(11.4, 25, 1, 1, .3), 'metal', '#c9d2dc', { z: 7.4 }); Q.add(tdSoftG(10.6, 24, 1.4, 1.4, .5), 'matte', '#f08a2a', { z: 8.2 }); Q.add(tdSoftG(7, 4, 1.2, 1.2, .5), 'matte', '#ffffff', { y: 9.4, z: 9.4 }); } },
+  wc: { b: [2.6, 3], mk(Q, o) { Q.add(tdSoftG(4.4, 5.4, 4.6, 1.6, .5), 'gloss', '#c9ced6', { y: -.6 }); Q.add(tdSoftG(4.6, 1.6, 8, .6, .3), 'gloss', '#c9ced6', { y: 2.4 }); } },
+  console: { b: o => [o.L / 2 + .5, 5], mk(Q, o) { const L = o.L, n = o.n || 3; Q.add(tdSoftG(L, 9, 1.2, 1.2, .3), 'matte', '#2a2e36', { z: 8.4 }); Q.add(tdBoxG(L - 1.6, .8, 8.4), 'matte', '#3d4654', { y: 3.6 }); for (const s of [-1, 1]) Q.add(tdBoxG(.9, 8, 8.4), 'matte', '#3d4654', { x: s * (L / 2 - .6) });
+    for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * L / n; for (const dx of [-3.9, 3.9]) { Q.add(tdBoxG(7, .5, 4.6), 'matte', '#16181c', { x: x + dx, y: 2.4, z: 10.4, rz: dx > 0 ? -.18 : .18 }); Q.add(tdBoxG(6.3, .12, 3.9), gzGlow(), dx > 0 ? '#7fd8a8' : '#8fc4f4', { x: x + dx, y: 2.05, z: 10.75, rz: dx > 0 ? -.18 : .18 }); } Q.add(tdBoxG(6, 2.2, .3), 'matte', '#16181c', { x, y: -2, z: 9.6 }); } } },
+};
+GZ_PAV.rosone = [44, (g, w, h) => { const c = w / 2; g.clearRect(0, 0, w, h); g.fillStyle = '#7d5f30'; g.beginPath(); g.arc(c, c, c - 2, 0, 7); g.fill(); g.fillStyle = '#f3ebdb'; g.beginPath(); g.arc(c, c, c - 12, 0, 7); g.fill(); g.fillStyle = '#2f4a3c'; g.beginPath(); g.arc(c, c, c - 22, 0, 7); g.fill();
+  for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8, r = i & 1 ? c - 52 : c - 26; g.fillStyle = i & 1 ? '#c9a24a' : '#f3ebdb'; g.beginPath(); g.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r); g.lineTo(c + Math.cos(a + .2) * 22, c + Math.sin(a + .2) * 22); g.lineTo(c + Math.cos(a - .2) * 22, c + Math.sin(a - .2) * 22); g.fill(); }
+  g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(c, c, 24, 0, 7); g.fill(); g.fillStyle = '#2f4a3c'; g.font = '800 30px ' + TD_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('BC', c, c + 2); }, 60];
+// lingotti d'oro a piramide e mazzette sul bancale (dentro il caveau)
+function gzOro(T, x, y) { for (let k = 0; k < 3; k++) for (let i = 0; i < 4 - k; i++) for (let j = 0; j < 3 - k; j++) T.add(tdRBoxG(5.2, 2.3, .3, [[.25, 0], [0, .2], [.45, 1.5]], { n: 2 }), 'metal', '#e8b83a', { x: x + (i - (3 - k) / 2) * 5.6, y: y + (j - (2 - k) / 2) * 2.7, z: 1.2 + k * 1.55 }); T.add(tdBoxG(24, 10, 1.2), 'matte', '#8a6a44', { x, y }); }
+function gzSoldi(T, x, y) { T.add(tdBoxG(16, 12, 1.2), 'matte', '#8a6a44', { x, y }); for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) { const n = 3 + ((i * 2 + j) % 3); T.add(tdBoxG(4.4, 5, n * 1.3), 'matte', '#5aa86a', { x: x + (i - 1) * 5, y: y + (j - .5) * 5.6, z: 1.2 }); T.add(tdBoxG(4.5, 1.4, n * 1.3 + .05), 'matte', '#f4f1e8', { x: x + (i - 1) * 5, y: y + (j - .5) * 5.6, z: 1.2 }); } }
+const GZ_PIANTE = {
+  // ── LA BANCA: navata con le colonne, bancone con quattro sportelli, uffici a vetri a sinistra, caveau a destra ──
+  banca() {
+    const A = GZ_A, it = [], np = [], LB = ['#7a2a2a', '#2f4a3c', '#1e3a5a', '#c9a24a', '#e8e0cc'];
+    for (const x of [172, 388]) for (const y of [150, 215, 280]) it.push(['col', x, y, A.S, { h: 52, r: 4.6 }]);
+    it.push(['counter', 280, 100, A.S, { L: 240, c: '#5a3a22' }], ['gate', 155, 100, A.S], ['gate', 405, 100, A.S]); for (let i = 0; i < 4; i++) it.push(['vetro', 190 + i * 60, 100, A.S, { n: i + 1, w: 44 }]);
+    // dietro il bancone: le scrivanie degli impiegati, gli schedari, l'insegna e l'orologio
+    for (const x of [200, 280, 360]) it.push(['desk', x, 60, A.S, { c: '#7a4a2a' }], ['chair', x, 50, A.S]);
+    np.push([200, 50, 'cassA', A.S, 'sit'], [360, 50, 'cassB', A.S, 'sit']);
+    it.push(['cab', 172, 37, A.S, { n: 3, c: '#6a7480' }], ['cab', 388, 37, A.S, { n: 3, c: '#6a7480' }], ['plant', 224, 38, A.S, { due: 1 }], ['plant', 336, 38, A.S, { due: 1 }],
+      ['scritta', 280, 33.2, A.S, { k: 'gzbanca', txt: 'BANCA CENTRALE', w: 74, h: 7.4, z: 37, bg: '#2f4a3c', fg: '#f0d890', bd: '#c9a24a' }], ['orologio', 280, 33.2, A.S, { z: 30, r: 4.2 }], ['pane', 205, 33.4, A.S, { t: 'tassi', w: 38, h: 12.6, z: 21, fr: '#16181c' }], ['pane', 352, 33.4, A.S, { t: 'quadro', w: 26, h: 17, z: 19, fr: '#8a6a34' }]);
+    // l'ufficio del consulente
+    it.push(['desk', 70, 70, A.S], ['chair', 70, 60, A.S], ['chair', 62, 86, A.N, { c: '#7a2a2a' }], ['chair', 78, 86, A.N, { c: '#7a2a2a' }], ['cab', 30, 37, A.S, { n: 2 }], ['shelf', 100, 36, A.S, { w: 30, c: '#7a4a2a', cols: LB }], ['plant', 138, 40, A.S, { due: 1 }], ['pane', 13.2, 76, A.E, { t: 'quadro', w: 22, h: 14, z: 16, fr: '#8a6a34' }]);
+    np.push([70, 60, 1, A.S, 'sit'], [62, 86, 5, A.N, 'sit']);
+    // l'ufficio del direttore
+    it.push(['desk', 58, 164, A.E, { c: '#5a3220' }], ['chair', 46, 164, A.E, { c: '#3a2a20' }], ['chair', 76, 157, A.W, { c: '#7a2a2a' }], ['chair', 76, 171, A.W, { c: '#7a2a2a' }], ['shelf', 16.5, 144, A.E, { w: 30, c: '#5a3220', cols: LB }], ['plant', 138, 130, A.S, { due: 1 }], ['flag', 22, 126, A.S], ['sofa', 108, 199, A.N, { n: 2, c: '#3a2a20' }]);
+    np.push([46, 164, 3, A.E, 'sit']);
+    // la sala d'attesa
+    it.push(['sofa', 20, 250, A.E, { n: 3 }], ['sofa', 70, 288, A.N, { n: 2 }], ['tavolo', 52, 254, A.S, { w: 14, d: 10 }], ['plant', 20, 218, A.S, { due: 1 }], ['plant', 20, 288, A.S], ['plant', 140, 288, A.S], ['kiosk', 141, 222, A.E]);
+    np.push([21, 241, 8, A.E, 'sit', 0, 6.8], [65.5, 287, 9, A.N, 'sit', 0, 6.8]);
+    // la fila agli sportelli e la guardia alla porta
+    np.push([250, 124, 6, A.N], [252, 141, 7, A.N], [370, 123, 4, A.N], [304, 282, 'guardia', A.W, 'g']);
+    // a destra: i bancomat, la postazione della vigilanza, il caveau
+    it.push(['atm', 541.5, 188, A.W], ['atm', 541.5, 204, A.W], ['desk', 520, 262, A.W, { c: '#3d4654', scr: '#7fd8a8' }], ['chair', 532, 262, A.W], ['pane', 546.8, 236, A.W, { t: 'cctv', w: 30, h: 16, z: 15 }], ['plant', 420, 288, A.S, { due: 1 }], ['plant', 540, 288, A.S], ['sofa', 470, 288, A.N, { n: 3, c: '#2f4a3c' }]);
+    np.push([532, 262, 'guardia', A.W, 'sit']);
+    return {
+      hc: 52, it, np, nmax: 8, w2: ['#efe6d2', '#e6dcc6', '#8a6a34', '#f1e8d6', '#dccdb0'],
+      floor: [[12, 32, 548, 296, 'marmo'], [150, 32, 410, 96, 'parquet', '#e8d2b0', .2], [12, 32, 150, 208, 'parquet', '#d8b890', .2], [12, 208, 150, 296, 'moquette', '#2f5d62', .2], [410, 150, 548, 296, 'granito', '#b9b3a8', .2], [412, 32, 548, 148, 'acciaio', '#aab2bc', .2],
+        [264, 106, 296, 294, 'passatoia', '#8e1c26', .3, 1], [258, 178, 302, 222, 'rosone', '#ffffff', .4, 1]],
+      gw: [[150, 32, 150, 208, [[71, 86], [118, 136]], { c: '#5a3a22', fr: '#c9a24a' }], [12, 120, 150, 120, null, { c: '#5a3a22', fr: '#c9a24a' }], [12, 208, 150, 208, null, { c: '#5a3a22', fr: '#c9a24a' }]],
+      sw: [[410, 32, 410, 150], [410, 150, 548, 150, [[48, 90]], { gh: 35 }]],
+      furn: [['sportello', 190, 104], ['sportello', 250, 104], ['sportello', 310, 104], ['sportello', 370, 104], ['caveau', 479, 156], ['cassaforte', 26, 190, { box: 1, open: 0, loot: ['monete:400'] }]],
+      st: [[531, 196, 15, '🏧 Bancomat', 'gz:atm'], [70, 96, 14, '💼 Parla col consulente', 'gz:consu']],
+      lg: [[280, 235, 40, 0xffe6b8, 1, 270], [280, 140, 40, 0xffe6b8, 1, 270], [280, 60, 34, 0xffe6b8, .9, 220], [80, 76, 30, 0xffe2b0, .9, 200], [80, 165, 30, 0xffe2b0, .9, 200], [80, 255, 30, 0xffe2b0, .9, 200], [480, 225, 36, 0xffe6b8, 1, 240], [480, 90, 36, 0xcfe0ff, 1.1, 220]],
+      extra(T, X) { // dentro il caveau: le cassette di sicurezza, l'oro, i soldi
+        const cas = gzCarta('cassette', 256, 128, (g, w, h) => { g.fillStyle = '#7d8792'; g.fillRect(0, 0, w, h); for (let i = 0; i < 12; i++) for (let j = 0; j < 6; j++) { const x = i * w / 12, y = j * h / 6; g.fillStyle = (i + j) & 1 ? '#aeb6c0' : '#bcc4ce'; g.fillRect(x + 1.5, y + 1.5, w / 12 - 3, h / 6 - 3); g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(x + w / 24, y + h / 12, 2.6, 0, 7); g.fill(); g.fillStyle = '#4a525c'; g.fillRect(x + w / 24 - 4, y + h / 12 + 5, 8, 1.5); } });
+        T.add(tdPaneG(126, 30, 0, 0), cas, '#ffffff', { x: X(481), y: -33.4, z: 2 }); T.add(tdPaneG(100, 30, 0, 0), cas, '#ffffff', { x: X(546.6), y: -92, z: 2, rz: -Math.PI / 2 });
+        gzOro(T, X(450), -70); gzOro(T, X(500), -66); gzOro(T, X(476), -104); gzSoldi(T, X(522), -112); gzSoldi(T, X(432), -116);
+      },
+      vivo(m, X, pw) { // i lampadari e la porta tonda del caveau, che si apre
+        for (const [x, y, r] of [[280, 150, 9], [280, 232, 9], [80, 252, 6], [480, 226, 7]]) csLamp(m, X(x), -y, 41, r);
+        const V = tdNew(), vx = X(479), vy = -150, ST = '#aeb6c0', sh = new THREE.Shape(), ho = new THREE.Path();
+        sh.moveTo(-21, 0); sh.lineTo(21, 0); sh.lineTo(21, 35); sh.lineTo(-21, 35); sh.closePath(); ho.absarc(0, 17.5, 15, 0, Math.PI * 2, true); sh.holes.push(ho);
+        const pg = new THREE.ExtrudeGeometry(sh, { depth: 4.4, bevelEnabled: false, curveSegments: 20 }); pg.rotateX(Math.PI / 2); pg.userData.cr = 40;
+        V.add(pg, 'metal', ST, { x: vx, y: vy + 2.2 }); V.add(tdTorG(15.7, 1, 8, 30), 'metal', '#8a929c', { x: vx, y: vy - 2.3, z: 17.5, rx: Math.PI / 2 });
+        for (let i = 0; i < 4; i++) V.add(tdBoxG(3, .5, 3), gzGlow(), '#ffd24a', { x: vx + (i < 2 ? -18 : 18), y: vy - 2.3, z: i & 1 ? 30 : 3 });
+        const g = V.done(), D = tdNew(), dx = 16.2;
+        D.add(tdCylG(15, 15, 3.4, 30), 'metal', '#c2cad4', { x: dx, z: 17.5, rx: Math.PI / 2 }); D.add(tdTorG(11.4, .8, 6, 28), 'metal', '#8a929c', { x: dx, y: -3.5, z: 17.5, rx: Math.PI / 2 }); D.add(tdCylG(3.4, 2.8, 2.2, 14), 'metal', '#8a929c', { x: dx, y: -3.4, z: 17.5, rx: Math.PI / 2 });
+        D.add(tdTorG(6, .65, 6, 22), 'metal', '#c9a24a', { x: dx, y: -6.2, z: 17.5, rx: Math.PI / 2 }); for (let i = 0; i < 3; i++) D.add(tdBoxG(12, .7, .9), 'metal', '#c9a24a', { x: dx, y: -6.2, z: 17.05, ry: i * Math.PI / 3 });
+        for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; D.add(tdCylG(.9, .9, 1, 8), 'metal', '#6a727c', { x: dx + Math.cos(a) * 13.2, y: -3.4, z: 17.5 + Math.sin(a) * 13.2, rx: Math.PI / 2 }); }
+        D.add(tdCylG(1.5, 1.5, 24, 10), 'metal', '#6a727c', { y: -1.7, z: 5.5 }); for (const z of [9, 24]) D.add(tdBoxG(6, 2.4, 2.6), 'metal', '#6a727c', { x: 2.6, y: -1.9, z });
+        const d = D.done(); d.position.set(vx - dx, vy - 2.3, 0); g.add(d); g.userData.seg = [458, 150, 500, 150]; m.add(g); pw.push(g); m.userData.vdoor = d;
+      },
+      anim(U, rm) { // la porta del caveau si apre piano piano durante la rapina, e resta aperta finché è vuoto
+        if (!U.vdoor) return; if (!GZ.cav || G3.fr % 60 === 0) GZ.cav = ents.find(q => q.t === 'furn' && q.k === 'caveau' && q.gzf && q.x > rm.ox && q.x < rm.ox + rm.w);
+        const e = GZ.cav, k = e && ROB && ROB.e === e ? clamp(ROB.t / 4, 0, 1) * .85 : e && e.open && e.rob === Math.floor(time / DAY) ? 1 : 0;
+        U.vdoor.rotation.z += (-1.9 * k - U.vdoor.rotation.z) * Math.min(1, (G3.dt || .016) * 5);
+      },
+    };
+  },
+};
+// ── quello che si fa nei saloni ──
+function gzAct(a) {
+  if (a === 'atm') return openBankAcc(true);
+  if (a === 'consu') return poShow(`<h2>💼 Consulente Rossi</h2><p class="bplace">«Buongiorno! Sul conto ha <b>${fmtN(Math.floor(P.bank || 0))}</b> monete, in tasca <b>${P.creative ? '∞' : fmtN(cash())}</b>.»</p><ul class="bfeat"><li>🏦 I soldi sul conto sono al sicuro: se ti arrestano o finisci all'ospedale non li perdi</li><li>💳 Quando in tasca non bastano, i negozi prendono il resto dal conto</li><li>🧾 Per versare e prelevare vai a uno dei quattro sportelli o ai bancomat</li></ul>`, 'gz');
+  if (a === 'cura') return useClinic();
+  if (a === 'agente') return openChat(policePersona());
+  gzPanel(a);
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  I PALAZZI GRANDI, DENTRO (2): la questura e l'ospedale.
+//  Stesse regole del salone della banca: x verso destra, y verso la porta.
+// ════════════════════════════════════════════════════════════════════════════
+GZ_PAV.tinta = [8, (g, w, h) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); }, 30];
+GZ_PAV.stemma = [44, (g, w, h) => { const c = w / 2; g.clearRect(0, 0, w, h); g.fillStyle = '#c9a24a'; g.beginPath(); g.arc(c, c, c - 2, 0, 7); g.fill(); g.fillStyle = '#16306e'; g.beginPath(); g.arc(c, c, c - 10, 0, 7); g.fill(); g.fillStyle = '#f4f6fa'; g.beginPath(); g.arc(c, c, c - 34, 0, 7); g.fill();
+  g.fillStyle = '#16306e'; g.beginPath(); g.moveTo(c, c - 62); g.lineTo(c + 50, c - 44); g.lineTo(c + 44, c + 22); g.quadraticCurveTo(c + 30, c + 56, c, c + 70); g.quadraticCurveTo(c - 30, c + 56, c - 44, c + 22); g.lineTo(c - 50, c - 44); g.closePath(); g.fill();
+  g.fillStyle = '#c9a24a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, r = i & 1 ? 13 : 32; g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r); } g.closePath(); g.fill();
+  g.fillStyle = '#f4f6fa'; g.font = '800 17px ' + TD_FONT; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = 0; i < 8; i++) { const a = -Math.PI / 2 + (i - 3.5) * .27; g.save(); g.translate(c + Math.cos(a) * (c - 22), c + Math.sin(a) * (c - 22)); g.rotate(a + Math.PI / 2); g.fillText('QUESTURA'[i], 0, 0); g.restore(); } }, 50];
+// un cartello appeso al soffitto con due tiranti (si legge da tutte e due le parti)
+function gzAppeso(T, key, txt, x, y, z, w, h, hc, o) { const rz = (o && o.rz) || 0, c = Math.cos(rz), sn = Math.sin(rz); tdSign(T, key, txt, w, h, Object.assign({ x, y, z, dep: .8, due: 1, r: 1 }, o)); for (const s of [-1, 1]) T.add(tdCylG(.22, .22, hc - z - h, 5), 'metal', '#8a9098', { x: x + s * w * .36 * c + sn * .4, y: y + s * w * .36 * sn - c * .4, z: z + h }); }
+// lo stesso ma su due paletti che salgono da una vetrata
+function gzSuPali(T, key, txt, x, y, z, w, h, z0, o) { const rz = (o && o.rz) || 0, c = Math.cos(rz), sn = Math.sin(rz); tdSign(T, key, txt, w, h, Object.assign({ x, y, z, dep: .6, due: 1, r: 1 }, o)); for (const s of [-1, 1]) T.add(tdCylG(.25, .25, z - z0, 5), 'metal', '#8a9098', { x: x + s * w * .36 * c + sn * .3, y: y + s * w * .36 * sn - c * .3, z: z0 }); }
+// ── LA QUESTURA: ingresso col bancone, ufficio degli agenti, celle, spogliatoio, sala operativa, ufficio del commissario, armeria ──
+GZ_PIANTE.polizia = function () {
+  const A = GZ_A, it = [], np = [], BL = '#1e3a8a', GR = '#5d6b7c', PZ = 'poliziotto';
+  // l'ingresso
+  it.push(['counter', 280, 214, A.S, { L: 76, c: '#2c4a7a', top: '#e4e9ef', kick: '#9aa6b4', mat: 'gloss', tmat: 'gloss' }], ['flag', 232, 198, A.S, { a: '#1e3a8a', b: '#f4f6fa' }], ['flag', 328, 198, A.S],
+    ['bench', 160, 262, A.E, { n: 3, c: '#3a5a8a' }], ['bench', 400, 262, A.W, { n: 3, c: '#3a5a8a' }], ['plant', 160, 200, A.S, { due: 1 }], ['plant', 400, 232, A.S, { due: 1 }], ['kiosk', 318, 240, A.S, { c: BL }]);
+  np.push([280, 204, PZ, A.S, 'g'], [161, 269, 6, A.E, 'sit', 0, 6.1], [399, 255, 9, A.W, 'sit', 0, 6.1], [322, 286, PZ, A.W, 'g']);
+  // l'ufficio degli agenti (dietro la vetrata)
+  for (const x of [196, 280, 364]) for (const y of [86, 146]) it.push(['desk', x, y, A.S, { c: GR, mug: (x + y) % 3 ? '#2e6fb8' : '#f4f6fa' }], ['chair', x, y - 10, A.S, { c: '#22304a' }]);
+  np.push([196, 76, PZ, A.S, 'sit'], [364, 76, PZ, A.S, 'sit'], [280, 136, PZ, A.S, 'sit'], [364, 136, 2, A.S, 'sit'], [236, 50, PZ, A.N, 'g'], [318, 112, 1, A.W, 'g']);
+  it.push(['pane', 236, 33.4, A.S, { t: 'mappa', w: 46, h: 29, z: 10 }], ['pane', 330, 33.4, A.S, { t: 'ricercati', w: 42, h: 27, z: 11, fr: '#6a4426' }], ['pane', 180, 33.4, A.S, { t: 'turni', w: 26, h: 17, z: 15 }],
+    ['cab', 378, 37, A.S, { n: 3, c: '#6a7684' }], ['acqua', 158, 40, A.S], ['vend', 403.5, 52, A.W, { c: '#22304a' }], ['plant', 160, 180, A.S], ['plant', 400, 180, A.S]);
+  // le celle: brandine, gabinetti, detenuti; nel corridoio la guardia
+  for (const [i, y] of [[0, 32], [1, 90], [2, 150]]) it.push(['branda', 28, y + 12, A.E], ['wc', 18, y + 48, A.E]);
+  np.push([37, 44, 'carcerato', A.E, 'lie', 7.3], [28, 105.5, 'carcerato', A.S, 'sit', 0, 7.3], [66, 180, 'carcerato', A.E], [118, 112, PZ, A.W, 'g']);
+  it.push(['desk', 122, 48, A.S, { c: GR }], ['chair', 122, 38, A.S, { c: '#22304a' }]);
+  // lo spogliatoio
+  it.push(['lock', 16.5, 256, A.E, { n: 6 }], ['lock', 52, 214.5, A.S, { n: 5 }], ['bench', 76, 258, A.S, { n: 3, c: '#5d6b7c' }], ['plant', 140, 288, A.S]);
+  np.push([32, 246, PZ, A.W, 'g']);
+  // la sala operativa: il muro di schermi e le postazioni
+  it.push(['pane', 479, 33.4, A.S, { t: 'cctv', w: 78, h: 27, z: 13, fr: '#16181c' }], ['console', 479, 66, A.S, { L: 74, n: 3 }], ['pane', 546.8, 104, A.W, { t: 'mappa', w: 40, h: 26, z: 12 }], ['cab', 424, 142, A.N, { n: 2, c: '#2a2e36' }], ['cab', 534, 142, A.N, { n: 2, c: '#2a2e36' }]);
+  for (const x of [455, 479, 503]) it.push(['chair', x, 78, A.N, { c: '#22304a' }]);
+  np.push([455, 78, PZ, A.N, 'sit'], [503, 78, PZ, A.N, 'sit'], [522, 118, PZ, A.W, 'g']);
+  // l'ufficio del commissario
+  it.push(['desk', 506, 186, A.W, { c: '#5a3220' }], ['chair', 518, 186, A.W, { c: '#3a2a20' }], ['chair', 486, 179, A.E, { c: '#22304a' }], ['chair', 486, 193, A.E, { c: '#22304a' }], ['flag', 540, 158, A.S, { a: '#1e3a8a', b: '#f4f6fa' }],
+    ['shelf', 458, 155, A.S, { w: 36, c: '#5a3220', cols: ['#1e3a8a', '#6a4426', '#2f4a3c', '#c9a24a', '#e8e0cc'] }], ['plant', 540, 214, A.S, { due: 1 }], ['pane', 546.8, 186, A.W, { t: 'quadro', w: 20, h: 13, z: 18, fr: '#8a6a34' }]);
+  np.push([518, 186, PZ, A.W, 'sit']);
+  // l'armeria (dietro le sbarre) e l'angolo d'attesa
+  it.push(['lock', 543.5, 262, A.W, { n: 5, c: '#2a2e36' }], ['shelf', 508, 226.5, A.S, { w: 44, c: '#3d4654', cols: ['#22262c', '#3a4a3a', '#4a3a2a', '#5a6068'], bw: 2.4, rows: 3 }], ['scritta', 508, 224.4, A.S, { k: 'gzarm', txt: 'ARMERIA', w: 26, h: 4.6, z: 30, bg: '#22262c', fg: '#ffd24a' }],
+    ['bench', 440, 289, A.N, { n: 3, c: '#3a5a8a' }], ['plant', 420, 232, A.S]);
+  return {
+    hc: 44, it, np, w2: ['#e6eaee', '#dde2e8', '#1e3a8a', '#c2cad4', '#b4bcc8'], lpc: '#f4f8ff',
+    floor: [[12, 32, 548, 296, 'piastra', '#c9d1da'], [150, 32, 410, 190, 'moquette', '#3d5a80', .2], [12, 32, 74, 210, 'cemento', '#8f959c', .2], [74, 32, 150, 210, 'cemento', '#b9bfc6', .2], [12, 210, 150, 296, 'piastra', '#a9b6c4', .2],
+      [410, 32, 548, 150, 'moquette', '#1c2a3e', .2], [410, 150, 548, 222, 'parquet', '#c9a070', .2], [470, 222, 548, 296, 'acciaio', '#8a929c', .2], [258, 240, 302, 284, 'stemma', '#ffffff', .4, 1]],
+    gw: [[150, 190, 410, 190, [[40, 62], [198, 220]], { c: '#8fa3b8', fr: '#4a5a6e' }], [74, 32, 74, 210, null, { bars: 1, top: 43.4, fr: '#4a525c' }], [410, 150, 410, 222, [[46, 64]], { c: '#8fa3b8', fr: '#4a5a6e' }], [470, 222, 470, 296, null, { bars: 1, top: 43.4, fr: '#4a525c' }]],
+    sw: [[150, 32, 150, 296, [[204, 224]]], [12, 210, 150, 210, [[88, 108]], { dec: (T, X) => tdSign(T, 'gzcelle', 'CELLE', 20, 4.6, { x: X(110), y: -211.7, z: 29.5, bg: BL, fg: '#ffffff', dep: .6, r: 1 }) }], [410, 32, 410, 150, [[70, 90]]], [410, 150, 548, 150], [410, 222, 548, 222]],
+    bx: [[43, 90, 31, 1.4], [43, 150, 31, 1.4]],
+    fd: [[[256, 212, 304, 212], (T, X) => gzAppeso(T, 'gzquest', 'QUESTURA', X(280), -212, 33, 46, 7.4, 44, { bg: BL, fg: '#ffffff', bd: '#c9a24a' })]],
+    st: [[280, 231, 16, '👮 Parla con l\'agente', 'gz:agente'], [330, 47, 13, '📋 Bacheca dei ricercati', 'gz:bacheca'], [392, 52, 12, '☕ Macchinetta', 'gz:snack'], [86, 180, 12, '🗣️ Parla col detenuto', 'gz:detenuto']],
+    lg: [[280, 250, 34, 0xf0f4ff, 1, 260], [280, 110, 34, 0xf0f4ff, 1, 260], [80, 120, 32, 0xe8eeff, .9, 220], [80, 255, 32, 0xf0f4ff, .9, 220], [480, 86, 30, 0x9fc4ff, .9, 220], [480, 188, 30, 0xffe6c0, .9, 200], [470, 262, 32, 0xf0f4ff, .9, 220]],
+    lp: [[215, 76, 34, 9], [345, 76, 34, 9], [215, 140, 34, 9], [345, 140, 34, 9], [215, 246, 34, 9], [345, 246, 34, 9], [112, 76, 9, 30], [112, 160, 9, 30], [80, 254, 30, 9], [479, 110, 30, 9], [479, 186, 30, 9], [440, 262, 9, 26]],
+    extra(T, X) {
+      for (const y of [90, 150]) T.add(tdBoxG(62, 2.6, 44), 'matte', '#cfd6de', { x: X(43), y: -y }); // i muri tra le celle
+      for (let i = 0; i < 5; i++) { T.add(tdBoxG(1, 1.2, 17), 'matte', '#22262c', { x: X(488 + i * 10), y: -294.4, z: 9, rz: 0 }); T.add(tdBoxG(2.2, 1.6, 5), 'matte', '#4a3a2a', { x: X(488 + i * 10), y: -294.4, z: 9 }); } // la rastrelliera
+      T.add(tdBoxG(50, 1, 1.4), 'metal', '#5a6068', { x: X(508), y: -295, z: 14 }); T.add(tdBoxG(50, 2.4, 1), 'metal', '#5a6068', { x: X(508), y: -294.6, z: 8 });
+    },
+  };
+};
+// ── L'OSPEDALE: accettazione e sala d'attesa, reparto coi letti, pronto soccorso, ambulatori, farmacia ──
+GZ_PIANTE.osp = function () {
+  const A = GZ_A, it = [], np = [], TE = '#2a9d8f', V1 = { c: '#dfeeea', fr: '#8fb0aa' }, MED = ['#f4f6f8', '#2a9d8f', '#e8f0a0', '#d8343a', '#2e6fb8', '#f0a8b8'];
+  // l'accettazione e la sala d'attesa
+  it.push(['counter', 280, 204, A.S, { L: 84, c: '#e9eef0', top: '#ffffff', kick: TE, mat: 'gloss', tmat: 'gloss' }], ['kiosk', 318, 230, A.S, { c: '#3a8fb0' }]);
+  for (const x of [205, 355]) for (const y of [250, 273]) it.push(['bench', x, y, A.N, { n: 4, c: '#3a8fb0' }]);
+  it.push(['vend', 403.5, 268, A.W, { c: TE }], ['vend', 403.5, 281, A.W, { c: '#d8343a' }], ['acqua', 403.5, 254, A.W], ['plant', 240, 290, A.S, { due: 1 }], ['plant', 320, 290, A.S, { due: 1 }], ['plant', 160, 290, A.S], ['kiosk', 250, 230, A.S, { c: TE }]);
+  np.push([262, 194, 'inf', A.S, 'g'], [300, 194, 'inf', A.S, 'g'], [194.2, 250, 5, A.N, 'sit', 0, 6.1], [215.8, 250, 7, A.N, 'sit', 0, 6.1], [351.4, 250, 10, A.N, 'sit', 0, 6.1], [208.6, 273, 4, A.N, 'sit', 0, 6.1], [365.8, 273, 12, A.N, 'sit', 0, 6.1], [300, 226, 8, A.N]);
+  // il reparto: cinque letti con monitor e flebo, il medico e l'infermiera che fanno il giro
+  [176, 228, 280, 332, 384].forEach((x, i) => { it.push(['bed', x, 50, A.S, { c: i & 1 ? '#8ec5e8' : '#a8dcc8' }], ['monitor', x + 10.5, 39, A.S], ['flebo', x - 10, 41, A.S]); if (i !== 4) np.push([x, 60.5, [6, 9, 11, 13][i], A.S, 'lie', 7.9]); });
+  it.push(['carrello', 352, 98, A.S, { c: TE }], ['cab', 160, 110, A.E, { n: 2, c: '#eef2f5' }], ['desk', 394, 108, A.W, { c: '#cfd8dc' }], ['chair', 404, 108, A.W, { c: TE }]);
+  np.push([242, 74, 'dott', A.W, 'g'], [336, 92, 'inf', A.E, 'g'], [404, 108, 'inf', A.W, 'sit']);
+  // gli ambulatori (due studi medici) e il corridoio
+  it.push(['desk', 36, 66, A.E, { c: '#cfd8dc' }], ['chair', 24, 66, A.E, { c: TE }], ['chair', 56, 66, A.W, { c: '#3a8fb0' }], ['bed', 86, 42, A.E, { exam: 1 }], ['pane', 30, 33.4, A.S, { t: 'occhi', w: 10, h: 15, z: 13, fr: '#c9ced6' }], ['pane', 50, 33.4, A.S, { t: 'corpo', w: 10, h: 15, z: 13, fr: '#c9ced6' }], ['cab', 16, 98, A.E, { n: 1, c: '#eef2f5' }], ['plant', 103, 105, A.S]);
+  np.push([24, 66, 'dott', A.E, 'sit'], [56, 66, 8, A.W, 'sit']);
+  it.push(['desk', 36, 152, A.E, { c: '#cfd8dc' }], ['chair', 24, 152, A.E, { c: TE }], ['bed', 86, 126, A.E, { exam: 1 }], ['monitor', 100, 138, A.W], ['cab', 16, 184, A.E, { n: 1, c: '#eef2f5' }], ['pane', 60, 115.6, A.S, { t: 'corpo', w: 10, h: 15, z: 13, fr: '#c9ced6' }]);
+  np.push([95, 126, 9, A.E, 'lie', 7.9], [82, 140, 'dott', A.N, 'g'], [24, 152, 'inf', A.E, 'sit']);
+  it.push(['bench', 143, 92, A.W, { n: 3, c: '#3a8fb0' }], ['plant', 140, 40, A.S, { due: 1 }]);
+  np.push([142, 92, 14, A.W, 'sit', 0, 6.1]);
+  // la farmacia
+  it.push(['counter', 64, 250, A.E, { L: 70, c: '#e9f2ee', top: '#ffffff', kick: '#3aa860', mat: 'gloss', tmat: 'gloss' }], ['shelf', 16.5, 226, A.E, { w: 40, c: '#f4f6f8', cols: MED, bw: .8, seed: 3 }], ['shelf', 16.5, 274, A.E, { w: 40, c: '#f4f6f8', cols: MED, bw: .8, seed: 9 }],
+    ['scritta', 13.4, 250, A.E, { k: 'gzfarm', txt: 'FARMACIA', w: 34, h: 6, z: 31, bg: '#1f7a4a', fg: '#ffffff' }], ['pane', 13.3, 222, A.E, { t: 'croce', w: 7, h: 7, z: 30, fr: '#1f7a4a' }], ['pane', 13.3, 278, A.E, { t: 'croce', w: 7, h: 7, z: 30, fr: '#1f7a4a' }], ['plant', 140, 288, A.S], ['gate', 64, 205.5, A.E, { c: '#e9f2ee', p: '#8a9098' }], ['gate', 64, 291, A.E, { c: '#e9f2ee', p: '#8a9098' }]);
+  np.push([51, 250, 'dott', A.E, 'g'], [84, 264, 6, A.W]);
+  // il pronto soccorso: tre posti letto con le tende, la barella, il triage, la porta delle ambulanze
+  [60, 118, 176].forEach((y, i) => { it.push(['bed', 530, y, A.W, { c: '#f2b8a0' }], ['monitor', 541, y - 11, A.W], ['flebo', 519, y - 10, A.S]); });
+  np.push([521, 60, 10, A.W, 'lie', 7.9], [521, 176, 11, A.W, 'lie', 7.9], [506, 70, 'dott', A.E, 'g'], [505, 168, 'inf', A.E, 'g']);
+  it.push(['barella', 446, 68, A.S], ['desk', 440, 160, A.S, { c: '#cfd8dc' }], ['chair', 440, 150, A.S, { c: '#d8343a' }], ['carrello', 424, 40, A.S], ['cab', 478, 37, A.S, { n: 2, c: '#eef2f5' }], ['barella', 452, 268, A.E], ['bench', 420, 262, A.E, { n: 2, c: '#d87a5a' }]);
+  np.push([446, 77, 12, A.S, 'lie', 9.6], [458, 84, 'inf', A.W, 'g'], [440, 150, 'inf', A.S, 'sit']);
+  return {
+    hc: 44, it, np, w2: ['#f6f8f8', '#eef2f2', '#2a9d8f', '#eef1f2', '#e2e8ea'], lpc: '#ffffff',
+    floor: [[12, 32, 548, 296, 'piastra', '#e9eef0'], [150, 32, 410, 130, 'piastra', '#d6e8f0', .2], [12, 32, 112, 196, 'piastra', '#d8ece2', .2], [12, 196, 150, 296, 'piastra', '#e2f0dc', .2], [410, 32, 548, 296, 'piastra', '#f3e2da', .2],
+      [285, 226, 287.4, 292, 'tinta', '#f08a2a', .3], [287.4, 226, 408, 228.4, 'tinta', '#f08a2a', .3], [272.6, 248, 275, 292, 'tinta', TE, .3], [152, 248, 272.6, 250.4, 'tinta', TE, .3],
+      [279, 234, 281.4, 292, 'tinta', '#2e6fb8', .3], [232, 234, 279, 236.4, 'tinta', '#2e6fb8', .3], [232, 142, 234.4, 234, 'tinta', '#2e6fb8', .3], [234.4, 142, 281.4, 144.4, 'tinta', '#2e6fb8', .3], [279, 131, 281.4, 142, 'tinta', '#2e6fb8', .3]],
+    gw: [[150, 130, 410, 130, [[118, 142]], V1], [112, 32, 112, 196, [[32, 50], [114, 132]], V1], [12, 114, 112, 114, null, V1], [12, 196, 112, 196, null, V1], [150, 130, 150, 296, [[20, 46], [106, 132]], V1], [410, 130, 410, 296, [[70, 102]], { c: '#f3dcd6', fr: '#c98a80' }],
+      [202, 34, 202, 64, null, { tenda: 1, c: '#bfe3dc' }], [254, 34, 254, 64, null, { tenda: 1, c: '#bfe3dc' }], [306, 34, 306, 64, null, { tenda: 1, c: '#bfe3dc' }], [358, 34, 358, 64, null, { tenda: 1, c: '#bfe3dc' }],
+      [498, 89, 546, 89, null, { tenda: 1, c: '#f2c9b8' }], [498, 147, 546, 147, null, { tenda: 1, c: '#f2c9b8' }], [498, 205, 546, 205, null, { tenda: 1, c: '#f2c9b8' }]],
+    sw: [[150, 32, 150, 130], [410, 32, 410, 130]],
+    fd: [[[254, 202, 348, 202], (T, X) => { gzAppeso(T, 'gzacc', 'ACCETTAZIONE', X(280), -202, 33, 48, 7, 44, { bg: TE, fg: '#ffffff' }); T.add(tdBoxG(17.2, .6, 9.2), 'matte', '#16181c', { x: X(336), y: -201.8, z: 32.4 }); T.add(tdPaneG(16, 8, 0, 0), GZ_TEX.numero(), '#ffffff', { x: X(336), y: -202.2, z: 33 }); for (const s of [-1, 1]) T.add(tdCylG(.2, .2, 2.4, 5), 'metal', '#8a9098', { x: X(336) + s * 6, y: -201.8, z: 41.6 }); }],
+      [[264, 130, 296, 130], (T, X) => gzSuPali(T, 'gzrep', 'REPARTO', X(280), -129.7, 33, 30, 4.4, 26, { bg: '#2e6fb8', fg: '#ffffff' })],
+      [[150, 149, 150, 177], (T, X) => gzSuPali(T, 'gzambu', 'AMBULATORI', X(150.3), -163, 33, 26, 4.4, 26, { bg: TE, fg: '#ffffff', rz: Math.PI / 2 })],
+      [[410, 200, 410, 232], (T, X) => gzSuPali(T, 'gzps', 'PRONTO SOCCORSO', X(409.7), -216, 33, 30, 4.4, 26, { bg: '#d8343a', fg: '#ffffff', rz: -Math.PI / 2 })]],
+    st: [[280, 222, 18, '🏥 Accettazione: fatti curare', 'gz:cura'], [440, 176, 13, '🚑 Triage: fatti visitare', 'gz:cura'], [70, 82, 13, '🩺 Visita dal dottore', 'gz:visita'], [82, 250, 14, '💊 Farmacia', 'gz:farmacia'], [392, 274, 13, '🥤 Distributore', 'gz:snack']],
+    lg: [[280, 250, 34, 0xf4fbff, 1, 260], [280, 170, 34, 0xf4fbff, 1, 240], [215, 82, 32, 0xf4fbff, .95, 220], [345, 82, 32, 0xf4fbff, .95, 220], [62, 74, 30, 0xf4fbff, .9, 200], [62, 156, 30, 0xf4fbff, .9, 200], [80, 250, 30, 0xeafff0, .9, 200], [480, 76, 32, 0xfff4ee, .95, 220], [480, 168, 32, 0xfff4ee, .95, 220], [480, 258, 32, 0xfff4ee, .95, 220]],
+    lp: [[215, 84, 36, 9], [345, 84, 36, 9], [215, 180, 34, 9], [345, 180, 34, 9], [215, 262, 34, 9], [345, 262, 34, 9], [62, 74, 30, 9], [62, 156, 30, 9], [80, 250, 30, 9], [131, 110, 9, 34], [479, 76, 9, 30], [479, 168, 9, 30], [479, 258, 30, 9]],
+    extra(T, X) {
+      T.grp({ x: X(546.4), y: -262, rz: -Math.PI / 2 }, Q => { // la porta a vetri delle ambulanze (sul muro di destra)
+        Q.add(tdBoxG(38, 1, 27), 'matte', '#c9ced6', {}); for (const s of [-1, 1]) Q.add(tdBoxG(16.4, .3, 23), gzGlow(), '#d8f0ff', { x: s * 8.7, y: -.6, z: 1.2 }); Q.add(tdBoxG(.8, .5, 23), 'metal', '#8a9098', { y: -.7, z: 1.2 });
+        tdSign(Q, 'gzambz', 'AMBULANZE', 30, 4.4, { y: -.6, z: 28.4, bg: '#e05a2a', fg: '#ffffff', dep: .6, r: 1 });
+      });
+    },
+  };
+};
+for (const id in GZD) PO_ST[GZD[id].p] = gzLay(id).st;
+// ── i pannelli dei saloni: distributore, farmacia, visita, bacheca ──
+const GZ_PR = { acqua: 15, panino: 45, benda: 90 };
+function gzPanel(a) {
+  GZ.pan = a; const soldi = `<p class="small">In tasca <b>${P.creative ? '∞' : fmtN(cash())}</b> · sul conto <b>${fmtN(Math.floor(P.bank || 0))}</b></p>`, b = (k, t) => poB('gz:b:' + k, `${t} · ${GZ_PR[k]}`, afRich(GZ_PR[k]));
+  if (a === 'snack') return poShow(`<h2>🥤 Distributore</h2><p class="bplace">Qualcosa da bere o da mangiare?</p><div class="bbtns">${b('acqua', '💧 Acqua')}${b('panino', '🥪 Panino')}</div><p class="small">Hai ${inv.acqua || 0} bottiglie e ${inv.panino || 0} panini.</p>${soldi}`, 'gz');
+  if (a === 'farmacia') return poShow(`<h2>💊 Farmacia dell'ospedale</h2><p class="bplace">«Buongiorno! Una benda rimette 30 di salute: tienine sempre qualcuna in tasca.»</p><div class="bbtns">${b('benda', '🩹 Benda')}${b('acqua', '💧 Acqua')}</div><p class="small">Hai ${inv.benda || 0} bende.</p>${soldi}`, 'gz');
+  if (a === 'visita') { const hp = Math.round(P.hp), f = Math.round(P.food == null ? 100 : P.food), w = Math.round(P.water == null ? 100 : P.water), voto = v => v > 75 ? 'benissimo' : v > 40 ? 'così così' : 'male';
+    return poShow(`<h2>🩺 Dottor Neri</h2><p class="bplace">«Si accomodi, vediamo come sta…»</p><ul class="bfeat"><li>❤️ Salute <b>${hp}</b> su 100: ${voto(hp)}</li><li>🍗 Fame <b>${f}</b> su 100: ${f > 75 ? 'hai mangiato bene' : f > 40 ? 'mangia qualcosa' : 'devi mangiare subito'}</li><li>💧 Sete <b>${w}</b> su 100: ${w > 75 ? 'hai bevuto abbastanza' : w > 40 ? 'bevi un po\' d\'acqua' : 'devi bere subito'}</li></ul><div class="bbtns">${poB('gz:cura', '❤️ Fatti curare', hp < 100 || P.infected)}</div><p class="small">La cura completa si paga in base a quanta salute ti manca. Se non hai soldi ti rimettono in piedi gratis fino a metà.</p>`, 'gz'); }
+  if (a === 'bacheca') { const L = REP_LV[repLv()], n = P.robs || 0;
+    return poShow(`<h2>📋 Bacheca della questura</h2><p class="bplace">Avvisi per i cittadini</p><ul class="bfeat"><li>${L[3]} In città ti conoscono come: <b>${L[1]}</b></li><li>🚨 Colpi segnati a tuo nome: <b>${n}</b>${n ? ' (occhio: gli agenti ti tengono d\'occhio)' : ' (fedina pulita)'}</li><li>⭐ Se hai le stelle non entrare qui: ti arrestano alla porta</li><li>🔧 Per far sparire le stelle: nasconditi finché smettono di cercarti, oppure vai in carrozzeria</li><li>👮 Se aiuti la città la tua reputazione sale</li></ul>`, 'gz'); }
+  if (a === 'detenuto') { toast('Detenuto: «' + JAIL_TIPS[JAIL.tip++ % JAIL_TIPS.length] + '»'); P.cd = .6; }
+}
+function gzDo(q) {
+  if (q === 'cura') { poClose(); return useClinic(); }
+  if (q.startsWith('b:')) { const k = q.slice(2), pr = GZ_PR[k]; if (!pr || !afPay(pr)) return; give(k, 1, true); sfx('pickup'); toast(`${ITEMS[k].n}: preso!`); hudDirty = true; gzPanel(GZ.pan || 'snack'); }
+}
+// ── la pagina della guida (Internet sul telefono) ──
+WEB.push(['palazzi', 'I palazzi grandi: Banca Centrale, Questura e Ospedale', 'banca centrale questura ospedale palazzo palazzi grandi salone sportelli sportello caveau celle cella agenti agente reparto pronto soccorso ambulatori ambulatorio farmacia medici medico dottore accettazione entrare dentro uffici commissario bancomat',
+  `<p>In città ci sono tre <b>palazzi grandi</b> dove si entra: dentro hanno tante stanze e tanta gente che lavora, come il casinò.</p><ul><li>🏦 <b>Banca Centrale</b> (colonne e cupola verde): il salone con <b>quattro sportelli</b> per il conto, i <b>bancomat</b>, il consulente, l'ufficio del direttore con la cassaforte e, in fondo a destra, il <b>caveau</b> con la porta tonda d'acciaio. Per rapinarlo vai davanti alla porta tonda e resta lì finché si apre.</li><li>👮 <b>Questura</b> (bianca e blu, con la pista dell'elicottero sul tetto): al bancone <b>parli con l'agente</b>. Dietro ci sono l'ufficio degli agenti con la bacheca dei ricercati, le <b>celle</b> con i detenuti, lo spogliatoio, la sala operativa piena di schermi, l'ufficio del commissario e l'armeria. Se hai le stelle non entrare: ti arrestano alla porta!</li><li>🏥 <b>Ospedale</b> (bianco e verde): cammina contro la porta a vetri per entrare. All'<b>accettazione</b> ti curano. A sinistra trovi gli <b>ambulatori</b> (il dottore ti visita) e la <b>farmacia</b> (bende e acqua), in fondo il <b>reparto</b> con i letti, a destra il <b>pronto soccorso</b>. Segui le righe colorate per terra!</li></ul><p>Ai distributori compri acqua e panini.</p>`]);
+// le pagine vecchie della guida parlano dei palazzi piccoli: le aggiorno
+{ const fix = (k, a, b) => { const w = WEB.find(w => w[0] === k); if (w && w[3].includes(a)) w[3] = w[3].replace(a, b); };
+  fix('banca', 'In città ci sono tre <b>banche</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto.', 'In città c\'è la <b>Banca Centrale</b>, un palazzo grande con le colonne e la cupola verde. Nel salone trovi <b>quattro sportelli</b>: lì metti e prendi i soldi dal conto.');
+  fix('banca', 'vai al <b>caveau</b> in fondo e resta vicino finché non si apre.', 'vai davanti alla <b>porta tonda del caveau</b>, in fondo a destra, e resta lì finché non si apre.');
+  fix('salute', 'Se la salute finisce vai all\'<b>ospedale</b>: paghi un po\' di cure con le monete in tasca e riparti.', 'Se la salute finisce vai all\'<b>ospedale</b>: paghi un po\' di cure con le monete in tasca e riparti. Nell\'ospedale puoi anche <b>entrare</b>: all\'accettazione, al pronto soccorso o dal dottore ti curano quando vuoi, e in farmacia compri le bende.');
+  fix('polizia', '<li>Se ti prendono vai in <b>prigione</b>.</li>', '<li>Se ti prendono vai in <b>prigione</b>.</li><li>Senza stelle puoi entrare nella <b>Questura</b> e parlare con l\'agente al bancone.</li>'); }
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

@@ -33968,7 +33968,7 @@ scritteApply();
 //  stanno lontane dall'acqua (così gli ormeggi delle barche restano dov'erano).
 // ════════════════════════════════════════════════════════════════════════════
 var ZONA = null, ZONA_HOLD = 0, ZONA_MEM = null; // var: esistono già prima che il gioco parta
-const ZN = { on: true }, ZN_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'umbrella', 'log', 'mushroom', 'flower', 'stump']);
+const ZN = { on: true }, ZN_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'iron', 'ore', 'umbrella', 'log', 'mushroom', 'flower', 'stump']);
 const ZN_CONT = ['#e0482e', '#2e72c0', '#3aa45c', '#f09a2a', '#ece8dc', '#ecca32', '#38b0c0', '#b8623e', '#8494a4'];
 const ZN_SHED = [['#b4d0e8', '#d4d8dc', '#3a6ea8'], ['#ece2c4', '#c06a52', '#6a5a48'], ['#b4d4b0', '#d0d4d8', '#3a7a52'], ['#ecc88a', '#c4c8cc', '#56687a'], ['#d8dce0', '#8eaac4', '#d0502e'], ['#f0e8d8', '#5e8a6e', '#d08a2a']]; // muri, tetto, portoni
 const zonaS = hex => { const c = g3cRGB(hex); return [c[0] * 1.6, c[1] * 1.6, c[2] * 1.6]; }; // colore per la lamiera a onde
@@ -33985,7 +33985,9 @@ function zonaApply() {
     try { zonaPorto(Z); } catch (err) { console.warn('zona porto', err); }
     try { zonaCanale(Z); } catch (err) { console.warn('zona canale', err); }
     try { zonaTang(Z); } catch (err) { console.warn('zona tangenziale', err); }
-    { const A = Z.A = new Uint8Array(MW * MH); for (let i = 0; i < A.length; i++) if (Z.F[i] || (Z.T && Z.T[i]) || (Z.E && Z.E[i])) A[i] = 1; } // le caselle dove il suolo ha un disegno suo
+    try { zonaCollina(Z); } catch (err) { console.warn('zona collina', err); Z.C = null; }
+    { const A = Z.A = new Uint8Array(MW * MH); for (let i = 0; i < A.length; i++) if (Z.F[i] || (Z.T && Z.T[i]) || (Z.E && Z.E[i])) A[i] = 1; // le caselle dove il suolo ha un disegno suo
+      const C = Z.C; if (C) for (let y = C.y0; y < C.y1; y++) for (let x = C.x0; x < C.x1; x++) A[y * MW + x] = 1; }
     ZONA_MEM = Z;
   }
   let n = 0;
@@ -33993,17 +33995,19 @@ function zonaApply() {
   ZONA = Z;
   if (n) { // via i ciuffi d'erba dalle caselle cambiate, e il suolo si ridisegna
     const rows = new Set(); for (const [i] of Z.paint) rows.add((i / MW) | 0);
-    for (const ty of rows) if (decorRows[ty]) decorRows[ty] = decorRows[ty].filter(d => { const f = Z.F[ty * MW + Math.floor(d.x / TS)]; return f !== 1 && f !== 3; });
+    for (const ty of rows) if (decorRows[ty]) decorRows[ty] = decorRows[ty].filter(d => { const tx = Math.floor(d.x / TS), f = Z.F[ty * MW + tx]; return f !== 1 && f !== 3 && !collNT(Z, tx, ty); });
     try { renderGround(); } catch (err) { /* non ancora */ }
   } else if (Z.T) { try { buildMini(); } catch (err) { /* non ancora */ } }
 }
 // alberi, cespugli e sassi finiti sotto un capannone o un container: via (le case e i negozi non si toccano mai)
 function zonaClean() {
-  const Z = ZONA; if (!Z || !Z.rects.length || !ents) return 0;
+  const Z = ZONA; if (!Z || !ents) return 0;
+  let n = Z.C ? collClean() : 0;
+  if (!Z.rects.length) return n;
   const via = e => ZN_VIA.has(e.t) && Z.rects.some(r => e.x > r.x0 - 7 && e.x < r.x1 + 7 && e.y > r.y0 - 7 && e.y < r.y1 + 7);
-  let n = 0; for (const e of ents) if (via(e)) n++;
-  if (n) ents = ents.filter(e => !via(e));
-  return n;
+  let k = 0; for (const e of ents) if (via(e)) k++;
+  if (k) ents = ents.filter(e => !via(e));
+  return n + k;
 }
 // i muri invisibili: capannoni e container fermano te, le macchine e la telecamera (come i palazzi)
 function zonaFill() {
@@ -34314,7 +34318,7 @@ function zonaCanale(Z) {
 }
 // il ponticello è a schiena d'asino: sale sulla prima casella, piano in mezzo, scende sull'ultima
 function zonaHump(Z, i, tx, lx) { const h = Z.hump.get(i); if (!h) return 0; const x = tx * TS + lx; return h.H * clamp(Math.min((x - h.xs) / TS, (h.xe - x) / TS), 0, 1); }
-if (typeof tileH === 'function') { const f = tileH; tileH = function (tx, ty, lx, ly) { const z = f(tx, ty, lx, ly), Z = ZONA; if (Z && Z.nh && tx >= 0 && ty >= 0 && tx < MW && ty < MH && Z.F[ty * MW + tx] === 3) return z + zonaHump(Z, ty * MW + tx, tx, lx); return z; }; }
+if (typeof tileH === 'function') { const f = tileH; tileH = function (tx, ty, lx, ly) { const Z = ZONA; if (Z && Z.C && tx >= Z.C.x0 && tx < Z.C.x1 && ty >= Z.C.y0 && ty < Z.C.y1 && !ZONA_HOLD && tiles && tiles.zona) return collZ(Z.C, tx * TS + lx, ty * TS + ly); const z = f(tx, ty, lx, ly); if (Z && Z.nh && tx >= 0 && ty >= 0 && tx < MW && ty < MH && Z.F[ty * MW + tx] === 3) return z + zonaHump(Z, ty * MW + tx, tx, lx); return z; }; }
 const zonaK = (hex, f = 1.5) => { const c = g3cRGB(hex); return [c[0] * f, c[1] * f, c[2] * f]; }; // colore per la pietra (il disegno dei sassi la scurisce)
 Object.assign(ZN_B, {
   // ponte di una strada sopra il canale: la balaustra di pietra con le lanterne sui due lati; sotto, i muri e il fondo del canale
@@ -34480,7 +34484,7 @@ if (typeof phMats === 'function') { const f = phMats; phMats = function () { con
 Object.assign(ZN_B, {
   // lampione alto della tangenziale: palo, braccio sopra la strada, luce e chiazza di luce per terra
   lampione(T, o) {
-    const C = g3cRGB, K = g3cTpl(), { x, y, dx, dy } = o, z = CURB, st = C('#5a6068'), W1 = [1, 1, 1];
+    const C = g3cRGB, K = g3cTpl(), { x, y, dx, dy } = o, z = Math.max(CURB, zAt(x, y)), st = C('#5a6068'), W1 = [1, 1, 1];
     gbGeo(T, 'plain', K.cyl, x, y, z, 1.5, 1.5, 2.2, C('#9a9892')); gbGeo(T, 'metal', K.cyl, x, y, z, .62, .62, 30, st);
     const ex = x + dx * 12, ey = y + dy * 12;
     gbBox(T, 'metal', Math.min(x, ex) - .4, Math.min(y, ey) - .4, z + 29.4, Math.max(x, ex) + .4, Math.max(y, ey) + .4, z + 30.2, st, { bot: 1 });
@@ -34523,6 +34527,7 @@ if (typeof g3BuildChunk === 'function') { const f = g3BuildChunk; g3BuildChunk =
 // ── il colore del suolo nelle zone ──
 function zonaPix(col, k, qx, py, tx, ty, lx, ly, n) {
   const Z = ZONA, i = ty * MW + tx, f = Z.F[i];
+  if (Z.C && tx >= Z.C.x0 && tx < Z.C.x1 && ty >= Z.C.y0 && ty < Z.C.y1) return collPix(Z.C, col, k, qx, py, tx, ty, n);
   if (Z.T && Z.T[i] && k === PATH) col = zonaAsf(col, i, qx, py, lx, ly);
   if (f === 1) { // piazzale industriale: lastre di cemento con i giunti, macchie, righe gialle
     const v = hash(qx >> 1, py >> 1, 921), st = vnoise(qx / 13, py / 13, seed + 922);
@@ -36329,6 +36334,314 @@ if (typeof damageCop === 'function') { const f = damageCop; damageCop = function
   return out;
 }; }
 if (typeof pedShoot === 'function') { const f = pedShoot; pedShoot = function (e) { if (e) e.shT = time; return f.apply(this, arguments); }; }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LA COLLINA DEL BELVEDERE
+//  Sul prato a nord della tangenziale nasce una collina vera: la strada parte da un incrocio della
+//  tangenziale, sale lungo il fianco, fa un tornante e arriva in cima a un belvedere rotondo col
+//  parapetto di pietra. Lungo la strada alta ci sono le ville con piscina: sono case vere, si comprano
+//  e ci si entra. Il resto è prato, alberi e roccia dove il pendio è ripido.
+//  Come le altre zone dipende solo dal «seme» del mondo ed è aggiunta DOPO che il mondo è stato creato
+//  come prima: salvataggi e amici online ritrovano tutto dov'era, più la collina.
+//  Se il prato libero non c'è (o è troppo piccolo) la collina non nasce.
+// ════════════════════════════════════════════════════════════════════════════
+const CL = { on: true, key: '', t: 0 };
+const CL_V = [{ id: 'c1', hm: 8, hid: 2540 }, { id: 'c2', hm: 11, hid: 2541 }]; // Villa sulla Collina, Villa Bianca
+const CL_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'iron', 'ore', 'umbrella', 'log', 'mushroom', 'flower', 'stump', 'lamp', 'crate', 'barrel', 'ruin']); // quello che non può restare sulla strada, sul belvedere o nei giardini
+const collOf = () => (typeof ZONA !== 'undefined' && ZONA && ZONA.C && tiles && tiles.zona && !ZONA_HOLD ? ZONA.C : null);
+
+// ── dove sta e com'è fatta: si calcola una volta per mondo, insieme alle altre zone ──
+function zonaCollina(Z) {
+  Z.C = null;
+  if (!CL.on || !Z.T || typeof c1Land !== 'function' || typeof PH_D === 'undefined') return;
+  const Lnd = c1Land(), NB = C1_NB; if (!Lnd || !Lnd.K) return;
+  const N = MW * MH, W1 = MW + 1, bad = new Uint8Array(N), SI = new Int32Array(W1 * (MH + 1));
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) { // prato piatto, lontano dall'acqua e dalle altre zone
+    const i = y * MW + x, k = tiles[i];
+    let b = !(k === GRASS || k === FOREST) || elev[i] || Z.F[i] || x >= 298 || x < 3 || y < 3 || y >= MH - 3;
+    if (!b) for (let q = -2; q <= 2 && !b; q++) for (let a = -2; a <= 2; a++) if (tileAt(x + a, y + q) === WATER) { b = 1; break; }
+    bad[i] = b ? 1 : 0;
+  }
+  for (const e of ents) { // lontana dalle cose fisse del mondo (case, negozi, edifici)
+    if (e.coll || e.hidden || !(e.x > 0) || !(e.t === 'house' || e.t === 'shop' || e.t === 'landmark' || e.t === 'site' || e.t === 'atm' || e.t === 'jobs' || e.t === 'castle' || e.t === 'clinic')) continue;
+    const tx = Math.floor(e.x / TS), ty = Math.floor(e.y / TS);
+    for (let q = -7; q <= 5; q++) for (let a = -8; a <= 8; a++) { const x = tx + a, y = ty + q; if (x >= 0 && y >= 0 && x < MW && y < MH) bad[y * MW + x] = 1; }
+  }
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) SI[(y + 1) * W1 + x + 1] = bad[y * MW + x] + SI[y * W1 + x + 1] + SI[(y + 1) * W1 + x] - SI[y * W1 + x];
+  const free = (xa, ya, xb, yb) => xa >= 0 && ya >= 0 && xb < MW && yb < MH && SI[(yb + 1) * W1 + xb + 1] - SI[ya * W1 + xb + 1] - SI[(yb + 1) * W1 + xa] + SI[ya * W1 + xa] === 0;
+  const ring = (x, y) => x >= 0 && y >= 0 && x < MW && y < MH && Z.T[y * MW + x] === 1 && tiles[y * MW + x] === PATH;
+  // il posto: un rettangolo libero subito a nord di un incrocio della tangenziale (il più grande che ci sta)
+  let best = null;
+  for (const [w, h] of [[44, 28], [44, 26], [40, 28], [40, 26], [44, 24], [36, 28], [36, 26], [40, 24], [36, 24], [32, 26], [32, 24], [30, 24], [36, 22], [32, 22], [30, 22]]) { // le ultime tre: prato poco profondo, collina più raccolta
+    for (let J = 0; J <= NB; J++) {
+      const yr = C1.my + 12 * J, y0 = yr - h; if (y0 < 3) continue;
+      for (let I = 0; I <= NB; I++) {
+        const xr = C1.mx + 18 * I; let ok = true;
+        for (let b = 0; b < 4 && ok; b++) for (let a = 0; a < 4; a++) if (!ring(xr + a, yr + b)) { ok = false; break; }
+        if (!ok) continue;
+        for (const m of [1, -1]) for (let d = 0; d <= Math.min(10, w - 22); d++) { // d: di quanto il prato libero comincia più in là dell'incrocio (la strada bassa resta lunga almeno 3 caselle)
+          const x0 = m > 0 ? xr - 4 - d : xr + 8 + d - w; if (!free(x0, y0, x0 + w - 1, y0 + h - 1)) continue;
+          const sc = -d - (m < 0 ? .5 : 0) - J * .01 - I * .001;
+          if (!best || sc > best.sc) best = { w, h, x0, y0, m, uj: 6 + d, sc };
+        }
+      }
+    }
+    if (best) break;
+  }
+  if (!best) return;
+  const { w, h, x0, y0, m, uj } = best, AX = u => (m > 0 ? x0 + u : x0 + w - u), AY = v => y0 + v;
+  const R = h >= 24 ? 4 : 3.5, vA = h - (h >= 24 ? 4.35 : 3.35), vB = vA - 2 * R, uh = w - 9.5, uL = 8.5, vL = vB - 2.5, vD = vB - 3.15; // (con h da 24 in su: vD = h − 15,5 come prima)
+  // la strada (misure in caselle, u dal lato dell'incrocio): su dall'incrocio, strada bassa, tornante, strada alta, curva dentro al belvedere
+  const pts = [], reg = [], add = (u, v, r) => { pts.push([AX(u), AY(v)]); reg.push(r); }; // reg: 0 ingresso · 1 strada bassa · 2 tornante · 3 strada alta
+  add(uj, h, 0); add(uj, vA + 3, 0);
+  for (let s = 1; s <= 8; s++) { const t = s / 8, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; add(a * uj + b * uj + c * (uj + 3), a * (vA + 3) + b * vA + c * vA, 0); }
+  add(uh, vA, 1);
+  for (let s = 1; s <= 16; s++) { const t = s / 16 * Math.PI; add(uh + R * Math.sin(t), vA - R + R * Math.cos(t), 2); }
+  add(uL + 6.5, vB, 3);
+  for (let s = 1; s <= 8; s++) { const t = s / 8, a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; add(a * (uL + 6.5) + b * (uL + 1.5) + c * uL, a * vB + b * vB + c * vL, 3); }
+  const S = [], SR = []; // punti ogni mezza casella
+  for (let k = 0; k < pts.length - 1; k++) {
+    const [ax, ay] = pts[k], [bx, by] = pts[k + 1], Ln = Math.hypot(bx - ax, by - ay), n = Math.max(1, Math.ceil(Ln / .5));
+    for (let s = 0; s < n; s++) { S.push([ax + (bx - ax) * s / n, ay + (by - ay) * s / n]); SR.push(reg[k + 1]); }
+  }
+  S.push(pts[pts.length - 1]); SR.push(3);
+  const NS = S.length, iCurve = (() => { for (let i = NS - 1; i > 0; i--) if (Math.abs(S[i][1] - AY(vB)) < .01) return i; return NS - 1; })(); // dove la strada alta comincia a girare verso il belvedere
+  // l'altezza della strada (sopra il prato): sale fino alla strada alta, che è in piano come le ville e il belvedere
+  const SLP = [.05, .08, .055, 0], hr = new Float32Array(NS); hr[0] = -CURB;
+  for (let i = 1; i < NS; i++) hr[i] = hr[i - 1] + Math.hypot(S[i][0] - S[i - 1][0], S[i][1] - S[i - 1][1]) * TS * SLP[SR[i]];
+  if (hr[NS - 1] > 50) { const k = (50 + CURB) / (hr[NS - 1] + CURB); for (let i = 0; i < NS; i++) hr[i] = -CURB + (hr[i] + CURB) * k; }
+  else if (hr[NS - 1] < 30) { const k = Math.min(1.6, (30 + CURB) / (hr[NS - 1] + CURB)); for (let i = 0; i < NS; i++) hr[i] = -CURB + (hr[i] + CURB) * k; } // collina piccola (strada corta): un po' più ripida, così resta una collina vera
+  for (let it = 0; it < 3; it++) { const o = hr.slice(); for (let i = 1; i < NS - 1; i++) { const r = Math.min(4, i, NS - 1 - i); let a = 0; for (let j = i - r; j <= i + r; j++) a += o[j]; hr[i] = a / (2 * r + 1); } }
+  const zT = hr[NS - 1], ex = AX(uL), ey = AY(vL);
+  const BK = new Map();
+  S.forEach(([x, y], i) => { const k = Math.floor(x / 4) + ',' + Math.floor(y / 4); let a = BK.get(k); if (!a) BK.set(k, a = []); a.push(i); });
+  const near = (x, y) => { // il punto della strada più vicino (entro 8 caselle)
+    let bi = -1, bd = 1e9; const gx = Math.floor(x / 4), gy = Math.floor(y / 4);
+    for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const L = BK.get((gx + a) + ',' + (gy + b)); if (L) for (const i of L) { const d = (S[i][0] - x) ** 2 + (S[i][1] - y) ** 2; if (d < bd) { bd = d; bi = i; } } }
+    return bi < 0 ? null : [bi, Math.sqrt(bd)];
+  };
+  // i terreni delle ville: in piano, davanti alla strada alta (la porta guarda a sud, verso la strada)
+  const lots = [];
+  (w >= 43 ? [20, 33] : [20]).forEach((uc, n) => {
+    const V = CL_V[n], d = PH_D[V.hm]; if (!d) return;
+    const cx = AX(uc); lots.push({ id: V.id, hm: V.hm, hid: V.hid, x: cx * TS, y: AY(vD) * TS, x0: cx - 6, x1: cx + 6, y0: AY(vD - 4.5), y1: AY(vD + 1.5), z: zT, ddx: d.ddx || 0 });
+  });
+  // la griglia delle altezze agli angoli delle caselle: strada, ville e belvedere sono fissi, il bordo è a zero,
+  // tutto il resto si adagia in mezzo (la forma più morbida possibile), con qualche gobba
+  const GW = w + 1, G = new Float32Array(GW * (h + 1)), FX = new Uint8Array(GW * (h + 1));
+  for (let gy = 0; gy <= h; gy++) for (let gx = 0; gx <= w; gx++) {
+    const x = x0 + gx, y = y0 + gy, g = gy * GW + gx; let z = null;
+    if (gx === 0 || gy === 0 || gx === w || gy === h) z = 0;
+    const q = near(x, y); if (q && q[1] <= 2.2) z = hr[q[0]];
+    if (Math.hypot(x - ex, y - ey) <= 4.3) z = zT;
+    for (const L of lots) if (x >= L.x0 && x <= L.x1 && y >= L.y0 && y <= L.y1) z = zT;
+    if (z != null) { G[g] = z; FX[g] = 1; }
+  }
+  for (let it = 0; it < 300; it++) for (let gy = 1; gy < h; gy++) for (let gx = 1; gx < w; gx++) { const g = gy * GW + gx; if (FX[g]) continue; G[g] += ((G[g - 1] + G[g + 1] + G[g - GW] + G[g + GW]) / 4 - G[g]) * 1.6; }
+  for (let gy = 2; gy < h - 1; gy++) for (let gx = 2; gx < w - 1; gx++) { // le gobbe: solo lontano dalle cose fisse
+    const g = gy * GW + gx; let fr = !FX[g];
+    for (let b = -1; b <= 1 && fr; b++) for (let a = -1; a <= 1; a++) if (FX[g + b * GW + a]) { fr = false; break; }
+    if (fr) G[g] = Math.max(0, G[g] + (fbm((x0 + gx) / 5, (y0 + gy) / 5, seed + 931) - .5) * 7);
+  }
+  // le caselle: strada (1) e belvedere (2), dove passa la strada (per disegnarla pixel per pixel), dove non stanno alberi
+  const Rd = new Uint8Array(N), rn = new Int32Array(w * h), nt = new Uint8Array(w * h);
+  for (let ty = 0; ty < h; ty++) for (let tx = 0; tx < w; tx++) {
+    const x = x0 + tx, y = y0 + ty, j = ty * w + tx, i = y * MW + x, q = near(x + .5, y + .5), dE = Math.hypot(x + .5 - ex, y + .5 - ey);
+    if (q && q[1] <= 2.2) Rd[i] = 1;
+    if (dE < 4.1) Rd[i] = 2;
+    if (q && q[1] < 3.7) rn[j] = q[0] + 1;
+    if ((q && q[1] < 3.1) || dE < 5.2) nt[j] = 1;
+    for (const L of lots) if (x + .5 > L.x0 - .6 && x + .5 < L.x1 + .6 && y + .5 > L.y0 - .6 && y + .5 < L.y1 + .6) nt[j] = 2;
+    if (Rd[i]) Z.paint.push([i, PATH]); else if (nt[j] === 2 && tiles[i] === FOREST) Z.paint.push([i, GRASS]);
+  }
+  const C = Z.C = { x0, y0, x1: x0 + w, y1: y0 + h, w, h, m, GW, G, S, SR, hr, zT, R: Rd, rn, nt, end: [ex, ey], lots, iCurve, hc: [AX(uh), AY(vA - R)] };
+  // ── le cose 3D: guardrail, lampioni, parapetto e panchine del belvedere, pini e cipressi ──
+  const obj = (k, x, y, o) => Z.objs.push(Object.assign({ k, x, y, ax: clamp(x, x0 * TS + 1, (x0 + w) * TS - 1), ay: clamp(y, y0 * TS + 1, (y0 + h) * TS - 1), cl: 1 }, o));
+  const HW = 23.6, nrm = i => { // da che parte sta il «fuori» della strada in quel punto
+    const r = SR[i];
+    if (r === 2) { const dx = S[i][0] - C.hc[0], dy = S[i][1] - C.hc[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; }
+    return [0, 1]; // strada bassa e strada alta: il pendio scende a sud
+  };
+  let i0 = SR.indexOf(1) + 2; // il guardrail: dal principio della strada bassa fino a dove la strada alta gira nel belvedere
+  for (let i = i0; i + 2 <= iCurve - 2; i += 2) {
+    const a = nrm(i), b = nrm(i + 2), o = HW + 4.2;
+    obj('cl_rail', S[i][0] * TS + a[0] * o, S[i][1] * TS + a[1] * o, { x1: S[i][0] * TS + a[0] * o, y1: S[i][1] * TS + a[1] * o, x2: S[i + 2][0] * TS + b[0] * o, y2: S[i + 2][1] * TS + b[1] * o, end: i + 4 > iCurve - 2 ? 1 : 0 });
+  }
+  for (let i = 10, n = 0; i < iCurve - 3; i += 16, n++) { // i lampioni: sul lato a monte (nel tornante, dentro la curva)
+    const r = SR[i], a = r === 0 ? [m, 0] : r === 2 ? nrm(i).map(v => -v) : [0, -1], o = HW + 6;
+    const x = S[i][0] * TS + a[0] * o, y = S[i][1] * TS + a[1] * o;
+    if (lots.some(L => Math.abs(x - L.x - L.ddx) < 18)) continue; // non davanti alla porta di una villa
+    obj('cl_lamp', x, y, { dx: -a[0], dy: -a[1] });
+  }
+  const ga = Math.atan2(S[NS - 9][1] - ey, S[NS - 9][0] - ex); // da che parte arriva la strada
+  obj('cl_belv', ex * TS, ey * TS, { r: 56.5, ga });
+  for (const s of [-1, 1]) { const a = ga + s * 1.32; obj('cl_lamp', ex * TS + Math.cos(a) * 50, ey * TS + Math.sin(a) * 50, { dx: -Math.cos(a), dy: -Math.sin(a) }); }
+  const tree = (u, v, kind, s) => { const x = AX(u) * TS, y = AY(v) * TS; if (x > (x0 + 1) * TS && x < (x0 + w - 1) * TS && y > (y0 + 1) * TS && y < (y0 + h - 1) * TS) obj('cl_tree', x, y, { kind, s, sd: (AX(u) * 31 + AY(v) * 17) | 0 }); };
+  { const q = R >= 4 ? 1 : .8; tree(uh - .4 * q, vA - R + .2 * q, 'pinod', 1.25); tree(uh - 2.1 * q, vA - R + 1.1 * q, 'pinod', 1.05 * (R >= 4 ? 1 : .9)); tree(uh - 1.6 * q, vA - R - 1.2 * q, 'pinod', 1.15 * (R >= 4 ? 1 : .9)); } // dentro al tornante (più stretti se il tornante è piccolo)
+  for (let u = uL + 8; u < uh - 1.5; u += 3.1) tree(u, vB + 2.6, 'cipresso', 1 + hash(Math.round(u * 10), 7, seed + 951) * .3); // il filare di cipressi sotto la strada alta
+  for (const s of [-1, 1]) { const a = ga + Math.PI + s * 1.05; obj('cl_tree', ex * TS + Math.cos(a) * 77, ey * TS + Math.sin(a) * 77, { kind: 'ulivo', s: 1.1, sd: 77 + s }); }
+}
+
+// ── l'altezza del terreno sulla collina (in pixel, cordolo compreso) ──
+function collZ(C, px, py) {
+  const gx = px / TS - C.x0, gy = py / TS - C.y0, ix = Math.max(0, Math.min(C.w - 1, Math.floor(gx))), iy = Math.max(0, Math.min(C.h - 1, Math.floor(gy)));
+  const fx = Math.max(0, Math.min(1, gx - ix)), fy = Math.max(0, Math.min(1, gy - iy)), G = C.G, W = C.GW, g = iy * W + ix;
+  return CURB + (G[g] * (1 - fx) + G[g + 1] * fx) * (1 - fy) + (G[g + W] * (1 - fx) + G[g + W + 1] * fx) * fy;
+}
+// quanto è ripido in quel punto (0 = piano, 1 = 45 gradi)
+function collSlope(C, px, py) {
+  const gx = px / TS - C.x0, gy = py / TS - C.y0, ix = Math.max(0, Math.min(C.w - 1, Math.floor(gx))), iy = Math.max(0, Math.min(C.h - 1, Math.floor(gy)));
+  const fx = Math.max(0, Math.min(1, gx - ix)), fy = Math.max(0, Math.min(1, gy - iy)), G = C.G, W = C.GW, g = iy * W + ix, a = G[g], b = G[g + 1], c = G[g + W], d = G[g + W + 1];
+  return Math.hypot((b - a) * (1 - fy) + (d - c) * fy, (c - a) * (1 - fx) + (d - b) * fx) / TS;
+}
+function collNT(Z, tx, ty) { const C = Z && Z.C; return !!(C && tx >= C.x0 && tx < C.x1 && ty >= C.y0 && ty < C.y1 && C.nt[(ty - C.y0) * C.w + tx - C.x0]); }
+// alberi, cespugli, sassi e lampioncini finiti sotto la strada, il belvedere o una villa: via
+function collClean() {
+  const Z = ZONA, C = Z && Z.C; if (!C || !ents) return 0;
+  const via = e => CL_VIA.has(e.t) && collNT(Z, Math.floor(e.x / TS), Math.floor(e.y / TS));
+  let n = 0; for (const e of ents) if (via(e)) n++;
+  if (n) ents = ents.filter(e => !via(e));
+  return n;
+}
+
+// ── il colore del suolo: asfalto con le righe, cordolo, lastre tonde del belvedere, roccia dove è ripido ──
+function collPix(C, col, k, qx, py, tx, ty, n) {
+  const j = (ty - C.y0) * C.w + tx - C.x0, px = qx + .5, pz = py + .5, P_ = GP;
+  const ex = C.end[0] * TS, ey = C.end[1] * TS, dE = Math.hypot(px - ex, pz - ey);
+  if (dE < 61) { // il belvedere: lastre a cerchi intorno a un tondo di cotto
+    if (dE >= 58) return [210, 206, 196];
+    if (dE > 55) return [168, 164, 154];
+    if (dE < 6) return dE > 5 ? [150, 112, 76] : hash(qx >> 1, py >> 1, 943) > .5 ? [196, 148, 98] : [186, 138, 90];
+    const ring = Math.floor((dE - 6) / 9), ns = 8 + ring * 6, u = (Math.atan2(pz - ey, px - ex) / (2 * Math.PI) + .5) * ns + (ring & 1) * .5, fr = u - Math.floor(u);
+    if ((dE - 6) % 9 < 1 || fr * (2 * Math.PI * dE / ns) < 1) return P_.plazaG;
+    return P_.plaza[Math.floor(hash(Math.floor(u) % ns, ring, seed + 941) * P_.plaza.length)];
+  }
+  const ri = C.rn[j];
+  if (ri) {
+    const S = C.S, a0 = Math.max(0, ri - 8), a1 = Math.min(S.length - 1, ri + 7); let d = 1e9, bi = a0, bt = 0;
+    for (let i = a0; i < a1; i++) {
+      const ax = S[i][0] * TS, ay = S[i][1] * TS, vx = S[i + 1][0] * TS - ax, vy = S[i + 1][1] * TS - ay, L2 = vx * vx + vy * vy || 1;
+      let t = ((px - ax) * vx + (pz - ay) * vy) / L2; t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const ux = px - ax - vx * t, uy = pz - ay - vy * t, q = ux * ux + uy * uy; if (q < d) { d = q; bi = i; bt = t; }
+    }
+    d = Math.sqrt(d);
+    const al = (bi + bt) * 8, hw = 23.6 + 8.4 * clamp(1 - al / 44, 0, 1); // all'incrocio la strada si allarga come quelle di città
+    if (d < hw) { // asfalto
+      const v = vnoise(qx / 9, py / 9, seed + 320), gr = hash(qx, py, 321), b = 64 + v * 14 + (gr < .12 ? -10 : gr > .9 ? 12 : 0);
+      if (al > 44 && d < 1.1 && (al % 26) < 13) return [226, 224, 216];      // riga bianca a tratti in mezzo
+      if (al > 44 && d >= hw - 3.5 && d < hw - 2.3) return [220, 220, 214];  // riga bianca al bordo
+      if (vnoise(qx / 3, py / 3, seed + 322) > .86 && gr < .5) return [40, 41, 45];
+      return [b, b + 2, b + 6];
+    }
+    if (d < hw + 1.6) return [210, 206, 196]; // cordolo chiaro
+    if (d < hw + 2.8) return [168, 164, 154];
+  }
+  if (k === PATH || k === PLAZA) col = typeof softGrass === 'function' ? softGrass(qx, py, GRASS, n) : P_.grass[1]; // il pezzo di casella fuori dalla strada: prato
+  const t = (collSlope(C, qx, py) - .6) / .4;
+  if (t > 0 && vnoise(qx / 6, py / 6, seed + 811) * .65 + hash(qx, py, seed + 812) * .35 < t) { // roccia a strati dove il pendio è ripido
+    const b = Math.floor(collZ(C, qx, py) / 5 + vnoise(qx / 14, py / 14, seed + 816) * 3) % 4, v = hash(qx >> 1, py >> 1, 817);
+    return MTN_ROCK[(((b + (v > .8 ? 1 : 0)) % 4) + 4) % 4];
+  }
+  return col;
+}
+
+// ── agganci al resto del gioco ──
+// la strada della collina è una strada vera (asfalto, niente cordolo in mezzo)
+if (typeof mtnRoadAt === 'function') { const f = mtnRoadAt; mtnRoadAt = function (i) { if (f(i)) return true; const Z = typeof ZONA !== 'undefined' ? ZONA : null; return !!(Z && Z.C && Z.C.R[i]); }; }
+// niente cordoli a scalini dentro la collina (resta solo quello lungo la tangenziale)
+if (typeof curbBand === 'function') { const f = curbBand; curbBand = function (tx, ty, lx, ly) { const C = collOf(); if (C && tx >= C.x0 && tx < C.x1 && ty >= C.y0 && ty < C.y1 && (ty < C.y1 - 1 || C.R[ty * MW + tx])) return null; return f(tx, ty, lx, ly); }; }
+// in salita e in discesa la macchina si inclina come la strada
+if (typeof mtnTilt === 'function') { const f = mtnTilt; mtnTilt = function (r, x, y, a) {
+  const C = collOf();
+  if (C && LAY === 3 && !G3.inR && x > C.x0 * TS - 40 && x < C.x1 * TS + 40 && y > C.y0 * TS - 40 && y < C.y1 * TS + 40) {
+    const c = Math.cos(a), s = Math.sin(a), L = 14, W = 8, q = (u, v) => Math.max(0, zAt(u, v));
+    const zf = q(x + c * L, y + s * L), zb = q(x - c * L, y - s * L), zl = q(x + s * W, y - c * W), zr = q(x - s * W, y + c * W);
+    r.o.rotation.order = 'ZYX'; r.o.rotation.y = -Math.atan2(zf - zb, 2 * L); r.o.rotation.x = Math.atan2(zl - zr, 2 * W); return;
+  }
+  return f(r, x, y, a);
+}; }
+if (typeof placeOf === 'function') { const f = placeOf; placeOf = function (h) { return h && h.coll ? 'Collina del Belvedere, ' + C1.name : f(h); }; }
+
+// ── le ville: case vere (si comprano, ci si entra). Nascono quando giochi, dopo le altre case ──
+function collEnsure() {
+  const C = collOf(); if (!C || !isC1() || !ents) return 0;
+  let n = 0;
+  for (const L of C.lots) {
+    const d = PH_D[L.hm]; if (!d) continue;
+    let e = ents.find(o => o.t === 'house' && o.coll === L.id);
+    if (!e) {
+      const used = new Set(ents.filter(o => o.hid !== undefined).map(o => o.hid)); let hid = L.hid; while (used.has(hid)) hid += 4003;
+      e = { t: 'house', x: L.x, y: L.y, w: d.w, c: 0, s: ((hash(L.hm, 91, seed + 3) * 1e6) | 0) + 1, hs: d.hs, hm: L.hm, mtn: 1, coll: L.id, lazy: 1, hw: d.hw, ddx: d.ddx, hid };
+      if (d.pool) e.pool = 1;
+      e.sale = phPrice(e); ents.push(e); n++;
+    } else if (e.x !== L.x || e.y !== L.y) { e.x = L.x; e.y = L.y; n++; }
+  }
+  if (n) { collClean(); rebuildSolids(); try { resetRoomCaches(); } catch (err) { /* niente */ } }
+  return n;
+}
+function collTick() {
+  if (typeof state !== 'undefined' && state !== 'play') return;
+  const C = collOf(), key = seed + ':' + (C ? C.x0 + ',' + C.y0 : '-');
+  if (CL.key === key && (CL.t = (CL.t + 1) % 240)) return;
+  CL.key = key; CL.t = 1;
+  if (C) { try { collEnsure(); } catch (err) { console.warn('collina', err); } }
+}
+if (typeof aptTick === 'function') { const f = aptTick; aptTick = function () { const r = f.apply(this, arguments); collTick(); return r; }; }
+
+// ── le cose 3D della collina (nascono insieme al loro pezzo di terreno, come quelle delle altre zone) ──
+Object.assign(ZN_B, {
+  // guardrail: un paletto e due fasce di lamiera fino al paletto dopo
+  cl_rail(T, o) {
+    const C = g3cRGB, K = g3cTpl(), tr = phTpl().trunk, { x1, y1, x2, y2 } = o, z1 = zAt(x1, y1), z2 = zAt(x2, y2), gr = C('#c2c6ca'), pl = C('#7c8086');
+    gbGeo(T, 'metal', K.cyl, x1, y1, z1 - .5, .45, .45, 5.4, pl);
+    phGeoM(T, 'metal', tr, phSeg(x1, y1, z1 + 4.2, x2, y2, z2 + 4.2, .62), gr, [.62, .45]);
+    phGeoM(T, 'metal', tr, phSeg(x1, y1, z1 + 2.5, x2, y2, z2 + 2.5, .36), gr, [.62, .45]);
+    if (o.end) gbGeo(T, 'metal', K.cyl, x2, y2, z2 - .5, .45, .45, 5.4, pl);
+  },
+  // lampione di collina: palo verde scuro col braccio corto
+  cl_lamp(T, o) {
+    const C = g3cRGB, K = g3cTpl(), { x, y, dx, dy } = o, z = zAt(x, y), st = C('#3c4a44'), W1 = [1, 1, 1];
+    gbGeo(T, 'plain', K.cyl, x, y, z - .6, 1.25, 1.25, 2.2, C('#8c8a82')); gbGeo(T, 'metal', K.cyl, x, y, z, .5, .5, 21, st);
+    const hx = x + dx * 6.5, hy = y + dy * 6.5;
+    phGeoM(T, 'metal', phTpl().trunk, phSeg(x, y, z + 20.6, hx, hy, z + 20.6, .4), st, [.8, .25]);
+    gbBox(T, 'metal', hx - 1.8, hy - 1.8, z + 19.9, hx + 1.8, hy + 1.8, z + 20.6, st);
+    gbBox(T, 'lampH', hx - 1.5, hy - 1.5, z + 19.3, hx + 1.5, hy + 1.5, z + 19.9, W1, { bot: 1 });
+  },
+  cl_tree(T, o) { phTree(T, o.kind, o.x, o.y, zAt(o.x, o.y) - .6, o.s, o.sd); },
+  // il belvedere: parapetto di pietra tutto intorno (aperto dove arriva la strada), panchine, cannocchiale a gettone
+  cl_belv(T, o) {
+    const C = g3cRGB, K = g3cTpl(), tr = phTpl().trunk, { x, y, r, ga } = o, z = zAt(x, y), st = C('#d6cfbf'), dk = C('#9a9486'), wd = C('#8a5a34'), ir = C('#2e3238');
+    const n = 30, gap = .64; let pv = null;
+    for (let q = 0; q <= n; q++) {
+      const a = ga + gap + (Math.PI * 2 - 2 * gap) * q / n, px = x + Math.cos(a) * r, py = y + Math.sin(a) * r, big = q === 0 || q === n;
+      const s = big ? 1.7 : 1.05, hgt = big ? 8 : 6.4;
+      gbBox(T, 'stone', px - s, py - s, z - .4, px + s, py + s, z + hgt, st); gbBox(T, 'stone', px - s - .35, py - s - .35, z + hgt, px + s + .35, py + s + .35, z + hgt + .8, dk);
+      if (big) gbGeo(T, 'stone', K.ico1, px, py, z + hgt + 2, 1.5, 1.5, 1.5, st); // le due palle di pietra all'ingresso
+      if (pv) { phGeoM(T, 'stone', tr, phSeg(pv[0], pv[1], z + 5.6, px, py, z + 5.6, .62), st, [.82, .3]); phGeoM(T, 'stone', tr, phSeg(pv[0], pv[1], z + 2.9, px, py, z + 2.9, .42), dk, [.82, .3]); }
+      pv = [px, py];
+    }
+    for (const s of [-1, 1]) { // due panchine di legno che guardano il panorama
+      const w = ga + Math.PI + s * .62, b = { x: x + Math.cos(w) * (r - 9), y: y + Math.sin(w) * (r - 9), z, a: -w };
+      zonaPart(T, 'wood', b, 0, 0, 3, 3.4, 11, .6, wd); zonaPart(T, 'wood', b, -1.6, 0, 3.6, .55, 11, 3.6, wd);
+      for (const e of [-4.3, 4.3]) zonaPart(T, 'metal', b, -.2, e, 0, 3, .6, 3, ir);
+    }
+    { // il cannocchiale a gettone, in mezzo alle panchine
+      const w = ga + Math.PI, b = { x: x + Math.cos(w) * (r - 6.5), y: y + Math.sin(w) * (r - 6.5), z, a: -w };
+      gbGeo(T, 'plain', K.cyl, b.x, b.y, z - .2, 1.6, 1.6, .9, dk); gbGeo(T, 'metal', K.cyl, b.x, b.y, z, .55, .55, 6.6, ir);
+      zonaPart(T, 'metal', b, .4, 0, 6.6, 4.6, 2.5, 2.1, C('#3a5a7a')); zonaPart(T, 'metal', b, 2.9, -.65, 7, .6, .9, 1.3, ir); zonaPart(T, 'metal', b, 2.9, .65, 7, .6, .9, 1.3, ir);
+      zonaPart(T, 'metal', b, -2.1, 0, 6.9, .5, 1.7, 1.5, C('#c8ccd0'));
+    }
+  },
+});
+
+// sulla mappa grande c'è il nome
+if (typeof openWorldMap === 'function') { const f = openWorldMap; openWorldMap = function () {
+  const r = f.apply(this, arguments);
+  try { const C = collOf(), lab = $('wmapLab'); if (C && lab && isC1() && !lab.querySelector('.clq')) lab.insertAdjacentHTML('beforeend', `<span class='wq clq' style='left:${(C.x0 + C.w / 2) / MW * 100}%;top:${(C.y0 + 2) / MH * 100}%'>Collina del Belvedere</span>`); } catch (err) { /* niente */ }
+  return r;
+}; }
+WEB.push(['collina', 'La Collina del Belvedere: strada a curve, ville e panorama', 'collina belvedere panorama strada curve tornante tornanti ville villa piscina comprare casa cannocchiale panchine nord tangenziale salita guardrail vista',
+  `<p>A <b>nord della città</b>, subito fuori dalla <b>tangenziale</b>, c'è una collina vera.</p><ul><li>La <b>strada</b> parte da un incrocio della tangenziale, sale lungo il fianco e fa un <b>tornante</b>: in macchina si sente la salita.</li><li>In cima c'è il <b>belvedere</b> rotondo, col parapetto di pietra, le panchine e il cannocchiale: da lì si vede la città.</li><li>Lungo la strada alta ci sono le <b>ville con piscina</b>. Sono in vendita: avvicinati al cartello, comprale e entraci come nelle altre case.</li><li>Sulla <b>mappa</b> la trovi col nome «Collina del Belvedere».</li></ul><p>In alcune città il prato a nord è troppo piccolo e la collina non c'è.</p>`]);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

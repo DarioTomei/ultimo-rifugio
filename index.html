@@ -19043,7 +19043,7 @@ function g3MuzzleTex() {
 //    il busto va in avanti quando corri, le braccia vanno al contrario delle gambe ──
 const G3_LT = 4.8, G3_LS = 6.0, G3_LL = 10.75; // coscia, stinco fino alla suola, gamba tesa
 // misura quanto va veloce chi si muove (in misure del suo corpo) e manda avanti il passo
-function g3Gait(r, x, y, moving, sc, spr) {
+function g3Gait(r, x, y, moving, sc, spr, sty) {
   const now = performance.now(), dt = r.gT ? Math.min(.1, (now - r.gT) / 1000) : 0;
   if (dt <= 0 && r.gT) return r.gS; // già fatto in questo fotogramma
   r.gT = now;
@@ -19060,17 +19060,17 @@ function g3Gait(r, x, y, moving, sc, spr) {
   r.gv = (r.gv || 0) + (v - (r.gv || 0)) * Math.min(1, dt * 8);
   const on = moving && r.gv > 4 ? 1 : 0;
   r.gw = (r.gw || 0) + (on - (r.gw || 0)) * Math.min(1, dt * (on ? 6 : 8));
-  const G = g3GaitPar(Math.max(r.gv, 8), spr);
+  const G = g3GaitPar(Math.max(r.gv, 8), spr, sty);
   const p0 = r.gp || 0; r.gp = (p0 + G.f * dt) % 1;
   // un piede tocca terra: un po' di polvere se corri forte
   r.gStep = (p0 < 1 && r.gp < p0) ? 0 : (p0 < .5 && r.gp >= .5) ? 1 : -1;
-  return r.gS = { p: r.gp, v: r.gv, w: r.gw, spr: !!spr, b: r.gb, al: r.gl };
+  return r.gS = { p: r.gp, v: r.gv, w: r.gw, spr: !!spr, b: r.gb, al: r.gl, sty: sty || null };
 }
 // come si muove a quella velocità: camminata o corsa
-function g3GaitPar(v, spr) {
-  if (v < 44) { // cammina
-    const hs = clamp(2 + v * .13, 2, 5.4), duty = .6, S = 2 * hs / duty;
-    return { run: 0, f: v / S, duty, xa: hs, xb: hs, lift: .8 + Math.min(1, v / 40) * 1.1, lean: .02 + v * .001, arm: .24 + v * .008, H: 10.74, C: 0, F: 0 };
+function g3GaitPar(v, spr, sty) {
+  if (v < 44) { // cammina (la gente ha ognuno il suo passo: più lungo o più corto, piedi alti o strascicati…)
+    const hs = sty ? Math.min(clamp(2 + v * .13, 2, 5.4) * sty.sl, 5.3) : clamp(2 + v * .13, 2, 5.4), duty = .6, S = 2 * hs / duty;
+    return { run: 0, f: v / S, duty, xa: hs, xb: hs, lift: (.8 + Math.min(1, v / 40) * 1.1) * (sty ? sty.lf : 1), lean: .02 + v * .001 + (sty ? sty.le : 0), arm: (.24 + v * .008) * (sty ? sty.ar * sty.am : 1), H: 10.74, C: 0, F: 0 };
   }
   const f = 1.45 + (v - 44) * .008 + (spr ? .12 : 0), S = v / f, xa = 3.9, xb = 5.2 + Math.min(1.3, (v - 44) * .014), duty = Math.min(.45, (xa + xb) / S);
   return { run: 1, f, duty, xa, xb, lift: Math.min(7, 3.4 + (v - 44) * .03) + (spr ? .8 : 0), lean: Math.min(.18, .08 + (v - 44) * .0009) + (spr ? .06 : 0), arm: Math.min(.82, .5 + (v - 44) * .003) + (spr ? .12 : 0), H: 10.3 - (spr ? .12 : 0), C: .3 + (spr ? .08 : 0), F: .45 + (spr ? .15 : 0) };
@@ -19080,7 +19080,7 @@ const g3SS = t => t * t * (3 - 2 * t);
 const g3Clear = gm => gm > 0 ? .85 * Math.sin(gm) : 2.4 * Math.sin(-gm);
 // la posa del passo (w = quanto si sta muovendo: 0 fermo, 1 in pieno passo)
 function g3Loco(u, g) {
-  const K = u.knees, El = u.elbows, w = clamp(g.w, 0, 1), G = g3GaitPar(Math.max(g.v, 8), g.spr);
+  const K = u.knees, El = u.elbows, w = clamp(g.w, 0, 1), G = g3GaitPar(Math.max(g.v, 8), g.spr, g.sty);
   const R = u.rig, LT = R ? R.LT : G3_LT, LS = R ? R.LS : G3_LS, LL = R ? R.LL : G3_LL, HIP = R ? R.HIP : G3_HIP, dH = HIP - G3_HIP, a0 = R ? R.a0 : 0;
   const clr = R ? (gm => gm > 0 ? R.cf * Math.sin(gm) : R.cb * Math.sin(-gm)) : g3Clear;
   const ft = [], st = [];
@@ -19145,6 +19145,7 @@ function g3Loco(u, g) {
     }
   }
   u.head.rotation.z = 0; u.head.rotation.y = -lean * .75 + (G.run ? .03 : 0) * w;
+  if (g.sty && typeof anWalk === 'function') { anWalk(u, g, G, w, sw, lean, fw); if (w < .98) anIdle(u, g.sty, 1 - w); } // la gente: il passo col carattere, e da ferma respira e si guarda intorno
 }
 // ── le armi tenute con due mani ──
 const G3IK = { v: new THREE.Vector3(), h: new THREE.Vector3(), t: new THREE.Vector3(), e: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), q: new THREE.Quaternion(), q2: new THREE.Quaternion(), qb: new THREE.Quaternion(), qg: new THREE.Quaternion(), qn: [new THREE.Quaternion(), new THREE.Quaternion()], F: new THREE.Vector3(), O: new THREE.Vector3(), T: new THREE.Vector3(), d: new THREE.Vector3(), m: new THREE.Matrix4(), X: new THREE.Vector3(), Y: new THREE.Vector3(), Z: new THREE.Vector3(), qy: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2) };
@@ -19229,6 +19230,7 @@ function g3GunHold(u, st) {
 function g3Pose(o, st) {
   const u = o.userData; if (!u.legs) return;
   for (const A of u.arms) A.rotation.z = 0; // (le pose a due mani girano le braccia in tutti i sensi: si riparte da zero)
+  for (const L of u.legs) L.rotation.z = 0; u.head.rotation.x = 0;
   if (u.elbows) for (const E of u.elbows) E.rotation.set(0, E.rotation.y, 0);
   if (u.hand && u.handQ0) { u.hand.quaternion.copy(u.handQ0); u.hand.position.copy(u.handP0); }
   u.head.rotation.x = 0;
@@ -19245,7 +19247,8 @@ function g3Pose(o, st) {
   if (K.length) { K[0].rotation.y = st.moving ? (run ? .25 : .08) + Math.max(0, -cp) * (run ? 1.35 : .55) : 0; K[1].rotation.y = st.moving ? (run ? .25 : .08) + Math.max(0, cp) * (run ? 1.35 : .55) : 0; }
   if (El.length) { const e0 = run ? -1.25 : st.moving ? -.3 : -.12; El[0].rotation.y = e0; El[1].rotation.y = e0; }
   u.body.rotation.y = run ? -.2 : 0; u.body.rotation.x = 0; u.body.position.x = 0;
-  u.body.position.z = st.moving ? Math.abs(cp) * (run ? 1.1 : .5) : Math.sin(time * 2 + (st.seed || 0)) * .12;
+  u.body.position.z = st.moving ? Math.abs(cp) * (run ? 1.1 : .5) : 0;
+  if (!st.moving && !st.sit && !st.lie && st.roll == null && !st.still && typeof anIdle === 'function') anIdle(u, st.sty || { sd: Math.abs((st.seed || 0) * .137) % 40 }, 1); // chi sta fermo (commessi, guardie, gente nei locali) respira e sposta il peso
   u.head.rotation.z = 0; u.head.rotation.y = run ? .14 : 0;
   }
   if (st.gun && !st.sit && !st.lie && !st.hands && !st.cuffed && st.roll == null && !(st.swing > 0)) g3GunHold(u, st); // l'arma con due mani
@@ -27224,20 +27227,25 @@ function g3PutEnt(e) {
   const t = e.t;
   if (t === 'ped') {
     const r = g3Put(e, g3CharRec(null, null, e.look, 0, 0, 'lo'), e.x, e.y, g3Movers(e, e.x, e.y), 0); if (!r) return;
-    const dead = e.st === 'dead', a = dead || e.st === 'fall' ? (r.a ?? 0) : g3Face(r, e, e.moving, Math.atan2(DIRV[e.dir & 3][1], DIRV[e.dir & 3][0]));
+    const dead = e.st === 'dead', down = dead || e.st === 'fall' || e.st === 'getup', sty = anSty(e);
+    if (r.bs !== r.ps * sty.hs + sty.bw) { r.bs = r.ps * sty.hs + sty.bw; r.o.scale.set(r.ps * sty.bw, r.ps * sty.bw, r.ps * sty.hs); } // ognuno ha la sua statura
+    if (!down && e.an) { r.a = anWrap((r.a ?? anFace0(e)) + (e.an.ry || 0)); r.ta = r.a; e.fx = Math.cos(r.a); e.fy = Math.sin(r.a); e.an = null; } // si è rialzato: guarda dove si è girato cadendo
+    if (down && r.a == null) r.a = anFace0(e);
+    const a = down ? r.a : anFace(r, e, e.fast);
     r.o.rotation.z = -a;
-    g3Pose(r.o, { moving: e.moving && !dead, anim: e.anim || 0, hands: e.st === 'hands', cuffed: e.st === 'cuffed' && e.k !== 'cop', seed: e.x, g: dead ? null : g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS) });
+    const gun = down ? null : anGun(e, r), g = down ? null : e.gf ? Object.assign({ spr: false, b: 0, al: 0, w: 1, sty }, e.gf) : g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS, false, sty);
+    if (g) g.fl = e.st === 'flee' || e.st === 'run' ? 1 : 0;
+    g3Pose(r.o, Object.assign({ moving: e.moving && !dead, anim: e.anim || 0, hands: e.st === 'hands', cuffed: e.st === 'cuffed' && e.k !== 'cop', seed: sty.sd, sty, g }, gun));
     const u = r.o.userData;
-    if (e.st === 'fall' || e.st === 'getup') { fallPose(e, r); r.o.visible = true; }
-    else if (dead) { u.body.rotation.x = (e.fall || 1) > 0 ? Math.PI / 2 : -Math.PI / 2; u.body.position.z = 3.3; if (e.zz) { r.o.position.z += e.zz; u.body.rotation.z = e.tum; } r.o.visible = (45 - (e.dt || 0)) / 5 > .1; }
-    else { u.body.rotation.x = 0; r.o.visible = true; actPose(e, r); }
-    g3Hit(r, e.hitT);
+    if (down) { anDown(e, r, a); r.o.visible = dead ? (45 - (e.dt || 0)) / 5 > .1 : true; }
+    else { r.o.visible = true; actPose(e, r); anLook(e, r, a); anStagger(e, r, a); }
+    g3Hit(r, e.st === 'dead' ? .2 - (e.dt || 0) : e.hitT); // da morto il lampo dura solo l'attimo del colpo (prima restava bianco)
     return;
   }
   if (t === 'cop') {
     const r = g3Put(e, g3CharRec(null, null, e.look || 'poliziotto', 0, 0, 'lo'), e.x, e.y, g3Movers(e, e.x, e.y), 0); if (!r) return;
-    r.o.rotation.z = -g3Face(r, e, e.moving, Math.atan2(DIRV[e.dir & 3][1], DIRV[e.dir & 3][0]));
-    g3SetHeld(r, e.sq ? 'assalto' : 'pistola'); r.gk = (r.gk || 0) + ((e.aim != null ? 1 : 0) - (r.gk || 0)) * Math.min(1, G3.dt * 10); g3Pose(r.o, { moving: e.moving, anim: e.anim || 0, aim: e.aim != null ? 1 : null, gun: e.sq ? 'ar' : 'pistol', gk: r.gk, seed: e.x, g: g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS) }); g3Hit(r, e.hitT);
+    const ca = g3Face(r, e, e.moving, Math.atan2(DIRV[e.dir & 3][1], DIRV[e.dir & 3][0])), sty = anSty(e); r.o.rotation.z = -ca;
+    g3SetHeld(r, e.sq ? 'assalto' : 'pistola'); r.gk = (r.gk || 0) + ((e.aim != null ? 1 : 0) - (r.gk || 0)) * Math.min(1, G3.dt * 10); g3Pose(r.o, { moving: e.moving, anim: e.anim || 0, aim: e.aim != null ? 1 : null, gun: e.sq ? 'ar' : 'pistol', gk: r.gk, seed: sty.sd, sty, g: g3Gait(r, e.x, e.y, e.moving, G3.inR ? 1 : G3_PS, false, sty) }); anStagger(e, r, ca); g3Hit(r, e.hitT);
     return;
   }
   if (t === 'boss') {
@@ -27447,7 +27455,7 @@ function g3Render() {
   if (!G3.want || !g3Init()) return false;
   const room = curRoom();
   if (room && room.dun) return false; // le grotte restano disegnate come prima
-  const now = performance.now(), dt = clamp((now - (G3.last || now)) / 1000, 0, .1); G3.last = now; G3.dt = dt;
+  const now = performance.now(), dt = clamp((now - (G3.last || now)) / 1000, 0, .1) * (G3.labK || 1); G3.last = now; G3.dt = dt;
   G3.fr++;
   const fp = !!(FP.on && FP.zone && state !== 'menu');
   G3.fp = fp; G3.inR = !!room;
@@ -27491,6 +27499,7 @@ function g3Render() {
       g3Rot(da * Math.min(1, dt * (1.2 + Math.min(2.5, Math.abs(P.car.v) / 60))));
     }
     cam = cock ? g3CockCam(dt) : g3SetCam();
+    if (G3.labCam) { const c = G3.labCam; cam.position.set(c[0], -c[1], c[2]); cam.up.set(0, 0, 1); cam.lookAt(c[3], -c[4], c[5]); if (c[6]) cam.fov = c[6]; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); } // (solo per le foto di prova)
   }
   // il terreno, l'acqua e le cose
   if (!room) {
@@ -28477,7 +28486,7 @@ const KF = { t: 0, el: null };
 function killFlash() { if (SET.kf === 0) return; KF.t = 1; if (!KF.el) { KF.el = document.createElement('div'); KF.el.id = 'killFlash'; document.body.appendChild(KF.el); } }
 function killFlashTick(dt) { if (KF.t <= 0) return; KF.t = Math.max(0, KF.t - dt); KF.el.style.opacity = (KF.t * .32).toFixed(3); }
 function pedTick2(e, dt, dP) { // true = ci ho pensato io
-  if (e.st === 'fall') { e.moving = false; deadTick(e, dt); if (e.zz > 0) return true; if ((e.ft -= dt) <= 0) { e.st = 'getup'; e.gu = .9; e.kx = e.ky = 0; } return true; }
+  if (e.st === 'fall') { e.moving = false; deadTick(e, dt); if (e.zz > 0) return true; if ((e.ft -= dt) <= 0) { e.st = 'getup'; e.gu = e.gu0 = AN.GU; e.kx = e.ky = 0; } return true; }
   if (e.st === 'getup') { e.moving = false; if ((e.gu -= dt) <= 0) { if (blocked(e.x, e.y, 3, null)) { const q = freeNear(e.x, e.y); if (q) { e.x = q[0]; e.y = q[1]; } } e.fall = 0; e.tum = 0; if (e.band != null || e.k === 'gang') { e.st = 'fight'; if (!e.tg) gangAggro(e, 'P', 'Adesso ti prendo!'); } else { e.st = 'flee'; e.tm = 5; e.fast = 1; e.from = [P.x, P.y]; e.say = { txt: pick1(['Ahi…', 'Ma sei matto?!', 'La mia schiena!']), t: 2 }; } } return true; }
   if (e.jog && e.st === 'walk') e.sp = 44; if (e.st !== 'idle' && e.st !== 'call' && e.act) e.act = null; if (e.st === 'idle' && !e.act && !e.nact) { e.nact = 1; if (rnd() < .75) pedAct(e); } if (e.st === 'walk') e.nact = 0;
   if (e.st === 'call') { e.moving = false; if (dP < 20 && !P.car) { e.st = 'hands'; e.tm = 3; e.act = null; e.say = { txt: 'Va bene, riattacco!', t: 2 }; return true; } if ((e.tm -= dt) <= 0) { e.st = 'flee'; e.tm = 6; e.fast = 1; e.from = [P.x, P.y]; if (!P.wanted && Math.hypot(e.x - P.x, e.y - P.y) < 520) { setWanted(e.why || 1, 'Un testimone ha chiamato la polizia! ★'); polRadio(pick1(['Segnalazione di spari in zona', 'Un cittadino chiede aiuto', 'Sospetto segnalato, andate a controllare'])); } } return true; }
@@ -28505,7 +28514,7 @@ function actProp(k) { if (ACT_PROP[k]) return ACT_PROP[k]; const g = new THREE.G
 function actPose(e, r) {
   const u = r.o.userData, a = e.act, El = u.elbows || [], k = e.st === 'call' ? 'tel2' : a; const pk = a === 'tel' || a === 'foto' ? 'tel' : a === 'caffe' ? 'caffe' : null;
   if (r.pp !== pk) { if (r.pm) r.pm.parent && r.pm.parent.remove(r.pm); r.pm = null; r.pp = pk; if (pk && u.hand) { r.pm = actProp(pk).clone(); r.pm.position.set(-.3, 0, .2); u.hand.add(r.pm); } }
-  if (e.limp && e.moving) { u.body.rotation.x += Math.sin((e.anim || 0) * 1.5) * .16; u.body.rotation.y += .12; }
+  if (e.limp && e.moving && !(e.ws && e.ws.lp)) { u.body.rotation.x += Math.sin((e.anim || 0) * 1.5) * .16; u.body.rotation.y += .12; } /* col passo nuovo lo zoppicare è già nella camminata */
   if (e.kn && u.legs) { u.body.position.z -= 4.6; u.body.rotation.y = .55; for (let i = 0; i < 2; i++) { u.legs[i].rotation.y = i ? -1.9 : -.7; if (u.knees) u.knees[i].rotation.y = i ? 1.9 : 2; u.arms[i].rotation.y = -1.05 + Math.sin(time * 6 + i * 2) * .22; if (El[i]) El[i].rotation.y = -.35; } return; }
   if (!k || e.moving || !El.length) return; const t = time + (e.x % 7);
   if (k === 'tel') { u.arms[1].rotation.y = -.55; El[1].rotation.y = -1.35; u.head.rotation.y = .34; } else if (k === 'tel2') { u.arms[1].rotation.y = -.75; u.arms[1].rotation.x = -.35; El[1].rotation.y = -2.25; u.arms[0].rotation.y = -.5 + Math.sin(t * 5) * .25; El[0].rotation.y = -1.2; }
@@ -35952,6 +35961,374 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && NET
 addEventListener('pagehide', () => { if (OL.key) { try { localStorage.removeItem(OL.K + 'viva-' + OL.key); } catch (e) { /* ignora */ } } });
 olOld(); olFix(); olMenu();
 WEB.push(['online salvata', 'Salvare la partita online e rientrare', 'online server salvare salvataggio rientrare continua amici codice riaprire partita perdere ospite', '<p>La partita online si salva da sola ogni 15 secondi sul tuo dispositivo (e quando esci). Ognuno salva il suo personaggio e le sue cose.</p><ul><li><b>Per rientrare</b>: nel menu tocca <b>▶ Continua online</b>, oppure <b>Gioca online</b> e scegli la partita nell\'elenco.</li><li>Chi aveva creato il server lo <b>riapre con lo stesso codice</b>; gli amici toccano <b>Rientra</b> e ritrovano tutto.</li><li>Se chi ospitava non c\'è, il server lo può <b>aprire un altro</b> con la sua partita salvata: il codice resta lo stesso.</li><li><b>📤</b> ti dà un codice da tenere come copia o da aprire su un altro telefono o computer.</li><li><b>Crea un server nuovo</b> fa partire una città da zero: la partita salvata resta nell\'elenco.</li><li>Sulla pagina di Claude, con il tuo account: in <b>Gioca online</b> tocca <b>☁️ Cerca le mie partite sul mio account</b> e le ritrovi anche su un altro dispositivo.</li></ul>']);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PERSONE VIVE 2 — i movimenti della gente
+//  · ognuno cammina a modo suo (sicuro, svelto, stanco, elegante, mani in tasca, pesante, di pattuglia…)
+//    e con un passo vero: più lento, più lungo, col peso che passa da un piede all'altro
+//  · da fermi respirano, spostano il peso, si guardano intorno, ogni tanto fanno un gesto
+//  · presi da un colpo barcollano dalla parte giusta
+//  · cadono e muoiono con un'animazione vera, diversa secondo da dove arriva il colpo:
+//    all'indietro, in avanti, sulle ginocchia; investiti volano, girano in aria e restano a terra
+//  · chi è solo caduto si rialza per bene: si mette seduto o si spinge con le braccia, un ginocchio, in piedi
+//  · chi spara tiene la pistola in mano e mira; chi scappa corre con le braccia in aria
+//  Tutto fatto con pose a tempo (niente fisica pesante): va bene anche sul telefono.
+// ════════════════════════════════════════════════════════════════════════════
+const AN = { on: true, P: null, Q: null, v: null, GU: 1.7 };
+// i canali di una posa: bacino (avanti, di lato, altezza in «bacini»), busto (avanti, di fianco, giro),
+// cosce, ginocchia, gambe aperte, braccia (avanti, aperte, girate), gomiti, testa (giù, giro, piega), giro di tutto il corpo
+const AN_N = ['hx', 'hy', 'hz', 'pt', 'rl', 'yw', 'tL', 'tR', 'kL', 'kR', 'sL', 'sR', 'aL', 'aR', 'bL', 'bR', 'cL', 'cR', 'eL', 'eR', 'hp', 'hw', 'ht', 'ry'], AN_I = {}; AN_N.forEach((n, i) => { AN_I[n] = i; });
+const AN_LEN = AN_N.length, AN_STAND = { hz: 1, bL: .06, bR: .06, eL: .12, eR: .12 };
+function anPose(o, base) { const p = base ? base.slice() : new Float32Array(AN_LEN); for (const k in o) p[AN_I[k]] = o[k]; return p; }
+// una sequenza: [tempo, {canali che cambiano}, come ci arriva]; i canali non scritti restano com'erano
+function anClip(K, from) { let p = from ? from.slice() : anPose(AN_STAND); const T = [], Q = [], E = []; for (const [t, o, e] of K) { p = anPose(o, p); T.push(t); Q.push(p); E.push(e || 'io'); } return { T, Q, E, d: T[T.length - 1], end: Q[Q.length - 1] }; }
+function anEval(C, t, out) {
+  const T = C.T, n = T.length; if (t <= T[0]) { out.set(C.Q[0]); return out; } if (t >= C.d) { out.set(C.Q[n - 1]); return out; }
+  let i = 1; while (T[i] < t) i++;
+  let k = (t - T[i - 1]) / (T[i] - T[i - 1]); const e = C.E[i];
+  k = e === 'in' ? k * k : e === 'out' ? 1 - (1 - k) * (1 - k) : e === 'lin' ? k : k * k * (3 - 2 * k);
+  const A = C.Q[i - 1], B = C.Q[i]; for (let j = 0; j < AN_LEN; j++) out[j] = A[j] + (B[j] - A[j]) * k; return out;
+}
+// specchio: destra e sinistra scambiate
+const AN_SW = [['tL', 'tR'], ['kL', 'kR'], ['sL', 'sR'], ['aL', 'aR'], ['bL', 'bR'], ['cL', 'cR'], ['eL', 'eR']].map(([a, b]) => [AN_I[a], AN_I[b]]), AN_NEG = ['hy', 'rl', 'yw', 'hw', 'ht', 'ry'].map(n => AN_I[n]);
+function anMirror(p) { for (const [a, b] of AN_SW) { const v = p[a]; p[a] = p[b]; p[b] = v; } for (const i of AN_NEG) p[i] = -p[i]; return p; }
+const anWrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+// mette la posa sul corpo
+function anApply(u, p) {
+  const R = u.rig, HIP = R ? R.HIP : G3B_HIP, a0 = R ? R.a0 : 0, K = u.knees || [], El = u.elbows || [], I = AN_I, pt = p[I.pt], rl = p[I.rl];
+  u.body.rotation.set(rl, pt, p[I.yw]);
+  u.body.position.set(p[I.hx] - HIP * Math.sin(pt), p[I.hy] + HIP * Math.cos(pt) * Math.sin(rl), p[I.hz] * HIP - HIP * Math.cos(pt) * Math.cos(rl));
+  for (let i = 0; i < 2; i++) {
+    const s = i ? -1 : 1;
+    u.legs[i].rotation.set(s * (p[I.sL + i] + .025 + (u.legOut || 0)), -(p[I.tL + i] - a0), 0);
+    if (K[i]) K[i].rotation.set(0, p[I.kL + i] - a0, 0);
+    u.arms[i].rotation.set(s * (p[I.bL + i] + (u.armOut || 0)), -p[I.aL + i], -s * p[I.cL + i]);
+    if (El[i]) El[i].rotation.set(0, -p[I.eL + i], 0);
+  }
+  u.head.rotation.set(p[I.ht], p[I.hp], p[I.hw]);
+}
+// legge la posa che il corpo ha adesso (per partire da lì senza scatti)
+function anRead(u, p) {
+  const R = u.rig, HIP = R ? R.HIP : G3B_HIP, a0 = R ? R.a0 : 0, K = u.knees || [], El = u.elbows || [], I = AN_I, b = u.body, pt = b.rotation.y, rl = b.rotation.x;
+  p[I.pt] = pt; p[I.rl] = rl; p[I.yw] = b.rotation.z; p[I.ry] = 0;
+  p[I.hx] = b.position.x + HIP * Math.sin(pt); p[I.hy] = b.position.y - HIP * Math.cos(pt) * Math.sin(rl); p[I.hz] = (b.position.z + HIP * Math.cos(pt) * Math.cos(rl)) / HIP;
+  for (let i = 0; i < 2; i++) {
+    const s = i ? -1 : 1;
+    p[I.sL + i] = s * u.legs[i].rotation.x - .025 - (u.legOut || 0); p[I.tL + i] = a0 - u.legs[i].rotation.y; p[I.kL + i] = K[i] ? K[i].rotation.y + a0 : 0;
+    p[I.bL + i] = s * u.arms[i].rotation.x - (u.armOut || 0); p[I.aL + i] = -u.arms[i].rotation.y; p[I.cL + i] = -s * u.arms[i].rotation.z; p[I.eL + i] = El[i] ? -El[i].rotation.y : 0;
+  }
+  p[I.ht] = u.head.rotation.x; p[I.hp] = u.head.rotation.y; p[I.hw] = u.head.rotation.z;
+  return p;
+}
+// nessun pezzo del corpo sotto il pavimento: misura i punti più bassi e alza il corpo quanto serve
+function anGround(r, u, lift, dry) {
+  const V = AN.v || (AN.v = new THREE.Vector3()), o = r.o, R = u.rig, HIP = R ? R.HIP : G3B_HIP, LS = R ? R.LS : G3_LS, K = u.knees || [], El = u.elbows || [];
+  o.updateMatrixWorld(true);
+  const z0 = o.position.z, sc = o.scale.z || 1; let mn = 1e9;
+  const pt = (ob, x, y, z, rad) => { if (!ob) return; V.set(x, y, z).applyMatrix4(ob.matrixWorld); const h = (V.z - z0) / sc - rad; if (h < mn) mn = h; };
+  pt(u.body, 0, 0, HIP - .3, 1.75); pt(u.body, 0, 0, HIP + 5.2, 2.05); pt(u.head, 0, 0, 2.3, 1.9);
+  for (let i = 0; i < 2; i++) { pt(u.arms[i], 0, 0, 0, 1.3); pt(El[i], 0, 0, 0, .85); pt(El[i], 0, 0, -4.2, .7); pt(K[i], 0, 0, 0, 1.15); pt(K[i], 0, 0, -LS + .9, .95); pt(K[i], 1.6, 0, -LS + .5, .55); }
+  if (mn < 1e8 && !dry) { const d = lift != null ? lift - mn : mn < 0 ? -mn : 0; if (d) u.body.position.z += d; }
+  return mn;
+}
+
+// ── le cadute ──
+// misure: avanti/di lato in «unità corpo» (il corpo è alto 23), l'altezza del bacino in bacini (1 = in piedi), gli angoli in radianti
+const AN_C = {};
+AN_C.back = anClip([ // colpito davanti: petto indietro, le braccia saltano su, le ginocchia cedono, giù di schiena, rimbalzo
+  [0, {}],
+  [.12, { pt: -.2, hx: -.8, hz: .99, hp: -.3, aL: -.25, aR: -.1, bL: .7, bR: .85, eL: .45, eR: .4, tL: -.3, kL: .15, tR: .1, kR: .3 }, 'out'],
+  [.4, { pt: -.48, hx: -3, hz: .82, hp: .25, aL: .45, aR: .2, bL: 1.3, bR: 1.45, eL: .55, eR: .4, tL: .25, kL: 1, tR: .5, kR: 1.2 }],
+  [.7, { pt: -1.3, hx: -6.6, hz: .3, hp: .5, aL: .9, aR: .6, bL: 1.5, bR: 1.3, eL: .4, eR: .6, tL: 1, kL: 1.1, tR: 1.3, kR: .9 }, 'in'],
+  [.8, { pt: -1.6, hx: -7.4, hz: .165, hp: -.12, aL: .5, aR: .3, bL: 1.6, bR: 1.3, eL: .3, eR: .3, tL: .85, kL: .8, tR: 1.05, kR: .5 }, 'lin'],
+  [.93, { pt: -1.49, hz: .2, hp: .2, aL: .3, aR: .15, tL: .5, kL: .75, tR: .4, kR: .3 }, 'out'],
+  [1.25, { pt: -1.571, hz: .13, hp: .04, hw: .6, ht: .1, aL: 0, aR: 0, bL: 2.3, bR: .7, cL: -1.2, eL: 1.1, eR: .3, tL: .36, kL: .9, tR: 0, kR: .06, sL: .2, sR: .12 }],
+]);
+AN_C.front = anClip([ // colpito da dietro: un passo avanti, sulle ginocchia, poi giù a faccia in avanti con le mani che provano a parare
+  [0, {}],
+  [.12, { pt: .25, hx: .9, hp: -.35, aL: -.3, aR: -.45, bL: .5, bR: .45, eL: .5, eR: .4, tL: .55, kL: .35, tR: .05, kR: .3 }, 'out'],
+  [.42, { pt: .42, hx: 3, hz: .5, hp: -.1, aL: .9, aR: 1.1, bL: .35, bR: .3, eL: .5, eR: .35, tL: .5, kL: 1.55, tR: .6, kR: 1.7 }],
+  [.56, { pt: .6, hx: 3.6, hz: .5, aL: 1.3, aR: 1.5, eL: .25, eR: .2 }],
+  [.84, { pt: 1.5, hx: 7.2, hz: .13, hp: -.5, aL: 2.5, aR: 2.7, bL: -.5, bR: -.4, eL: 1, eR: .8, tL: .12, kL: .5, tR: .05, kR: .3 }, 'in'],
+  [.95, { pt: 1.5, hz: .2, hp: -.2, kL: .7, kR: .45 }, 'out'],
+  [1.25, { pt: 1.571, hz: .12, hp: 0, hw: -.9, aL: 3.14, aR: 3.14, bL: -.75, bR: -1.7, cL: 1.57, cR: 1.57, eL: 1, eR: 1.3, tL: 0, kL: .1, tR: 0, kR: .16, sL: .1, sR: .22 }],
+]);
+AN_C.knees = anClip([ // sul posto: le mani al petto, giù sulle ginocchia, seduto sui talloni, poi si rovescia su un fianco
+  [0, {}],
+  [.14, { pt: .12, hp: .35, aL: .7, aR: .8, bL: .15, bR: .1, cL: .9, cR: .9, eL: 1.7, eR: 1.6, kL: .25, kR: .25, tL: .15, tR: .15, hz: .97 }, 'out'],
+  [.5, { pt: .18, hx: .5, hz: .5, tL: .3, kL: 1.75, tR: .35, kR: 1.8, hp: .5 }],
+  [.82, { pt: .05, hx: -.6, hz: .34, tL: .5, kL: 2.3, tR: .5, kR: 2.35, hp: .6, aL: .3, aR: .3, eL: .6, eR: .5, cL: .3, cR: .3, bL: .2, bR: .2 }],
+  [1.25, { rl: 1.35, pt: .2, hy: -2.2, hz: .15, hp: .3, ht: .3, tL: .9, kL: 1.7, tR: .6, kR: 1.9, aL: .6, aR: .9, bL: .3, bR: .2, eL: .9, eR: .7 }, 'in'],
+  [1.38, { rl: 1.52, hz: .19 }, 'out'],
+  [1.6, { rl: 1.5, hz: .14, tL: .75, kL: 1.5, tR: .45, kR: 1.7, hp: .2, sL: -.35, aL: 1, bL: -.35, cL: 1.5, eL: 1.35 }],
+]);
+// in aria dopo una botta forte (macchina, esplosione): braccia e gambe larghe che sbattono
+AN.air = anPose({ hz: .55, tL: .55, kL: .7, tR: -.3, kR: .9, sL: .3, sR: .35, aL: 1.6, aR: -.4, bL: 1.2, bR: 1.3, eL: .5, eR: .7, hp: -.3 });
+// rialzarsi: da supino (si mette seduto, si accovaccia, su) e da prono (si spinge con le braccia, un ginocchio, su)
+AN_C.upBack = anClip([
+  [0, {}],
+  [.3, { hp: .5, aL: 0, aR: 0, bL: .5, bR: .5, cL: 0, eL: .3, eR: .3, tL: .3, kL: .6, tR: .3, kR: .6, sL: .1, sR: .1, hw: 0, ht: 0 }],
+  [.68, { pt: -.5, hx: -5.4, hz: .15, hp: .3, aL: -.7, aR: -.7, bL: .35, bR: .35, eL: .25, eR: .25, tL: 1.5, kL: 1.9, tR: 1.5, kR: 1.9 }],
+  [1, { pt: .35, hx: -2.4, hz: .34, aL: .5, aR: .5, bL: .3, bR: .3, eL: .6, eR: .6, tL: 2.2, kL: 2.4, tR: 2.2, kR: 2.4, hp: .2 }],
+  [1.38, { pt: .3, hx: -.7, hz: .78, tL: 1, kL: 1.25, tR: .85, kR: 1.1, aL: .25, aR: .2, eL: .5, eR: .5 }],
+  [1.7, Object.assign({ hx: 0, hy: 0, pt: 0, rl: 0, yw: 0, tL: 0, tR: 0, kL: 0, kR: 0, sL: 0, sR: 0, aL: 0, aR: 0, cL: 0, cR: 0, hp: 0, hw: 0, ht: 0 }, AN_STAND)],
+], AN_C.back.end);
+AN_C.upFront = anClip([
+  [0, {}],
+  [.3, { aL: 2.3, aR: 2.3, bL: -.45, bR: -.45, cL: .5, cR: .5, eL: 1.9, eR: 1.9, hw: 0, hp: -.3, tL: 0, tR: 0, kL: .15, kR: .15, sL: .1, sR: .1 }],
+  [.68, { pt: 1.15, hx: 6.4, hz: .28, aL: 1.35, aR: 1.35, bL: .25, bR: .25, cL: 0, cR: 0, eL: .25, eR: .25, hp: -.5, tL: .5, kL: .9, tR: .2, kR: .5 }],
+  [.86, { pt: .92, hx: 4.9, hz: .56, tL: 1.5, kL: 2.45, tR: .5, kR: 1.2, aL: 1.1, aR: 1.05, hp: -.3 }, 'lin'],
+  [1.02, { pt: .75, hx: 3.4, hz: .6, tL: 2.2, kL: 1.5, tR: .75, kR: 1.7, aL: .9, aR: .8, eL: .3, eR: .3, hp: -.1 }, 'out'],
+  [1.38, { pt: .35, hx: 1, hz: .82, tL: 1.05, kL: 1, tR: .15, kR: .5, aL: .3, aR: .2, eL: .5, eR: .5, hp: 0 }],
+  [1.7, Object.assign({ hx: 0, hy: 0, pt: 0, rl: 0, yw: 0, tL: 0, tR: 0, kL: 0, kR: 0, sL: 0, sR: 0, aL: 0, aR: 0, cL: 0, cR: 0, hp: 0, hw: 0, ht: 0 }, AN_STAND)],
+], AN_C.front.end);
+AN_C.upSide = anClip([ // da sul fianco: si gira sulle ginocchia e si alza
+  [0, {}],
+  [.45, { rl: .9, pt: .5, hy: -1, hz: .3, aL: 1.2, aR: 1.3, eL: .5, eR: .4, bL: .3, bR: .3 }],
+  [.95, { rl: 0, pt: .7, hy: 0, hx: 2.4, hz: .5, tL: 2.1, kL: 1.5, tR: .7, kR: 1.7, aL: .9, aR: .8, eL: .3, eR: .3, hp: -.1, ht: 0 }],
+  [1.36, { pt: .35, hx: .8, hz: .82, tL: 1.05, kL: 1, tR: .15, kR: .5, aL: .3, aR: .2, eL: .5, eR: .5, hp: 0 }],
+  [1.7, Object.assign({ hx: 0, hy: 0, pt: 0, rl: 0, yw: 0, tL: 0, tR: 0, kL: 0, kR: 0, sL: 0, sR: 0, aL: 0, aR: 0, cL: 0, cR: 0, hp: 0, hw: 0, ht: 0 }, AN_STAND)],
+], AN_C.knees.end);
+const AN_UP = { back: 'upBack', front: 'upFront', knees: 'upSide' };
+
+// sceglie come cade: dalla parte dove lo spinge il colpo (kx, ky) o da dove è arrivato (e.hA)
+function anStart(e, r, a) {
+  const u = r.o.userData, air = e.zz > 0, sp = Math.hypot(e.kx || 0, e.ky || 0);
+  let pa = sp > 1 ? Math.atan2(e.ky, e.kx) : e.hA != null && time - (e.hT || -9) < 1.5 ? e.hA : null;
+  const rnd1 = Math.random(), A = { t0: time - (e.st === 'dead' && (e.dt || 0) > 1 ? e.dt : 0) /* un corpo visto tardi è già a terra: non ricade */, m: Math.random() < .5 ? 1 : -1, c: 'back', ry: 0, tu: 0, air: air ? 1 : 0, P0: anRead(u, new Float32Array(AN_LEN)), bl: .1, j: [Math.random() - .5, Math.random() - .5, Math.random() - .5, Math.random() - .5] };
+  if (pa == null) { A.c = rnd1 < .4 ? 'back' : rnd1 < .7 ? 'front' : 'knees'; }
+  else {
+    const rb = anWrap(pa + Math.PI - a), rf = anWrap(pa - a); // quanto deve girarsi per cadere di schiena / in avanti proprio da quella parte
+    const back = Math.abs(rb) < Math.abs(rf) + (rnd1 - .5) * .5;
+    A.c = back ? 'back' : 'front'; A.ry = back ? rb : rf;
+    if (!air && e.st === 'dead' && sp < 60 && Math.random() < .22) { A.c = 'knees'; A.ry *= .3; }
+  }
+  if (!air && A.c !== 'knees') { // non c'è posto per cadere lungo: crolla sul posto
+    const d = A.c === 'back' ? -1 : 1, fa = a + A.ry, k = 9 * (G3.inR ? 1.8 : 1);
+    if (blocked(e.x + Math.cos(fa) * d * k, e.y + Math.sin(fa) * d * k, 2, null, true)) { A.c = 'knees'; A.ry = 0; }
+  }
+  if (A.m < 0) anMirror(A.P0);
+  A.L = A.P0.slice();
+  return A;
+}
+// la posa di chi è a terra (cade, è a terra, si rialza, è morto)
+function anDown(e, r, a) {
+  const u = r.o.userData; if (!u.body) return;
+  const P = AN.P || (AN.P = new Float32Array(AN_LEN)), I = AN_I, dt = Math.min(.1, G3.dt || .016);
+  let A = e.an; if (!A) A = e.an = anStart(e, r, a);
+  const air = e.zz > 0;
+  if (A.air && !air) { // tocca terra: da come sta girando sceglie se finisce di schiena o a pancia in giù
+    A.P0.set(A.L); const cur = A.pt || 0, kb = Math.round((cur + Math.PI / 2) / (Math.PI * 2)), kf = Math.round((cur - Math.PI / 2) / (Math.PI * 2)), tb = -Math.PI / 2 + kb * Math.PI * 2, tf = Math.PI / 2 + kf * Math.PI * 2;
+    const bk = Math.abs(tb - cur) <= Math.abs(tf - cur); A.c = bk ? 'back' : 'front'; A.P0[I.pt] = cur - (bk ? tb + Math.PI / 2 : tf - Math.PI / 2); A.P0[I.hz] = Math.max(.2, (A.hz || .5));
+    A.air = 0; A.t0 = time - .86; A.bl = .3; A.land = time; A.P0t = .86; A.gz = null;
+  } else if (!A.air && air && A.st) { A.air = 1; A.pt = A.L[I.pt]; A.P0.set(A.L); A.t0 = time; A.gz = null; A.land = null; } // rilanciato in aria (un'altra botta)
+  if (A.st === 'getup' && e.st !== 'getup') { A.P0.set(A.L); const d = AN_C[A.c].d; A.t0 = time - d; A.P0t = d; A.bl = .4; A.land = null; A.gz = null; } // ricade mentre si rialzava
+  A.st = e.st;
+  let t = A.tf != null ? A.tf : time - A.t0;
+  if (e.st === 'getup') { // si rialza: una sequenza che parte da com'è a terra
+    const C = AN_C[AN_UP[A.c] || 'upBack']; anEval(C, clamp(1 - e.gu / (e.gu0 || AN.GU), 0, 1) * C.d, P);
+  } else if (A.air) { // in aria: gira e sbatte braccia e gambe
+    const dir = A.c === 'back' ? -1 : 1; A.pt = (A.pt || 0) + dir * dt * (5 + Math.min(6, Math.hypot(e.kx || 0, e.ky || 0) * .03));
+    P.set(AN.air); const w = time * 9 + A.j[0] * 9; P[I.pt] = A.pt; P[I.aL] += Math.sin(w) * .5; P[I.aR] += Math.cos(w * 1.1) * .5; P[I.tL] += Math.sin(w * .9 + 1) * .35; P[I.tR] += Math.cos(w * .8) * .35; P[I.kL] += Math.sin(w + 2) * .3; P[I.eR] += Math.sin(w * 1.3) * .3;
+    const k = clamp((time - A.t0) / .12, 0, 1); if (k < 1) for (let j = 0; j < AN_LEN; j++) if (j !== I.pt) P[j] = A.P0[j] + (P[j] - A.P0[j]) * k;
+  } else {
+    const C = AN_C[A.c]; anEval(C, t, P);
+    const k = clamp((t - (A.P0t || 0)) / A.bl, 0, 1); if (k < 1) { const q = k * k * (3 - 2 * k); for (let j = 0; j < AN_LEN; j++) P[j] = A.P0[j] + (P[j] - A.P0[j]) * q; }
+    // ognuno resta a terra un po' a modo suo
+    const s = clamp((t - C.d * .7) / (C.d * .3), 0, 1); if (s > 0 && A.c === 'back') { P[I.bL] += A.j[0] * .5 * s; P[I.bR] += A.j[1] * .5 * s; P[I.kR] += Math.abs(A.j[2]) * .5 * s; P[I.tR] += Math.abs(A.j[2]) * .2 * s; P[I.hw] += A.j[3] * .5 * s; P[I.eR] += Math.abs(A.j[1]) * .8 * s; }
+    else if (s > 0 && A.c === 'front') { P[I.bL] += A.j[0] * .5 * s; P[I.bR] += A.j[1] * .7 * s; P[I.eL] += A.j[2] * .5 * s; P[I.eR] += A.j[1] * .5 * s; P[I.sR] += Math.abs(A.j[2]) * .25 * s; P[I.kR] += Math.abs(A.j[3]) * .2 * s; P[I.hw] += A.j[3] * .4 * s; }
+    if (e.st === 'fall' && t > C.d) { const w = time * 1.4 + A.j[0] * 6, q = clamp((t - C.d) / .5, 0, 1); P[I.hw] += Math.sin(w * .8) * .22 * q; P[I.kL] += Math.sin(w) * .1 * q; P[I.eR] += (.25 + Math.sin(w * 1.2) * .2) * q; P[I.hp] += Math.sin(w * .6) * .06 * q; } // è vivo: si muove un poco
+    if (A.land != null) { const b = (time - A.land) / .34; if (b < 1) P[I.hz] += Math.sin(Math.PI * b) * .1 * (1 - b); }
+  }
+  if (e.st !== 'getup') P[I.ry] = A.ry * A.m * (A.air || A.land != null ? 1 : 1 - (1 - clamp(t / .5, 0, 1)) ** 2); // si gira mentre cade (la spinta lo fa ruotare)
+  else P[I.ry] = A.ry * A.m;
+  A.L.set(P); A.hz = P[I.hz];
+  if (A.m < 0) anMirror(P);
+  anApply(u, P);
+  r.o.rotation.z = -(a + P[I.ry]);
+  const still = !A.air && e.st !== 'getup' && t > AN_C[A.c].d + .1 && (e.st === 'dead' || A.gz == null);
+  if (A.air) { const mn = anGround(r, u, null, 1); A.lf = mn < 0 ? -mn : 0; u.body.position.z += A.lf + (e.zz || 0) / (r.o.scale.z || 1); }
+  else if (e.st === 'dead' && A.gz != null && t > AN_C[A.c].d + .1) u.body.position.z += A.gz; // fermo: l'altezza giusta è già stata misurata
+  else { const mn = anGround(r, u, null, 1), need = mn < 0 ? -mn : 0; A.lf = A.lf == null ? need : A.lf + clamp(need - A.lf, -40 * dt, 18 * dt); u.body.position.z += A.lf; if (still && e.st === 'dead' && Math.abs(need - A.lf) < .02) A.gz = A.lf; }
+}
+// da che parte guarda chi è già a terra quando lo vedo per la prima volta
+function anFace0(e) { return e.fa != null ? e.fa : e.fx != null ? Math.atan2(e.fy, e.fx) : Math.atan2(DIRV[e.dir & 3][1], DIRV[e.dir & 3][0]); }
+
+// ── dove guarda chi cammina: gira con calma (niente scatti a ogni passo storto), da fermo guarda dove deve ──
+function anFace(r, e, fast) {
+  const dt = Math.min(.1, G3.dt || .016), dx = e.x - (r.px ?? e.x), dy = e.y - (r.py ?? e.y); r.px = e.x; r.py = e.y;
+  let tg = r.ta ?? anFace0(e);
+  if (e.moving && dx * dx + dy * dy > .0004 && dt > 0) {
+    const k = Math.min(1, dt * 9); r.fvx = (r.fvx || 0) + (dx / dt - (r.fvx || 0)) * k; r.fvy = (r.fvy || 0) + (dy / dt - (r.fvy || 0)) * k;
+    if (r.fvx * r.fvx + r.fvy * r.fvy > 4) tg = Math.atan2(r.fvy, r.fvx);
+  } else if (!e.moving) { r.fvx = r.fvy = 0; if (e.fx != null) tg = Math.atan2(e.fy, e.fx); }
+  r.ta = tg;
+  if (r.a == null) return r.a = tg;
+  const d = anWrap(tg - r.a), rate = fast ? 10 : e.moving ? 6.5 : 5.5;
+  r.a += d * Math.min(1, dt * rate); r.turn = d;
+  return r.a;
+}
+
+// ── ognuno cammina a modo suo ──
+//  v: passo in pixel al secondo · sl: lunghezza del passo · lf: quanto alza i piedi · ar: quanto dondola le braccia · ao: braccia larghe
+//  eb: gomiti piegati · le: busto avanti (+) o petto in fuori (−) · hd: testa bassa · sw: il bacino va da un piede all'altro
+//  ro: le spalle si abbassano a ogni passo · tw: il bacino gira · bo: su e giù · wd: gambe larghe · pk: mani in tasca
+const AN_STY = {
+  normale: { v: 11.5, sl: 1.2, lf: 1, ar: 1, ao: 0, eb: 0, le: 0, hd: 0, sw: 1, ro: .012, tw: 1, bo: 1, wd: 0 },
+  sicuro: { v: 10.5, sl: 1.26, lf: 1.05, ar: 1.35, ao: .17, eb: .14, le: -.035, hd: -.03, sw: 1.8, ro: .05, tw: 1.6, bo: 1.25, wd: .03, idle: 'conserte' },
+  svelto: { v: 15.5, sl: 1.1, lf: 1, ar: .85, ao: .02, eb: .55, le: .045, hd: .04, sw: .8, ro: .008, tw: .9, bo: 1, wd: 0 },
+  stanco: { v: 8.6, sl: 1.05, lf: .55, ar: .5, ao: 0, eb: .05, le: .1, hd: .24, sw: 1.3, ro: .02, tw: .7, bo: .7, wd: .01 },
+  elegante: { v: 11, sl: 1.16, lf: 1, ar: .9, ao: .06, eb: .18, le: -.025, hd: -.05, sw: 1.5, ro: -.028, tw: 2, bo: .9, wd: -.012, idle: 'fianchi' },
+  tasche: { v: 10, sl: 1.15, lf: .9, ar: 0, ao: 0, eb: 0, le: .03, hd: .06, sw: 1.4, ro: .036, tw: 1.3, bo: 1, wd: 0, pk: 1 },
+  pesante: { v: 9.2, sl: 1.05, lf: .9, ar: .9, ao: .15, eb: .1, le: -.01, hd: 0, sw: 2.1, ro: .06, tw: 1.1, bo: 1.2, wd: .06 },
+  pattuglia: { v: 11.5, sl: 1.2, lf: 1, ar: .7, ao: .09, eb: .28, le: -.04, hd: -.03, sw: .9, ro: .01, tw: .9, bo: 1, wd: .01, idle: 'cintura' },
+  corsa: { v: 44, sl: 1, lf: 1, ar: 1, ao: 0, eb: 0, le: 0, hd: 0, sw: 1, ro: 0, tw: 1, bo: 1, wd: 0 },
+  ferito: { v: 8, sl: .82, lf: .5, ar: .35, ao: 0, eb: .1, le: .15, hd: .2, sw: 1.7, ro: .03, tw: .6, bo: .6, wd: .02, lp: 1 }, // zoppica, una mano sul fianco
+};
+const AN_CIT = ['normale', 'normale', 'svelto', 'stanco', 'elegante', 'tasche', 'pesante', 'normale', 'elegante', 'tasche'], AN_BAD = ['sicuro', 'sicuro', 'tasche', 'pesante'];
+function anSty(e) {
+  let Y = e.ws;
+  if (!Y || Y.jog !== (e.jog ? 1 : 0) || Y.hurt !== (e.limp ? 1 : 0)) {
+    const h = e.sd != null ? e.sd : (e.sd = Math.random()), k0 = e.t === 'cop' || e.k === 'cop' ? 'pattuglia' : e.jog ? 'corsa' : e.k === 'gang' || e.k === 'crim' || e.band != null ? AN_BAD[Math.floor(h * AN_BAD.length)] : e.imp || e.ally || e.guard ? 'normale' : AN_CIT[Math.floor(h * AN_CIT.length)], k = e.limp && !e.jog ? 'ferito' : k0;
+    // ognuno è fatto un po' a modo suo: più alto o più basso, più grosso o più magro
+    Y = e.ws = Object.assign({}, AN_STY[k], { k, sd: h * 40, jog: e.jog ? 1 : 0, hurt: e.limp ? 1 : 0, pan: (h * 7) % 1 < .5 ? 1 : 0, am: .9 + ((h * 13) % 1) * .25, hs: .955 + ((h * 29) % 1) * .09, bw: k0 === 'pesante' ? 1.085 : k0 === 'elegante' ? .955 : .965 + ((h * 31) % 1) * .075, side: (h * 11) % 1 < .5 ? 0 : 1 });
+    if (e.t === 'ped' && !e.jog && e.sp != null && e.sp < 40) e.sp = AN_STY[k0].v * (.92 + ((h * 17) % 1) * .16); // il passo vero: più lento di prima
+  }
+  return Y;
+}
+// da fermi: respiro, peso da un piede all'altro, sguardo in giro, ogni tanto un gesto (q = quanto è fermo: 0–1)
+function anIdle(u, Y, q) {
+  if (q <= .001 || !u.legs) return;
+  const sd = Y ? Y.sd : 0, t = time + sd, K = u.knees || [], El = u.elbows || [], a0 = u.rig ? u.rig.a0 : 0;
+  const br = Math.sin(t * 1.7), s = clamp(Math.sin(t * .31 + sd) * 2.4, -1, 1), ws = s * s * s * .35 + s * .65; // il peso sta un po' su un piede, poi passa all'altro
+  u.body.position.z += (br * .045 - Math.abs(ws) * .13) * q; u.body.position.y += ws * .62 * q;
+  u.body.rotation.x += ws * .03 * q; u.body.rotation.z += ws * .045 * q;
+  for (let i = 0; i < 2; i++) {
+    const sg = i ? -1 : 1, rel = Math.max(0, -ws * sg); // la gamba scarica si piega un poco
+    u.legs[i].rotation.y -= rel * .16 * q; if (K[i]) K[i].rotation.y += rel * .3 * q; u.legs[i].rotation.x += sg * rel * .03 * q;
+    u.arms[i].rotation.x += sg * (br * .012 + .01) * q; u.arms[i].rotation.y += Math.sin(t * .9 + i * 2.1) * .025 * q;
+  }
+  u.head.rotation.z += (Math.sin(t * .23 + sd * 3) * .34 + Math.sin(t * .61 + sd) * .16) * q; u.head.rotation.y += (Math.sin(t * .37 + sd) * .05 - br * .012) * q;
+  if (!El.length || (Y && Y.lp)) return;
+  // il modo di stare fermo di quel tipo di persona, e ogni tanto un gesto
+  const st = Y && Y.idle, P1 = 13 + (sd % 5), n = Math.floor(t / P1), c = (t / P1) % 1, hs = (Math.sin(n * 91.7 + sd * 7.1) * 43758.5) % 1, g = Math.abs(hs);
+  const hold = k => { const a = clamp(c / .12, 0, 1), b = clamp((k - c) / .12, 0, 1), m = Math.min(a, b); return m * m * (3 - 2 * m); };
+  let ge = 0, gk = 0;
+  if (st) { ge = st === 'cintura' ? 1 : g < .6 ? hold(.7) : 0; gk = st; }
+  else if (g < .2) { ge = hold(.26); gk = 'orologio'; } else if (g < .36) { ge = hold(.22); gk = 'testa'; } else if (g < .5) { ge = hold(.55); gk = 'fianchi'; } else if (g < .58) { ge = hold(.3); gk = 'stira'; }
+  ge *= q; if (ge <= 0) return;
+  const set = (i, a, b, c2, eb) => { const sg = i ? -1 : 1, A = u.arms[i], E = El[i]; A.rotation.y += (-a - A.rotation.y) * ge; A.rotation.x += (sg * (b + (u.armOut || 0)) - A.rotation.x) * ge; A.rotation.z += (-sg * c2 - A.rotation.z) * ge; E.rotation.y += (-eb - E.rotation.y) * ge; };
+  if (gk === 'conserte') { set(0, .55, .12, 1.25, 1.75); set(1, .42, .1, 1.3, 1.6); }
+  else if (gk === 'fianchi') { set(0, -.28, .62, 1.35, 1.5); set(1, -.28, .62, 1.35, 1.5); }
+  else if (gk === 'cintura') { set(0, .12, .3, 1.1, 1.25); set(1, .12, .3, 1.1, 1.25); }
+  else if (gk === 'orologio') { set(0, .85, .1, 1.1, 1.75); u.head.rotation.y += .38 * ge; u.head.rotation.z += (.3 - u.head.rotation.z) * ge; }
+  else if (gk === 'testa') { set(1, 2.5, .35, .2, 2.1 + Math.sin(t * 9) * .12); u.head.rotation.y += .12 * ge; }
+  else if (gk === 'stira') { set(0, 2.85, .35, 0, .25); set(1, 2.85, .35, 0, .25); u.body.rotation.y -= .09 * ge; u.head.rotation.y -= .25 * ge; }
+}
+// il passo col carattere: si aggiunge alla camminata di base (w = quanto sta camminando)
+function anWalk(u, g, G, w, sw, lean, fw) {
+  const Y = g.sty, K = u.knees || [], El = u.elbows || [], ph = g.p * Math.PI * 2;
+  u.body.rotation.z *= Y.tw; u.body.position.y *= Y.sw;
+  u.body.rotation.x += sw * Y.ro * w;
+  if (Y.bo !== 1 && !G.run) u.body.position.z += Math.abs(Math.sin(ph)) * (Y.bo - 1) * .22 * w;
+  for (let i = 0; i < 2; i++) {
+    const s = i ? -1 : 1, A = u.arms[i], fwd = Math.max(0, -fw[i]);
+    u.legs[i].rotation.x += s * Y.wd;
+    if (Y.pan && g.fl && G.run) { // scappa: le braccia in aria che sbattono
+      const f = Math.sin(time * 11 + i * 2.6 + Y.sd); A.rotation.y = -(2.45 + f * .3) + lean; A.rotation.x = s * (.42 + f * .12); A.rotation.z = 0; if (El[i]) El[i].rotation.y = -(.75 + Math.sin(time * 9 + i) * .3);
+      continue;
+    }
+    if (Y.pk && !G.run) { // mani in tasca: i gomiti indietro e larghi, le spalle fanno il passo
+      A.rotation.y = (.2 + fw[i] * .05) * w + A.rotation.y * (1 - w); A.rotation.x += s * .16 * w; A.rotation.z = -s * .55 * w; if (El[i]) El[i].rotation.y = -(.12 + .78 * w);
+      continue;
+    }
+    if (!G.run) { A.rotation.x += s * (Y.ao + fwd * Y.ao * .6) * w; A.rotation.z = -s * Y.ao * 1.6 * w; if (El[i]) El[i].rotation.y -= (Y.eb + fwd * Y.eb * .5) * w; }
+  }
+  u.head.rotation.y += Y.hd * (.4 + .6 * w); u.head.rotation.x = -u.body.rotation.x * .7; // la testa resta dritta mentre le spalle dondolano
+  if (Y.pan && g.fl && G.run) u.head.rotation.z = Math.sin(time * 1.9 + Y.sd) * .55;
+  if (Y.lp) { // ferito: sulla gamba che fa male ci sta poco e ci casca sopra, e si tiene il fianco
+    const i = Y.side, s = i ? -1 : 1, dip = Math.max(0, sw * s) * w, A = u.arms[i];
+    u.body.position.z -= .75 * dip; u.body.position.y += s * .5 * dip; u.body.rotation.x += s * .11 * dip; u.body.rotation.y += .05 * dip;
+    if (!G.run) { A.rotation.y = -.42; A.rotation.x = s * (.1 + (u.armOut || 0)); A.rotation.z = -s * 1.12; if (El[i]) El[i].rotation.y = -1.62; }
+  }
+}
+// passandoti vicino ti guardano: girano la testa (e un poco le spalle) verso di te, a occhiate
+function anLook(e, r, a) {
+  const u = r.o.userData, dt = Math.min(.1, G3.dt || .016); let tg = 0;
+  if (!P.dead && e.st !== 'cuffed' && !e.act && e.st !== 'gawk') {
+    const dx = P.x - e.x, dy = P.y - e.y, d = Math.hypot(dx, dy), R = 44 * (G3.inR ? 1.8 : 1), sd = e.sd || 0;
+    if (d < R && d > 4 && ((time * .33 + sd * 7) % 1) < .6) { const rel = anWrap(Math.atan2(dy, dx) - a); if (Math.abs(rel) < 1.7) tg = clamp(-rel, -1.05, 1.05); }
+  }
+  r.hl = (r.hl || 0) + (tg - (r.hl || 0)) * Math.min(1, dt * 4.5);
+  if (Math.abs(r.hl) > .003) { u.head.rotation.z += r.hl * .78; u.body.rotation.z += r.hl * .2; }
+}
+
+// ── a spasso: girano in curva (niente più angoli retti di colpo), partono piano, per tornare indietro si fermano e si girano,
+//    e se hanno qualcuno davanti lo scansano o aspettano un attimo invece di fare dietrofront ──
+if (typeof pedWander === 'function') { const f0 = pedWander; pedWander = function (e, dt) {
+  if (!AN.on) return f0(e, dt);
+  if ((e.tm -= dt) <= 0) {
+    e.tm = 3 + rnd() * 6;
+    if (rnd() < .2) { e.st = 'idle'; e.tm = 1 + rnd() * 2.5; return; }
+    if (rnd() < .45) turnPed(e, true);
+    if (e.k === 'crim') tryCrime(e);
+  }
+  const ta = Math.atan2(e.hd[1], e.hd[0]);
+  if (e.wa == null) e.wa = ta;
+  if (time - (e.wt ?? -9) > .3) { e.wv = .2; if (e.fx != null && !(e.bw > 0)) e.wa = Math.atan2(e.fy, e.fx); } // riparte da dove sta guardando e prende velocità in mezzo passo
+  e.wv = Math.min(1, (e.wv ?? 1) + dt / .5);
+  const d = anWrap(ta - e.wa);
+  if (Math.abs(d) > 1.9) { // dietrofront: si ferma e si gira sul posto
+    const r = 5.5 * dt; e.wa += Math.abs(d) <= r ? d : Math.sign(d) * r; e.wv = .2;
+    setPedDir(e, Math.cos(e.wa), Math.sin(e.wa)); return;
+  }
+  const rate = 3.4 * dt; e.wa += Math.abs(d) <= rate ? d : Math.sign(d) * rate;
+  const s = e.sp * dt * e.wv * (.6 + .4 * Math.max(0, Math.cos(d)));
+  const can = (hx, hy, q) => { const nx = e.x + hx * q, ny = e.y + hy * q; return (e.cross > 0 ? !blocked(nx, ny, 3, null) && !isWater(nx, ny) : pedOK(nx + hx * 5, ny + hy * 5) && !blocked(nx, ny, 3, null)) ? [nx, ny] : null; };
+  if (e.cross > 0) e.cross -= dt;
+  let hx = Math.cos(e.wa), hy = Math.sin(e.wa), to = can(hx, hy, s);
+  if (!to && Math.abs(d) > .02) { hx = e.hd[0]; hy = e.hd[1]; to = can(hx, hy, s); if (to) e.wa = ta; } // la curva esce dal marciapiede: dritto come prima
+  if (to && pedBump(e, to[0], to[1])) { // qualcuno davanti: prova a scansarlo, se no aspetta un momento
+    let alt = null;
+    for (const o of e.sd > .5 ? [.8, -.8] : [-.8, .8]) { const ax = Math.cos(e.wa + o), ay = Math.sin(e.wa + o), q = can(ax, ay, s * .8); if (q && !pedBump(e, q[0], q[1])) { alt = [q, ax, ay]; break; } }
+    if (alt) { to = alt[0]; hx = alt[1]; hy = alt[2]; e.bw = 0; }
+    else if ((e.bw = (e.bw || 0) + dt) < .9 + (e.sd || 0)) { setPedDir(e, hx, hy); return; }
+    else { e.bw = 0; turnPed(e, false); return; }
+  } else e.bw = 0;
+  if (to) { e.x = to[0]; e.y = to[1]; e.moving = true; e.wt = time; setPedDir(e, hx, hy); }
+  else if (e.cross > 0) { e.cross = 0; turnPed(e, false); }
+  else if (!tryCross(e)) turnPed(e, false);
+}; }
+
+// ── preso da un colpo: barcolla dalla parte giusta (si aggiunge a quello che sta facendo) ──
+function anStagger(e, r, a) {
+  const t = time - (e.hT ?? -9); if (!(t >= 0 && t < .5) || e.hA == null) return;
+  const u = r.o.userData, k = t / .5, A = Math.sin(Math.PI * Math.min(1, k * 1.6)) * (1 - k) * 1.7, rel = e.hA - a, fx = Math.cos(rel), fy = Math.sin(rel), El = u.elbows || [];
+  u.body.rotation.y += fx * .3 * A; u.body.rotation.x += -fy * .24 * A; u.body.position.x += fx * 1.1 * A; u.body.position.y += -fy * .9 * A; u.body.position.z -= .5 * A;
+  u.head.rotation.y -= fx * .38 * A; u.head.rotation.x += fy * .25 * A;
+  for (let i = 0; i < 2; i++) { const s = i ? -1 : 1; u.arms[i].rotation.x += s * .4 * A; u.arms[i].rotation.y += fx * .35 * A; if (El[i]) El[i].rotation.y -= .4 * A; }
+}
+// chi spara ha la pistola in mano e mira
+function anGun(e, r) {
+  const armed = (e.k === 'gang' || e.band != null || e.guard || e.armed) && e.st === 'fight' || time - (e.shT ?? -9) < 2.2;
+  if (!armed) { if (r.held) g3SetHeld(r, null); r.gk = 0; return null; }
+  g3SetHeld(r, 'pistola'); const aim = time - (e.shT ?? -9) < 1.3 || (e.st === 'fight' && !e.moving) ? 1 : 0;
+  r.gk = (r.gk || 0) + (aim - (r.gk || 0)) * Math.min(1, (G3.dt || .016) * 9);
+  return { aim: aim ? 1 : null, gun: 'pistol', gk: r.gk };
+}
+// i colpi: mi segno da dove arrivano (serve per barcollare e per cadere dalla parte giusta)
+if (typeof damagePed === 'function') { const f = damagePed; damagePed = function (e, dmg, by) {
+  if (e && e.st !== 'dead') { const o = by === 'P' ? P : by && by.x != null ? by : null; e.hA = o ? Math.atan2(e.y - o.y, e.x - o.x) : Math.random() * 6.283; e.hT = time; if (o === P && P.car && Math.abs(P.car.v || 0) > 30) e.hA = (P.car.ang ?? 0) + (P.car.v < 0 ? Math.PI : 0); }
+  return f.apply(this, arguments);
+}; }
+if (typeof damageCop === 'function') { const f = damageCop; damageCop = function (u, dmg, by) {
+  const r = typeof G3 !== 'undefined' && G3.objs ? G3.objs.get(u) : null, n = PEOPLE.length, o = by === 'P' ? P : by && by.x != null ? by : null;
+  u.hA = o ? Math.atan2(u.y - o.y, u.x - o.x) : Math.random() * 6.283; u.hT = time;
+  const out = f.apply(this, arguments);
+  if (PEOPLE.length > n) { const d = PEOPLE[PEOPLE.length - 1]; if (d && d.k === 'cop' && d.st === 'dead') { d.fa = r && r.a != null ? r.a : anFace0(u); d.hA = u.hA; d.hT = time; d.sd = u.sd; } } // il poliziotto a terra guarda dove guardava
+  return out;
+}; }
+if (typeof pedShoot === 'function') { const f = pedShoot; pedShoot = function (e) { if (e) e.shT = time; return f.apply(this, arguments); }; }
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

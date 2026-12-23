@@ -1250,7 +1250,7 @@ const RECIPES = [
   ['reale', 1, { oro: 20, ferro: 8 }],
 ];
 const GOALS = [
-  'Vai alla bacheca dei lavori in piazza e accetta un lavoro',
+  "Entra nel Centro per l'impiego (il palazzo enorme davanti al parco) e scegli un lavoro",
   'Finisci il lavoro e guadagna le prime monete',
   'Metti le monete al sicuro in banca: allo sportello o al bancomat',
   'Compra un\'arma all\'Armeria e modificala nell\'Officina armi',
@@ -1543,6 +1543,7 @@ function renderChunk(cx, cy, iso, size, soft, st) { // st = a fette: quando scad
           col = P_.grass[Math.floor(hash(qx, py, 41) * 3)];
       }
       if (ZONA && LAY === 3 && k !== WATER && ZONA.A && ZONA.A[ty * MW + tx]) col = zonaPix(col, k, qx, py, tx, ty, lx, ly, n);
+      if (typeof PQ !== 'undefined' && PQ.g && LAY === 3 && qx >= PQ.g.X0 && qx < PQ.g.X1 && py >= PQ.g.Y0 && py < PQ.g.Y1) col = pqPix(col, k, qx, py);
       if (LAY === 3 && k !== WATER && !(k === PATH && isStreet(ty * MW + tx))) { const cb = curbBand(tx, ty, lx, ly); if (cb) col = cb; }
       if (LAY === 3 && tx >= 306 && k !== WATER && MW > 380) col = mtnPix(col, k, qx, py, tx, ty, P_);
       if (!iso && k !== WATER && tileAt(tx, ty + 1) === WATER && ly >= 12) col = ly < 14 ? P_.cliff1 : P_.cliff2;
@@ -3436,7 +3437,7 @@ function newGame(creative) {
   parts = []; texts = []; bullets = []; acid = []; PEOPLE = []; ebullets = []; PLANE.t = -1; FP.on = false; FP.key = ''; FP.gl = null;
   startPlay();
   setTimeout(() => toast(`Benvenuto a ${C1.name}! Sei in ${CITIES[0][0]}: tocca la mappina in alto a destra per vedere la città con tutti i negozi`), 4500);
-  setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : 'Lavora alla bacheca, guadagna monete e diventa il più ricco della città!'), 400);
+  setTimeout(() => toast(creative ? 'Modalità creativa: scegli un\'arma e metti i bersagli per provarla (+3 Bersagli)' : "Lavora al Centro per l'impiego, guadagna monete e diventa il più ricco della città!"), 400);
 }
 function serialize() {
   return { v: 1, mw: MW, mh: MH, seed, proc: PROC ? 1 : 0, lay: LAY, city: LAY === 3 ? CITY_VER : undefined, one: LAY === 3 && ONE1 ? 1 : undefined, shp: LAY === 3 ? 1 : undefined, time, P, inv, ents: ents.some(e => e.fr) ? ents.filter(e => !e.fr) : ents };
@@ -3496,7 +3497,7 @@ function load(d) {
     for (const e of ents) if (e.t === 'house' && !e.ru) { if (e.city != null && isEarth()) e.hs = altStyle(cityStyle(e.city), e.s); if (e.hs === 'baita' && e.s % 2) e.hs = 'alpina'; }
     genModern(rnd);
   }
-  if (!ents.some(e => e.t === 'jobs')) genMarket(rnd); // salvataggi vecchi: bacheche, palazzi e case in vendita
+  if (LAY !== 3 && !ents.some(e => e.t === 'jobs')) genMarket(rnd); // salvataggi vecchi: bacheche, palazzi e case in vendita
   // salvataggi vecchi: via minerali e materiali, tutto diventa monete; arrivano i negozi
   if (ents.some(e => e.t === 'ore')) { ents = ents.filter(e => e.t !== 'ore'); rebuildSolids(); }
   for (const k of Object.keys(inv)) if (CONV[k] || GONE[k]) { inv.monete = (inv.monete || 0) + inv[k] * (CONV[k] || GONE[k]); delete inv[k]; }
@@ -4070,7 +4071,7 @@ function update(dt) {
   if (goalT <= 0 && !P.creative) {
     goalT = .5;
     const before = P.goal;
-    if (P.goal === 0 && ((P.jobs && P.jobs.length) || P.jobsDone)) P.goal = 1;
+    if (P.goal === 0 && ((P.jobs && P.jobs.length) || P.jobsDone || (typeof LAV !== 'undefined' && LAV.S))) P.goal = 1;
     if (P.goal === 1 && P.jobsDone) P.goal = 2;
     if (P.goal === 2 && P.bank > 0) P.goal = 3;
     if (P.goal === 3 && Object.keys(inv).some(k => ITEMS[k] && ITEMS[k].k === 'gun' && inv[k] > 0)) P.goal = 4;
@@ -8311,7 +8312,7 @@ function renderEquip() {
 // ════════════════════════════════════════════════════════════════════════════
 //  Lavori, monete e case da comprare
 // ════════════════════════════════════════════════════════════════════════════
-ITEMS.monete = { n: 'Monete', k: 'res', d: 'I soldi che guadagni con i lavori della bacheca. Con le monete compri armi, cibo e barriere nei negozi, e anche ville, baite e palazzi.' };
+ITEMS.monete = { n: 'Monete', k: 'res', d: 'I soldi che guadagni con i lavori. Con le monete compri armi, cibo e barriere nei negozi, e anche ville, baite e palazzi.' };
 ICON_FN.monete = g => { for (const [x, y] of [[5, 11], [11, 10], [8, 6]]) { blob(g, x, y, 4.2, 3.6, ['#8a6a10', '#c8a020', '#f0d040', '#fff4a0'], x * 7); px(g, x - 1, y - 1, '#8a6a10', 2, 2); px(g, x, y - 2, '#8a6a10', 1, 4); } };
 RES_ORDER.push('monete');
 // ── Banconote: i contanti in tasca sono monete e banconote. Si prelevano e si depositano in banca o al bancomat ──
@@ -8749,7 +8750,7 @@ function renderShop() {
       <div class="jbtn"><button class="mk" data-buy="${gi}:${ii}" ${ok && !(once && owned && !inf) ? '' : 'disabled'}>${once && owned ? 'Già tuo' : 'Compra'}</button>${!once && !q ? `<button class="mk alt" data-buy5="${gi}:${ii}" ${inf || money >= price * 5 ? '' : 'disabled'}>×5</button>` : ''}</div></div>`;
   };
   const sell = e.k === 'super' ? Object.entries(SELL).filter(([k]) => inv[k] > 0) : [];
-  $('shopBody').innerHTML = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : fmtN(money)}</b> monete <span class="jx">Guadagnale con i lavori della bacheca in piazza</span></div>`
+  $('shopBody').innerHTML = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : fmtN(money)}</b> monete <span class="jx">Guadagnale con i lavori del Centro per l'impiego</span></div>`
     + (part ? '<p class="small">Gli altri prodotti sono sugli altri scaffali: cammina sugli altri cerchietti. Alla cassa trovi tutto.</p>' : '')
     + (e.k === 'armi' && (all || SHOPCAT === 'fuoco') ? '<button class="mk ofbtn" data-officina="1">🔧 Officina armi: silenziatore, caricatori, mirino, colori</button>' : '')
     + (e.k !== 'super' && SHOP_BUYS[e.k] ? sellHtml(e.k) : '')
@@ -8989,7 +8990,7 @@ function openBuy(h) {
     <h2>${hName(h)}${h.pool ? ' con piscina' : ''}</h2><p class="bplace">${placeOf(h)}</p>
     <ul class="bfeat"><li>🚪 Ogni piano ha 3 stanze: bagno, soggiorno con la cucina e camera da letto</li><li>🛋️ È già arredata: con 🛋️ Arreda sposti, giri o togli i mobili e ne metti di nuovi</li><li>🛏️ Metti un letto e dormi al sicuro</li><li>🗺️ Dalle bacheche dei lavori puoi tornare a casa in un attimo</li>${h.pool ? '<li>🏊 Piscina privata che si illumina di notte</li>' : ''}${h.hs === 'palazzo' ? '<li>👑 Il palazzo più lussuoso della città</li>' : ''}${h.vl ? '<li>🚧 Muro tutto intorno e cancello automatico</li><li>🅿️ Garage privato per la tua macchina di lusso</li>' : ''}${floorsOf(h) > 1 ? `<li>🛗 ${floorsOf(h)} piani con l'ascensore</li>` : ''}</ul>
     <p class="bprice"><img src="${iconUrl('monete')}" alt=""> Prezzo: <b>${fmtN(h.sale)}</b> monete · tu ne hai <b>${P.creative ? '∞' : fmtN(money)}</b> (tasche e banca)</p>
-    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(h.sale - money)} monete: fai i lavori della bacheca in piazza!</p>`}
+    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(h.sale - money)} monete: fai i lavori del Centro per l'impiego!</p>`}
     <div class="bbtns"><button class="mk" id="buyYes" ${ok ? '' : 'disabled'}>Compra la casa</button><button class="mk alt" id="buyNo">Non ora</button></div>`;
   $('buyBox').classList.remove('hidden');
   $('buyYes').onclick = () => { if (!(P.creative || has('monete', h.sale))) return; take('monete', h.sale); h.mine = 1; delete h.sale; closeBuy(true); sfx('fanfare'); emit(P.x, P.y - 12, ['#ffe27a', '#2a8a4a', '#ffffff'], 24, 60); toast(`Hai comprato: ${hName(h)}! Ora è casa tua`); P.homes = ents.filter(e => e.mine).length; emptyHouse(h); h.arr = furnishNew(h) ? 1 : 0; enterHouse(h); };
@@ -9848,7 +9849,7 @@ function openBuyCar(e) {
     <h2>${M.n}</h2><p class="bplace">Concessionario · ${M.d}</p>
     <ul class="bfeat"><li>🏎️ Velocità su strada: ${bar(M.sp)}</li><li>🏜️ Fuori strada: ${bar(M.off)}</li><li>🅿️ Parcheggiala in un garage: lì è al sicuro</li></ul>
     <p class="bprice"><img src="${iconUrl('monete')}" alt=""> Prezzo: <b>${fmtN(e.sale)}</b> monete · tu ne hai <b>${P.creative ? '∞' : fmtN(money)}</b> (tasche e banca)</p>
-    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(e.sale - money)} monete: fai i lavori della bacheca in piazza!</p>`}
+    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(e.sale - money)} monete: fai i lavori del Centro per l'impiego!</p>`}
     <div class="bbtns"><button class="mk" id="buyYes" ${ok ? '' : 'disabled'}>Compra la macchina</button><button class="mk alt" id="buyNo">Non ora</button></div>`;
   $('buyBox').classList.remove('hidden');
   $('buyYes').onclick = () => { if (!(P.creative || has('monete', e.sale))) return; take('monete', e.sale); delete e.sale; e.mine = 1; closeBuy(true); sfx('fanfare'); emit(P.x, P.y - 12, ['#ffe27a', '#ffffff'], 24, 60); toast(`Hai comprato la ${M.n}! Premi Guida per partire`); };
@@ -10869,15 +10870,15 @@ function phoneCar(g) {
 // ── internet: il motore di ricerca «Cercatutto» con la guida del gioco ──
 const WEB = [
   ['gioca', 'Come si gioca a Ultimo Rifugio', 'come si gioca gioco guida inizio iniziare regole scopo obiettivo vincere',
-    `<p>Sei in una grande città e parti senza soldi. <b>Lo scopo è diventare ricchissimo</b>: da Squattrinato fino a <b>Re della città</b> (2.000.000 di monete di patrimonio).</p><ol><li>Vai alla <b>bacheca dei lavori</b> in piazza e accetta un lavoro.</li><li>Con le monete compra armi, macchine e case.</li><li>Metti i soldi in <b>banca</b>: lì sono al sicuro.</li><li>Le case che compri ti pagano l'<b>affitto</b> ogni mattina.</li><li>Se vuoi rischiare puoi <b>rapinare la banca</b>… ma poi arriva la polizia!</li></ol><p>In alto a sinistra vedi il tuo livello e il <b>patrimonio</b> (💎).</p>`],
+    `<p>Sei in una grande città e parti senza soldi. <b>Lo scopo è diventare ricchissimo</b>: da Squattrinato fino a <b>Re della città</b> (2.000.000 di monete di patrimonio).</p><ol><li>Entra nel <b>Centro per l'impiego</b> (il palazzo enorme davanti al parco) e scegli un lavoro.</li><li>Con le monete compra armi, macchine e case.</li><li>Metti i soldi in <b>banca</b>: lì sono al sicuro.</li><li>Le case che compri ti pagano l'<b>affitto</b> ogni mattina.</li><li>Se vuoi rischiare puoi <b>rapinare la banca</b>… ma poi arriva la polizia!</li></ol><p>In alto a sinistra vedi il tuo livello e il <b>patrimonio</b> (💎).</p>`],
   ['comandi', 'Tutti i comandi: tastiera e telefono', 'comandi tasti tastiera telefono touch muoversi sparare mirare guidare pulsanti',
     `<p><b>Sul computer</b></p><ul><li><b>WASD / frecce</b>: muoviti o guida</li><li><b>Spazio</b>: azione (colpisci, entra, guida, compra…)</li><li><b>E</b>: usa l'oggetto scelto</li><li><b>R</b>: ricarica l'arma</li><li><b>F</b>: telefono</li><li><b>1–8</b> o la rotella: cambia oggetto</li><li><b>Q</b>: riparo o abbassati</li><li><b>C</b>: zaino · <b>N</b>: mappa · <b>T</b>: squadra</li><li><b>V</b>: visuale 3D o dall'alto</li></ul><p><b>Sul telefono</b>: il cerchio a sinistra per muoverti, il pulsante grande per l'azione, «Usa» per l'oggetto. Per mirare tocca lo schermo dove vuoi sparare.</p>`],
   ['soldi', 'Come fare tanti soldi in fretta', 'soldi monete ricco ricchezza guadagnare lavoro lavori patrimonio livelli affitto vendere',
-    `<ul><li><b>Lavori</b> della bacheca: consegne, cantiere, giardiniere, medico…</li><li><b>Affitti</b>: ogni casa che compri ti paga il 4% del suo prezzo ogni mattina, direttamente in banca.</li><li><b>Rapina in banca</b>: da 6.000 a 12.000 monete, una volta al giorno per ogni banca.</li><li><b>Vendi</b> pesce, carne e frutta al supermercato.</li><li><b>Mostrilli</b>: batti gli allenatori e le palestre per i premi.</li><li>Nelle case, nei grattacieli e nei castelli trovi monete nei mobili e nelle casseforti.</li></ul><p>Livelli: Squattrinato → Lavoratore (10.000) → Benestante (50.000) → Ricco (150.000) → Riccone (400.000) → Magnate (900.000) → <b>Re della città</b> (2.000.000).</p>`],
+    `<ul><li><b>Lavori</b> del Centro per l'impiego: barista, tassista, pompiere, muratore, medico…</li><li><b>Affitti</b>: ogni casa che compri ti paga il 4% del suo prezzo ogni mattina, direttamente in banca.</li><li><b>Rapina in banca</b>: da 6.000 a 12.000 monete, una volta al giorno per ogni banca.</li><li><b>Vendi</b> pesce, carne e frutta al supermercato.</li><li><b>Mostrilli</b>: batti gli allenatori e le palestre per i premi.</li><li>Nelle case, nei grattacieli e nei castelli trovi monete nei mobili e nelle casseforti.</li></ul><p>Livelli: Squattrinato → Lavoratore (10.000) → Benestante (50.000) → Ricco (150.000) → Riccone (400.000) → Magnate (900.000) → <b>Re della città</b> (2.000.000).</p>`],
   ['banca', 'La banca: conto, banconote, bancomat e rapine', 'banca conto bancomat rapina rapinare caveau soldi sicuro depositare deposito prelevare prelievo banconote banconota contanti resto',
     `<p>In città ci sono tre <b>banche</b> con le colonne. Dentro trovi lo <b>sportello</b>: lì metti e prendi i soldi dal conto. In giro ci sono tanti <b>bancomat</b> 🏧 (sulla mappa li vedi col simbolo).</p><p><b>Banconote</b>: dal conto prelevi banconote da 5, 10, 20, 50, 100, 200 e 500. Puoi anche depositare solo le banconote, solo le monete o tutto. Quando paghi con una banconota grande il <b>resto</b> te lo danno in monete. Gli stipendi dei lavori e i soldi delle rapine arrivano in banconote.</p><p>I soldi sul conto sono <b>al sicuro</b>: se finisci in prigione o all'ospedale non li perdi.</p><p><b>Pagare</b>: quando compri qualcosa (una casa, una macchina, un'arma…) paghi prima con i soldi che hai in tasca e, se non bastano, il resto viene preso <b>dal conto in banca</b> da solo, come con una carta.</p><p><b>Rapina</b>: vai al <b>caveau</b> in fondo e resta vicino finché non si apre. Scatta l'allarme e arriva la polizia (★★★). Poi scappa!</p>`],
   ['citta', 'La città di Nuova Fortuna e la mappa', 'citta città mappa quartiere quartieri nuova fortuna simboli segni legenda negozi spiaggia molo parco laghetto dove trovare isola fiume ponte ponti baia costa',
-    `<p><b>Nuova Fortuna</b> è una grande città su un'isola, con 9 quartieri: Centro, Quartiere Affari, Porto Vecchio, Collina d'Oro, Belvedere, Pineta, Borgo Marinaro, Lungomare e Baia Azzurra.</p><ul><li>In centro ci sono i <b>grattacieli</b> e le vie con i <b>palazzi attaccati</b>, di tanti colori e altezze.</li><li>L'isola ha la <b>costa frastagliata</b>, con baie, penisole e spiagge con gli ombrelloni; a sud ci sono due <b>moli</b> e il cantiere navale.</li><li>Un <b>fiume</b> scende dal laghetto sulle colline, attraversa la città (le strade ci passano sopra coi <b>ponti</b>) e finisce in mare. Lungo il fiume ci sono i giardini.</li><li>Sulle colline a nord c'è l'aeroporto; nei <b>parchi grandi</b> c'è il laghetto.</li><li>A <b>est</b>, oltre il <b>ponte</b> sul mare, c'è la <b>Valle delle Baite</b> sul Monte Pinolo: una strada di montagna a tornanti sale tra i boschi fino alla neve, con le baite in vendita.</li><li>Il fiume in città è un <b>canale</b> con le rive di pietra: le strade ci passano sopra coi ponti con le lanterne, in mezzo ai giardini ci sono i <b>ponticelli ad arco</b> per chi va a piedi e le <b>barchette</b> ormeggiate.</li><li>Il giro di strade più esterno è la <b>tangenziale</b>: asfalto scuro, lampioni alti, portali verdi coi cartelli; sulla mappa è <b>gialla</b>, così la trovi subito per girare intorno alla città.</li><li>Al <b>porto</b>, accanto al cantiere navale, ci sono i <b>capannoni</b> con i container, i silos e il faro.</li><li>Ogni nuova partita ha un'isola un po' diversa.</li></ul><p>Apri la <b>mappa</b> (tasto N o la mappina in alto a destra): ogni negozio, banca, bancomat, ospedale, polizia, garage e bacheca ha il suo <b>simbolo</b>. Tocca un simbolo per sapere cos'è e quanto è lontano. Tocca le voci della <b>legenda</b> per nascondere o mostrare i simboli (anche le case in vendita).</p>`],
+    `<p><b>Nuova Fortuna</b> è una grande città su un'isola, con 9 quartieri: Centro, Quartiere Affari, Porto Vecchio, Collina d'Oro, Belvedere, Pineta, Borgo Marinaro, Lungomare e Baia Azzurra.</p><ul><li>In centro ci sono i <b>grattacieli</b> e le vie con i <b>palazzi attaccati</b>, di tanti colori e altezze.</li><li>L'isola ha la <b>costa frastagliata</b>, con baie, penisole e spiagge con gli ombrelloni; a sud ci sono due <b>moli</b> e il cantiere navale.</li><li>Un <b>fiume</b> scende dal laghetto sulle colline, attraversa la città (le strade ci passano sopra coi <b>ponti</b>) e finisce in mare. Lungo il fiume ci sono i giardini.</li><li>Sulle colline a nord c'è l'aeroporto; nei <b>parchi grandi</b> c'è il laghetto.</li><li>A <b>est</b>, oltre il <b>ponte</b> sul mare, c'è la <b>Valle delle Baite</b> sul Monte Pinolo: una strada di montagna a tornanti sale tra i boschi fino alla neve, con le baite in vendita.</li><li>Il fiume in città è un <b>canale</b> con le rive di pietra: le strade ci passano sopra coi ponti con le lanterne, in mezzo ai giardini ci sono i <b>ponticelli ad arco</b> per chi va a piedi e le <b>barchette</b> ormeggiate.</li><li>Il giro di strade più esterno è la <b>tangenziale</b>: asfalto scuro, lampioni alti, portali verdi coi cartelli; sulla mappa è <b>gialla</b>, così la trovi subito per girare intorno alla città.</li><li>Al <b>porto</b>, accanto al cantiere navale, ci sono i <b>capannoni</b> con i container, i silos e il faro.</li><li>Ogni nuova partita ha un'isola un po' diversa.</li></ul><p>Apri la <b>mappa</b> (tasto N o la mappina in alto a destra): ogni negozio, banca, bancomat, ospedale, polizia e garage ha il suo <b>simbolo</b>. Tocca un simbolo per sapere cos'è e quanto è lontano. Tocca le voci della <b>legenda</b> per nascondere o mostrare i simboli (anche le case in vendita).</p>`],
   ['polizia', 'La polizia e le stelle da ricercato', 'polizia stelle ricercato arresto scappare seminare carrozzeria sirena',
     `<p>Se fai qualcosa di male (rapine, furti d'auto, spari in città) diventi <b>ricercato</b>: in alto vedi le stelle ★.</p><ul><li>Più stelle = più macchine della polizia e più poliziotti.</li><li>Per <b>seminarla</b>: scappa lontano, oppure nasconditi dentro un edificio finché non ti perdono di vista.</li><li>La <b>carrozzeria</b> ti cambia il colore della macchina e la polizia non ti riconosce più.</li><li>Se ti prendono vai in <b>prigione</b>.</li></ul>`],
   ['prigione', 'Come scappare di prigione', 'prigione evadere evasione scappare cella lima chiavi guardia cauzione pena arrestato',
@@ -11622,7 +11623,7 @@ function buyMob(id, p, name) {
   if (!P.creative && !has('monete', p)) { toast('Non hai abbastanza monete'); return; }
   take('monete', p); const st = mobStore(); st[id] = (st[id] || 0) + 1; sfx('craft'); WCACHE.t = -9;
   const homes = ents.some(e => e.t === 'house' && e.mine);
-  toast(`Comprato: ${name}! ${homes ? 'Entra in casa tua e premi 🛋️ Arreda per metterlo' : 'Ora ti serve una casa: comprala dalla bacheca o col cartello VENDESI'}`);
+  toast(`Comprato: ${name}! ${homes ? 'Entra in casa tua e premi 🛋️ Arreda per metterlo' : 'Ora ti serve una casa: comprala col cartello VENDESI'}`);
 }
 // valore dei mobili nel patrimonio
 function mobValue() {
@@ -15416,7 +15417,7 @@ const GAME_FACTS = `
 - In prima persona (dentro casa tua e nel giardino) vedi le tue mani in 3D con la manica della maglia e l'anello che porti: tieni in mano il fucile (con la pompa che si muove quando spari), la pistola, la spada, il panino e la bottiglia (li porti alla bocca quando mangi o bevi), la canna da pesca e gli altri oggetti.
 - La città Nuova Fortuna è un'isola con la costa frastagliata (baie, penisole, spiagge), 9 quartieri, un fiume che scende dalle colline e passa sotto i ponti delle strade, due moli, il cantiere navale a sud e l'aeroporto a nord. A est, oltre il ponte sul mare, c'è la Valle delle Baite sul Monte Pinolo: una strada a tornanti sale tra i boschi di pini fino alla neve e lungo la strada ci sono 5 baite in vendita (Chalet, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo, Casa Nordica). Ci si arriva in macchina.
 - Pagare: nei negozi, per le case e per le macchine si paga prima con i soldi in tasca e, se non bastano, il resto viene preso da solo dal conto in banca (come con una carta). I soldi dei colpi e degli affitti arrivano sul conto.
-- Soldi: lavori della bacheca in piazza (consegne, muratore, giardiniere, medico) e il Centro per l'impiego (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro. Dentro al Centro per l'impiego c'è una sala con le scrivanie dei 15 mestieri (barista, cuoco, cassiere, fioraio, tassista, corriere, postino, pompiere, medico, muratore, pilota…): ci si avvicina alla scrivania con l'insegna e si inizia il turno; i lavori in giro cominciano fuori dalla porta.
+- Soldi: i lavori del Centro per l'impiego, il palazzo enorme davanti al parco in centro (pulizia strade, raccolta differenziata, cantiere edile, cantiere navale, aeroporto). Le paghe vanno da circa 500 a 3.000 monete a lavoro. Dentro al Centro per l'impiego c'è una sala con le scrivanie dei 15 mestieri (barista, cuoco, cassiere, fioraio, tassista, corriere, postino, pompiere, medico, muratore, pilota…): ci si avvicina alla scrivania con l'insegna e si inizia il turno; i lavori in giro cominciano fuori dalla porta.
 - Case in vendita: per ora ce n'è una sola, una villa con piscina e garage. Ogni casa comprata dà il 4% del prezzo di affitto ogni mattina.
 - Macchine: per ora c'è un solo concessionario con un solo modello, la Supercar (125.000 monete). Le macchine si possono anche rubare (ma la reputazione scende).
 - Armeria: per ora un oggetto per tipo: il fucile (6.500 monete), le munizioni, la lancia, il giubbotto antiproiettile, la motosega e la trivella.
@@ -15519,7 +15520,7 @@ function localAnswer(p, q) {
   if (has('chi sei', 'come ti chiami', 'nome')) return `Mi chiamo ${p.name}. ${p.who}.`;
   if (has('poliz', 'arruol', 'sbirr', 'agente')) return 'Per diventare poliziotto vai allo sportello della questura: serve una reputazione di almeno +20 e nessuna stella da ricercato.';
   if (has('banda', 'crimin', 'barone', 'cattivo')) return 'La banda del porto sta vicino al cantiere navale, giù al mare. Il capo si chiama il Barone… ma attento alla polizia!';
-  if (has('lavor', 'soldi', 'guadagn', 'monete', 'impiego')) return 'Per fare soldi prova il Centro per l\'impiego in centro: pulizia strade, raccolta differenziata, cantiere, cantiere navale e aeroporto. Lì dentro ci sono anche le scrivanie dei mestieri: barista, tassista, pompiere, pilota… C\'è anche la bacheca dei lavori in piazza.';
+  if (has('lavor', 'soldi', 'guadagn', 'monete', 'impiego')) return 'Per fare soldi prova il Centro per l\'impiego in centro: pulizia strade, raccolta differenziata, cantiere, cantiere navale e aeroporto. Lì dentro ci sono anche le scrivanie dei mestieri: barista, tassista, pompiere, pilota…';
   if (has('casa', 'villa', 'appartament')) return 'Le case costano tanto: da circa 90.000 a 330.000 monete. Però ogni mattina ti pagano l\'affitto!';
   if (has('macchin', 'auto', 'supercar')) return 'Ai tre concessionari trovi tante auto di lusso: dalla Sportiva (38.000) alla Supercar (125.000), fino a Fulmine (280.000), Volt Zero (420.000) e la hypercar Tempesta (950.000 monete).';
   if (has('arm', 'pistol', 'fucil', 'munizion')) return 'All\'armeria la pistola costa 1.800 monete. Le munizioni si comprano lì.';
@@ -25086,7 +25087,7 @@ function aptBuyView(d, u) {
     <h2>${u.att ? 'Attico' : 'Appartamento'} · ${u.fl}° piano</h2><p class="bplace">${d.name}, interno ${u.n + 1} · ${C1.name}</p>
     <ul class="bfeat"><li>🚪 3 stanze: bagno, soggiorno con la cucina e camera da letto</li><li>🛋️ È già arredato: con 🛋️ Arreda sposti, giri o togli i mobili e ne metti di nuovi</li><li>🛗 Entri dal portone, prendi l'ascensore e vai al tuo piano: la porta è nel corridoio</li>${u.att ? '<li>👑 È all\'ultimo piano: il più grande del palazzo</li>' : ''}${d.tw ? '<li>🏙️ In un grattacielo moderno</li>' : ''}<li>👋 Online i tuoi amici possono venire a trovarti</li></ul>
     <p class="bprice"><img src="${iconUrl('monete')}" alt=""> Prezzo: <b>${fmtN(pr)}</b> monete · tu ne hai <b>${P.creative ? '∞' : fmtN(money)}</b> (tasche e banca)</p>
-    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(pr - money)} monete: fai i lavori della bacheca in piazza!</p>`}
+    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(pr - money)} monete: fai i lavori del Centro per l'impiego!</p>`}
     <div class="bbtns"><button class="mk" id="buyYes" ${ok ? '' : 'disabled'}>Compra l'appartamento</button><button class="mk alt" id="aptBack">Indietro</button></div>`;
   $('buyYes').onclick = () => aptBuy(d, u);
   $('aptBack').onclick = () => APT.hall ? aptClose(false) : aptRender();
@@ -25174,7 +25175,7 @@ function vesRender(part) {
   if (V.mc == null) V.mc = cur.mc; if (V.pc == null) V.pc = cur.pc;
   const cat = part ? SHOPCAT : null;
   const sw = (f, sel) => `<div class="pgSw vsw">${PG_COL.map(([n, c], i) => `<button class="${sel === i ? 'on' : ''}" data-vcol="${f}:${i}" style="background:${c}" title="${n}" aria-label="${n}"></button>`).join('')}</div>`;
-  let h = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : fmtN(money)}</b> monete <span class="jx">Guadagnale con i lavori della bacheca in piazza</span></div>`;
+  let h = `<div class="jmoney"><img src="${iconUrl('monete')}" alt=""><b>${inf ? '∞' : fmtN(money)}</b> monete <span class="jx">Guadagnale con i lavori del Centro per l'impiego</span></div>`;
   h += `<div class="vprev">${[.35, 1.7, 3.5].map(a => `<canvas class="v3b" width="150" height="250" data-v3="${vesLook(V.tryI)}:${a}:0"></canvas>`).join('')}
     <div class="vpt"><b>${V.tryI >= 0 ? 'Prova: ' + PG_OPT[VES[V.tryI][0]][VES[V.tryI][1]] : 'Come sei vestito adesso'}</b><p class="small">Tocca un vestito per provarlo, poi compralo o mettilo.</p></div></div>`;
   h += `<h3>Colore della maglia <small>${PG_COL[V.mc][0]}</small></h3>${sw('mc', V.mc)}<h3>Colore dei pantaloni <small>${PG_COL[V.pc][0]}</small></h3>${sw('pc', V.pc)}`;
@@ -26123,7 +26124,7 @@ function openCatalog(d, i) {
     <h2>${M.n} ${C3_NEW.includes(m) ? '<small style="font-size:calc(11px*var(--ts,1));color:#9ae89a">NUOVA</small>' : ''}</h2><p class="bplace">Catalogo del concessionario · ${i + 1} di ${L.length}</p><p class="bplace">${M.d}</p>
     <ul class="bfeat"><li>🏎️ Velocità su strada: ${bar(M.sp)}</li><li>🏜️ Fuori strada: ${bar(M.off)}</li><li>🔑 Appena la compri ci sali e parti</li></ul>
     <p class="bprice"><img src="${iconUrl('monete')}" alt=""> Prezzo: <b>${fmtN(M.price)}</b> monete · tu ne hai <b>${P.creative ? '∞' : fmtN(money)}</b> (tasche e banca)</p>
-    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(M.price - money)} monete: fai i lavori della bacheca in piazza!</p>`}
+    ${ok ? '' : `<p class="bno">Ti mancano ${fmtN(M.price - money)} monete: fai i lavori del Centro per l'impiego!</p>`}
     <div class="bbtns"><button class="mk alt" id="catPrev">◀</button><button class="mk" id="buyYes" ${ok ? '' : 'disabled'}>Compra</button><button class="mk alt" id="catNext">▶</button><button class="mk alt" id="buyNo">Chiudi</button></div>`;
   $('buyBox').classList.remove('hidden');
   $('catPrev').onclick = () => openCatalog(d, i - 1);
@@ -29159,7 +29160,7 @@ function radarTick(dt) {
 function hpTick(dt) { if (P.hp < RD.hp - .4) RD.hurtT = time; if (!P.dead && P.hp > 0 && P.hp < 50 && time - RD.hurtT > 6 && P.food > 5 && P.water > 5) P.hp = Math.min(50, P.hp + dt * 2.6); RD.hp = P.hp; }
 function hud2Tick(dt) { if (!P) return; hpTick(dt); radarTick(dt); }
 // ── menu rapido (tasto U o ⚡ nel telefono) ──
-const Q_GPS = [['armi', '🔫'], ['super', '🛒'], ['ospedale', '🏥'], ['carrozzeria', '🎨'], ['atm', '🏧'], ['banca', '🏦'], ['auto', '🚗'], ['casa', '🏠'], ['lavori', '📋'], ['polizia', '🚓']];
+const Q_GPS = [['armi', '🔫'], ['super', '🛒'], ['ospedale', '🏥'], ['carrozzeria', '🎨'], ['atm', '🏧'], ['banca', '🏦'], ['auto', '🚗'], ['casa', '🏠'], ['impiego', '💼'], ['polizia', '🚓']];
 const foodBag = () => Object.keys(inv).filter(k => ITEMS[k] && ITEMS[k].k === 'food' && (ITEMS[k].hp || 0) >= 0 && !['carne', 'pesce'].includes(k) && inv[k] > 0).sort((a, b) => (ITEMS[b].food || 0) + (ITEMS[b].water || 0) - (ITEMS[a].food || 0) - (ITEMS[a].water || 0));
 function quickHTML() {
   const fb = foodBag().slice(0, 4), F = P.fits || (P.fits = []), car = myGarageCars()[0];
@@ -34682,7 +34683,7 @@ function gzFill() {
   if (typeof FILL === 'undefined' || !FILL) return;
   const c1 = typeof isC1 === 'function' && isC1();
   // se proprio lì c'è già un palazzo di contorno, resta la casetta di prima
-  if (c1) for (const q of GZ.S) if (q.fit) for (const r of FILL) { if (r.tr || r.gz) continue; if (q.P.some(p => r.x1 > p.x0 + 1 && r.x0 < p.x1 - 1 && r.y1 > p.y0 + 1 && r.y0 < p.y1 - 1)) { q.fit = false; break; } }
+  if (c1) for (const q of GZ.S) if (q.fit) for (const r of FILL) { if (r.tr || r.gz || r.pq) continue; if (q.P.some(p => r.x1 > p.x0 + 1 && r.x0 < p.x1 - 1 && r.y1 > p.y0 + 1 && r.y0 < p.y1 - 1)) { q.fit = false; break; } }
   const L = c1 ? GZ.S.filter(q => q.fit) : [], key = L.length ? seed + ':' + MW + ':' + L.map(q => q.id + '@' + Math.round(q.e.x) + ',' + Math.round(q.e.y)).join(';') : '';
   if ((FILL.gz || '') === key) return;
   // gli alberelli di contorno che starebbero dentro il palazzo
@@ -36897,6 +36898,439 @@ function pulsSet(v) { SET.bs = clamp(Math.round(v * 100) / 100, BS_MIN, BS_MAX);
   setInterval(() => { if (document.body.classList.contains('touch') && state === 'play') pulsApply(); }, 1000);
   pulsApply(true);
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+//  STRISCE DI PARCHEGGIO: lungo i marciapiedi di tutta la città, a tratti,
+//  ci sono i posti disegnati per terra (bianchi, oppure blu come quelli a
+//  pagamento). Sono solo vernice sull'asfalto: niente oggetti in più, quindi
+//  il gioco non diventa più pesante. Stanno intorno agli isolati dove il
+//  traffico non gira mai (la stessa regola di updateTraffic), così le
+//  macchine che passano non ci vanno sopra. Ogni mondo ha i suoi tratti,
+//  uguali per tutti i giocatori (dipendono solo dal seme della città).
+// ════════════════════════════════════════════════════════════════════════════
+const PK = { on: true, dens: .7, sd: null, t: new Map(), s: new Map() };
+const PK_L = 26, PK_IN = 16;                 // un posto è lungo 26 e largo 13: dalla riga del bordo fino alla riga della corsia (che lì diventa continua)
+const PK_BIA = [228, 228, 222], PK_BLU = [72, 124, 214];
+const PK_NOS = new Set(['ville', 'garage', 'auto', 'polizia', 'ospedale']); // davanti a cancelli e uscite dei mezzi niente posti
+// intorno a questo isolato può girare il traffico? (deve restare uguale alla regola di updateTraffic)
+function pkTraf(ci, i, j) {
+  let m = null; try { m = c1Merges(ci).get(i + ',' + j); } catch (err) { m = null; }
+  if (m && m.r === 'b' && m.a) { i = m.a[0]; j = m.a[1]; }
+  const v = i * 7 + j * 13 + 700;
+  return v % 2 === 0 || v % 3 === 0 || ci + ':' + i + ':' + j === oneTrafBlock();
+}
+// di che quartiere e di che isolato è questa casella (null se non sta dentro un isolato)
+function pkBlockOf(tx, ty) {
+  for (let ci = 0; ci < CITY_T.length; ci++) {
+    if (!isMetro(ci)) continue;
+    const [cx, cy] = CITY_T[ci], [nx, ny] = METRO_N[ci], dx = tx - cx + 7, dy = ty - cy + 4, i = Math.floor(dx / MB_W), j = Math.floor(dy / MB_H);
+    if (i < -nx || i > nx || j < -ny || j > ny || dx - i * MB_W >= 14 || dy - j * MB_H >= 8) continue;
+    return [ci, i, j];
+  }
+  return null;
+}
+// il tratto di posti su un lato di un isolato (0 nord, 1 est, 2 sud, 3 ovest); null = su questo lato niente
+function pkSide(ci, i, j, s) {
+  const key = ((ci * 64 + i + 16) * 64 + j + 16) * 4 + s; let q = PK.s.get(key); if (q !== undefined) return q;
+  q = null;
+  if (trafBlocks(ci).has(i + ',' + j) && !pkTraf(ci, i, j) && !(s === 2 && PK_NOS.has(c1Block(ci, i, j))) && hash(i * 4 + s + 311 + ci * 37, j * 4 - s + 173, seed + 9131) < PK.dens) {
+    const L = s === 2 ? 112 : s === 0 ? 184 : 88, nMax = Math.floor(L / PK_L), nMin = Math.min(nMax, s & 1 ? 2 : 3); // a sud solo la metà di sinistra: a destra può esserci la fermata dell'autobus
+    const n = nMin + Math.floor(hash(i + 7 * s + ci * 11, j - 3 * s, seed + 9132) * (nMax - nMin + .999));
+    const a0 = 20 + Math.floor(hash(i - s + ci * 5, j + 5 * s, seed + 9133) * (L - n * PK_L + .999));
+    const [cx, cy] = CITY_T[ci], o = s & 1 ? (cy - 4 + j * MB_H) * TS : (cx - 7 + i * MB_W) * TS;
+    q = { a0: o + a0, len: n * PK_L, n, col: hash(i + s + ci * 3, j + 2 * s, seed + 9134) < .38 ? PK_BLU : PK_BIA };
+  }
+  PK.s.set(key, q); return q;
+}
+// il tratto che passa su questa casella di strada, nella metà verso nord/ovest (pos 0) o verso sud/est (pos 1)
+function pkTile(i, dir, pos) {
+  const key = i * 2 + pos; let q = PK.t.get(key); if (q !== undefined) return q;
+  q = null;
+  const tx = i % MW, ty = (i - tx) / MW, c = ROADS.cen[i] >> 4;
+  const bx = dir === 1 ? tx : pos ? c + 2 : c - 3, by = dir === 1 ? (pos ? c + 2 : c - 3) : ty;
+  if (!(typeof ZONA !== 'undefined' && ZONA && ZONA.A && ZONA.A[i]) && bx > 0 && by > 0 && bx < MW && by < MH && tiles[by * MW + bx] === PLAZA) {
+    const B = pkBlockOf(bx, by);
+    if (B) q = pkSide(B[0], B[1], B[2], dir === 1 ? (pos ? 0 : 2) : (pos ? 3 : 1));
+  }
+  PK.t.set(key, q); return q;
+}
+if (typeof roadPixel === 'function') {
+  const f = roadPixel;
+  roadPixel = function (qx, py, tx, ty, lx, ly, n, P_) {
+    const col = f(qx, py, tx, ty, lx, ly, n, P_);
+    if (!col || !PK.on || LAY !== 3 || !ROADS) return col;
+    const i = ty * MW + tx;
+    if (ROADS.av[i] !== 1) return col;
+    const dir = ROADS.dirn[i]; if (!dir) return col;
+    const ac = (dir === 1 ? py : qx) - ROADS.cen[i], m = ac >= 0 ? ac : -ac - 1;
+    if (m < PK_IN || m > 29) return col;
+    if (PK.sd !== seed) { PK.sd = seed; PK.t = new Map(); PK.s = new Map(); }
+    let q; try { q = pkTile(i, dir, ac >= 0 ? 1 : 0); } catch (err) { PK.on = false; console.warn('parcheggi', err); return col; }
+    if (!q) return col;
+    const al = (dir === 1 ? qx : py) - q.a0; if (al < 0 || al > q.len) return col;
+    if ((m === PK_IN || m === 29 || al % PK_L === 0) && hash(qx, py, 9135) > .06) return q.col; // la vernice è un po' consumata
+    return col;
+  };
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LA PIAZZA NUOVA (versione 18): via la fontana e il cartello dei lavori.
+//  Al loro posto c'è un parco naturale (prato, vialetti di ghiaia, laghetto,
+//  sassi, cespugli, alberi, panchine) e il Centro per l'impiego diventa un
+//  palazzo enorme: un basamento largo quanto l'isolato con sopra una torre di
+//  vetro. Lascia solo mezzo marciapiede. Vale per le partite nuove e per i
+//  salvataggi vecchi (la porta si sposta da sola, il terreno si ridipinge).
+//  I lavori si prendono tutti dentro, alle scrivanie.
+// ════════════════════════════════════════════════════════════════════════════
+const PQ = { on: true, hold: 0, g: null, fit: false, err: 0, V: 4 };
+const PQ_B = [8, 8, 216, 48];      // il basamento del palazzo (rispetto all'isolato): x0, y0, x1, y1
+const PQ_T = [52, 10, 172, 46];    // la torre sopra
+const PQ_DX = 112, PQ_DY = 48;     // la porta: in mezzo al lato sud
+const PQ_NF = 4, PQ_TF = 14;       // piani del basamento e della torre
+const PQ_POND = [158, 79, 24, 12]; // il laghetto: centro e raggi
+// i vialetti di ghiaia: [mezza larghezza, punti…]
+const PQ_PATH = [
+  [6, [112, 56], [108, 74], [116, 92], [112, 114]],
+  [4.4, [110, 82], [84, 90], [52, 84], [30, 76], [14, 76]],
+  [4.4, [114, 90], [132, 100], [170, 102], [196, 92], [210, 88]],
+];
+// gli alberi: x, y, grandezza, tipo
+const PQ_TREE = [[30, 63, 1.25, 0], [48, 70, 1.05, 1], [26, 92, 1.15, 3], [46, 102, 1.3, 0], [68, 65, 1.1, 3], [72, 104, 1, 1], [88, 72, .95, 2], [100, 102, 1, 0], [188, 65, 1.2, 0], [204, 73, .9, 2], [200, 104, 1.1, 3], [134, 110, .95, 3], [182, 110, 1.05, 1]];
+const PQ_LAMP = [[103, 70], [121, 101], [176, 94], [40, 87], [137, 63]];
+const PQ_VIA = new Set(['tree', 'pine', 'bush', 'rock', 'iron', 'lamp', 'umbrella', 'log', 'mushroom', 'crate', 'barrel', 'hay', 'flower', 'stump', 'stall']);
+
+// ── dov'è l'isolato della piazza in questo mondo (null se non è la città) ──
+function pqGeo() {
+  let g = null;
+  try {
+    if (PQ.on && typeof LAY !== 'undefined' && LAY === 3 && typeof isC1 === 'function' && isC1() && tiles && typeof CITY_T !== 'undefined' && CITY_T && CITY_T[0]) {
+      const X0 = (CITY_T[0][0] - 7) * TS, Y0 = (CITY_T[0][1] - 4) * TS;
+      g = PQ.g && PQ.g.X0 === X0 && PQ.g.Y0 === Y0 ? PQ.g : { X0, Y0, X1: X0 + 224, Y1: Y0 + 128, I: Math.round((X0 / TS - 20) / 18), J: Math.round((Y0 / TS - 30) / 12) };
+    }
+  } catch (err) { g = null; }
+  return PQ.g = g;
+}
+const pqIn = (g, x, y) => x >= g.X0 && x < g.X1 && y >= g.Y0 && y < g.Y1;
+function pqSeg(x, y, ax, ay, bx, by) { const dx = bx - ax, dy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy))); return Math.hypot(x - ax - dx * t, y - ay - dy * t); }
+// quanto manca al bordo del vialetto più vicino (sotto zero = sei sulla ghiaia)
+function pqPathD(x, y) {
+  let best = 99;
+  for (const p of PQ_PATH) for (let i = 1; i + 1 < p.length; i++) { const d = pqSeg(x, y, p[i][0], p[i][1], p[i + 1][0], p[i + 1][1]) - p[0]; if (d < best) best = d; }
+  return best;
+}
+// il laghetto ha la riva un po' storta: sotto 1 sei in acqua
+function pqPondR(x, y) {
+  const dx = (x - PQ_POND[0]) / PQ_POND[2], dy = (y - PQ_POND[1]) / PQ_POND[3], a = Math.atan2(dy, dx);
+  return Math.hypot(dx, dy) / (1 + .1 * Math.sin(3 * a + 1) + .07 * Math.sin(5 * a + 2.2));
+}
+// che cosa c'è in questo punto (coordinate dell'isolato): -1 fuori dal parco · 0 prato · 1 lastricato davanti al palazzo · 2 ghiaia · 3 acqua · 4 riva
+function pqZone(x, y) {
+  if (x < 16 || x >= 208 || y < 48 || y >= 112) return -1;
+  if (y < 60) return 1;
+  const r = pqPondR(x, y); if (r < 1) return 3; if (r < 1.2) return 4;
+  return pqPathD(x, y) < 0 ? 2 : 0;
+}
+const pqTreeD = (x, y) => { let b = 99; for (const t of PQ_TREE) { const d = Math.hypot(x - t[0], y - t[1]); if (d < b) b = d; } return b; };
+// dentro i muri del palazzo, in un tronco o nel laghetto?
+function pqSolid(x, y, m) {
+  if (x > PQ_B[0] - m && x < PQ_B[2] + m && y > PQ_B[1] - m && y < PQ_B[3] + m) return true;
+  if (pqPondR(x, y) < 1 + m / 14) return true;
+  for (const t of PQ_TREE) if (Math.abs(x - t[0]) < 4 + m && Math.abs(y - t[1]) < 3 + m) return true;
+  return false;
+}
+
+// ── il terreno: i quadretti del parco sono prato (il marciapiede intorno resta) ──
+if (typeof c1Paint === 'function') {
+  const f = c1Paint;
+  c1Paint = function (ci, i, j, ax, ay, x, y, GR) {
+    if (PQ.on && ci === 0 && i === 0 && j === 0 && ax >= 1 && ax <= 12 && ay >= 3 && ay <= 6) return GRASS;
+    return f(ci, i, j, ax, ay, x, y, GR);
+  };
+}
+// …e si dipinge punto per punto: lastricato davanti al palazzo, ghiaia, acqua, riva, terra sotto gli alberi, fiorellini
+const PQ_FIO = [[240, 220, 90], [236, 120, 150], [250, 246, 240], [186, 130, 230], [246, 160, 70]];
+function pqPix(col, k, qx, py) {
+  if (k !== GRASS && k !== FOREST) return col;
+  const g = PQ.g, x = qx - g.X0, y = py - g.Y0, z = pqZone(x, y);
+  if (z < 0) return col;
+  if (z === 1) { // lastre chiare, con un tappeto più caldo davanti alla porta
+    if (y >= 58) return hash(qx, py, 9140) > .5 ? [156, 148, 134] : [146, 138, 124];
+    const row = Math.floor((y - 48) / 5), off = (row & 1) * 5, gap = (x + off) % 10 === 0 || (y - 48) % 5 === 0, v = hash(Math.floor((x + off) / 10), row, 9141);
+    let c = gap ? [170, 162, 148] : v > .66 ? [224, 216, 200] : v > .33 ? [215, 206, 189] : [207, 199, 183];
+    if (!gap && Math.abs(x - PQ_DX) < 14) c = [Math.min(255, c[0] + 12), c[1] - 22, c[2] - 52];
+    return c;
+  }
+  if (z === 3) { const r = pqPondR(x, y); return r < .55 ? [42, 98, 116] : r < .85 ? [52, 114, 128] : [70, 132, 138]; }
+  if (z === 4) { const v = hash(qx, py, 9142); return v > .7 ? [182, 174, 156] : v > .35 ? [150, 142, 124] : v > .12 ? [132, 118, 92] : [112, 128, 86]; }
+  if (z === 2) { const d = pqPathD(x, y), v = hash(qx, py, 9143); if (d > -1.3 + hash(qx >> 1, py >> 1, 9144) * 1.2) return v > .5 ? [166, 150, 116] : [150, 136, 104]; return v > .93 ? [230, 218, 190] : v > .55 ? [206, 190, 154] : v > .1 ? [196, 179, 143] : [174, 156, 122]; }
+  const td = pqTreeD(x, y); if (td < 3.4 + hash(qx, py, 9145) * 1.4) return hash(qx, py, 9146) > .5 ? [120, 100, 72] : [104, 86, 60];
+  if (hash(qx, py, 9147) > .982 && vnoise(qx / 17, py / 17, 9148) > .56) return PQ_FIO[Math.floor(hash(qx >> 2, py >> 2, 9149) * PQ_FIO.length) % PQ_FIO.length];
+  return col;
+}
+// l'erba vera (i fili in 3D) non cresce su lastre, ghiaia e acqua, né dentro i tronchi
+function pqNoErba(wx, wy) {
+  const g = PQ.g; if (!g || !pqIn(g, wx, wy)) return false;
+  const x = wx - g.X0, y = wy - g.Y0, z = pqZone(x, y);
+  return z === 1 || z === 2 || z === 3 || (z === 0 && (pqPathD(x, y) < 1 || pqTreeD(x, y) < 2.6));
+}
+if (typeof g3Clump === 'function') { const f = g3Clump; g3Clump = function (A, R, x, y) { if (PQ.g && pqNoErba(x, y)) return; return f.apply(this, arguments); }; }
+if (typeof g3Flower === 'function') { const f = g3Flower; g3Flower = function (A, R, x, y) { if (PQ.g && pqNoErba(x, y)) return; return f.apply(this, arguments); }; }
+// il prato fitto anche sul bordo del parco (il gioco lo mette solo dove c'è erba tutto intorno)
+function pqErba(grp, x0, y0, w, h) {
+  const g = PQ.g; if (!g || x0 >= g.X1 || x0 + w <= g.X0 || y0 >= g.Y1 || y0 + h <= g.Y0 || typeof g3GrassArr !== 'function') return;
+  const B = g3GrassArr(); let sd = ((Math.floor(x0) * 7919) ^ (Math.floor(y0) * 104729) ^ 0x51f3a7) >>> 0;
+  const R = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const per = G3.mobile ? 4 : 8, nb = G3.mobile ? 3 : 4;
+  for (let ty = 3; ty <= 6; ty++) for (let tx = 1; tx <= 12; tx++) {
+    if (ty > 3 && ty < 6 && tx > 1 && tx < 12) continue; // dentro ci pensa già il prato normale
+    const wx = g.X0 + tx * TS, wy = g.Y0 + ty * TS; if (wx + 8 < x0 || wx + 8 >= x0 + w || wy + 8 < y0 || wy + 8 >= y0 + h) continue;
+    if (tiles[Math.floor(wy / TS) * MW + Math.floor(wx / TS)] !== GRASS) continue;
+    for (let i = 0; i < per; i++) {
+      const x = wx + 1 + R() * 14, y = wy + 1 + R() * 14, lx = x - g.X0, ly = y - g.Y0;
+      if (lx < 18.5 || lx > 205.5 || ly > 109.5) continue; // non a filo del marciapiede
+      g3Clump(B, R, x, y, zAt(x, y), nb, 2.6, 1.7, G3_GPAL[0], R() < .12);
+    }
+  }
+  const m = g3GrassMesh(B); if (!m) return;
+  const c = grp.userData.carpet; if (c) c.add(m); else { grp.add(m); grp.userData.carpet = m; }
+}
+if (typeof g3Decor === 'function') { const f = g3Decor; g3Decor = function (grp, x0, y0, w, h, part) { const r = f.apply(this, arguments); try { if (part !== 1) pqErba(grp, x0, y0, w, h); } catch (err) { if (!PQ.err) { PQ.err = 1; console.warn('parco', err); } } return r; }; }
+
+// ── le cose della piazza: via fontana e cartello, la porta del Centro va in mezzo al palazzo nuovo ──
+function pqImp() { const g = PQ.g; if (!g || typeof impiegoOf !== 'function') return null; const e = impiegoOf(); return e && !e.ru && !e.hidden && pqIn(g, e.x, e.y) ? e : null; }
+const pqIsDoor = e => !!(PQ.fit && PQ.g && e && e.x === PQ.g.X0 + PQ_DX && e.y === PQ.g.Y0 + PQ_DY);
+function pqFix() {
+  const g = pqGeo(); PQ.fit = false; if (!g || !ents) return 0;
+  const imp = pqImp(); if (!imp) return 0;
+  PQ.fit = true;
+  let n = 0;
+  const via = e => e.x > 0 && !e.mine && !e.my && (e.t === 'jobs' || (pqIn(g, e.x, e.y) && (e.t === 'well' || (PQ_VIA.has(e.t) && pqSolid(e.x - g.X0, e.y - g.Y0, 3)))));
+  if (ents.some(via)) { const k = ents.length; ents = ents.filter(e => !via(e)); n += k - ents.length; }
+  const dx = g.X0 + PQ_DX, dy = g.Y0 + PQ_DY;
+  if (imp.x !== dx || imp.y !== dy) { imp.x = dx; imp.y = dy; n++; }
+  const bins = typeof siteOf === 'function' ? siteOf('bins') : null;
+  if (bins && pqIn(g, bins.x, bins.y) && (bins.x !== g.X0 + 170 || bins.y !== g.Y0 + 57)) { bins.x = g.X0 + 170; bins.y = g.Y0 + 57; n++; }
+  // le macchine rimaste dentro i muri, in un tronco o nel laghetto: in strada, davanti al parco
+  for (const o of ents) if (o.t === 'car' && pqIn(g, o.x, o.y) && pqSolid(o.x - g.X0, o.y - g.Y0, 7)) { o.y = g.Y1 + 11; n++; }
+  if (typeof P !== 'undefined' && P) {
+    // i posti dei mestieri scelti prima, se ora lì c'è il palazzo o il prato, si scelgono di nuovo
+    if (P.lav && P.lav.pp) for (const k of Object.keys(P.lav.pp)) { const q = P.lav.pp[k]; if (q && q[2] === seed && q[0] >= g.X0 && q[0] < g.X1 && q[1] >= g.Y0 && q[1] < g.Y0 + 112) { delete P.lav.pp[k]; if (typeof LAV !== 'undefined' && LAV.posti) delete LAV.posti[k]; } }
+    // i lavoretti del cartello non si possono più consegnare: restano solo i lavori veri
+    if (Array.isArray(P.jobs) && P.jobs.some(j => !j || j.type !== 'lavoro')) P.jobs = P.jobs.filter(j => j && j.type === 'lavoro');
+  }
+  return n;
+}
+if (typeof genWorld === 'function') { const f = genWorld; genWorld = function (w, h) { PQ.hold++; try { f(w, h); } finally { PQ.hold--; } if (pqFix()) rebuildSolids(); else pqFill(); }; }
+if (typeof rebuildSolids === 'function') { const f = rebuildSolids; rebuildSolids = function () { if (!PQ.hold) pqFix(); return f.apply(this, arguments); }; }
+
+// ── il palazzo enorme e il parco nella città piena: muri, alberi, panchine ──
+function pqPlan(g) {
+  const X0 = g.X0, Y0 = g.Y0, zg = zAt(X0 + PQ_DX, Y0 + PQ_DY + 6), H1 = zg + FIL_GF + PQ_NF * FIL_FH, ex = () => ({ S: 1, N: 1, E: 1, W: 1 });
+  return [
+    { x0: X0 + PQ_B[0], y0: Y0 + PQ_B[1], x1: X0 + PQ_B[2], y1: Y0 + PQ_B[3], z0: zg - 4, zg, st: 'office', nf: PQ_NF, s: 418203, tint: '#f4eee4', gf: 'lobby', ex: ex(), h: H1, roof: 'flat', pod: 1, green: 1, pq: 1 },
+    { x0: X0 + PQ_T[0], y0: Y0 + PQ_T[1], x1: X0 + PQ_T[2], y1: Y0 + PQ_T[3], z0: H1 - 1, zg: H1, st: 'glass', nf: PQ_TF, s: 418206, tint: '#dceaff', gf: 'none', ex: ex(), h: H1 + PQ_TF * FIL_FH, roof: 'flat', crown: 'ant', tower: 1, sk: 4, tiers: [[6, .8]], pq: 1 },
+  ];
+}
+// banca, questura e ospedale: sopra il palazzo che c'è già sale una torre (rispetto alla porta: x0, x1, y0, y1 verso nord; "on" = l'altezza del tetto di adesso)
+const PQ_UP = {
+  banca: { r: [-58, 58, 10, 50], on: 52, nf: 9, st: 'stone', tint: '#f6eedc', crown: 'pyr', sk: 5, tiers: [[6, .75]], piers: 2, s: 733101 },
+  polizia: { r: [-34, 66, 8, 46], on: 46, nf: 8, st: 'office', tint: '#e2e6ea', crown: 'heli', sk: 0, bands: 1, s: 733102 },
+  osp: { r: [-46, 46, 40, 74], on: 76, nf: 7, st: 'resid', tint: '#ffffff', crown: 'heli', sk: 2, s: 733103 },
+};
+// i negozi veri, i concessionari e la carrozzeria: restano il piano terra, sopra sale un palazzo
+// (hw, d = mezza larghezza e profondità del palazzo sopra, già rientrate dagli angoli tondi · on = altezza del negozio)
+const PQ_SH = {
+  super: { hw: 34.9, d: 27, in: 1.6, on: 32.7, nf: [6, 9], st: ['resid', 'stucco'], balc: 1 },
+  armi: { hw: 34.9, d: 27, in: 1.6, on: 28.7, nf: [5, 8], st: ['brick'], tank: 1, fe: 1 },
+  mobili: { hw: 34.9, d: 27, in: 1.6, on: 30.7, nf: [6, 9], st: ['stucco', 'resid'], bands: 1 },
+  gioielli: { hw: 34.9, d: 27, in: 1.6, on: 31.7, nf: [7, 10], st: ['deco', 'stone'], piers: 1, crown: ['', 'pyr', 'mech'] },
+  dealer: { hw: 56, d: 39, in: 3, on: 20.7, nf: [9, 13], st: ['glass', 'glassG'], tower: 1, crown: ['mech', 'slant', 'ant'] },
+  body: { hw: 28.5, d: 30, in: 1.5, on: 21.2, nf: [5, 7], st: ['brick'], tank: 1 },
+};
+const pqShKind = e => e.t === 'shop' ? e.k : e.t === 'dealer' || e.t === 'body' ? e.t : null;
+function pqShops() {
+  const L = [];
+  if (!PQ.g || !ents) return L;
+  for (const e of ents) {
+    if (!(e.x > 0) || e.hidden) continue; const k = pqShKind(e), U = k && PQ_SH[k]; if (!U) continue;
+    const tk = tileAt(Math.floor(e.x / TS), Math.floor((e.y - 12) / TS)); if (tk !== PLAZA) continue; // solo quelli sul lastricato della città
+    if (typeof GZ !== 'undefined' && GZ.S && GZ.S.some(q => q.fit && q.P.some(p => e.x + U.hw > p.x0 && e.x - U.hw < p.x1 && e.y > p.y0 && e.y - U.d < p.y1))) continue; // sotto un palazzo grande c'è già
+    L.push({ e, k, U });
+  }
+  return L;
+}
+function pqFill() {
+  if (typeof FILL === 'undefined' || !FILL || typeof FILL_BK === 'undefined' || PQ.hold) return;
+  const g = PQ.g, L = g && typeof GZ !== 'undefined' && GZ.on && GZ.S ? GZ.S.filter(q => q.fit && PQ_UP[q.id] && q.e && q.e.x > 0) : [];
+  const SH = g ? pqShops() : [];
+  const key = g ? seed + ':' + MW + ':' + PQ.V + ':' + (PQ.fit ? 1 : 0) + ':' + L.map(q => q.id + '@' + Math.round(q.e.x) + ',' + Math.round(q.e.y)).join(';') + ':' + SH.map(q => q.k[0] + Math.round(q.e.x) + ',' + Math.round(q.e.y)).join(';') : '';
+  if ((FILL.pq || '') === key) return;
+  const prima = FILL.pq; FILL.pq = key;
+  if (!g) return;
+  const sq = PQ.fit, ex = () => ({ S: 1, N: 1, E: 1, W: 1 }), add = [];
+  const plan = (I, J) => { let p = FILL_BK.find(q => q.I === I && q.J === J); if (!p) { p = { b: [], t: [], ad: [], hg: [], pool: [], sf: [], I, J, k: I + ',' + J }; FILL_BK.push(p); } return p; };
+  for (const q of FILL_BK) { if (q.b.some(b => b.pqt)) q.b = q.b.filter(b => !b.pqt); if (q.pq && !sq) { q.b = []; q.t = []; q.pq = 0; } } // via quello di prima
+  if (sq) { // la piazza: il palazzo enorme, gli alberi del parco, le panchine
+    const p = plan(g.I, g.J), bb = pqPlan(g);
+    p.b = bb; p.ad = []; p.hg = []; p.pool = []; p.pq = 1;
+    p.t = PQ_TREE.map(t => [g.X0 + t[0], g.Y0 + t[1], t[2], t[3]]);
+    p.sf = (p.sf || []).filter(f => { const x = f[1] - g.X0, y = f[2] - g.Y0; return !f[4] && !(y < 8 && (f[0] === 'bench' || f[0] === 'bin')) && !(x > PQ_B[0] - 2 && x < PQ_B[2] + 2 && y > PQ_B[1] - 2 && y < PQ_B[3] + 2); });
+    p.sf.push(['bench', g.X0 + 152, g.Y0 + 108, 'N', 1], ['bench', g.X0 + 60, g.Y0 + 78, 'S', 1], ['bench', g.X0 + 62, g.Y0 + 55, 'S', 1], ['bin', g.X0 + 122, g.Y0 + 109, 'S', 1]);
+    for (const b of bb) add.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, z0: bb[0].zg, h: b.h + (b.crown ? 30 : 4), pq: 1 });
+    for (const t of p.t) add.push({ x0: t[0] - 3, y0: t[1] - 2, x1: t[0] + 3, y1: t[1] + 2, z0: 0, h: 0, tr: 1, pq: 1 });
+    const [px, py, rx, ry] = PQ_POND;
+    for (const [a, b] of [[.92, .5], [.6, .84]]) add.push({ x0: g.X0 + px - rx * a, y0: g.Y0 + py - ry * b, x1: g.X0 + px + rx * a, y1: g.Y0 + py + ry * b, z0: 0, h: 0, tr: 1, pq: 1 });
+  }
+  for (const q of L) { // le torri sopra banca, questura e ospedale
+    const U = PQ_UP[q.id], e = q.e, z = zAt(e.x, e.y), zt = z + U.on;
+    const b = { x0: e.x + U.r[0], y0: e.y - U.r[3], x1: e.x + U.r[1], y1: e.y - U.r[2], z0: zt - 1, zg: zt, st: U.st, nf: U.nf, s: U.s, tint: U.tint, gf: 'none', ex: ex(), h: zt + U.nf * FIL_FH, roof: 'flat', crown: U.crown, tower: 1, sk: U.sk, pq: 1, pqt: 1 };
+    if (U.tiers) b.tiers = U.tiers; if (U.piers) b.piers = U.piers; if (U.bands) b.bands = U.bands;
+    plan(Math.floor((e.x / TS - 20) / 18), Math.floor((e.y / TS - 30) / 12)).b.push(b);
+    add.push({ x0: b.x0, y0: b.y0, x1: b.x1, y1: b.y1, z0: z, h: b.h + 30, pq: 1 });
+  }
+  for (const q of SH) { // i palazzi sopra i negozi
+    const U = q.U, e = q.e, z = zAt(e.x, e.y), zt = z + U.on, hh = Math.round(e.x * 7 + e.y * 13 + seed % 9973), pk = a => a[hh % a.length];
+    const nf = U.nf[0] + hh % (U.nf[1] - U.nf[0] + 1), st = pk(U.st), cr = U.crown ? pk(U.crown) : '';
+    const b = { x0: e.x - U.hw, y0: e.y - U.d + U.in, x1: e.x + U.hw, y1: e.y - U.in, z0: zt - 1, zg: zt, st, nf, s: 700000 + hh % 90000, tint: FIL_TINT[st][hh % FIL_TINT[st].length], gf: 'none', ex: ex(), h: zt + nf * FIL_FH, roof: 'flat', pq: 1, pqt: 1 };
+    if (cr) b.crown = cr; else { b.ac = hh % 4; b.bulk = hh % 5 > 0; if (U.tank) b.tank = 1 + hh % 2; else if (hh % 3 === 0 && nf <= 8) b.solar = 1; }
+    if (U.tower) { b.tower = 1; b.sk = hh % 6; }
+    if (U.balc && (st === 'resid' || st === 'stucco')) b.balc = 1; else if (U.bands || st === 'office') b.bands = 1;
+    if (U.piers) b.piers = st === 'deco' ? 1 : 2;
+    if (U.fe) b.fe = hh % 2 ? 'E' : 'W';
+    plan(Math.floor((e.x / TS - 20) / 18), Math.floor((e.y / TS - 30) / 12)).b.push(b);
+    add.push({ x0: b.x0 + 1, y0: e.y - 23, x1: b.x1 - 1, y1: e.y - 1.5, z0: z, h: b.h + (b.crown ? 30 : 4), pq: 1 });
+  }
+  // i muri: via quelli messi prima e gli alberelli a caso sul prato; dentro il palazzo, i tronchi, il laghetto e le torri
+  const keep = FILL.filter(r => !(r.pq || (sq && r.tr && pqIn(g, (r.x0 + r.x1) / 2, (r.y0 + r.y1) / 2))));
+  if (!add.length && keep.length === FILL.length && !prima) return;
+  FILL.length = 0; for (const r of keep) FILL.push(r); for (const r of add) FILL.push(r);
+  FILLG = new Map(); FILL.forEach((r, n) => gzGrid(r, n));
+  FILL_VER++;
+  try { fillMini(); if (sq && miniBase) { const c = miniBase.getContext('2d'); c.fillStyle = '#4aa0d8'; c.fillRect(Math.round((g.X0 + PQ_POND[0] - PQ_POND[2]) / TS), Math.round((g.Y0 + PQ_POND[1]) / TS - .5), 3, 1); } } catch (err) { /* non ancora */ }
+  fillEject();
+}
+// chi (con un salvataggio vecchio) si ritrova dentro il palazzo, in un tronco o nel laghetto esce davanti alla porta, non contro i bidoni
+function pqEject() {
+  const g = PQ.fit ? PQ.g : null;
+  if (!g || typeof P === 'undefined' || !P || !(P.x > 0) || P.inside || P.dead || !pqIn(g, P.x, P.y) || !fillHit(P.x, P.y, 3)) return;
+  if (P.car && typeof isAir === 'function' && isAir(P.car.m) && (P.car.z || 0) > 3) return; /* chi vola ci passa sopra */
+  P.x = g.X0 + PQ_DX; P.y = P.car ? g.Y1 + 11 : g.Y0 + PQ_DY + 14; if (P.car) P.car.v = 0;
+}
+if (typeof fillEject === 'function') { const f = fillEject; fillEject = function () { try { pqEject(); } catch (err) { /* niente */ } return f.apply(this, arguments); }; }
+if (typeof c1FillSync === 'function') { const f = c1FillSync; c1FillSync = function () { f(); try { pqFill(); } catch (err) { if (!PQ.err) { PQ.err = 1; console.warn('parco', err); } } }; }
+
+// ── le cose del parco, costruite insieme al pezzo di città: laghetto, sassi, cespugli, fiori, ceppi, lanterne ──
+function pqProps(G, p) {
+  const g = PQ.g; if (!g || !p || !p.pq) return;
+  const X0 = g.X0, Y0 = g.Y0, T = g3cTpl(), R = rngOf(91733), z = zAt(X0 + 112, Y0 + 80), C = g3cRGB;
+  const AR = C('#ffb055'), verdi = ['#3e8a34', '#4a9a3e', '#5aa848', '#2e7a3a', '#6aa84a'].map(C), grigi = ['#8f8c86', '#a39f97', '#77746e', '#b3aea3'].map(C), fiori = ['#f0dc5a', '#ec7896', '#faf6f0', '#ba82e6', '#f6a046', '#e8483c'].map(C);
+  // il palazzo: il bordo arancione del terrazzo, due lame ai lati dell'ingresso e la fascia della torre
+  const b = p.b[0], tw = p.b[1];
+  if (b && b.pod) {
+    for (const [a0, b0, a1, b1] of [[b.x0 - .7, b.y1 - .9, b.x1 + .7, b.y1 + .7], [b.x0 - .7, b.y0 - .7, b.x1 + .7, b.y0 + .9], [b.x0 - .7, b.y0, b.x0 + .9, b.y1], [b.x1 - .9, b.y0, b.x1 + .7, b.y1]]) gbBox(G, 'plain', a0, b0, b.h + 3.5, a1, b1, b.h + 5.3, AR, { bot: 1 });
+    for (const sx of [-1, 1]) { const x = X0 + PQ_DX + sx * 62; gbBox(G, 'plain', x - 1.3, b.y1, b.zg + FIL_GF + 2.5, x + 1.3, b.y1 + 1.8, b.h + 3.5, AR, { bot: 1 }); }
+  }
+  if (tw && tw.tower) gbBox(G, 'plain', tw.x0 - .9, tw.y0 - .9, tw.zg + 1.2, tw.x1 + .9, tw.y1 + .9, tw.zg + 4.2, AR, { bot: 1 });
+  // il laghetto: l'acqua, i sassi sulla riva, le ninfee e le canne
+  const [px, py, rx, ry] = PQ_POND, cx = X0 + px, cy = Y0 + py;
+  gbGeo(G, 'water', T.cyl16, cx, cy, z - .2, rx * .96, ry * .96, .34, [1, 1, 1]);
+  for (let k = 0; k < 17; k++) {
+    const a = k / 17 * 6.2832 + (R() - .5) * .25; if (a > .95 && a < 2.15) { R(); R(); continue; } // la riva verso la panchina resta libera
+    const m = (1 + .1 * Math.sin(3 * a + 1) + .07 * Math.sin(5 * a + 2.2)) * (1.04 + R() * .1), s = 1.5 + R() * 2.2;
+    gbGeo(G, 'plain:d', T.ico, cx + Math.cos(a) * rx * m, cy + Math.sin(a) * ry * m, z + s * .22, s * 1.25, s, s * .72, grigi[k % 4]);
+  }
+  for (const [ox, oy, r, fl] of [[-9, -3, 1.7, 1], [-4, 4, 1.3, 0], [6, -5, 1.5, 0], [11, 2, 1.8, 1], [1, -1, 1.1, 0], [-14, 1, 1.2, 0]]) {
+    gbGeo(G, 'plain:d', T.cyl, cx + ox, cy + oy, z + .15, r, r, .07, verdi[(ox + 20) % 5]);
+    if (fl) gbGeo(G, 'plain:d', T.ico, cx + ox + .3, cy + oy - .2, z + .45, .5, .5, .34, fiori[1]);
+  }
+  for (let k = 0; k < 12; k++) { const a = 3.6 + R() * 2.1, m = .86 + R() * .16, hh = 4.6 + R() * 3, x = cx + Math.cos(a) * rx * m, y = cy + Math.sin(a) * ry * m; gbGeo(G, 'plain:d', T.cyl, x, y, z, .16, .16, hh, verdi[k % 5]); gbGeo(G, 'plain:d', T.cyl, x, y, z + hh, .34, .34, 1.5, C('#6a4424')); }
+  // il bordo fiorito tra il lastricato e il prato (con il varco del vialetto)
+  for (let x = 20; x <= 204; x += 4.6) {
+    if (Math.abs(x - 110) < 9 || pqTreeD(x, 61.5) < 5) { R(); continue; }
+    const s = 1.5 + R() * .7; gbGeo(G, 'plain:d', T.ico, X0 + x, Y0 + 61.4, z + s * .55, s * 1.15, s * .9, s * .8, verdi[(x | 0) % 5]);
+    if ((x | 0) % 3 === 0) gbGeo(G, 'plain:d', T.ico, X0 + x + .4, Y0 + 61.8, z + s * 1.18, .55, .55, .42, fiori[(x | 0) % 6]);
+  }
+  // sparsi nel prato: cespugli, ciuffi di fiori, sassi e ceppi (lontano da vialetti, acqua, tronchi e panchine)
+  const messi = [[152, 108], [60, 78], [122, 109]].concat(PQ_LAMP);
+  for (let n = 0, fatti = 0; n < 150 && fatti < 30; n++) {
+    const x = 19 + R() * 186, y = 64 + R() * 45, q = R(), s = .8 + R() * .7;
+    if (pqZone(x, y) !== 0 || pqPathD(x, y) < 3.5 || pqPondR(x, y) < 1.42 || pqTreeD(x, y) < 6.5 || messi.some(m => Math.hypot(m[0] - x, m[1] - y) < 8.5)) continue;
+    messi.push([x, y]); fatti++;
+    const wx = X0 + x, wy = Y0 + y;
+    if (q < .4) { // cespuglio tondo, a volte fiorito
+      const nb = 2 + ((q * 50) | 0) % 2, fc = fiori[fatti % 6];
+      for (let k = 0; k < nb; k++) { const ox = (R() - .5) * 3.4 * s, oy = (R() - .5) * 2.6 * s, r = (1.9 + R() * 1.1) * s; gbGeo(G, 'plain:d', k ? T.ico : T.ico1, wx + ox, wy + oy, z + r * .62, r * 1.1, r, r * .85, verdi[(fatti + k) % 5]); if (fatti % 2 === 0) gbGeo(G, 'plain:d', T.ico, wx + ox + r * .5, wy + oy + r * .3, z + r * 1.25, .6, .6, .45, fc); }
+    } else if (q < .68) { // ciuffo di fiori
+      const fc = fiori[fatti % 6];
+      for (let k = 0; k < 7; k++) { const ox = (R() - .5) * 5, oy = (R() - .5) * 4, hh = 1.1 + R() * 1.1; gbGeo(G, 'plain:d', T.cyl, wx + ox, wy + oy, z, .1, .1, hh, verdi[k % 5]); gbGeo(G, 'plain:d', T.ico, wx + ox, wy + oy, z + hh, .52, .52, .4, k % 3 ? fc : fiori[(fatti + 2) % 6]); }
+    } else if (q < .88) { // sassi
+      for (let k = 0; k < 1 + (fatti % 3); k++) { const r = (1.4 + R() * 1.9) * s; gbGeo(G, 'plain:d', T.ico, wx + (R() - .5) * 5, wy + (R() - .5) * 4, z + r * .25, r * 1.3, r, r * .75, grigi[(fatti + k) % 4]); }
+    } else { // ceppo
+      const r = 1.5 + R() * .8; gbGeo(G, 'plain:d', T.cyl, wx, wy, z, r, r, 1.9, C('#6e4a2a')); gbGeo(G, 'plain:d', T.cyl, wx, wy, z + 1.9, r * .92, r * .92, .12, C('#c9a878'));
+    }
+  }
+  // le lanterne basse lungo i vialetti
+  const pal = C('#2e3438');
+  for (const [lx, ly] of PQ_LAMP) {
+    const x = X0 + lx, y = Y0 + ly;
+    gbGeo(G, 'plain:d', T.cyl, x, y, z, .8, .8, .5, pal); gbGeo(G, 'metal:d', T.cyl, x, y, z, .32, .32, 8.6, pal);
+    gbBox(G, 'lampH:d', x - .95, y - .95, z + 8.6, x + .95, y + .95, z + 10.6, [1, 1, 1], { bot: 1 });
+    gbGeo(G, 'metal:d', T.cone, x, y, z + 10.6, 1.6, 1.6, 1.2, pal);
+    gbQ(G, 'glow:d', [x - 17, y - 17, z + .32], [x + 17, y - 17, z + .32], [x + 17, y + 17, z + .32], [x - 17, y + 17, z + .32], [0, 0, 1], [[0, 0], [1, 0], [1, 1], [0, 1]], [1, 1, 1]);
+  }
+}
+if (typeof stileBlocco === 'function') { const f = stileBlocco; stileBlocco = function (G, p) { f(G, p); if (p && p.pq) { try { pqProps(G, p); } catch (err) { if (!PQ.err) { PQ.err = 1; console.warn('parco', err); } } } }; }
+
+// ── l'ingresso del palazzo enorme: portone a vetri, pensilina arancione, insegna grande, vasi ──
+function tdImpiegoXL() {
+  const T = tdNew(), B = { w: 46, d: 3.4, h: 23.6 }, AR = '#e8742a';
+  tdCorpo(T, { w: B.w, d: B.d, h: B.h, r: 1.2, col: ['#eee6d6', '#fffaf0'], tetto: 0, bh: 2.4 }); // l'avancorpo riempie la rientranza del piano terra
+  tdPorta(T, B, 0, 0, 20, 16.6, { leaf: tdPortaVetri('impiego', AR), fc: AR, r: .8 });
+  for (const sx of [-1, 1]) tdFinestra(T, B, 0, sx * 17, 4, 8.4, 12, { glass: tdVetrina('ufficio'), fc: '#ffffff', r: 1.2, mx: 1 });
+  tdPensilina(T, 42, 12.5, 20.7, AR, { r: 5.5, cr: 1.25 });
+  tdSign(T, 'impiegoXL', "CENTRO PER L'IMPIEGO", 84, 10, { y: 0, z: 27.6, bg: AR, fg: '#ffffff', bd: '#ffffff', ico: TD_ICO.valigia, dep: 1.3, w: 1024, h: 122 });
+  for (const sx of [-1, 1]) { tdDisco(T, 'impiego', sx * 51, -1.7, 32.6, 5.6, { bg: AR, ico: TD_ICO.valigia }); tdVaso(T, sx * 25.5, -3.2, 1.05, ['#c85a1a', '#f08a4a']); tdVaso(T, sx * 36, -3.2, .85, ['#c85a1a', '#f08a4a'], 1); }
+  return T.done();
+}
+if (typeof tdEnt3 === 'function') { const f = tdEnt3; tdEnt3 = function (e) { if (e && e.t === 'landmark' && e.k === 'impiego' && !e.ru && pqIsDoor(e)) { const m = tdTry('tdimpiegoXL', tdImpiegoXL); if (m) return m; } return f(e); }; }
+
+// ── i mestieri: niente chioschi o cantieri nel parco, e il mezzo di servizio ti aspetta in strada davanti al parco ──
+if (typeof lav_piazzola === 'function') { const f = lav_piazzola; lav_piazzola = function (x0, y0, usati) { const g = PQ.g; if (!g || !PQ.fit) return f(x0, y0, usati); const u = (usati || []).slice(); for (let y = 56; y <= 104; y += 24) for (let x = 24; x <= 200; x += 22) u.push([g.X0 + x, g.Y0 + y]); return f(x0, y0, u); }; }
+if (typeof lav_daiMezzo === 'function') {
+  const f = lav_daiMezzo;
+  lav_daiMezzo = function (J, p) {
+    const g = PQ.g;
+    if (!PQ.fit || !g || !J || !J.mezzo || !p || P.car || P.inside || Math.abs(p.x - g.X0 - PQ_DX) > 50 || Math.abs(p.y - g.Y0 - PQ_DY - 14) > 50) return f.apply(this, arguments);
+    lav_viaMezzi();
+    for (let t = 0; t < 40; t++) {
+      const x = Math.round(g.X0 + PQ_DX + (t ? (lav_rnd() - .5) * (50 + t * 4) : 0)), y = g.Y1 + 10; /* accostato al marciapiede del parco */
+      if (!lav_libero(x, y, 10)) continue;
+      const e = { t: 'car', x, y, c: J.mezzo.c, dir: 1, lav: 1 }; if (J.mezzo.m && CAR_MODELS[J.mezzo.m]) e.m = J.mezzo.m;
+      ents.push(e); rebuildSolids(); LAV.mezzo = e; LAV.dentro = 0;
+      emit(x, y - 8, ['#ffffff', J.col], 14, 40);
+      return e;
+    }
+    return f.apply(this, arguments);
+  };
+}
+// «Vai a casa» stava nella finestra del cartello: ora è dentro il Centro, in fondo a «I miei lavori»
+function pqCaseHTML() {
+  const U = typeof lav_ufficio === 'function' ? lav_ufficio() : null; if (!U || !P || !P.inside || P.inside !== U.ins) return '';
+  const homes = ents.filter(h => h.t === 'house' && h.mine && h.x > 0); if (!homes.length) return '';
+  return '<h3>Le tue case</h3>' + homes.map(h => `<div class="lavJ"><div class="ic">🏠</div><div><b>${hName(h) || 'Casa'}</b><p>${placeOf(h)}</p></div><div class="bt"><button class="mk" data-lav="casa" data-k="${ents.indexOf(h)}">Vai a casa</button></div></div>`).join('');
+}
+function pqVaiCasa(i) {
+  const h = ents[i]; if (!h || h.t !== 'house' || !h.mine || !P || P.dead || P.jail) return;
+  const [dx, dy] = houseDoor(h);
+  lav_chiudi(true);
+  if (P.inside) exitHouse();
+  if (P.inside) return; /* non si è potuti uscire */
+  P.boat = false; P.swim = false; P.x = dx; P.y = dy + 12; P.dir = 0; sfx('door'); toast('Sei tornato a casa tua!');
+}
+if (typeof lav_mostra === 'function') { const f = lav_mostra; lav_mostra = function (ui, html) { if (ui === 'lista') { try { html += pqCaseHTML(); } catch (err) { /* niente case */ } } return f.call(this, ui, html); }; }
+if (typeof lav_click === 'function') { const f = lav_click; lav_click = function (a, k) { if (a === 'casa') return pqVaiCasa(+k); return f.apply(this, arguments); }; }
+// il primo obiettivo: non c'è più il cartello, si va nel palazzo
+if (typeof GOALS !== 'undefined' && GOALS[0]) GOALS[0] = "Entra nel Centro per l'impiego (il palazzo enorme davanti al parco) e scegli un lavoro";
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

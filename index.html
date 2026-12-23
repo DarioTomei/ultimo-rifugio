@@ -12358,7 +12358,7 @@ for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { pin
 cv.addEventListener('pointerdown', e => {
   if (e.pointerType !== 'touch') return;
   setTouch();
-  if (state !== 'play' || stick.id !== null || e.clientX > innerWidth * (FP.on ? .5 : .6)) return;
+  if (state !== 'play' || e.clientX > innerWidth * (FP.on ? .5 : .6) || !tcStickStart(e)) return;
   stick.id = e.pointerId; stick.ox = e.clientX; stick.oy = e.clientY; stick.dx = stick.dy = 0;
   const s = $('stick'); s.style.display = 'block'; s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px';
   $('knob').style.transform = ''; $('stickHint').style.display = 'none';
@@ -35378,6 +35378,160 @@ if (typeof aptSync3 === 'function') { const f = aptSync3; aptSync3 = function (t
 if (typeof enterHouse === 'function') { const f = enterHouse; enterHouse = function (h) { const was = P && P.inside, r = f.apply(this, arguments), D = h && h.sotto && sottoDef(h.sotto); if (D && P.inside && P.inside !== was && !SOTTO.ids['hi' + D.id]) SOTTO.ids['hi' + D.id] = setTimeout(() => toast((D.k === 'gioielli' ? '💍 ' : '🛒 ') + D.nome + (D.k === 'gioielli' ? ': anelli, collane e bracciali nelle vetrine' : ': cibo, acqua e bende')), 2600); return r; }; }
 WEB.push(['negozietti', 'I negozietti sotto i palazzi: gioiellerie e alimentari', 'negozietti negozietto negozi sotto palazzi palazzo gioielleria gioiellerie rubino ori perle stella alimentari pina minimarket sole rapinare rapina commesso vetrine cassa anelli collane',
   `<p>Al piano terra dei <b>palazzi della città</b> ci sono cinque negozietti veri: li riconosci dall'insegna grande e dalla porta a vetri con scritto APERTO.</p><ul><li>💍 Tre <b>gioiellerie</b>: <b>Gioielleria Rubino</b>, <b>Ori e Perle</b> e <b>Gioielli Stella</b>. Dentro compri anelli, collane e bracciali.</li><li>🛒 Due <b>alimentari</b>: <b>Alimentari da Pina</b> e <b>Minimarket Sole</b>, per cibo, acqua e bende.</li></ul><p>Sulla mappa hanno lo stesso simbolo degli altri negozi (💍 e 🛒).</p><p><b>Rapine</b>: funzionano come negli altri negozi. Tieni la <b>mira</b> sul commesso finché riempie il sacco; nelle gioiellerie puoi anche sparare alle <b>vetrine</b> per prendere un gioiello. Ogni negozio ha la sua cassa, quindi puoi fare il giro di tutti (ma più rapine fai di fila, più stelle prendi!). Se fai del male al commesso non guadagni niente in più: arrivano solo più volanti.</p>`]);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  TOCCO SICURO — la levetta e i tasti non restano più "incastrati"
+//  Certe volte il telefono non avvisa che un dito si è alzato (capita con due dita insieme, o quando un
+//  tasto sparisce sotto il dito): la levetta restava accesa per sempre. Qui si guardano le dita vere
+//  sullo schermo: quello che non ha più un dito sopra si spegne da solo.
+//  In macchina e in volo la levetta non c'è: si guida con le frecce e i pedali.
+// ════════════════════════════════════════════════════════════════════════════
+const TC = { pts: new Map(), oth: new Set(), gone: null, cand: null, exs: null, a: null, drv: null, car: false, R: 150, M: 46 };
+const TC_DRV = [['l', 'dvL'], ['r', 'dvR'], ['gas', 'dvGas'], ['brk', 'dvBrk']], TC_AIR = [['up', 'dvUp'], ['dn', 'dvDn']];
+function tcStickOn(id, x, y) {
+  TC.gone = null; TC.cand = null;
+  stick.id = id; stick.ox = x; stick.oy = y; stick.dx = stick.dy = 0;
+  const s = $('stick'); s.style.display = 'block'; s.style.left = x + 'px'; s.style.top = y + 'px';
+  $('knob').style.transform = ''; $('stickHint').style.display = 'none';
+}
+// spegne la levetta (keep = il dito forse c'è ancora: se si muove, la levetta si riaccende)
+function tcStickOff(keep) {
+  if (stick.id === null) return;
+  TC.gone = keep ? { id: stick.id, ox: stick.ox, oy: stick.oy } : null;
+  stick.id = null; stick.dx = stick.dy = 0; $('stick').style.display = 'none';
+}
+function tcBtnOff(o, k, b) { o[k] = 0; const e = $(b); if (e) e.classList.remove('on'); }
+// i tasti della guida: tutti spenti (mouse = lascia stare quelli tenuti col mouse)
+function tcDrvOff(mouse) {
+  for (const [k, b] of TC_DRV) if (!(mouse && TC.oth.has(DRV[k] - 1))) tcBtnOff(DRV, k, b);
+  if (typeof AIRC !== 'undefined') for (const [k, b] of TC_AIR) if (!(mouse && TC.oth.has(AIRC[k] - 1))) tcBtnOff(AIRC, k, b);
+  TC.drv = null;
+}
+// il dito numero "id" non c'è più: si spegne tutto quello che teneva premuto
+function tcDead(id, keep) {
+  TC.pts.delete(id);
+  if (TC.exs === id) TC.exs = null;
+  if (TC.cand && TC.cand.id === id) TC.cand = null;
+  if (G3.tdrag && G3.tdrag.id === id) G3.tdrag = null;
+  if (FPL.id === id && !FPL.mouse) { FPL.id = null; const h = $('lookHint'); if (h) h.classList.remove('on'); }
+  for (const [k, b] of TC_DRV) if (DRV[k] === id + 1) tcBtnOff(DRV, k, b);
+  if (typeof AIRC !== 'undefined') for (const [k, b] of TC_AIR) if (AIRC[k] === id + 1) tcBtnOff(AIRC, k, b);
+  if (TC.drv && TC.drv.id === id) TC.drv = null;
+  if (pinch.delete(id) && pinch.size < 2) pinchD = 0;
+  if (TC.a === id) { TC.a = null; if (!keys.has(' ') && !keys.has('j')) holdA = false; btnA.classList.remove('on'); }
+  if (stick.id === id) {
+    tcStickOff(keep);
+    // intanto un dito nuovo aveva toccato la zona della levetta: adesso la levetta è sua
+    const c = TC.cand; if (c && TC.pts.has(c.id) && state === 'play' && !(P && P.car)) tcStickOn(c.id, c.x, c.y);
+  }
+}
+// quello che risulta premuto da un dito che non c'è più si spegne
+function tcSweep() {
+  const live = id => TC.pts.has(id) || TC.oth.has(id);
+  if (stick.id !== null && !live(stick.id)) tcStickOff();
+  if (G3.tdrag && !live(G3.tdrag.id)) G3.tdrag = null;
+  if (FPL.id !== null && !FPL.mouse && !live(FPL.id)) { FPL.id = null; const h = $('lookHint'); if (h) h.classList.remove('on'); }
+  for (const [k, b] of TC_DRV) if (DRV[k] && !live(DRV[k] - 1)) tcBtnOff(DRV, k, b);
+  if (typeof AIRC !== 'undefined') for (const [k, b] of TC_AIR) if (AIRC[k] && !live(AIRC[k] - 1)) tcBtnOff(AIRC, k, b);
+  if (TC.drv && !live(TC.drv.id)) TC.drv = null;
+  for (const id of [...pinch.keys()]) if (!live(id)) pinch.delete(id);
+  if (pinch.size < 2) pinchD = 0;
+}
+// nessun dito sullo schermo (o il gioco è andato in secondo piano): si spegne tutto
+function tcAllOff() {
+  for (const id of [...TC.pts.keys()]) tcDead(id);
+  tcStickOff(); TC.gone = null; TC.cand = null; TC.exs = null; G3.tdrag = null;
+  if (FPL.id !== null && !FPL.mouse) { FPL.id = null; const h = $('lookHint'); if (h) h.classList.remove('on'); }
+  tcDrvOff(true); pinch.clear(); pinchD = 0;
+  if (TC.a !== null) { TC.a = null; if (!keys.has(' ') && !keys.has('j')) holdA = false; }
+  btnA.classList.remove('on'); btnB.classList.remove('on');
+}
+// alla guida: un dito sopra (o appena fuori da) una freccia vale come premere la freccia
+function tcArrow(id, x, y) {
+  if (TC.drv) return false;
+  let best = null, bd = TC.M;
+  for (const [k, b, air] of [['l', 'dvL', 0], ['r', 'dvR', 0], ['up', 'dvUp', 1], ['dn', 'dvDn', 1]]) {
+    const el = $(b); if (!el) continue; const r = el.getBoundingClientRect(); if (!r.width) continue;
+    const d = Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+    if (d < bd) { bd = d; best = [k, b, air]; }
+  }
+  if (!best) return false;
+  const [k, b, air] = best, o = air ? AIRC : DRV; if (o[k]) return false;
+  o[k] = id + 1; $(b).classList.add('on'); TC.drv = { id, k, b, air };
+  return true;
+}
+// si tiene il conto delle dita (prima di tutti gli altri ascoltatori)
+addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch') { TC.oth.add(e.pointerId); return; }
+  TC.pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (e.target === btnA || btnA.contains(e.target)) TC.a = e.pointerId;
+}, true);
+addEventListener('pointermove', e => {
+  const p = TC.pts.get(e.pointerId); if (p) { p[0] = e.clientX; p[1] = e.clientY; }
+  const g = TC.gone; // la levetta era stata spenta ma il dito c'è ancora e si muove: si riaccende
+  if (g && e.pointerId === g.id && stick.id === null && state === 'play' && !(P && P.car)) {
+    tcStickOn(g.id, g.ox, g.oy);
+  }
+  // salito in macchina col dito ancora giù: se quel dito va sopra una freccia, la preme
+  if (TC.exs === e.pointerId && P && P.car && state === 'play') tcArrow(e.pointerId, e.clientX, e.clientY);
+  const d = TC.drv; // il dito vicino alle frecce passa dall'altra parte: si sterza dall'altra parte
+  if (d && e.pointerId === d.id && (d.k === 'l' || d.k === 'r')) {
+    const L = $('dvL').getBoundingClientRect(), R = $('dvR').getBoundingClientRect(), mid = (L.right + R.left) / 2, want = e.clientX < mid - 6 ? 'l' : e.clientX > mid + 6 ? 'r' : d.k;
+    if (want !== d.k && !DRV[want]) { tcBtnOff(DRV, d.k, d.b); d.k = want; d.b = want === 'l' ? 'dvL' : 'dvR'; DRV[want] = d.id + 1; $(d.b).classList.add('on'); }
+  }
+}, true);
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => {
+  TC.pts.delete(e.pointerId); TC.oth.delete(e.pointerId);
+  if (TC.a === e.pointerId) TC.a = null;
+  if (TC.exs === e.pointerId) TC.exs = null;
+  if (TC.gone && TC.gone.id === e.pointerId) TC.gone = null;
+  if (TC.cand && TC.cand.id === e.pointerId) TC.cand = null;
+  const d = TC.drv;
+  if (d && d.id === e.pointerId) { TC.drv = null; const o = d.air ? AIRC : DRV; if (o[d.k] === d.id + 1) tcBtnOff(o, d.k, d.b); }
+}, true);
+// le dita vere: a ogni tocco si guarda quali dita ci sono davvero; chi non ha più il suo dito si spegne.
+// (si decide un attimo dopo, così non conta in che ordine il telefono manda i suoi avvisi)
+function tcCheck(e) {
+  const T = e.touches; if (!T) return;
+  const all = !T.length; let dead = [];
+  if (all) dead = [...TC.pts.keys()];
+  else if (TC.pts.size) {
+    const pr = [];
+    for (const [id, p] of TC.pts) for (let i = 0; i < T.length; i++) { const d = Math.hypot(T[i].clientX - p[0], T[i].clientY - p[1]); if (d < TC.R) pr.push([d, id, i]); }
+    pr.sort((a, b) => a[0] - b[0]);
+    const okP = new Set(), okT = new Set();
+    for (const [, id, i] of pr) if (!okP.has(id) && !okT.has(i)) { okP.add(id); okT.add(i); }
+    for (const id of TC.pts.keys()) if (!okP.has(id)) dead.push(id);
+  }
+  setTimeout(() => {
+    for (const id of dead) if (TC.pts.has(id)) tcDead(id, true);
+    if (all && !TC.pts.size) tcAllOff(); else tcSweep();
+  }, 0);
+}
+for (const ev of ['touchstart', 'touchend', 'touchcancel']) addEventListener(ev, tcCheck, { capture: true, passive: true });
+addEventListener('blur', tcAllOff);
+addEventListener('pagehide', tcAllOff);
+document.addEventListener('visibilitychange', () => { if (document.hidden) tcAllOff(); });
+// un tocco nella zona della levetta: si può accendere la levetta? (chiamata da dove parte la levetta)
+function tcStickStart(e) {
+  if (P && P.car) { tcArrow(e.pointerId, e.clientX, e.clientY); return false; } // alla guida: niente levetta
+  if (stick.id === null) { TC.gone = null; TC.cand = null; return true; }
+  // la levetta risulta già accesa: se il suo dito non c'è più, o il dito nuovo tocca proprio lì, era rimasta incastrata
+  if (!TC.pts.has(stick.id) || Math.hypot(e.clientX - stick.ox, e.clientY - stick.oy) < 120) { tcStickOff(); return true; }
+  TC.cand = { id: e.pointerId, x: e.clientX, y: e.clientY }; // si vedrà fra un attimo se quella vecchia ha ancora il suo dito
+  return false;
+}
+// a ogni fotogramma: salendo o scendendo da un mezzo, o aprendo un menu, non resta niente di premuto
+(function () {
+  const _ds = drawSpeedo;
+  drawSpeedo = function () {
+    const car = !!(P && P.car);
+    if (car !== TC.car) { TC.car = car; TC.exs = car ? stick.id : null; TC.cand = null; tcStickOff(); tcDrvOff(); }
+    else if (car && stick.id !== null) tcStickOff();
+    if (state !== 'play' && stick.id !== null) tcStickOff(true);
+    return _ds.apply(this, arguments);
+  };
+})();
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

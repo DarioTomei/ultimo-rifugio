@@ -3530,9 +3530,9 @@ function cityMigrate(d) {
   return serialize();
 }
 function save() {
-  if (NET.role) { netSave(); return; }
-  if (!P || state === 'dead' || state === 'menu') return;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(serialize())); } catch (e) { /* storage pieno o non disponibile */ }
+  if (NET.role) return netSave();
+  if (!P || state === 'dead' || state === 'menu') return false;
+  try { const q = JSON.stringify(serialize()); localStorage.setItem(SAVE_KEY, q); return localStorage.getItem(SAVE_KEY) === q; } catch (e) { return false; } // storage pieno o non disponibile
 }
 function readSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
 function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignora */ } }
@@ -13475,7 +13475,7 @@ $('nightBtn').onclick = () => {
   if (darkness() <= .4) ents.filter(e => e.t === 'zombie').forEach(z => { if (!P.creative) removeEnt(z); });
   hudDirty = true;
 };
-$('contBtn').onclick = () => { if (NET.role) netStop(); if (load(readSave())) startPlay(); };
+$('contBtn').onclick = () => { if (NET.role) netStop(); if (load(readSave())) startPlay(); else toast('Questa partita salvata non si apre'); };
 $('againBtn').onclick = () => hospitalOut();
 addEventListener('visibilitychange', () => { if (document.hidden) { save(); if (state === 'play') pauseGame(); } });
 addEventListener('pagehide', save);
@@ -14054,8 +14054,8 @@ function relayTransport() {
     if (!d) return;
     if (t === T.top + 'x/' + T.myId) { if (d.full) { T.full = 1; netFull(); } return; }
     if (t !== T.top + 'h') return;
-    if (d.bye) { if (T.seenHost) netOnLeave(T.hid); return; }
-    T.seenHost = 1;
+    if (d.bye) { if (T.seenHost) { const t = T.byeAt = nowMs(); setTimeout(() => { if (T.cl && T.byeAt === t && !(T.lastHost > t)) netOnLeave(T.hid); }, 1600); } return; } /* un «addio» non conta se il server continua a parlare */
+    T.seenHost = 1; T.lastHost = nowMs();
     if (d.h) netOnState(T.hid, d.h);
     const o = d.o && typeof d.o === 'object' ? d.o : {}, now = new Set();
     for (const id in o) { if (id === T.myId) continue; now.add(id); netOnState(id, o[id]); }
@@ -14076,7 +14076,7 @@ function relayTransport() {
         cl.on('message', chk);
         await sub(cl, T.top + 'h'); await wait(1200);
         cl.removeListener('message', chk); cl.unsubscribe(T.top + 'h');
-        if (busy) { try { cl.end(true); } catch (e) { /* ignora */ } throw new Error('taken'); }
+        if (busy) { try { cl.end(); } catch (e) { /* ignora */ } throw new Error('taken'); } /* chiusura gentile: se no parte l'«addio» automatico a nome del server */
         T.cl = cl; cl.on('message', onHost);
         await sub(cl, T.top + 'c/+');
       } else {
@@ -14748,10 +14748,10 @@ function netHud() {
 // ── Mondo uguale per tutti: stesso seme, stessa generazione ──
 function netWorld(W, hs) {
   seed = W.s >>> 0; PROC = !!W.pr; setLay(W.ly || 1);
-  const sv = readJSON(NET_KEY + 'client');
   let back = false;
-  if (sv && sv.seed === seed && sv.mw === W.mw && sv.mh === W.mh && load(sv)) back = true;
+  if (olLoad(W)) back = true;
   else {
+    seed = W.s >>> 0; PROC = !!W.pr; setLay(W.ly || 1);
     genWorld(W.mw, W.mh);
     P = { seen: '', x: 0, y: 0, hp: 100, food: 100, water: 100, dir: 0, anim: 0, cd: 0, swing: 0, sel: null, goal: 0, moving: false, kills: 0, creative: false, skin: chosen, g2: 1 };
     inv = { monete: 50, b200: 1, b50: 1, benda: 1 };
@@ -14767,7 +14767,7 @@ function netWorld(W, hs) {
   }
   time = typeof hs.t === 'number' ? hs.t : time;
   startPlay();
-  toast(back ? 'Bentornato nel server!' : 'Sei entrato nel server! Il mondo è lo stesso di chi l\'ha creato');
+  toast(back ? 'Bentornato nel server! Hai ritrovato le tue cose' : 'Sei entrato nel server! Il mondo è lo stesso di chi l\'ha creato');
   setTimeout(() => { if (NET.role) toast('Online: tocca Parla per i messaggi, vai vicino a un amico KO e premi Rianima, e dallo zaino puoi regalare oggetti'); }, 3500);
 }
 function genWorld(w, h) {
@@ -14776,18 +14776,20 @@ function genWorld(w, h) {
   finally { RNDF = keep; }
 }
 function netSave() {
-  if (!P || NET.joining || !NET.role) return;
+  if (!P || NET.joining || !NET.role) return false;
+  let ok = false;
   try {
     const d = serialize();
     d.ents = ents.filter(e => !e.net && !e.rw);
     d.P = Object.assign({}, P, { dead: 0, deadT: 0, hp: P.hp > 0 ? P.hp : 60 });
-    d.net = { code: NET.code, role: NET.role };
-    localStorage.setItem(NET_KEY + NET.role, JSON.stringify(d));
-  } catch (e) { /* storage pieno */ }
+    ok = olStore(d);
+  } catch (e) { ok = false; }
+  olMark(ok);
+  return ok;
 }
 
 // ── Entrare, creare, uscire ──
-const netMsg = (t, bad) => { const m = $('netMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); };
+const netMsg = (t, bad) => { const m = $('netMsg'); m.textContent = t; m.classList.toggle('bad', !!bad); const o = $('olMsg'); if (o) { o.textContent = bad || OL.busy ? t : ''; o.classList.toggle('bad', !!bad); } };
 const NET_ERR = { nohost: 'Nessun server con questo codice. Controlla il numero, che il tuo amico abbia il gioco aperto e che stiate aprendo il gioco nello stesso modo (tutti dal link del sito o tutti dentro Claude).', blocked: 'Il server c\'è, ma il collegamento non riesce. Controllate di avere internet (Wi-Fi o dati) e riprovate tra poco.', net: 'Non riesco a collegarmi a internet. Controlla la connessione e riprova.', nolib: 'Non riesco a scaricare la parte online del gioco: serve internet.', noroom: 'Qui l\'online non funziona. Forse hai aperto il FILE del gioco dentro Claude: apri invece il LINK del gioco su claude.ai, entrando con il tuo account Claude (o apri il file in Safari o Chrome). Anche i tuoi amici devono aprirlo nello stesso modo.', full: 'Il server è pieno (massimo 6 giocatori).', version: 'Tu e chi ha creato il server avete versioni diverse del gioco: usate tutti lo stesso file.', taken: 'Codice già usato, riprova.' };
 function netBusy(on) { for (const id of ['hostBtn', 'rehostBtn', 'joinBtn']) $(id).disabled = on; }
 function netReset() {
@@ -14796,6 +14798,7 @@ function netReset() {
   NET.say = { id: 0, i: -1, at: 0, t: 0 }; NET.gifts = []; NET.rev = null; $('sayBox').classList.add('hidden'); $('inviteBtn2').classList.add('hidden');
 }
 function netStop() {
+  NET.lost = 1; NET.joining = 1; /* sto uscendo io */
   if (NET.tr) NET.tr.close();
   const had = ents.some(e => e.net || e.rw);
   ents = ents.filter(e => !e.net && !e.rw);
@@ -14805,37 +14808,58 @@ function netStop() {
   $('net').classList.add('hidden'); $('quitBtn').textContent = 'Salva ed esci';
 }
 async function netHost(reopen) {
-  if (NET.role) return;
+  if (NET.role || OL.busy) return;
+  if (OLC.p && !OLC.stop) { netBusy(true); await olWait(); netBusy(false); if (NET.role) return; } /* prima sento se sull'account c'è una copia più nuova */
+  OLC.stop = true;
   NET.name = cleanName($('netName').value); try { localStorage.setItem('ultimo-rifugio-nome', NET.name); } catch (e) { /* ignora */ }
-  const sv = reopen ? readJSON(NET_KEY + 'host') : null;
-  if (reopen && !sv) return;
-  netBusy(true); netMsg('Creo il server…');
+  const key = reopen === true ? (olIdx()[0] || {}).k : typeof reopen === 'string' ? reopen : null;
+  const sv = key ? olRead(key) : null;
+  if (reopen && !sv) { if (key && olGet(key)) { olSpare(key); netMsg('Questa partita salvata non si apre. Non l\'ho cancellata: prova a ricaricare la pagina.', true); } else netMsg('Non trovo più questa partita salvata.', true); olDraw(); return; }
+  netBusy(true); netMsg(sv ? 'Riapro il server…' : 'Creo il server…');
+  if (sv && await olHeld(key)) { netBusy(false); netMsg('Questa partita è già aperta in un\'altra scheda di questo dispositivo.', true); return; }
+  const old = sv && sv.net && /^\d{4}$/.test(sv.net.code) ? sv.net.code : '';
   let tr = null, code = '';
   try {
-    for (let tries = 0; tries < 4; tries++) {
-      code = tries === 0 && sv && sv.net && /^\d{4}$/.test(sv.net.code) ? sv.net.code : String(1000 + Math.floor(Math.random() * 9000));
+    for (let tries = 0; tries < 5; tries++) {
+      code = old && tries < 2 ? old : String(1000 + Math.floor(Math.random() * 9000));
       tr = await netTransport(true);
       NET.role = 'host';
-      try { await tr.open(code, true); } catch (e) { NET.role = null; if (e.message === 'taken') continue; throw e; }
-      if (tr.kind === 'room') { await new Promise(r => setTimeout(r, 1500)); if (tr.hostThere()) { tr.close(); NET.role = null; continue; } }
-      break;
+      let taken = false;
+      try { await tr.open(code, true); } catch (e) { NET.role = null; if (e.message !== 'taken') throw e; taken = true; }
+      if (!taken && tr.kind === 'room') { await new Promise(r => setTimeout(r, 1500)); if (tr.hostThere()) { tr.close(); NET.role = null; taken = true; } }
+      if (!taken) break;
+      if (old && tries === 0) { // il codice di prima è già aperto: se è la stessa città (l'ha riaperta un amico) entro da lui
+        netMsg('Il server ' + old + ' è già aperto: guardo se è il vostro…');
+        const r = await netJoin(old, { want: sv.seed >>> 0, key, quiet: 1 });
+        if (r === true) return;
+        if (r !== 'nohost' && r !== 'other') { netMsg(NET_ERR[r] || NET_ERR.net, true); return; }
+        if (r === 'other') tries = 1;
+        netBusy(true); netMsg('Riapro il server…');
+      }
     }
     if (!NET.role) throw new Error('taken');
   } catch (e) { netReset(); netBusy(false); netMsg(NET_ERR[e.message] || NET_ERR.net, true); return; }
   NET.tr = tr; NET.code = code; NET.slot = 0; NET.slots = {};
+  let ok = true;
+  if (sv) { try { ok = !!load(sv); } catch (e) { ok = false; } }
+  if (!ok) { tr.close(); netReset(); netBusy(false); olSpare(key); netMsg('Questa partita salvata non si apre. Non l\'ho cancellata: ricarica la pagina e riprova.', true); return; }
   $('online').classList.add('hidden'); netBusy(false); netMsg('');
-  if (sv && load(sv)) { P.dead = 0; P.skin = chosen; for (const e of ents) if (e.t === 'zombie') e.nid = (ZID = ZID % 46000 + 1); startPlay(); }
-  else newGame(false);
+  if (sv) { P.dead = 0; P.skin = chosen; for (const e of ents) if (e.t === 'zombie') e.nid = (ZID = ZID % 46000 + 1); olOpen(key); startPlay(); }
+  else { newGame(false); olOpen(String(seed >>> 0)); }
   netStarted();
-  setTimeout(() => toast(`Server creato! Il codice è ${code}: dallo ai tuoi amici`), 600);
+  netSave();
+  setTimeout(() => toast(!sv ? `Server creato! Il codice è ${code}: dallo ai tuoi amici` : code === old ? `Server ${code} riaperto: i tuoi amici entrano con lo stesso codice` : `Server riaperto! Il codice adesso è ${code}: dallo ai tuoi amici`), 600);
   setTimeout(() => { if (NET.role) toast('Online: tocca Parla per i messaggi, vai vicino a un amico KO e premi Rianima, e dallo zaino puoi regalare oggetti'); }, 4500);
 }
-async function netJoin(code) {
-  if (NET.role) return;
+async function netJoin(code, opt) {
+  opt = opt || {};
+  if (NET.role || (OL.busy && !opt.quiet)) return false;
   code = String(code || '').replace(/\D/g, '').slice(0, 4);
-  if (code.length !== 4) { netMsg('Scrivi il codice di 4 numeri del server', true); return; }
+  if (code.length !== 4) { netMsg('Scrivi il codice di 4 numeri del server', true); return false; }
+  if (OLC.p && !OLC.stop && !opt.quiet) { netBusy(true); await olWait(); netBusy(false); if (NET.role) return false; }
+  OLC.stop = true;
   NET.name = cleanName($('netName').value); try { localStorage.setItem('ultimo-rifugio-nome', NET.name); } catch (e) { /* ignora */ }
-  netBusy(true); netMsg('Entro nel server ' + code + '…');
+  netBusy(true); if (!opt.quiet) netMsg('Entro nel server ' + code + '…');
   const hello = () => ({ v: NET_V, n: NET.name, s: chosen, r: 'c', p: [0, 0, 0, 0, 0, 0, 100, 0, 0, 1, 0], w: '', a: '', sh: [], bw: '', hi: [] });
   let tr, iv;
   try {
@@ -14852,32 +14876,43 @@ async function netJoin(code) {
       if (st && nowMs() - t0 > 9000) { NET.full = 1; break; }
       await new Promise(r => setTimeout(r, 150));
     }
-    clearInterval(iv);
-    const st = NET.hostSt;
+    let st = NET.hostSt;
     if (NET.full) throw new Error('full');
     if (!st || !st.W) throw new Error('nohost');
+    if (opt.want != null && (st.W.s >>> 0) !== opt.want) throw new Error('other'); // quel codice adesso è di un'altra città
     if (st.W.gv !== NET_GV) throw new Error('version');
+    const w = String(st.W.s >>> 0), key = opt.key && String(olWorld(opt.key)) === w && !(await olHeld(opt.key)) ? opt.key : await olSeat(w);
+    if (NET.role !== 'client' || NET.tr !== tr) throw new Error('net');
+    clearInterval(iv);
+    const now = NET.hostSt;
+    if (now && now.W && (now.W.s >>> 0) === (st.W.s >>> 0) && now.sl && now.sl[NET.myId] != null) st = now;
     NET.slot = st.sl[NET.myId];
     NET.lastEv = Math.max(0, ...(Array.isArray(st.e) ? st.e.filter((_, i) => i % 7 === 1) : [0]));
     $('online').classList.add('hidden'); netBusy(false); netMsg('');
     $('netLost').classList.add('hidden');
+    olOpen(key);
     netWorld(st.W, st);
     NET.joining = 0; NET.hostSeen = nowMs();
     for (const r of NET.peers.values()) { r.bw = null; r.lastShot = null; }
     netStarted();
+    netSave();
+    return true;
   } catch (e) {
     clearInterval(iv);
     if (tr) tr.close();
-    netReset(); netBusy(false);
-    if (!$('netLost').classList.contains('hidden')) { $('netLostTxt').textContent = NET_ERR[e.message] || NET_ERR.net; return; }
-    netMsg(NET_ERR[e.message] || NET_ERR.net, true);
+    netReset(); netBusy(false); olClose();
+    const m = (e && e.message) || 'net';
+    if (opt.quiet) return m;
+    if (!$('netLost').classList.contains('hidden')) { $('netLostTxt').textContent = olLostErr(m, code); return m; }
+    if (!olFail(m, code, opt)) netMsg(NET_ERR[m] || NET_ERR.net, true);
+    return m;
   }
 }
 function netFull() { NET.full = 1; }
 function netStarted() {
   NET.sendT = 0; NET.listT = 0; NET.hostSeen = nowMs(); NET.plDirty = true;
   $('inviteBtn2').classList.toggle('hidden', !canInvite() || NET.role !== 'host');
-  $('quitBtn').textContent = 'Esci dall\'online';
+  $('quitBtn').textContent = '💾 Salva ed esci dall\'online';
   netHud();
 }
 function netLost() {
@@ -14893,7 +14928,7 @@ function netLost() {
   $('netRetry').dataset.code = code;
   $('netLost').classList.remove('hidden');
 }
-function netLeave() { netSave(); netStop(); $('pause').classList.add('hidden'); toMenu(); }
+function netLeave() { if (!NET.role) { $('pause').classList.add('hidden'); toMenu(); return; } const ok = netSave(); netStop(); $('pause').classList.add('hidden'); toMenu(); toast(ok ? 'Partita online salvata ✓ Per riprenderla tocca «Continua online»' : '⚠️ Non sono riuscito a salvare la partita online su questo dispositivo'); }
 // ── Invita amici: manda il link del gioco (quando il gioco è su un sito https) ──
 const canInvite = () => !inClaude() && location.protocol === 'https:';
 async function invite() {
@@ -27738,10 +27773,11 @@ body.touch #keysBtn{display:none}
   const on = (id, ev, f) => { const el = $(id); if (el) el.addEventListener(ev, f); };
   on('setX', 'click', () => resume());
   on('saveNow', 'click', () => {
-    save(); sfx('pickup');
+    const ok = save(); sfx('pickup');
     const t = new Date().toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
-    $('saveInfo').textContent = `Salvata ✓ alle ${t}` + (NET.role ? ' (online)' : '');
-    toast('Partita salvata 💾');
+    if (NET.role) { toast(ok ? `Partita online salvata 💾 (server ${NET.code})` : '⚠️ Non riesco a salvare su questo dispositivo: tocca «Porta la partita» e tieni il codice'); return; }
+    $('saveInfo').textContent = ok === false ? '⚠️ Non riesco a salvare su questo dispositivo: tocca «Porta la partita» e tieni il codice.' : `Salvata ✓ alle ${t}`;
+    toast(ok === false ? '⚠️ Non riesco a salvare su questo dispositivo' : 'Partita salvata 💾');
   });
   on('volR', 'input', e => {
     audioInit(); AU.vol = clamp(+e.target.value / 100, 0, 1);
@@ -30411,7 +30447,7 @@ async function unpackSave(c) { // controlla tutto prima di toccare la partita ch
 }
 function useSave(d) { // mette la partita e la fa partire; quella di prima resta come copia
   try { const old = localStorage.getItem(SAVE_KEY); if (old) localStorage.setItem(SAVE_KEY + '-prima', old); localStorage.setItem(SAVE_KEY, JSON.stringify(d.s)); } catch (e) { toast('Memoria piena: non riesco a salvarla'); return false; }
-  for (const k of String(d.o || '').split(',')) if (/^(ma|pa|ac|ha|mk|gl|bo)\d{1,2}$/.test(k)) VES_OWN.add(k); vesSave(); if (d.l && isLook(d.l)) setLook(d.l); if (NET.role) netStop(); for (const id of ['pause', 'cldBox', 'menu']) $(id).classList.add('hidden'); if (load(readSave())) { startPlay(); toast('Partita caricata ✓'); return true; } toast('Questa partita non si apre'); return false;
+  for (const k of String(d.o || '').split(',')) if (/^(ma|pa|ac|ha|mk|gl|bo)\d{1,2}$/.test(k)) VES_OWN.add(k); vesSave(); if (d.l && isLook(d.l)) setLook(d.l); if (NET.role) { netSave(); netStop(); } for (const id of ['pause', 'cldBox', 'menu']) $(id).classList.add('hidden'); if (load(readSave())) { startPlay(); toast('Partita caricata ✓'); return true; } toast('Questa partita non si apre'); return false;
 }
 const saveInfo = s => { const w = s && s.P; return w ? `giorno ${1 + Math.floor((s.time || 0) / DAY)}, ${fmtN(Math.floor(w.bank || 0))} in banca` : ''; };
 async function cldDoc() { if (CLD.doc) return CLD.doc; if (!inClaude()) return null; const [db, us] = await cldRace(Promise.all([window.claude.use('db'), window.claude.use('user')]), 20000); if (!db || !us) return null; const id = await us.id(); if (!id) return null; return CLD.doc = db.doc('data/users/' + id + '/partita'); }
@@ -30426,11 +30462,11 @@ function cldAsk() { const o = CLD.ask; if (!o) return; cldOpen(`<h2>☁️ Quale
   $('cldA').onclick = async () => { const d = await unpackSave(o.c); if (!d) { toast('La partita online è rovinata: tieni questa'); return; } CLD.last = o.t; CLD.sent = o.c; CLD.ask = null; cldKeep(); useSave(d); }; $('cldB').onclick = () => { CLD.ask = null; $('cldBox').classList.add('hidden'); cldPush(true); }; }
 function cldOpen(h) { $('cldBody').innerHTML = h; $('cldBox').classList.remove('hidden'); if (state === 'play' && !NET.role) pauseGame(); }
 async function cldToggle() { CLD.on = !CLD.on; cldKeep(); setRender(); if (!CLD.on) { cldSay('Spento'); return; } cldSay('Mi collego…'); const D = await cldDoc().catch(() => null); if (!D) { CLD.on = false; cldKeep(); setRender(); cldSay('Qui non si può: apri il gioco dalla pagina di Claude col tuo account, oppure usa il codice'); return; } cldPush(); }
-async function cldCode() { const c = await packSave(); if (!c) { toast('Prima inizia una partita'); return; }
+async function cldCode() { if (NET.role) { olCode(OL.key || String(seed >>> 0)); return; } const c = await packSave(); if (!c) { toast('Prima inizia una partita'); return; }
   cldOpen(`<h2>📤 Porta la partita</h2><p>Copia questo codice, aprilo sull'altro telefono o computer e tocca <b>Apri un codice</b>.</p><textarea id="cldT" readonly rows="4"></textarea><button class="big green" id="cldC">📋 Copia il codice</button><button class="big alt" id="cldF">💾 Salva come file</button>`); $('cldT').value = c;
   $('cldC').onclick = async () => { try { await navigator.clipboard.writeText(c); toast('Codice copiato ✓'); } catch (e) { $('cldT').focus(); $('cldT').select(); toast('Tieni premuto sul codice e scegli Copia'); } }; $('cldF').classList.toggle('hidden', inClaude()); $('cldF').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'ultimo-rifugio-partita.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }; }
 function cldImport() { cldOpen(`<h2>📥 Apri un codice</h2><p>Incolla il codice della tua partita o scegli il file.</p><textarea id="cldT" rows="4" placeholder="UR1…"></textarea><input type="file" id="cldI" accept=".txt,text/plain"><p class="small" id="cldM">La partita che hai adesso verrà cambiata.</p><button class="big green" id="cldG">Apri questa partita</button>`);
-  $('cldI').onchange = async e => { const f = e.target.files[0]; if (f && f.size < 3e6) $('cldT').value = await f.text(); }; $('cldG').onclick = async () => { const d = await unpackSave($('cldT').value); if (!d) { $('cldM').textContent = '❌ Questo codice non è giusto: copialo tutto, dall\'inizio alla fine.'; return; } useSave(d); }; }
+  $('cldI').onchange = async e => { const f = e.target.files[0]; if (f && f.size < 3e6) $('cldT').value = await f.text(); }; $('cldG').onclick = async () => { if (/^\s*URO1\./.test($('cldT').value)) { olImportUI($('cldT').value); return; } const d = await unpackSave($('cldT').value); if (!d) { $('cldM').textContent = '❌ Questo codice non è giusto: copialo tutto, dall\'inizio alla fine.'; return; } useSave(d); }; }
 $('cldTog').addEventListener('click', cldToggle); $('cldOut').addEventListener('click', cldCode); $('cldIn').addEventListener('click', cldImport); $('cldX').onclick = () => $('cldBox').classList.add('hidden'); $('cldMenu').onclick = cldImport;
 $('cldRow').classList.toggle('hidden', !inClaude()); setInterval(() => { if (CLD.on && P && state === 'play' && !document.hidden) cldPush(); }, 90000); document.addEventListener('visibilitychange', () => { if (document.hidden && CLD.on && P && !NET.role && state !== 'menu') cldPush(); });
 if (CLD.on && inClaude()) setTimeout(async () => { try { const D = await cldDoc(), s = D && await cldRace(D.get()); if (s && s.exists && !s.metadata.fromCache && s.data().t !== CLD.last && state === 'menu') { CLD.ask = s.data(); cldAsk(); } } catch (e) { /* si riprova al prossimo salvataggio */ } }, 1500);
@@ -35532,6 +35568,390 @@ function tcStickStart(e) {
     return _ds.apply(this, arguments);
   };
 })();
+
+// ════════════════════════════════════════════════════════════════════════════
+//  PARTITE ONLINE SALVATE
+//  Ogni città online ha il suo salvataggio su questo dispositivo: non si
+//  sovrascrivono più. C'è l'elenco «Le tue partite online» con «Continua», il
+//  server lo può riaprire chiunque col proprio salvataggio (stesso codice) e
+//  c'è il codice di sicurezza per portarla su un altro telefono o computer.
+// ════════════════════════════════════════════════════════════════════════════
+const OL = { K: 'ultimo-rifugio-on2-', max: 8, key: null, ok: null, at: 0, warn: 0, mem: new Map(), tab: '', unlock: null, tok: null, hb: 0, all: false, busy: false, ask: null, lost: null };
+const OL_RE = /^\d{1,10}[bc]?$/;
+try { OL.tab = sessionStorage.getItem('ur-tab') || ''; } catch (e) { /* ignora */ }
+if (!OL.tab) { OL.tab = Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem('ur-tab', OL.tab); } catch (e) { /* ignora */ } }
+
+// ── Memoria del dispositivo: scrivo e controllo che sia scritto davvero ──
+const olGet = k => { if (OL.mem.has(k)) return OL.mem.get(k); try { return localStorage.getItem(OL.K + k); } catch (e) { return null; } };
+function olPut(k, s) { // se il dispositivo non salva, resta almeno in memoria finché la pagina è aperta
+  try { localStorage.setItem(OL.K + k, s); if (localStorage.getItem(OL.K + k) === s) { OL.mem.delete(k); return true; } } catch (e) { /* sotto */ }
+  OL.mem.set(k, s); return false;
+}
+function olDel(k) { OL.mem.delete(k); try { localStorage.removeItem(OL.K + k); } catch (e) { /* ignora */ } }
+const olRead = k => { try { const d = JSON.parse(olGet(k) || 'null'); return d && d.v === 1 && Array.isArray(d.ents) && !d.ents.some(e => !e || typeof e !== 'object') && d.P && typeof d.P === 'object' && Number.isFinite(d.P.x) && Number.isFinite(d.P.y) && Number.isFinite(d.seed) ? d : null; } catch (e) { return null; } };
+const olWorld = k => +String(k).replace(/[bc]$/, '');
+function olRoom() { // memoria piena: via le copie di riserva
+  let n = 0; try { for (let i = localStorage.length - 1; i >= 0; i--) { const q = localStorage.key(i); if (q && q.startsWith(OL.K) && q.endsWith('-prima')) { localStorage.removeItem(q); n++; } } } catch (e) { /* ignora */ }
+  return n > 0;
+}
+function olSpare(k) { const s = olGet(k); if (s) { try { localStorage.setItem(OL.K + k + '-prima', s); } catch (e) { /* ignora */ } } } // prima di cambiare un salvataggio che non si apre ne tengo una copia
+
+// ── L'elenco delle partite salvate ──
+function olMoney(d) { const iv = d.inv || {}; let m = +iv.monete || 0; for (const v of BILLS) m += (+iv[bk(v)] || 0) * v; return Math.round(m + (+(d.P && d.P.bank) || 0)); }
+function olMetaOf(d, k) { const n = d.net || {}; return { k, c: /^\d{4}$/.test(n.code) ? n.code : '', r: n.role === 'client' ? 'client' : 'host', h: n.host ? cleanName(n.host) : '', g: 1 + Math.floor((+d.time || 0) / DAY), m: olMoney(d), t: +n.t || 0 }; }
+const olSort = a => a.sort((x, y) => (y.t || 0) - (x.t || 0));
+function olIdx() {
+  let a = null; try { a = JSON.parse(olGet('idx') || 'null'); } catch (e) { a = null; }
+  return olSort((Array.isArray(a) ? a : []).filter(e => e && typeof e.k === 'string' && OL_RE.test(e.k)));
+}
+function olIdxPut(a) { olSort(a); while (a.length > OL.max) { const x = a.pop(); olDel(x.k); olDel(x.k + '-prima'); } return olPut('idx', JSON.stringify(a)); }
+function olFix() { // l'elenco deve dire quello che c'è davvero: rimette i salvataggi senza riga e toglie le righe senza salvataggio
+  let a = olIdx(), ch = false, seen = false;
+  const have = new Set(OL.mem.keys());
+  try { for (let i = 0; i < localStorage.length; i++) { const q = localStorage.key(i); if (q && q.startsWith(OL.K)) have.add(q.slice(OL.K.length)); } seen = true; } catch (e) { /* ignora */ }
+  for (const k of have) if (OL_RE.test(k) && !a.some(e => e.k === k)) { const d = olRead(k); if (d) { a.push(olMetaOf(d, k)); ch = true; } }
+  if (seen) { const n = a.length; a = a.filter(e => have.has(e.k)); if (a.length !== n) ch = true; }
+  if (ch) olIdxPut(a);
+  return olSort(a);
+}
+function olOld() { // partite salvate col sistema di prima (un posto solo per chi ospita e uno per chi entra): le porto nell'elenco
+  for (const r of ['host', 'client']) {
+    let s = null; try { s = localStorage.getItem(NET_KEY + r); } catch (e) { return; }
+    if (!s) continue;
+    let d = null; try { d = JSON.parse(s); } catch (e) { d = null; }
+    if (!d || d.v !== 1 || !Array.isArray(d.ents) || !d.P || !Number.isFinite(d.seed)) continue; // non la capisco: non la tocco
+    let k = String(d.seed >>> 0); if (olGet(k)) k += 'b'; if (olGet(k)) continue;
+    d.net = Object.assign({}, d.net, { role: r, t: Date.now() - (r === 'host' ? 1000 : 2000) });
+    if (!olPut(k, JSON.stringify(d))) { OL.mem.delete(k); continue; }
+    const a = olIdx().filter(e => e.k !== k); a.push(olMetaOf(d, k)); olIdxPut(a);
+    try { localStorage.removeItem(NET_KEY + r); } catch (e) { /* ignora */ }
+  }
+}
+
+// ── Una scheda sola per salvataggio (due schede sullo stesso computer hanno due posti diversi) ──
+function olOpen(k) {
+  olClose(); OL.key = k; OL.ok = null; OL.at = 0;
+  const beat = () => { try { localStorage.setItem(OL.K + 'viva-' + k, OL.tab + ':' + Date.now()); } catch (e) { /* ignora */ } };
+  beat(); OL.hb = setInterval(beat, 4000);
+  const tok = OL.tok = {};
+  try { if (navigator.locks && navigator.locks.request) navigator.locks.request('ur-on-' + k, { ifAvailable: true }, l => l ? new Promise(r => { if (OL.tok === tok) OL.unlock = r; else r(); }) : null).catch(() => { /* ignora */ }); } catch (e) { /* ignora */ }
+}
+function olClose() {
+  if (OL.hb) { clearInterval(OL.hb); OL.hb = 0; }
+  if (OL.key) { try { localStorage.removeItem(OL.K + 'viva-' + OL.key); } catch (e) { /* ignora */ } }
+  if (OL.unlock) { OL.unlock(); OL.unlock = null; }
+  OL.tok = null; OL.key = null;
+}
+async function olHeld(k) { // un'altra scheda di questo dispositivo sta giocando con questo salvataggio?
+  if (!k || k === OL.key) return false;
+  try { if (navigator.locks && navigator.locks.query) { const q = await navigator.locks.query(); return (q.held || []).some(l => l.name === 'ur-on-' + k); } } catch (e) { /* senza i lucchetti del browser guardo il battito */ }
+  const read = () => { try { return localStorage.getItem(OL.K + 'viva-' + k) || ''; } catch (e) { return ''; } };
+  const v = read(), i = v.indexOf(':');
+  if (i < 0 || v.slice(0, i) === OL.tab || Date.now() - +v.slice(i + 1) > 12000) return false;
+  for (let n = 0; n < 13; n++) { await new Promise(r => setTimeout(r, 500)); const w = read(); if (w !== v) return w !== ''; }
+  return false;
+}
+async function olSeat(w) { for (const s of ['', 'b', 'c']) if (!(await olHeld(w + s))) return w + s; return w + 'c'; }
+
+// ── Una partita che non si apre non deve lasciare il gioco a metà: torna la città di sfondo del menu ──
+function olSafe() {
+  try {
+    seed = 20261218; PROC = false; setLay(3); genWorld(C1_W, C1_H);
+    P = { x: VCX * TS, y: VCY * TS, dir: 0, anim: 0, moving: false, sel: null }; inv = {}; time = DAY * .2;
+    parts = []; texts = []; bullets = []; acid = []; PEOPLE = []; POLICE = []; ebullets = [];
+  } catch (e) { /* ignora */ }
+}
+{ const f = load; load = function (d) { try { return f(d); } catch (e) { olSafe(); return false; } }; }
+
+// ── Salvare e ricaricare ──
+const olHost = () => { const r = NET.peers.get(NET.hostId); return r && r.st && r.st.n ? cleanName(r.st.n) : ''; };
+function olStore(d) {
+  const k = OL.key || String(d.seed >>> 0), a = olIdx(), was = a.find(e => e.k === k);
+  d.net = { code: NET.code, role: NET.role, host: NET.role === 'client' ? olHost() || (was && was.h) || '' : '', t: Date.now() };
+  const s = JSON.stringify(d);
+  let ok = olPut(k, s);
+  if (!ok && olRoom()) ok = olPut(k, s);
+  const b = a.filter(e => e.k !== k); b.push(olMetaOf(d, k)); olIdxPut(b);
+  if (inClaude()) { const tb = olTombs(); if (tb.some(x => x[0] === k)) olTombPut(tb.filter(x => x[0] !== k)); }
+  return ok;
+}
+function olMark(ok) {
+  OL.ok = ok;
+  if (ok) { OL.at = Date.now(); if (CLD.on && Date.now() - OLC.at > 90000) { OLC.at = Date.now(); olPush(OL.key); } }
+  else if (Date.now() - OL.warn > 120000) { OL.warn = Date.now(); toast('⚠️ Questo dispositivo non riesce a salvare la partita online. Apri ⚙️ e tocca «Porta la partita» per tenerne una copia'); }
+  olInfo();
+}
+function olInfo() {
+  const e = $('saveInfo'); if (!e) return;
+  if (!NET.role) { if (e.dataset.on) { delete e.dataset.on; e.textContent = 'Si salva anche da sola ogni 15 secondi.'; } return; }
+  e.dataset.on = 1;
+  const t = OL.at ? new Date(OL.at).toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' }) : '';
+  e.textContent = OL.ok === false ? '⚠️ Questo dispositivo non riesce a salvare la partita online: tocca «Porta la partita» e tieni il codice.' : `Partita online · server ${NET.code}` + (t ? ` · salvata ✓ alle ${t}` : '') + '. Si salva da sola ogni 15 secondi: la ritrovi in «Gioca online».' + (OLC.sent[OL.key] ? ' ☁️ Copia sul tuo account ✓' : '');
+}
+function olLoad(W) { // rientro in un server: rimetto il mio personaggio e le mie cose
+  const k = OL.key, d = k && olRead(k);
+  if (!d) { if (k && olGet(k)) olSpare(k); return false; } // c'è ma non si legge: ne tengo una copia prima che venga riscritto
+  let ok = false;
+  try { ok = (d.seed >>> 0) === (W.s >>> 0) && !!load(d) && MW === W.mw && MH === W.mh; } catch (e) { ok = false; }
+  if (!ok) olSpare(k);
+  return ok;
+}
+
+// ── Il codice di sicurezza: la partita online in un testo da copiare ──
+async function olPack(k) {
+  const d = olRead(k); if (!d) return null;
+  let l = null, o = ''; try { l = localStorage.getItem('ultimo-rifugio-look'); o = localStorage.getItem(VES_KEY) || ''; } catch (e) { /* ignora */ }
+  return 'URO1.' + await gz(JSON.stringify({ k, l, o, s: d }));
+}
+async function olUnpack(c) { // controlla tutto prima di toccare quello che c'è
+  c = String(c || '').replace(/\s+/g, ''); if (!c.startsWith('URO1.') || c.length > 3e6) return null;
+  try {
+    const clean = v => typeof v === 'string' ? v.replace(/[<>]/g, '') : Array.isArray(v) ? v.map(clean) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([q]) => q !== '__proto__').map(([q, x]) => [q.replace(/[<>]/g, ''), clean(x)])) : v;
+    const d = clean(JSON.parse(await gz(c.slice(5), true))), s = d && d.s;
+    if (!s || s.v !== 1 || !Array.isArray(s.ents) || s.ents.some(e => !e || typeof e !== 'object') || !s.P || !Number.isFinite(s.P.x) || !Number.isFinite(s.P.y) || !Number.isFinite(s.time) || !Number.isFinite(s.seed)) return null;
+    return d;
+  } catch (e) { return null; }
+}
+async function olImport(c, sure, keep) { // la partita del codice finisce nell'elenco di «Gioca online»
+  const d = await olUnpack(c); if (!d) return 'bad';
+  const s = d.s, k = String(s.seed >>> 0), was = olIdx().find(e => e.k === k), t = +(s.net && s.net.t) || 0;
+  if (OL.key && olWorld(OL.key) === olWorld(k)) return 'live';
+  if (was && (was.t || 0) > t && !sure) return 'newer';
+  if (was) olSpare(k);
+  s.net = Object.assign({}, s.net, { t: t || Date.now() });
+  const str = JSON.stringify(s);
+  let ok = olPut(k, str); if (!ok && olRoom()) ok = olPut(k, str);
+  const a = olIdx().filter(e => e.k !== k); a.push(olMetaOf(s, k)); olIdxPut(a);
+  for (const q of String(d.o || '').split(',')) if (/^(ma|pa|ac|ha|mk|gl|bo)\d{1,2}$/.test(q)) VES_OWN.add(q);
+  vesSave(); if (!keep && d.l && isLook(d.l)) setLook(d.l);
+  return ok ? 'ok' : 'mem';
+}
+async function olImportUI(v) {
+  const b = $('cldG'), m = $('cldM'), r = await olImport(v, !!b.dataset.sure);
+  if (r === 'bad') { m.textContent = '❌ Questo codice non è giusto: copialo tutto, dall\'inizio alla fine.'; return; }
+  if (r === 'live') { m.textContent = 'Stai già giocando questa partita online: esci dall\'online e riprova.'; return; }
+  if (r === 'newer') { b.dataset.sure = 1; b.textContent = 'Sì, usa quella del codice'; m.textContent = '⚠️ Su questo dispositivo c\'è già questa partita online, salvata più di recente. Se continui metto quella del codice (quella di adesso resta come copia).'; return; }
+  $('cldBox').classList.add('hidden');
+  toast(r === 'ok' ? 'Partita online caricata ✓ La trovi in «Gioca online»' : '⚠️ Partita caricata, ma questo dispositivo non la tiene se chiudi la pagina');
+  if (state === 'menu') openOnline(); else olMenu();
+}
+async function olCode(k) {
+  if (OL.key === k) netSave();
+  const c = await olPack(k), e = olIdx().find(x => x.k === k) || {};
+  if (!c) { toast('Non trovo questa partita salvata'); return; }
+  cldOpen(`<h2>📤 Copia della partita online</h2><p>Questo è il codice della tua partita${e.c ? ' del server ' + e.c : ''}. Copialo e tienilo da parte (per esempio mandalo a te stesso in una chat). Per usarlo, anche su un altro telefono o computer: menu → <b>📥 Apri una partita col codice</b>.</p><textarea id="cldT" readonly rows="4"></textarea><button class="big green" id="cldC">📋 Copia il codice</button><button class="big alt" id="cldF">💾 Salva come file</button>`);
+  $('cldT').value = c;
+  $('cldC').onclick = async () => { try { await navigator.clipboard.writeText(c); toast('Codice copiato ✓'); } catch (er) { $('cldT').focus(); $('cldT').select(); toast('Tieni premuto sul codice e scegli Copia'); } };
+  $('cldF').classList.toggle('hidden', inClaude());
+  $('cldF').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([c], { type: 'text/plain' })); a.download = 'ultimo-rifugio-online' + (e.c ? '-' + e.c : '') + '.txt'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+}
+
+// ── Copia sul tuo account (solo sulla pagina di Claude, con «☁️ Salvataggio online» acceso) ──
+const OLC = { busy: false, next: null, sent: {}, at: 0, col: null, p: null, stop: false, no: false, cap: 12 };
+function olTombs() { // partite cancellate qui: [chiave, quando]
+  try { const a = JSON.parse(olGet('via') || '[]'); return Array.isArray(a) ? a.filter(x => Array.isArray(x) && typeof x[0] === 'string' && OL_RE.test(x[0])).map(x => [x[0], +x[1] || 0]) : []; } catch (e) { return []; }
+}
+const olTombPut = a => olPut('via', JSON.stringify(a.slice(-20)));
+async function olCol() { // il mio spazio privato sull'account: lo vedo solo io
+  if (OLC.col) return OLC.col; if (!inClaude()) return null;
+  const [db, us] = await cldRace(Promise.all([window.claude.use('db'), window.claude.use('user')]), 20000); if (!db || !us) return null;
+  const id = await us.id(); if (!id) return null;
+  return OLC.col = db.collection('data/users/' + id);
+}
+async function olPush(k) { // manda la partita online k sul mio account, se è cambiata
+  if (!k || !CLD.on || OLC.no || !inClaude() || /[bc]$/.test(k)) return;
+  if (OLC.busy) { OLC.next = k; return; } // sta già mandando: appena finisce mando l'ultima
+  const e = olIdx().find(x => x.k === k); if (!e || OLC.sent[k] === e.t) return;
+  OLC.busy = true;
+  try {
+    const C = await olCol(); if (!C) return;
+    const c = await olPack(k); if (!c || c.length > 2e5) return;
+    await cldRace(C.doc('on' + k).set({ k, t: e.t, c, i: { c: e.c, r: e.r, h: e.h, g: e.g, m: e.m } }));
+    OLC.sent[k] = e.t; olInfo();
+  } catch (er) { if (er && er.code === 'invalid_argument') { OLC.no = true; if (!$('online').classList.contains('hidden')) olDraw(); } /* se no riprovo al prossimo salvataggio */ } finally {
+    OLC.busy = false;
+    const n = OLC.next; OLC.next = null; if (n) olPush(n);
+  }
+}
+async function olSolo(o) { // dispositivo nuovo o memoria svuotata: dall'account torna anche la partita da solo
+  if (readSave() || !o || typeof o.c !== 'string') return false;
+  const d = await unpackSave(o.c); if (!d || OLC.stop || readSave()) return false;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(d.s)); } catch (e) { return false; }
+  if (!readSave()) return false;
+  for (const q of String(d.o || '').split(',')) if (/^(ma|pa|ac|ha|mk|gl|bo)\d{1,2}$/.test(q)) VES_OWN.add(q);
+  vesSave(); if (d.l && isLook(d.l)) setLook(d.l);
+  CLD.last = o.t; CLD.sent = o.c; cldKeep();
+  if (state === 'menu') $('contBtn').classList.remove('hidden');
+  return true;
+}
+function olPull(say) { // prende dal mio account le partite più nuove di quelle che ci sono qui
+  if (!inClaude() || !CLD.on) return Promise.resolve(false);
+  if (!OLC.p) { OLC.stop = false; OLC.p = olPull2(say).finally(() => { OLC.p = null; }); }
+  return OLC.p;
+}
+async function olPull2(say) {
+  let n = 0, solo = false, bad = false;
+  try {
+    const C = await olCol(); if (!C) { bad = true; return false; }
+    const q = await cldRace(C.get()); let tomb = olTombs(), tch = false;
+    const docs = [];
+    for (const s of (q && q.docs) || []) {
+      const o = s && s.exists ? s.data() : null; if (!o) continue;
+      if (s.id === 'partita') { if (!OLC.stop && await olSolo(o)) solo = true; continue; }
+      if (typeof o.k === 'string' && OL_RE.test(o.k) && s.id === 'on' + o.k && typeof o.c === 'string') docs.push(o);
+    }
+    docs.sort((x, y) => (+y.t || 0) - (+x.t || 0));
+    for (const [i, o] of docs.entries()) {
+      if (OLC.stop) break; // sto entrando in una partita: non tocco più i salvataggi
+      const ot = +o.t || 0, tb = tomb.find(x => x[0] === o.k);
+      if (tb && tb[1] >= ot) { C.doc('on' + o.k).delete().catch(() => { /* ignora */ }); continue; } // l'avevo cancellata e nessuno ci ha più giocato
+      if (i >= OLC.cap) { C.doc('on' + o.k).delete().catch(() => { /* ignora */ }); continue; } // sull'account tengo solo le più recenti
+      const idx = olIdx(), loc = idx.find(x => x.k === o.k);
+      if (loc && (loc.t || 0) >= ot) continue;
+      if (!loc && idx.length >= OL.max && ot <= (idx[idx.length - 1].t || 0)) continue;
+      const r = await olImport(o.c, true, true);
+      if (r === 'ok' || r === 'mem') { n++; OLC.sent[o.k] = ot; if (tb) { tomb = tomb.filter(x => x[0] !== o.k); tch = true; } }
+    }
+    if (tch) olTombPut(tomb);
+  } catch (er) { bad = true; } finally {
+    if (n || solo) {
+      if (!$('online').classList.contains('hidden')) olDraw(); else olMenu();
+      toast('☁️ Dal tuo account: ' + [solo ? 'la partita da solo' : '', n === 1 ? 'una partita online' : n ? n + ' partite online' : ''].filter(Boolean).join(' e ') + ' ✓');
+    }
+    if (say) netMsg(bad ? 'Non riesco a leggere il tuo account: apri il gioco dalla pagina di Claude col tuo account e riprova.' : n || solo ? '' : 'Sul tuo account non ci sono partite più nuove di queste.', bad);
+  }
+  return !bad;
+}
+async function olWait() { // prima di entrare in una partita aspetto (poco) che l'account abbia risposto
+  if (!OLC.p) return;
+  netMsg('Guardo le partite sul tuo account…');
+  await Promise.race([OLC.p.catch(() => { /* ignora */ }), new Promise(r => setTimeout(r, 6000))]);
+  OLC.stop = true;
+}
+function olTomb(k) { // cancellata qui: la tolgo anche dall'account, se no al prossimo giro tornerebbe
+  if (!inClaude()) return;
+  const a = olTombs().filter(x => x[0] !== k); a.push([k, Date.now()]); olTombPut(a);
+  if (CLD.on && !OLC.no) olCol().then(C => C && C.doc('on' + k).delete()).catch(() => { /* riprovo alla prossima apertura */ });
+}
+
+// ── Schermata «Gioca online»: l'elenco con Continua ──
+function olWhen(t) {
+  if (!t) return '';
+  const d = new Date(t), n = new Date(), day0 = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime(), dd = Math.round((day0(n) - day0(d)) / 864e5);
+  return 'salvata ' + (dd === 0 ? 'oggi' : dd === 1 ? 'ieri' : 'il ' + d.toLocaleDateString('it-IT', { day: 'numeric', month: 'numeric' })) + ' alle ' + d.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+}
+function olRowEl(e) {
+  const row = document.createElement('div'); row.className = 'olRow'; row.dataset.k = e.k;
+  const go = document.createElement('button'); go.className = 'big green olGo';
+  go.textContent = (e.r === 'client' ? '▶ Rientra' : '▶ Continua') + (e.c ? ' · Server ' + e.c : '');
+  go.onclick = () => olGo(e.k);
+  const inf = document.createElement('div'); inf.className = 'olInf';
+  const tx = document.createElement('span'); tx.className = 'small';
+  tx.textContent = [e.r === 'client' ? (e.h ? 'Server di ' + e.h : 'Sei ospite') : 'Il server è tuo', /[bc]$/.test(e.k) ? 'giocatore ' + (e.k.endsWith('b') ? 2 : 3) : '', 'giorno ' + (e.g || 1), '💰 ' + fmtN(e.m || 0), olWhen(e.t)].filter(Boolean).join(' · ');
+  const cp = document.createElement('button'); cp.className = 'mk olCode'; cp.textContent = '📤'; cp.setAttribute('aria-label', 'Copia di sicurezza: il codice di questa partita'); cp.onclick = () => olCode(e.k);
+  const del = document.createElement('button'); del.className = 'mk olDel'; del.textContent = '🗑'; del.setAttribute('aria-label', 'Cancella questa partita salvata');
+  del.onclick = () => { if (!del.dataset.ok) { del.dataset.ok = 1; del.textContent = 'Cancello?'; return; } olRemove(e.k); };
+  inf.append(tx, cp, del); row.append(go, inf);
+  return row;
+}
+function olAskEl(q) { // non sono riuscito a rientrare: spiego cosa si può fare
+  const e = olIdx().find(x => x.k === q.k) || {}, el = document.createElement('div'); el.className = 'olAsk'; el.id = 'olAsk';
+  const p = document.createElement('p');
+  p.textContent = q.why === 'other' ? `Il server ${q.code} adesso ha un'altra città. La tua partita resta salvata: puoi riaprirla tu e gli amici entrano da te.` : `🔒 Il server ${q.code} adesso è chiuso. Se lo riapre ${e.h || 'il tuo amico'} tocca «Riprova». Oppure aprilo tu: gli amici entrano con lo stesso codice e ognuno ritrova le sue cose.`;
+  const a = document.createElement('button'); a.className = 'big green'; a.id = 'olOwn'; a.textContent = '▶ Apri tu il server'; a.onclick = () => { OL.ask = null; netHost(q.k); };
+  const b = document.createElement('button'); b.className = 'big alt'; b.id = 'olRetry'; b.textContent = q.why === 'other' ? 'Chiudi' : 'Riprova';
+  b.onclick = () => { OL.ask = null; if (q.why === 'other') olDraw(); else netJoin(q.code, { key: q.k, want: olWorld(q.k) }); };
+  el.append(p, a, b);
+  return el;
+}
+function olDraw() {
+  const box = $('olList'), rows = $('olRows'); if (!box) return;
+  const a = olFix();
+  rows.textContent = '';
+  const ask = inClaude() && !CLD.on;
+  box.classList.toggle('hidden', !a.length && !OL.ask && !ask);
+  $('olCloud').classList.toggle('hidden', !ask);
+  if (OL.ask) rows.appendChild(olAskEl(OL.ask));
+  const list = OL.all ? a : a.slice(0, 3);
+  for (const e of list) rows.appendChild(olRowEl(e));
+  if (a.length > list.length) { const b = document.createElement('button'); b.className = 'mk'; b.id = 'olAll'; b.textContent = `Mostra tutte (${a.length})`; b.onclick = () => { OL.all = true; olDraw(); }; rows.appendChild(b); }
+  $('olNote').textContent = OL.mem.size ? '⚠️ Questo dispositivo non tiene i salvataggi (navigazione privata o memoria piena): se chiudi la pagina si perdono. Tocca 📤 e tieni il codice.' : a.length ? 'Si salvano da sole su questo dispositivo. 📤 = il codice per tenerne una copia o portarla su un altro telefono o computer.' + (!inClaude() || !CLD.on ? '' : OLC.no ? ' ⚠️ Con questo account la copia online non si può fare: per portarle altrove usa 📤.' : ' ☁️ Con il salvataggio online acceso le ritrovi anche sul tuo account.') : '';
+  const hb = $('hostBtn'); delete hb.dataset.ok; hb.textContent = a.length ? 'Crea un server nuovo' : 'Crea server'; hb.classList.toggle('green', !a.length); hb.classList.toggle('alt', !!a.length);
+  $('rehostBtn').classList.add('hidden');
+  for (const b of box.querySelectorAll('button')) b.disabled = OL.busy;
+  if (OL.ask) { const el = $('olAsk'); if (el && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' }); }
+  olMenu();
+}
+function olMenu() { // nel menu principale: «Continua online» con l'ultima partita
+  const b = $('contOn'); if (!b) return;
+  const e = olIdx()[0];
+  b.classList.toggle('hidden', !e);
+  if (e) b.textContent = '▶ Continua online' + (e.c ? ' · Server ' + e.c : '');
+  const card = $('menu').querySelector('.card'); if (card) card.classList.toggle('dueCont', !!e && !$('contBtn').classList.contains('hidden'));
+}
+async function olGo(k) {
+  if (OL.busy) return;
+  if (OLC.p) { netBusy(true); await olWait(); netBusy(false); }
+  const e = olIdx().find(x => x.k === k); OL.ask = null;
+  if (!e) { olDraw(); return; }
+  if (e.r === 'client' && e.c) netJoin(e.c, { key: k, want: olWorld(k) }); else netHost(k);
+}
+function olRemove(k) { olDel(k); olDel(k + '-prima'); olIdxPut(olIdx().filter(e => e.k !== k)); olTomb(k); if (OL.ask && OL.ask.k === k) OL.ask = null; olDraw(); }
+function olFail(m, code, opt) { // non sono entrato: se di quel server ho una partita salvata dico cosa si può fare
+  if (m !== 'nohost' && m !== 'other') return false;
+  const a = olIdx(), e = opt.key ? a.find(x => x.k === opt.key) : a.find(x => x.c === code);
+  if (!e || $('online').classList.contains('hidden')) return false;
+  OL.ask = { k: e.k, why: m, code }; netMsg(''); olDraw();
+  return true;
+}
+function olLostErr(m, code) {
+  return m === 'nohost' ? `Il server ${code} è ancora chiuso. Aspetta che il tuo amico lo riapra e tocca «Riprova a entrare»` + (OL.lost ? ', oppure aprilo tu.' : '.') : m === 'other' ? `Il server ${code} adesso ha un'altra città. La tua partita resta salvata: puoi riaprirla tu.` : NET_ERR[m] || NET_ERR.net;
+}
+function olLostSet(k) {
+  const has = !!(k && olGet(k)); OL.lost = has ? k : null;
+  $('netLostTxt').textContent = 'Il server si è chiuso o la connessione è caduta.' + (has ? (OL.ok === false ? '' : ' La tua partita è salvata ✓') + ' Quando il tuo amico lo riapre tocca «Riprova a entrare». Oppure aprilo tu: gli amici entrano con lo stesso codice.' : ' Quando il tuo amico riapre il server puoi rientrare.');
+  $('netOwn').classList.toggle('hidden', !has);
+}
+
+// ── I pezzi nuovi delle schermate ──
+(function olDom() {
+  const css = document.createElement('style');
+  css.textContent = '#olList{grid-column:1/-1;text-align:left}#olRows{display:grid;gap:10px}.olRow{display:grid;gap:4px}.olInf{display:flex;align-items:center;gap:6px}.olInf .small{flex:1;min-width:0}.olInf .mk{min-width:44px;min-height:36px;padding:2px 8px;font-size:calc(15px*var(--ts,1))}.olAsk{background:#0006;border:2px solid #e8b04a;padding:8px;display:grid;gap:6px}.olAsk p{margin:0;color:#fff4df;font-size:calc(14px*var(--ts,1))}#olMsg.bad{color:#ff9a8a}#olMsg:empty,#olNote:empty{display:none}#olAll,#olCloud{justify-self:start;padding:4px 10px}' +
+    '@media(orientation:landscape) and (max-height:520px){#contOn{grid-area:cont}#menu .card.dueCont{grid-template-areas:"logo sub" "pick pick" "cont conton" "new crea" "online online" "best best"}#menu .card.dueCont #contOn{grid-area:conton}}';
+  document.head.appendChild(css);
+  const cont = document.createElement('button'); cont.className = 'big green hidden'; cont.id = 'contOn'; cont.textContent = '▶ Continua online';
+  $('contBtn').after(cont);
+  const box = document.createElement('div'); box.className = 'netbox hidden'; box.id = 'olList';
+  box.innerHTML = '<b>💾 Le tue partite online</b><div id="olRows"></div><p class="small" id="olMsg" aria-live="polite"></p><p class="small" id="olNote"></p><button class="mk hidden" id="olCloud">☁️ Cerca le mie partite sul mio account</button>';
+  $('netName').closest('label').after(box);
+  const own = document.createElement('button'); own.className = 'big hidden'; own.id = 'netOwn'; own.textContent = 'Apri tu il server';
+  $('netRetry').after(own);
+})();
+$('contOn').onclick = () => { openOnline(); const e = olIdx()[0]; if (e) olGo(e.k); };
+$('hostBtn').onclick = () => { // un server nuovo non cancella la partita salvata, ma chiedo lo stesso: di solito si vuole continuare
+  const b = $('hostBtn');
+  if (olIdx().length && !b.dataset.ok) { b.dataset.ok = 1; b.textContent = 'Sicuro? Parte una città NUOVA da zero'; netMsg('La partita salvata resta nell\'elenco: per riprenderla tocca «Continua».'); return; }
+  delete b.dataset.ok; OLC.stop = true; netHost(false);
+};
+$('olCloud').onclick = async () => { // dentro Claude: accende la copia sull'account e guarda se lì ci sono partite
+  if (OL.busy) return;
+  CLD.on = true; netBusy(true); netMsg('Guardo sul tuo account…');
+  const ok = await olPull(true);
+  netBusy(false); if (!ok) CLD.on = false;
+  cldKeep(); if (typeof setRender === 'function') setRender();
+  olDraw();
+};
+$('netRetry').onclick = () => { const k = OL.lost; netJoin($('netRetry').dataset.code, k ? { key: k, want: olWorld(k) } : {}); };
+$('netOwn').onclick = () => { const k = OL.lost; if (!k) return; $('netLost').classList.add('hidden'); toMenu(); openOnline(); netHost(k); };
+{ const f = openOnline; openOnline = function () { f(); OL.ask = null; OL.all = false; olDraw(); olPull(); }; $('onlineBtn').onclick = () => openOnline(); }
+{ const f = toMenu; toMenu = function () { f(); olMenu(); }; }
+{ const f = netStop; netStop = function () { const k = OL.key; f(); olClose(); olInfo(); if (k) olPush(k); }; }
+{ const f = netBusy; netBusy = function (on) { f(on); OL.busy = !!on; for (const b of document.querySelectorAll('#olList button, #contOn, #netOwn, #netRetry')) b.disabled = !!on; }; }
+{ const f = netLost; netLost = function () { const k = OL.key; f(); if (state === 'lost') olLostSet(k); }; }
+document.addEventListener('visibilitychange', () => { if (document.hidden && NET.role && !NET.joining) { netSave(); olPush(OL.key); } }); // sul telefono, quando cambi app, salvo subito
+addEventListener('pagehide', () => { if (OL.key) { try { localStorage.removeItem(OL.K + 'viva-' + OL.key); } catch (e) { /* ignora */ } } });
+olOld(); olFix(); olMenu();
+WEB.push(['online salvata', 'Salvare la partita online e rientrare', 'online server salvare salvataggio rientrare continua amici codice riaprire partita perdere ospite', '<p>La partita online si salva da sola ogni 15 secondi sul tuo dispositivo (e quando esci). Ognuno salva il suo personaggio e le sue cose.</p><ul><li><b>Per rientrare</b>: nel menu tocca <b>▶ Continua online</b>, oppure <b>Gioca online</b> e scegli la partita nell\'elenco.</li><li>Chi aveva creato il server lo <b>riapre con lo stesso codice</b>; gli amici toccano <b>Rientra</b> e ritrovano tutto.</li><li>Se chi ospitava non c\'è, il server lo può <b>aprire un altro</b> con la sua partita salvata: il codice resta lo stesso.</li><li><b>📤</b> ti dà un codice da tenere come copia o da aprire su un altro telefono o computer.</li><li><b>Crea un server nuovo</b> fa partire una città da zero: la partita salvata resta nell\'elenco.</li><li>Sulla pagina di Claude, con il tuo account: in <b>Gioca online</b> tocca <b>☁️ Cerca le mie partite sul mio account</b> e le ritrovi anche su un altro dispositivo.</li></ul>']);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

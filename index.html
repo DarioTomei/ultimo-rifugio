@@ -550,6 +550,9 @@ body.st2 #radar canvas{border-radius:50%;border:3px solid #0b0b0d;box-shadow:0 0
         <div class="setRow"><span>Ambiente</span><input type="range" id="volA" min="0" max="100" step="5" aria-label="Volume di passi e ambiente"></div>
         <h3>🔠 Scritte</h3>
         <div class="setRow"><input type="range" id="tsR" min="70" max="160" step="5" aria-label="Dimensione delle scritte"><b id="tsV">100%</b><button class="tog" id="tsN" style="min-width:0;padding:4px 8px" aria-label="Rimetti le scritte normali">Normali</button></div>
+        <h3 class="bsOnly">👆 Pulsanti</h3>
+        <div class="setRow bsOnly"><input type="range" id="bsR" min="80" max="130" step="5" aria-label="Grandezza dei pulsanti da toccare"><b id="bsV">100%</b><button class="tog" id="bsN" style="min-width:0;padding:4px 8px" aria-label="Rimetti i pulsanti normali">Normali</button></div>
+        <p class="small bsOnly" id="bsInfo"></p>
         <h3>✨ Grafica</h3>
         <div class="seg" id="qSeg"><button data-q="2">Alta</button><button data-q="1">Media</button><button data-q="0">Bassa</button></div>
         <p class="small" id="qInfo"></p>
@@ -10922,14 +10925,14 @@ function lev1(a, b) { // le parole uguali o con un solo errore di battitura
 }
 WEB.push(['antiproiettile', 'Giubbotto antiproiettile e tenuta tattica', 'giubbotto antiproiettile armatura barra blu protezione colpi casco tattico tenuta tattica gilet passamontagna mimetici berretto camicia fiori',
     `<p>All'<b>Armeria</b> (reparto Armature) trovi il <b>giubbotto antiproiettile</b>: <b>leggero</b> (1.500 monete, riempie metà barra) e <b>pesante</b> (3.000 monete, barra piena).</p><ul><li>Sceglilo nella barra in basso e premi <b>E</b> (o il pulsante usa): si accende la <b>barra grigio-azzurra</b> sotto la salute.</li><li>Quando ti colpiscono, i colpi tolgono prima la barra del giubbotto e poi la salute.</li><li>Quando la barra finisce il giubbotto è consumato: ne serve un altro. Gli amici online te lo vedono addosso.</li></ul><p>Al <b>Negozio di vestiti</b> c'è anche la <b>tenuta tattica</b>: il gilet coi guanti (Giacche), i pantaloni tattici con le ginocchiere e i mimetici (Pantaloni), il casco con gli occhiali e il berretto di lana (Caschi e berretti). Sono solo vestiti: per la protezione serve il giubbotto antiproiettile.</p>`]);
-WEB.push(['volare', 'Elicottero e aereo: come si vola', 'elicottero aereo volare volo pilota decollare atterrare aeroporto pista sali scendi altezza cielo',
-    `<p>All'<b>aeroporto a nord</b> della città ci sono sempre l'<b>Elicottero Libellula</b> (sul piazzale) e l'<b>Aereo Rondine</b> (all'inizio della pista). Avvicinati e premi <b>Spazio</b> (o il pulsante azione) per salire.</p><ul><li><b>Elicottero</b>: tieni <b>SALI</b> (▲ sul telefono, <b>Shift</b> o <b>R</b> sul computer) per alzarti, poi <b>GAS</b> per andare avanti e ◀ ▶ per girare. <b>SCENDI</b> (▼, <b>Ctrl</b> o <b>C</b>) per atterrare. In aria sta fermo da solo.</li><li><b>Aereo</b>: tieni <b>GAS</b> sulla pista finché vai veloce (sopra 160 km/h), poi <b>SALI</b> per decollare. In aria non può fermarsi: per atterrare <b>SCENDI</b> piano piano e poi <b>FRENO</b>.</li><li>Il tachimetro ti dice la velocità e l'<b>altezza in metri</b>.</li><li>Si scende solo quando sei a terra e fermo. Se lo lasci in giro, il giorno dopo torna all'aeroporto.</li><li>Volando basso sbatti contro i palazzi: stai in alto!</li></ul>`]);
+WEB.push(['volare', 'Elicottero e aereo: come si vola', 'elicottero aereo volare volo pilota decollare atterrare aeroporto pista sali scendi altezza cielo palazzi sopra tetto grattacieli',
+    `<p>All'<b>aeroporto a nord</b> della città ci sono sempre l'<b>Elicottero Libellula</b> (sul piazzale) e l'<b>Aereo Rondine</b> (all'inizio della pista). Avvicinati e premi <b>Spazio</b> (o il pulsante azione) per salire.</p><ul><li><b>Elicottero</b>: tieni <b>SALI</b> (▲ sul telefono, <b>Shift</b> o <b>R</b> sul computer) per alzarti, poi <b>GAS</b> per andare avanti e ◀ ▶ per girare. <b>SCENDI</b> (▼, <b>Ctrl</b> o <b>C</b>) per atterrare. In aria sta fermo da solo.</li><li><b>Aereo</b>: tieni <b>GAS</b> sulla pista finché vai veloce (sopra 160 km/h), poi <b>SALI</b> per decollare. In aria non può fermarsi: per atterrare <b>SCENDI</b> piano piano e poi <b>FRENO</b>.</li><li>Il tachimetro ti dice la velocità e l'<b>altezza in metri</b>.</li><li>Si scende solo quando sei a terra e fermo. Se lo lasci in giro, il giorno dopo torna all'aeroporto.</li><li><b>Sopra i palazzi si passa sempre</b>: se voli basso verso un palazzo, l'elicottero e l'aereo <b>salgono da soli</b> quanto basta per passarci sopra. Se tieni SCENDI sopra un palazzo ti fermi sul tetto: spostati un po' per atterrare.</li></ul>`]);
 WEB.push(['ruota', 'La ruota delle armi', 'ruota armi arma cambiare scegliere pistola fucile mitra mischia pesanti inventario tab selezionare mani rallentatore',
     `<p>Con la <b>ruota delle armi</b> scegli subito l'arma che vuoi, come nei giochi di città moderni.</p><ul><li><b>Computer</b>: tieni premuto <b>Tab</b>, muovi il mouse sullo spicchio e lascia Tab. La <b>rotella</b> (o Q ed E) cambia arma dello stesso tipo. I tasti <b>1-8</b> scelgono uno spicchio al volo.</li><li><b>Telefono</b>: tocca il pulsante <b>🔫</b> e poi lo spicchio. Con <b>‹ ›</b> cambi arma dello stesso tipo.</li><li>Gli spicchi sono 8: corpo a corpo, pistole, mitragliette, fucili a pompa, fucili d'assalto, precisione, armi pesanti e «altro» (cibo, cure e attrezzi). In mezzo c'è <b>✋ Mani</b> per mettere via le armi.</li><li>Quando sei da solo, con la ruota aperta il gioco va <b>al rallentatore</b>.</li></ul>`]);
 WEB.push(['bagagliaio', 'Il bagagliaio delle macchine', 'bagagliaio baule macchina auto inventario lasciare mettere oggetti armi garage zaino pieno spazio',
     `<p>Ogni macchina ha un <b>bagagliaio</b> con <b>10 posti</b>. Scendi, avvicinati alla macchina e premi <b>🧳 Bagagliaio</b> (al computer anche il tasto <b>B</b>).</p><ul><li>Tocca un oggetto del tuo <b>zaino</b> per metterlo nel bagagliaio, tocca un oggetto del <b>bagagliaio</b> per riprenderlo. Con «Sposta: tutti» li sposti tutti insieme.</li><li>Le cose restano nella macchina anche quando la <b>parcheggi in garage</b> o la fai arrivare col telefono.</li><li>Se vendi la macchina, le cose del bagagliaio tornano a te.</li><li>Lo <b>zaino</b> adesso ha <b>24 posti</b>.</li></ul>`]);
-WEB.push(['impostazioni', 'Le impostazioni (la rotellina ⚙️)', 'impostazioni rotellina ingranaggio menu pausa salvare salva esci uscire volume suoni audio visuale grafica qualità schermo intero distanza velocità prima persona scritte scritta testo testi dimensione grandezza grandi piccole leggere carattere caratteri',
-    `<p>In alto a destra c'è la <b>rotellina ⚙️</b> (al computer anche il tasto <b>P</b> o <b>Esc</b>). Da lì puoi:</p><ul><li><b>Salvare</b> la partita quando vuoi, oppure <b>salvare e uscire</b> al menu.</li><li>Cambiare il <b>volume</b> col cursore (🔊 per togliere o rimettere i suoni).</li><li>Scegliere la <b>grafica</b>: Alta (più bella), Media o Bassa (più veloce sui telefoni vecchi).</li><li>Cambiare la <b>dimensione delle scritte</b> col cursore «🔠 Scritte»: più grandi se fai fatica a leggere, più piccole se vuoi vedere più gioco (il tasto «Normali» le rimette com'erano).</li><li>Cambiare la <b>visuale</b>: 3D vera o disegnata, prima persona a casa, in macchina da fuori o da dentro, la <b>distanza</b> della telecamera e la <b>velocità</b> con cui gira.</li></ul>`]);
+WEB.push(['impostazioni', 'Le impostazioni (la rotellina ⚙️)', 'impostazioni rotellina ingranaggio menu pausa salvare salva esci uscire volume suoni audio visuale grafica qualità schermo intero distanza velocità prima persona scritte scritta testo testi dimensione grandezza grandi piccole leggere carattere caratteri pulsanti pulsante tasti tasto gas freno frecce toccare',
+    `<p>In alto a destra c'è la <b>rotellina ⚙️</b> (al computer anche il tasto <b>P</b> o <b>Esc</b>). Da lì puoi:</p><ul><li><b>Salvare</b> la partita quando vuoi, oppure <b>salvare e uscire</b> al menu.</li><li>Cambiare il <b>volume</b> col cursore (🔊 per togliere o rimettere i suoni).</li><li>Scegliere la <b>grafica</b>: Alta (più bella), Media o Bassa (più veloce sui telefoni vecchi).</li><li>Cambiare la <b>dimensione delle scritte</b> col cursore «🔠 Scritte»: più grandi se fai fatica a leggere, più piccole se vuoi vedere più gioco (il tasto «Normali» le rimette com'erano).</li><li>Sul telefono, cambiare la <b>grandezza dei pulsanti</b> da toccare (gas, freno, frecce, colpisci, usa…) col cursore «👆 Pulsanti»: se sono troppo grandi per il tuo schermo si fermano da soli prima di coprire la mappa.</li><li>Cambiare la <b>visuale</b>: 3D vera o disegnata, prima persona a casa, in macchina da fuori o da dentro, la <b>distanza</b> della telecamera e la <b>velocità</b> con cui gira.</li></ul>`]);
 WEB.push(['gps', 'Il GPS: farsi guidare per la strada', 'gps navigatore mappa strada percorso arrivare andare guidare punto destinazione linea viola indicazioni minimappa',
     `<p>Apri la <b>mappa</b> (tocca la minimappa in alto a destra, o il tasto <b>N</b>) e <b>tocca un punto</b> o un <b>segno</b> (negozi, banca, casa tua…). Il GPS trova la strada più veloce <b>lungo le vie</b>.</p><ul><li>Per terra compare una <b>linea viola con le frecce</b>: seguila. All'arrivo c'è una <b>colonna di luce</b>.</li><li>La linea c'è anche sulla <b>minimappa</b> e sulla mappa grande.</li><li>In basso il GPS ti dice <b>dove girare</b> («Tra 40 m gira a destra») e quanta strada manca.</li><li>Se sbagli strada <b>ricalcola</b> da solo. Per toglierlo premi <b>✕</b>.</li></ul>`]);
 WEB.push(['suoni', 'I suoni delle macchine e il clacson', 'suoni rumore motore macchina clacson trombetta suonare gomme frenata elicottero aereo traffico volume',
@@ -21526,6 +21529,7 @@ function c1FillSync() {
 // se sei dove adesso c'è un palazzo (o hai cambiato visuale), esci sul marciapiede
 function fillEject() {
   if (!P || P.x < 0 || P.inside || P.dead || !fillHit(P.x, P.y, 3)) return;
+  if (P.car && typeof isAir === 'function' && isAir(P.car.m) && (P.car.z || 0) > 3) return; // chi vola sopra i palazzi non va spostato: ci passa sopra
   for (let d = 8; d < 260; d += 8) { let ok = null; for (let a = 0; a < 16 && !ok; a++) { const x = P.x + Math.cos(a * Math.PI / 8) * d, y = P.y + Math.sin(a * Math.PI / 8) * d; if (!fillHit(x, y, 6) && !isWater(x, y)) ok = [x, y]; } if (ok) { P.x = ok[0]; P.y = ok[1]; if (P.car) { P.car.v = 0; } break; } }
 }
 // sbatti contro un palazzo di contorno?
@@ -26148,6 +26152,39 @@ const AIR_M = 7.3; // unità del gioco in un metro (per l'altimetro)
 const AIRC = { up: 0, dn: 0 }; // i pulsanti ▲ e ▼ sul telefono
 if (typeof CAR_MI !== 'undefined' && !CAR_MI.includes('heli')) CAR_MI.push('heli', 'aereo'); // anche online gli altri lo vedono
 
+// ── i palazzi sotto e davanti a chi vola (gli stessi che fermano la telecamera: palazzi di contorno e palazzi veri) ──
+// il tetto più alto sotto un punto (altezza dal livello zero), o null se sotto non c'è nessun palazzo
+function airRoof(x, y, m) {
+  if (typeof fillRay !== 'function' || !FILL.length) return null;
+  let top = null; const seen = new Set();
+  for (let gy = Math.floor((y - m) / 64); gy <= Math.floor((y + m) / 64); gy++) for (let gx = Math.floor((x - m) / 64); gx <= Math.floor((x + m) / 64); gx++) {
+    const c = FILLG.get(gx + ',' + gy); if (!c) continue;
+    for (const n of c) { if (seen.has(n)) continue; seen.add(n); const q = FILL[n]; if (q.tr) continue; if (x > q.x0 - m && x < q.x1 + m && y > q.y0 - m && y < q.y1 + m && (top === null || q.h > top)) top = q.h; }
+  }
+  return top;
+}
+// i palazzi sulla rotta da (ax,ay) a (bx,by), larga m per parte: per ognuno [a che punto del tratto comincia (0..1), quanto è alto]
+function airAhead(ax, ay, bx, by, m) {
+  const out = []; if (typeof fillRay !== 'function' || !FILL.length) return out;
+  const seen = new Set(), dx = bx - ax, dy = by - ay;
+  const gx0 = Math.floor((Math.min(ax, bx) - m) / 64), gx1 = Math.floor((Math.max(ax, bx) + m) / 64), gy0 = Math.floor((Math.min(ay, by) - m) / 64), gy1 = Math.floor((Math.max(ay, by) + m) / 64);
+  for (let gy = gy0; gy <= gy1; gy++) for (let gx = gx0; gx <= gx1; gx++) {
+    const c = FILLG.get(gx + ',' + gy); if (!c) continue;
+    for (const n of c) {
+      if (seen.has(n)) continue; seen.add(n);
+      const q = FILL[n]; if (q.tr) continue;
+      let t0 = 0, t1 = 1;
+      for (const [o, d, lo, hi] of [[ax, dx, q.x0 - m, q.x1 + m], [ay, dy, q.y0 - m, q.y1 + m]]) {
+        if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) { t0 = 2; break; } continue; }
+        let u0 = (lo - o) / d, u1 = (hi - o) / d; if (u0 > u1) [u0, u1] = [u1, u0];
+        t0 = Math.max(t0, u0); t1 = Math.min(t1, u1); if (t0 > t1) break;
+      }
+      if (t0 <= t1) out.push([t0, q.h]);
+    }
+  }
+  return out;
+}
+
 // ── il volo (al posto della guida quando sei su un elicottero o un aereo) ──
 function flyAir(dt, off) {
   const C = P.car, A = AIR[C.m], heli = C.m === 'heli';
@@ -26203,15 +26240,37 @@ function flyAir(dt, off) {
       C.pitch = (C.pitch || 0) + (clamp(-vz / 160, -.35, .3) - (C.pitch || 0)) * Math.min(1, dt * 3);
     }
   }
+  // i palazzi sulla rotta: l'elicottero e l'aereo salgono da soli quanto basta per passarci sopra (non ci si sbatte più)
+  if (z > 3 && Math.abs(v) > 4) {
+    const g0 = zAt(P.x, P.y), sp = Math.abs(v), dr = v < 0 ? -1 : 1, cA = Math.cos(C.ang) * dr, sA = Math.sin(C.ang) * dr, look = Math.max(120, sp * (heli ? 1.7 : 2.6));
+    let lift = 0;
+    for (const [t, h] of airAhead(P.x, P.y, P.x + cA * look, P.y + sA * look, 22)) {
+      const zn = Math.min(A.top, h - Math.min(g0, zAt(P.x + cA * look * t, P.y + sA * look * t)) + 12); if (zn <= z) continue;
+      lift = Math.max(lift, (zn - z) / Math.max(.12, t * look / Math.max(sp, 40) - .25)); // quanto in fretta bisogna salire per arrivarci sopra in tempo
+    }
+    if (lift > 0) {
+      vz = Math.max(vz, Math.min(lift, heli ? 420 : 380));
+      if (!C.asHint) { C.asHint = 1; toast(heli ? 'L\'elicottero sale da solo per passare sopra i palazzi 🚁' : 'L\'aereo sale da solo per passare sopra i palazzi ✈️'); }
+    }
+  }
   // altezza
+  const zPrev = z;
   z = clamp(z + vz * dt, 0, A.top);
+  // sopra un palazzo non si scende sotto il tetto (ci si ferma lì sopra)
+  if (z > 3 && z < zPrev + 1e-6) {
+    const rf = airRoof(P.x, P.y, 7);
+    if (rf !== null) {
+      const zf = Math.min(A.top, rf - zAt(P.x, P.y) + 4);
+      if (z < zf && zPrev >= zf - 2) { z = zf; if (vz < 0) vz = 0; if (up < 0 && !(C.rfT > time)) { C.rfT = time + 6; toast('Qui sotto c\'è un tetto: spostati un po\' per atterrare'); } }
+    }
+  }
   if (z <= 0 && vz < 0) { // tocca terra
     if (vz < -70 && !heli) { sfx('hit'); shakeT = .35; toast('Atterraggio duro! Scendi più piano'); v *= .4; }
     else if (!ground) { sfx('door'); if (!heli) toast('Atterrato! Frena per fermarti'); else toast('Atterrato! Puoi scendere'); }
     vz = 0;
   }
   if (z <= 0) z = 0;
-  // avanti: sopra i palazzi si vola, in basso si sbatte
+  // avanti: sopra i palazzi si vola; a terra (sulla pista) contro un ostacolo si sbatte
   const ca = Math.cos(C.ang), sa = Math.sin(C.ang), s = v * dt;
   if (s) {
     const nx = P.x + ca * s, ny = P.y + sa * s;
@@ -26220,6 +26279,9 @@ function flyAir(dt, off) {
     const okHigh = () => typeof fillRay !== 'function' || fillRay(P.x, P.y, gz, nx + ca * 10, ny + sa * 10, gz) >= 1;
     const inMap = (x, y) => x > TS * 3 && y > TS * 3 && x < MW * TS - TS * 3 && y < MH * TS - TS * 3;
     if (inMap(nx, ny) && okLow([nx, ny]) && okHigh()) { P.x = nx; P.y = ny; }
+    else if (inMap(nx, ny) && z >= 3 && z < A.top - 1) { // un palazzo (o un albero) proprio davanti: niente botta, ci si ferma un attimo in aria e si sale
+      vz = Math.max(vz, heli ? 300 : 340); v *= Math.max(0, 1 - dt * (heli ? 1.5 : .4));
+    }
     else {
       const sp = Math.abs(v);
       if (sp > 90) { sfx('hit'); shakeT = .3; toast(inMap(nx, ny) ? 'Bum! Hai sbattuto: vola più in alto' : 'Fine della città: torna indietro'); }
@@ -36642,6 +36704,199 @@ if (typeof openWorldMap === 'function') { const f = openWorldMap; openWorldMap =
 }; }
 WEB.push(['collina', 'La Collina del Belvedere: strada a curve, ville e panorama', 'collina belvedere panorama strada curve tornante tornanti ville villa piscina comprare casa cannocchiale panchine nord tangenziale salita guardrail vista',
   `<p>A <b>nord della città</b>, subito fuori dalla <b>tangenziale</b>, c'è una collina vera.</p><ul><li>La <b>strada</b> parte da un incrocio della tangenziale, sale lungo il fianco e fa un <b>tornante</b>: in macchina si sente la salita.</li><li>In cima c'è il <b>belvedere</b> rotondo, col parapetto di pietra, le panchine e il cannocchiale: da lì si vede la città.</li><li>Lungo la strada alta ci sono le <b>ville con piscina</b>. Sono in vendita: avvicinati al cartello, comprale e entraci come nelle altre case.</li><li>Sulla <b>mappa</b> la trovi col nome «Collina del Belvedere».</li></ul><p>In alcune città il prato a nord è troppo piccolo e la collina non c'è.</p>`]);
+
+// ═════════════════════════════════════════════════════════════════
+//  I PULSANTI DA TOCCARE: PIÙ GRANDI, MESSI MEGLIO E REGOLABILI (Impostazioni ⚙️ → 👆 Pulsanti)
+//  • Gas e freno molto più larghi; colpisci, usa, mira, scatto, riparo, armi, frecce, sali/giù,
+//    visuale, clacson e radio un po' più grandi.
+//  • La disposizione è più bassa e più larga: sul telefono in orizzontale lo spazio in altezza è poco
+//    (in alto ci sono mappa e riquadri), quello in larghezza è tanto.
+//  • Un cursore dall'80% al 130% li ingrandisce o li rimpicciolisce. Se sullo schermo non ci stanno,
+//    si fermano da soli alla misura più grande che non copre niente.
+//  • Sul telefono in orizzontale i riquadri in alto diventano più compatti, così restano liberi.
+//  Tutte le misure stanno in due tabelle (PULS_K schermo basso, PULS_G schermo alto): da lì si scrive
+//  lo stile della pagina, e la prova controlla che nessun pulsante ne copra un altro.
+//  In fondo: nelle Impostazioni la riga col titolo e la ✕ resta ferma in alto mentre scorri.
+// ═════════════════════════════════════════════════════════════════
+const BS_MIN = .8, BS_MAX = 1.3, BS_AIR = 40, BS_G = 6;
+// ogni pulsante: [dal bordo, dal basso, larghezza, altezza, scritta] — R dal bordo destro, L dal bordo sinistro
+const PULS_K = {
+  R: { btnA: [12, 12, 86, 86, 15], btnB: [106, 8, 64, 64, 14], btnCov: [178, 8, 54, 54, 22], btnRun: [81, 81, 54, 54, 24], btnMira: [141, 75, 58, 58, 25], btnWheel: [13, 103, 54, 54, 24],
+    dvGas: [106, 12, 74, 90, 16], dvBrk: [188, 12, 74, 72, 16], dvCam: [14, 108, 54, 54, 25], dvHorn: [76, 108, 54, 54, 25], dvRadio: [138, 108, 54, 54, 24] },
+  L: { dvL: [12, 12, 100, 100, 46], dvR: [120, 12, 100, 100, 46], dvUp: [12, 120, 100, 56, 19], dvDn: [120, 120, 100, 56, 19] }
+};
+const PULS_G = {
+  R: { btnA: [14, 74, 100, 100, 17], btnB: [122, 70, 72, 72, 16], btnCov: [202, 74, 58, 58, 24], btnRun: [98, 160, 60, 60, 27], btnMira: [166, 150, 66, 66, 30], btnWheel: [16, 184, 62, 62, 28],
+    dvGas: [122, 12, 80, 104, 16], dvBrk: [210, 12, 80, 84, 16], dvCam: [16, 184, 60, 60, 27], dvHorn: [84, 184, 60, 60, 27], dvRadio: [152, 184, 60, 60, 26] },
+  L: { dvL: [12, 12, 112, 112, 50], dvR: [132, 12, 112, 112, 50], dvUp: [12, 132, 112, 64, 22], dvDn: [132, 132, 112, 64, 22] }
+};
+const PULS_FOOT = ['btnA', 'btnB', 'btnCov', 'btnRun', 'btnMira', 'btnWheel'], PULS_CAR = ['btnA', 'dvGas', 'dvBrk', 'dvCam', 'dvHorn', 'dvRadio'];
+const PULS = { s: 1, fit: BS_MAX, key: '', st: null, probe: null, hw: 0, n: 0, lay: null };
+function pulsVal() { const v = +SET.bs; return v >= BS_MIN && v <= BS_MAX ? v : 1; }
+// i bordi «sicuri» dello schermo (la tacca ai lati e la barra in basso dei telefoni): [sinistra, destra, basso, alto]
+function pulsIns() {
+  let p = PULS.probe;
+  if (!p) {
+    p = PULS.probe = document.createElement('div');
+    p.style.cssText = 'position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(p);
+  }
+  const c = getComputedStyle(p), f = k => parseFloat(c[k]) || 0;
+  return [f('paddingLeft'), f('paddingRight'), f('paddingBottom'), f('paddingTop')];
+}
+// quello che c'è già sullo schermo e non va coperto: i riquadri in alto, e quanto è larga la barra degli oggetti
+function pulsEnv(W, H) {
+  const small = H <= 520, vis = e => e && !e.classList.contains('hidden') && e.getClientRects().length > 0;
+  const o = { toprB: small ? 76 : 150, leftB: small ? 116 : 0, radW: 104, hud2: false, hw: PULS.hw || 0 };
+  const t = $('topr'); if (vis(t)) { const q = t.getBoundingClientRect(); o.toprB = q.bottom; o.toprL = q.left; }
+  const r = $('radar'), h = $('hud'), tch = document.body.classList.contains('touch');
+  let rb = 0, rt = 8, hb = 0, hh = 0;
+  if (vis(r)) { const q = r.getBoundingClientRect(); if (q.top < H * .5) { rb = q.bottom; rt = q.top; o.radW = q.width; o.hud2 = tch && document.body.classList.contains('hud2'); } }
+  if (vis(h)) { const q = h.getBoundingClientRect(); hh = q.height; if (q.top < H * .5 && q.left < W * .4) hb = q.bottom; }
+  // sul telefono in orizzontale, alla guida, il riquadro dell'obiettivo va di fianco alla mappa (vedi pulsCss): conta quella posizione
+  if (rb || hb) o.leftB = o.hud2 && small ? Math.max(rb, rt + hh) : Math.max(rb, hb);
+  const bar = $('hotbar'); if (vis(bar) && bar.scrollWidth > 60) o.hw = PULS.hw = bar.scrollWidth + (bar.offsetWidth - bar.clientWidth);
+  o.ts = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ts')) || 1; /* la grandezza delle scritte scelta nelle Impostazioni */
+  return o;
+}
+// la disposizione: per uno schermo largo W e alto H, con i bordi sicuri «ins», la grandezza chiesta «bs»
+// (i tasti a piedi e quelli della guida hanno ognuno la sua misura: così su uno schermo stretto restano grandi quelli che ci stanno)
+function pulsCalc(W, H, ins, bs, env) {
+  const small = H <= 520, T = small ? PULS_K : PULS_G, iL = ins[0], iR = ins[1], iB = ins[2], G = BS_G, uw = W - iL - iR, uh = H - iB, ts = Math.max(1, env.ts || 1);
+  const base = small ? 0 : 68; // schermo alto: i tasti di destra stanno sopra la barra degli oggetti (sui telefoni in piedi è larga tutto lo schermo)
+  const ext = (o, ids, k) => Math.max.apply(null, ids.map(id => o[id][k] + o[id][k + 2]));
+  const yB = (a, k) => a[1] >= base ? base + (a[1] - base) * k : a[1] * k; // da quanto in su parte un tasto di destra
+  const yT = (ids, k) => Math.max.apply(null, ids.map(id => yB(T.R[id], k) + T.R[id][3] * k)); // il bordo più alto di un gruppo di tasti
+  const lx = ext(T.L, ['dvL', 'dvR'], 0), rxc = ext(T.R, PULS_CAR, 0), rxf = ext(T.R, PULS_FOOT, 0), spw = small ? 96 : 116;
+  const arr = ext(T.L, ['dvL', 'dvR'], 1), airY = T.L.dvUp[1];
+  const vfit = ids => (uh - env.toprB - G - base) / (ext(T.R, ids, 1) - base); // a destra, sotto il riquadro in alto
+  // 1) quanto possono crescere senza coprire niente: i tasti della guida…
+  let fitC = BS_MAX + .2, up = false;
+  const fa = (uw - spw - 2 * G) / (lx + rxc); // frecce + tachimetro + pedali, in larghezza
+  if (fa < .9) { up = true; fitC = Math.min(fitC, (uw - G) / (lx + rxc)); } else fitC = Math.min(fitC, fa); // schermo stretto: il tachimetro sale sopra
+  fitC = Math.min(fitC, vfit(PULS_CAR), (uh - env.leftB - G - BS_AIR) / airY); // …sotto il riquadro in alto e sotto la mappa (sali/giù si accorciano se serve)
+  // …e quelli a piedi (in larghezza lasciano almeno 140 punti alla levetta)
+  const fitF = Math.min(BS_MAX + .2, vfit(PULS_FOOT), (uw - 140) / rxf);
+  const sC = Math.max(.55, Math.min(bs, fitC)), sF = Math.max(.55, Math.min(bs, fitF));
+  const sc = (o, ids, k) => { const r = {}; for (const id of ids) { const a = o[id]; r[id] = [a[0] * k, o === T.R ? yB(a, k) : a[1] * k, a[2] * k, a[3] * k, a[4] * k]; } return r; };
+  const L = { s: Math.min(sC, sF), sC, sF, fit: Math.min(fitC, fitF), fitC, fitF, small, up, W, H, ins, spw, base };
+  L.R = Object.assign(sc(T.R, PULS_CAR, sC), sc(T.R, PULS_FOOT, sF)); // («Colpisci» qui ha la misura di quando sei a piedi)
+  L.RC = sc(T.R, ['btnA'], sC); // …e questa è la sua misura alla guida («Scendi»)
+  L.L = sc(T.L, Object.keys(T.L), sC);
+  const ah = Math.max(BS_AIR, Math.min(T.L.dvUp[3] * sC, uh - env.leftB - G - airY * sC)); L.L.dvUp[3] = L.L.dvDn[3] = ah;
+  // 2) il tachimetro: al centro; se i pedali sono vicini si sposta nello spazio libero; su schermi stretti sale sopra le frecce
+  const lEnd = iL + lx * sC, rStart = W - iR - rxc * sC, c0 = W / 2;
+  L.sdx = 0; L.sb = 4; L.sbf = 4;
+  if (up) { L.sb = Math.max(arr * sC, yT(PULS_CAR, sC)) + G; L.sbf = Math.max(airY * sC + ah, yT(['btnA', 'dvGas', 'dvBrk'], sC)) + G; }
+  else { if (c0 + spw / 2 + G > rStart) L.sdx = rStart - G - spw / 2 - c0; if (c0 + L.sdx - spw / 2 - G < lEnd) L.sdx = lEnd + G + spw / 2 - c0; }
+  // 3) il navigatore alla guida: tra le frecce e i tasti tondi, sopra il tachimetro
+  const gl = lEnd + G, gr = W - iR - (T.R.dvRadio[0] + T.R.dvRadio[2]) * sC - G, gcl = lEnd + G, gcr = rStart - G;
+  L.gps = { c: (gl + gr) / 2, w: Math.max(150, gr - gl), b: up ? L.sbf + spw + G : Math.max(4 + spw + G, (T.R.dvBrk[1] + T.R.dvBrk[3]) * sC + G), cc: (gcl + gcr) / 2, cw: Math.max(150, gcr - gcl) };
+  // 4) a piedi, su schermo basso: la barra degli oggetti si ferma prima dei pulsanti (se serve scivola un po' a sinistra)
+  L.bar = null;
+  if (small) {
+    const hbR = W - iR - (T.R.btnCov[0] + T.R.btnCov[2]) * sF - G, hbL = iL + 112, max = Math.max(120, hbR - hbL), w = Math.min(env.hw || 360, max);
+    let dx = 0; if (c0 + w / 2 > hbR) dx = hbR - w / 2 - c0; if (c0 + dx - w / 2 < hbL) dx = hbL + w / 2 - c0;
+    L.bar = { dx, max, side: Math.max(120, 2 * (hbR - (c0 + dx))) };
+  }
+  // 5) i tasti che compaiono ogni tanto: «🧳 Bagagliaio» (vicino al baule) e quello dei posti («Entra…», «Vieni qui in macchina»)
+  //    e le barre in mezzo: il navigatore a piedi e quella del lavoro
+  const mi = T.R.btnMira, topY = Math.max(env.toprB, env.leftB) + 8;
+  L.narrow = !small && W - iR - rxf * sF - G < c0 + 160; // schermo alto e stretto (telefono in piedi): al centro in basso non c'è posto
+  L.po = null; L.gpsTop = 0; L.lav = null;
+  if (small) { // telefono in orizzontale: i due tasti a sinistra della mira, sopra le barre; la barra del lavoro in alto al centro
+    const y = Math.round(58 + 44 * ts);
+    L.trunk = [(mi[0] + mi[2] + 8) * sF, y]; L.po = [L.trunk[0] + 112 * ts + 10, y];
+    const l0 = iL + env.radW + 16 + 132 + 16, r0 = (env.toprL || W - iR - 164) - 8, w = Math.max(150, r0 - l0);
+    L.lav = { top: 65, c: (l0 + r0) / 2, w };
+  } else if (L.narrow) { // telefono in piedi: i due tasti sopra gli altri, le barre in alto sotto i riquadri
+    const y = yT(PULS_FOOT, sF) + G;
+    L.po = [14 * sF, y]; L.trunk = [14 * sF, y + 50 * ts]; L.gpsTop = topY; L.lav = { top: topY + 56 * ts, c: c0, w: Math.min(560, W * .94) };
+    if (W <= 700) L.toastB = Math.max(210, y); // i messaggi (qui stanno in basso) restano sopra i tasti
+  } else { // tablet: il bagagliaio a sinistra della mira; alla guida la barra del lavoro sta sopra il navigatore
+    L.trunk = [(mi[0] + mi[2] + 8) * sF, yB(mi, sF) + mi[3] * sF / 2 - 22];
+    L.lav = { drive: 1, b: L.gps.b + 54 * ts, c: L.gps.c, w: L.gps.w };
+  }
+  // 6) sul telefono in orizzontale, alla guida: il riquadro dell'obiettivo va di fianco alla mappa, così sotto restano libere le frecce
+  L.hud = small && env.hud2 ? env.radW + 16 : 0;
+  return L;
+}
+// lo stile della pagina scritto dalla disposizione
+function pulsCss(L) {
+  const n = v => Math.round(v * 10) / 10, sr = 'env(safe-area-inset-right)', sl = 'env(safe-area-inset-left)', sb = 'env(safe-area-inset-bottom)', st = 'env(safe-area-inset-top)';
+  const rt = (sel, a) => sel + '{right:calc(' + n(a[0]) + 'px + ' + sr + ');left:auto;top:auto;bottom:calc(' + n(a[1]) + 'px + ' + sb + ');width:' + n(a[2]) + 'px;height:' + n(a[3]) + 'px;font-size:calc(' + n(a[4]) + 'px*var(--ts,1))}';
+  let c = '';
+  for (const id in L.R) c += rt('body.touch #' + id, L.R[id]);
+  for (const id in L.RC) c += rt('body.touch.driving #' + id, L.RC[id]);
+  for (const id in L.L) { const a = L.L[id]; c += 'body.touch #' + id + '{left:calc(' + n(a[0]) + 'px + ' + sl + ');right:auto;top:auto;bottom:calc(' + n(a[1]) + 'px + ' + sb + ');width:' + n(a[2]) + 'px;height:' + n(a[3]) + 'px;font-size:calc(' + n(a[4]) + 'px*var(--ts,1))}'; }
+  c += 'body.touch #dvL,body.touch #dvR{border-radius:' + n(22 * L.sC) + 'px}body.touch .dv.ped{border-radius:' + n(12 * L.sC) + 'px}';
+  if (L.sdx) c += 'body.touch #speedo{left:calc(50% + ' + n(L.sdx) + 'px)}';
+  if (L.up) c += 'body.touch #speedo{bottom:calc(' + n(L.sb) + 'px + ' + sb + ')}body.touch.flying #speedo{bottom:calc(' + n(L.sbf) + 'px + ' + sb + ')}';
+  c += 'body.touch.driving #gpsBar{left:' + n(L.gps.c) + 'px;max-width:min(440px,' + n(L.gps.w) + 'px);bottom:calc(' + n(L.gps.b) + 'px + ' + sb + ')}';
+  c += 'body.touch.cock #gpsBar{left:' + n(L.gps.cc) + 'px;max-width:min(440px,' + n(L.gps.cw) + 'px);bottom:calc(14px + ' + sb + ')}';
+  if (L.bar) {
+    const d = 'left:calc(50% + ' + n(L.bar.dx) + 'px)';
+    c += 'body.touch #hotbar{' + d + ';max-width:' + n(L.bar.max) + 'px}body.touch #stamBar{' + d + '}';
+    c += 'body.touch:not(.driving) #gpsBar{' + d + ';max-width:min(440px,' + n(L.bar.side) + 'px)}body.touch #arrBar{' + d + ';max-width:' + n(L.bar.side) + 'px}';
+  }
+  if (L.gpsTop) c += 'body.touch:not(.driving) #gpsBar{top:calc(' + n(L.gpsTop) + 'px + ' + st + ');bottom:auto}';
+  if (L.toastB) c += 'body.touch #toasts{bottom:calc(' + n(L.toastB) + 'px + ' + sb + ')}';
+  if (L.lav && L.lav.drive) c += 'body.touch.driving #lavBar{left:' + n(L.lav.c) + 'px;max-width:min(560px,' + n(L.lav.w) + 'px);bottom:calc(' + n(L.lav.b) + 'px + ' + sb + ')}';
+  else if (L.lav) c += 'body.touch #lavBar{left:' + n(L.lav.c) + 'px;max-width:' + n(L.lav.w) + 'px;top:calc(' + n(L.lav.top) + 'px + ' + st + ');bottom:auto}';
+  c += 'body.touch #trunkBtn{right:calc(' + n(L.trunk[0]) + 'px + ' + sr + ');bottom:calc(' + n(L.trunk[1]) + 'px + ' + sb + ')}';
+  if (L.po) c += 'body.touch #poBtn{right:calc(' + n(L.po[0]) + 'px + ' + sr + ');bottom:calc(' + n(L.po[1]) + 'px + ' + sb + ');transform:none;max-width:46vw}';
+  if (L.hud) c += 'body.touch.hud2.driving #hud{left:calc(' + n(L.hud) + 'px + ' + sl + ');top:calc(8px + env(safe-area-inset-top))}';
+  return c;
+}
+function pulsApply(force) {
+  if (!document.body) return;
+  const W = innerWidth, H = innerHeight, ins = pulsIns(), env = pulsEnv(W, H), bs = pulsVal();
+  const key = [W, H, ins.join(), bs, Math.round(env.toprB), Math.round(env.leftB), Math.round(env.radW), env.hud2 ? 1 : 0, env.hw, env.ts, Math.round(env.toprL || 0)].join('|');
+  if (!force && key === PULS.key) return;
+  PULS.key = key;
+  const L = PULS.lay = pulsCalc(W, H, ins, bs, env);
+  PULS.s = L.s; PULS.sC = L.sC; PULS.sF = L.sF; PULS.fit = L.fit; PULS.n++;
+  if (!PULS.st) { PULS.st = document.createElement('style'); PULS.st.id = 'pulsSt'; document.head.appendChild(PULS.st); }
+  PULS.st.textContent = pulsCss(L).replace(/body\.touch/g, 'html body.touch'); /* «html» davanti: vince anche sugli stili che il gioco aggiunge più tardi (ruota delle armi, bagagliaio…) */
+  pulsUI();
+}
+function pulsUI() {
+  const r = $('bsR'), v = $('bsV'), i = $('bsInfo'), t = Math.round(pulsVal() * 100);
+  if (r && document.activeElement !== r) r.value = t;
+  if (v) v.textContent = t + '%';
+  const lo = PULS.s < pulsVal() - .004, chi = !lo ? '' : PULS.sF >= pulsVal() - .004 ? 'i tasti della guida ' : PULS.sC >= pulsVal() - .004 ? 'i tasti a piedi ' : '';
+  if (i) i.textContent = lo ? 'Su questo schermo ' + chi + 'più grandi del ' + Math.round(PULS.s * 100) + '% coprirebbero la mappa o gli altri tasti: si fermano lì.' : 'Gas, freno, frecce, colpisci, usa… Chiudi le Impostazioni per vederli.';
+}
+function pulsSet(v) { SET.bs = clamp(Math.round(v * 100) / 100, BS_MIN, BS_MAX); pulsApply(true); setSave(); pulsUI(); }
+{
+  // le parti che non cambiano mai
+  const st = document.createElement('style');
+  st.textContent = '.dv.ped{line-height:1.05}' +
+    // telefono in orizzontale: il riquadro in alto a destra più basso (zaino, rotellina e telefono su una riga; online «Parla» e «Invita» affiancati)
+    '@media(orientation:landscape) and (max-height:520px){body.touch #topr{grid-template-areas:"day mini" "clock mini" "btn mon" "net net" "crea crea"}' +
+    'body.touch #net{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:3px}body.touch #netCodeLbl{grid-column:1/-1}body.touch #sayBtn,body.touch #inviteBtn2{margin-top:0;width:auto}' +
+    'body.touch #net:has(#inviteBtn2.hidden) #sayBtn{grid-column:1/-1}}' +
+    'body:not(.touch) .bsOnly{display:none!important}#bsInfo{margin:0;font-size:calc(11.5px*var(--ts,1));opacity:.8}' +
+    // Impostazioni: il titolo con la ✕ resta in alto mentre scorri
+    // (il riquadro che scorre ha un bordo vuoto intorno: la riga si ferma più su di quel bordo, così resta attaccata in cima allo schermo)
+    '#pause .setHead{position:-webkit-sticky;position:sticky;top:calc(env(safe-area-inset-top) - 16px);z-index:8;background:var(--wood);margin:-9px -13px 0;padding:9px 13px 7px;box-shadow:0 3px 0 #0004}' +
+    '@media (max-height:520px){#pause .setHead{margin:-3px -7px 0;padding:3px 7px 5px}}' +
+    '@media(orientation:landscape) and (max-height:520px){#pause .setHead{top:calc(env(safe-area-inset-top) - 8px)}}' +
+    'body.touch #setX{width:50px;height:42px;font-size:calc(19px*var(--ts,1))}';
+  document.head.appendChild(st);
+  const r = $('bsR');
+  if (r) {
+    r.addEventListener('input', e => { SET.bs = clamp(Math.round(+e.target.value) / 100, BS_MIN, BS_MAX); pulsApply(true); setSave(); pulsUI(); });
+    r.addEventListener('change', () => { try { sfx('pickup'); } catch (err) { /* niente suono */ } });
+  }
+  const nb = $('bsN'); if (nb) nb.addEventListener('click', () => { pulsSet(1); try { sfx('pickup'); } catch (err) { /* niente suono */ } });
+  if (typeof setRender === 'function') { const f = setRender; setRender = function () { f(); pulsUI(); }; }
+  if (typeof setTouch === 'function') { const f = setTouch; setTouch = function () { const was = document.body.classList.contains('touch'); f.apply(this, arguments); if (!was) pulsApply(true); }; }
+  addEventListener('resize', () => setTimeout(pulsApply, 60));
+  addEventListener('orientationchange', () => setTimeout(pulsApply, 350));
+  setInterval(() => { if (document.body.classList.contains('touch') && state === 'play') pulsApply(); }, 1000);
+  pulsApply(true);
+}
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

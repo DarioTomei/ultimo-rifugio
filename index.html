@@ -10811,7 +10811,7 @@ function openPhone(app) {
   renderPhone(); $('phone').classList.remove('hidden'); sfx('beep');
 }
 function closePhone() { $('phone').classList.add('hidden'); if (state === 'phone') state = 'play'; hudDirty = true; }
-const PH_APPS = () => [['rapido', '⚡', 'Rapido'], ['affari', '💼', 'Affari'], ['lavori', '👷', 'Lavori'], ['famiglia', '👪', 'Famiglia'], ['auto', '🚗', 'Auto'], ['web', '🌐', 'Internet'], ['banca', '🏦', 'Banca'], ['mappa', '🗺️', 'Mappa'], ['armi', '🔫', 'Le mie armi'], ...(jailRoom() ? [['avvocato', '⚖️', 'Avvocato']] : [])];
+const PH_PIU = []; const PH_APPS = () => [['rapido', '⚡', 'Rapido'], ['affari', '💼', 'Affari'], ['lavori', '👷', 'Lavori'], ['famiglia', '👪', 'Famiglia'], ['auto', '🚗', 'Auto'], ['web', '🌐', 'Internet'], ['banca', '🏦', 'Banca'], ['mappa', '🗺️', 'Mappa'], ['armi', '🔫', 'Le mie armi'], ...PH_PIU, ...(jailRoom() ? [['avvocato', '⚖️', 'Avvocato']] : [])];
 function myGarageCars() {
   const out = [];
   for (const g of GARAGES) if (g.car && (g.k === 1 || villaOf(g)?.mine || famOf(villaOf(g)))) out.push(g);
@@ -18712,7 +18712,7 @@ function g3SetCam() {
   }
   if (g3Chase()) {
     const air = car0 => car0 && isAir(car0.m) ? car0 : null, A = air(P.car); // in volo: la telecamera sale con te e sta più lontana
-    const z = (P._iz ?? zAt(P.x, P.y)) + (A ? A.z || 0 : 0), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz * (A ? (A.m === 'aereo' ? 1.75 : 1.4) : 1), cp = Math.max(G3.cp, -.12), up3 = Math.max(0, -.12 - G3.cp) * 135, f = g3Fwd(); // guardi in su: la telecamera scende dietro di te e poi alza lo sguardo
+    const z = (P._iz ?? zAt(P.x, P.y)) + (A ? A.z || 0 : 0), car = !!P.car, D = (car ? G3_CH.dCar : G3_CH.d) * G3.cz * (A ? (A.m === 'aereo' ? 1.75 : 1.4) : P.car && P.car.m === 'bus' ? 1.5 : 1), cp = Math.max(G3.cp, -.12), up3 = Math.max(0, -.12 - G3.cp) * 135, f = g3Fwd(); // guardi in su: la telecamera scende dietro di te e poi alza lo sguardo
     const px = P.x, py = P.y, pz = z + (car ? G3_CH.hCar : G3_CH.h), ch = Math.cos(cp) * D;
     const sh = shakeT > 0 ? 1.2 : 0, jx = (rnd() - .5) * sh, jy = (rnd() - .5) * sh;
     if (cam.fov !== G3_CH.fov) cam.fov = G3_CH.fov; // come GTA: la telecamera non si allarga e non si stringe
@@ -26106,7 +26106,7 @@ function g3CarPic(c, m, view) {
   return out;
 }
 // ── il catalogo del concessionario: tutte le macchine, una per volta ──
-const C3_CAT = () => Object.keys(CAR_MODELS).sort((a, b) => CAR_MODELS[a].price - CAR_MODELS[b].price);
+const C3_CAT = () => Object.keys(CAR_MODELS).filter(k => !CAR_MODELS[k].ns).sort((a, b) => CAR_MODELS[a].price - CAR_MODELS[b].price);
 let C3_DL = { t: -9, list: [] };
 function dealerNear() {
   if (P.car || P.inside || P.dead || P.swim || P.boat) return null;
@@ -37875,7 +37875,7 @@ WEB.push(['elabora', 'Officina: elabora la tua macchina', 'officina elaborare el
 //  · il server si rimette in piedi da solo quando si torna sul gioco
 //  · «Prova la connessione»: dice che cosa funziona e che cosa no
 // ══════════════════════════════════════════════════════════════════════════════
-const NET_B = 200, NET_BS = '20'; /* numero della versione: cresce a ogni aggiornamento */
+const NET_B = 210, NET_BS = '21'; /* numero della versione: cresce a ogni aggiornamento */
 const NETV = { warned: new Map(), W: null, dx: [], newer: 0, mine: 0, chk: -1e9, vis: false, heal: 0, hidAt: 0, touch: false };
 try { NETV.touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { /* ignora */ }
 
@@ -38868,6 +38868,736 @@ function paraModel(c) {
 }; }
 
 WEB.push(['paracadute', 'Il paracadute', 'paracadute lanciarsi lancio buttarsi saltare elicottero aereo volo vela atterrare cielo', '<p>Quando sei <b>in volo</b> con l\'elicottero o con l\'aereo (almeno a una decina di metri) puoi <b>lanciarti</b>:</p><ul><li>premi <b>«Scendi»</b>: il gioco ti chiede conferma;</li><li>premi <b>ancora «Scendi»</b> entro 3 secondi: salti giù e la <b>vela si apre da sola</b> 🪂.</li></ul><p>Mentre scendi: <b>◀ ▶</b> giri, <b>GAS</b> vai più avanti, <b>▼</b> scendi più in fretta, <b>▲</b> rallenti. Se finisci sopra un tetto vai avanti e scivoli giù dal bordo. A terra il paracadute sparisce. L\'elicottero o l\'aereo <b>tornano da soli all\'aeroporto</b>. Gli amici online ti vedono scendere.</p>']);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  TROFEI E CLASSIFICA (versione 21)
+//  I trofei si sbloccano giocando (soldi, lavoro, case, macchine, moto, gare, voli, paracadute…) e ognuno
+//  dà un premio in monete. Sul telefono c'è 🏆 Trofei, con la scheda «Classifica»: i tuoi record e, quando
+//  giochi online, la classifica degli amici nel server. Tutto resta dentro P (quindi nel salvataggio):
+//  niente classifiche su internet.
+// ════════════════════════════════════════════════════════════════════════════
+const TROF = { t: 0, q: [], qt: 0, el: null, tab: 0, wmax: 0, bad: -99 };
+const TROF_B = ['bici', 'cicala', 'stambecco', 'ghepardo'];
+function trofD() { if (!P.tr || P.tr.v !== 1) P.tr = { v: 1, u: {}, km: 0, bk: 0, fl: 0, esc: 0, tn: 0, on: 0, wm: 0, pl: 0, tp: 0, sto: 0 }; return P.tr; }
+const trofBits = n => { let c = 0; for (n = n >>> 0; n; n &= n - 1) c++; return c; };
+const trofGare = () => { const b = P.po && P.po.b || {}; return [0, 1, 2, 3].map(i => b['c' + i] | 0); }; // 3 = primo, 2 = secondo, 1 = terzo
+const trofLav = () => ((P.lav && P.lav.turni) | 0) + (P.jobsDone | 0);
+// [sigla, disegno, nome, come si prende, quanto serve, quanto hai (D = i miei numeri, W = patrimonio), premio]
+const TROFEI = [
+  ['soldi1', '💰', 'Primi risparmi', 'Arriva a 10.000 monete di patrimonio', 10000, D => D.wm, 500],
+  ['soldi2', '💵', 'Benestante', 'Arriva a 100.000 monete di patrimonio', 100000, D => D.wm, 2000],
+  ['soldi3', '💎', 'Milionario', 'Arriva a 1.000.000 di monete di patrimonio', 1000000, D => D.wm, 10000],
+  ['soldi4', '👑', 'Re della città', 'Arriva a 2.000.000 di monete di patrimonio', 2000000, D => D.wm, 25000],
+  ['lav1', '👷', 'Primo giorno di lavoro', 'Finisci un turno di lavoro', 1, () => trofLav(), 300],
+  ['lav2', '🧰', 'Stacanovista', 'Finisci 25 turni di lavoro', 25, () => trofLav(), 3000],
+  ['casa1', '🏠', 'Casa dolce casa', 'Compra la tua prima casa', 1, (D, W) => W.nCase, 1000],
+  ['casa2', '🏘️', 'Palazzinaro', 'Possiedi 3 case', 3, (D, W) => W.nCase, 5000],
+  ['auto1', '🚗', 'In garage', 'Metti una macchina in un garage', 1, (D, W) => W.nAuto - (P.car ? 1 : 0), 500],
+  ['auto2', '🏎️', 'Collezionista', 'Tieni 5 macchine nei garage', 5, (D, W) => W.nAuto - (P.car ? 1 : 0), 5000],
+  ['km1', '🛣️', 'In giro per la città', 'Guida per 10 chilometri', 10, D => D.km, 500],
+  ['km2', '🗺️', 'Macinachilometri', 'Guida per 100 chilometri', 100, D => D.km, 4000],
+  ['bici', '🚲', 'Due ruote', 'Sali su una bicicletta o su una moto', 1, D => trofBits(D.bk), 300],
+  ['moto4', '🏍️', 'Centauro', 'Guida la bicicletta, lo scooter, la cross e la sportiva', 4, D => trofBits(D.bk), 2000],
+  ['elab', '🔧', 'Preparatore', 'Guida una macchina elaborata in officina', 1, D => D.tn, 1000],
+  ['gara1', '🏁', 'Sul podio', 'Arriva tra i primi tre in una gara clandestina', 1, () => trofGare().filter(v => v >= 1).length, 1000],
+  ['gara2', '🥇', 'Primo!', 'Vinci una gara clandestina', 1, () => trofGare().filter(v => v >= 3).length, 2000],
+  ['gara3', '🏆', 'Campione delle strade', 'Vinci tutte e quattro le gare clandestine', 4, () => trofGare().filter(v => v >= 3).length, 10000],
+  ['volo', '🚁', 'Testa tra le nuvole', 'Vola con l\'elicottero e con l\'aereo', 2, D => trofBits(D.fl), 1500],
+  ['para1', '🪂', 'Il primo lancio', 'Lanciati col paracadute', 1, () => P.paraN | 0, 800],
+  ['para2', '🦅', 'Uomo volante', 'Lanciati 10 volte col paracadute', 10, () => P.paraN | 0, 4000],
+  ['fuga', '🚨', 'Imprendibile', 'Semina la polizia quando hai 3 stelle o più', 1, D => D.esc | 0, 2000],
+  ['eroe', '😇', 'Eroe della città', 'Porta la reputazione al massimo', 1, () => repLv() === 0 ? 1 : 0, 3000],
+  ['colpo', '💼', 'Il colpo grosso', 'Porta a termine un colpo', 1, () => P.colpi | 0, 3000],
+  ['vest', '👕', 'Alla moda', 'Compra 5 capi di vestiario', 5, () => typeof VES_OWN !== 'undefined' && VES_OWN ? VES_OWN.size | 0 : 0, 800],
+  ['mob', '🛋️', 'Arredatore', 'Possiedi 10 mobili', 10, (D, W) => W.nMob | 0, 1000],
+  ['giro', '🧭', 'Esploratore', 'Visita 6 posti speciali della città (raduno, aeroporto, locali…)', 6, D => trofBits(D.pl), 1500],
+  ['amici', '🧑‍🤝‍🧑', 'Meglio in compagnia', 'Gioca online insieme a un amico', 1, D => D.on, 1000],
+  ['bus', '🚌', 'Biglietto, prego', 'Prendi l\'autobus e la metro', 2, D => trofBits(D.tp), 500],
+  ['storia', '📖', 'Fine della storia', 'Completa tutti i capitoli della storia', 1, D => D.sto, 15000],
+  ['tutti', '🌟', 'Leggenda di Ultimo Rifugio', 'Sblocca tutti gli altri trofei', 1, D => Object.keys(D.u).filter(k => k !== 'tutti').length >= TROFEI.length - 1 ? 1 : 0, 50000],
+];
+const TROF_GR = [[0, 'Novellino'], [4, 'In gamba'], [9, 'Esperto'], [15, 'Campione'], [22, 'Fuoriclasse'], [TROFEI.length, 'Leggenda']];
+const trofGrado = n => { let g = TROF_GR[0][1]; for (const [m, t] of TROF_GR) if (n >= m) g = t; return g; };
+const trofN = () => Object.keys(trofD().u).filter(k => TROFEI.some(T => T[0] === k)).length;
+
+// ── i numeri che il gioco non contava ancora: strada fatta, due ruote, voli, fughe, posti visitati ──
+function trofTick(dt) {
+  if (state !== 'play' || P.creative) return;
+  const D = trofD(), C = P.car;
+  if (C) {
+    if (isAir(C.m)) { if (C.m !== 'para' && (C.z || 0) > 40) D.fl |= C.m === 'heli' ? 1 : 2; }
+    else if (!C.bus) { D.km += Math.abs(C.v || 0) * KMH * dt / 3600; /* in autobus guida l'autista: non conta */ const b = TROF_B.indexOf(C.m); if (b >= 0) D.bk |= 1 << b; if (C.tn && Object.values(C.tn).some(v => v)) D.tn = 1; }
+  }
+  // seminare la polizia: le stelle spariscono senza finire in prigione e senza andare KO
+  const w = P.wanted | 0; if (P.dead || (jailRoom() && P.inside)) { TROF.bad = time; TROF.wmax = 0; }
+  if (w > TROF.wmax) TROF.wmax = w; else if (!w && TROF.wmax) { if (TROF.wmax >= 3 && time - TROF.bad > 4) D.esc = (D.esc | 0) + 1; TROF.wmax = 0; }
+  trofBan(dt);
+  if ((TROF.t -= dt) > 0) return; TROF.t = 1;
+  if (!P.inside) {
+    const L = typeof poList === 'function' ? poList() : null; if (L) { let k = 0; for (const id in L) { const q = L[id]; if (k < 28 && q && Math.hypot(q.x - P.x, q.y - P.y) < 80) D.pl |= 1 << k; k++; } }
+    const as = typeof airSpots === 'function' ? airSpots() : null; if (as && as.aereo && Math.hypot(as.aereo.x + 130 - P.x, as.aereo.y - P.y) < 300) D.pl |= 1 << 29;
+  }
+  if (NET.role && NET.peers && [...NET.peers.values()].some(r => r.st && r.slot != null)) D.on = 1;
+  trofCheck();
+}
+function trofCheck() {
+  if (P.creative) return 0; const D = trofD(), W = wealth(); if (W.tot > (D.wm || 0)) D.wm = W.tot; let got = 0;
+  for (const T of TROFEI) { if (D.u[T[0]]) continue; let v = 0; try { v = +T[5](D, W) || 0; } catch (err) { v = 0; } if (v >= T[4]) { D.u[T[0]] = day(); afGet(T[6]); TROF.q.push(T); got++; } }
+  if (got) { hudDirty = true; try { save(); } catch (err) { /* si salva al prossimo giro */ } }
+  return got;
+}
+// la scritta in alto quando arriva un trofeo (se ne arrivano tanti insieme, una sola scritta)
+function trofBan(dt) {
+  if (TROF.qt > 0) { TROF.qt -= dt; if (TROF.qt <= 0 && TROF.el) TROF.el.classList.remove('on'); return; }
+  if (!TROF.q.length) return;
+  let e = TROF.el; if (!e) { e = TROF.el = document.createElement('div'); e.id = 'trofBan'; e.setAttribute('aria-live', 'polite'); e.innerHTML = '<i></i><div><small></small><b></b><span></span></div>'; document.body.appendChild(e); }
+  const q = s => e.querySelector(s);
+  if (TROF.q.length > 3) { const n = TROF.q.length, tot = TROF.q.reduce((s, T) => s + T[6], 0); TROF.q.length = 0; q('i').textContent = '🏆'; q('small').textContent = 'Trofei sbloccati!'; q('b').textContent = n + ' trofei nuovi'; q('span').textContent = '+' + fmtN(tot) + ' monete · guardali sul telefono'; }
+  else { const T = TROF.q.shift(); q('i').textContent = T[1]; q('small').textContent = T[7] || 'Trofeo sbloccato!'; q('b').textContent = T[2]; q('span').textContent = '+' + fmtN(T[6]) + ' monete in banca'; }
+  e.classList.add('on'); TROF.qt = 3.4; sfx('fanfare');
+}
+{ const f = poTick; poTick = function (dt) { f.apply(this, arguments); try { trofTick(dt); } catch (err) { if (!TROF.err) { TROF.err = 1; console.warn('trofei', err); } } }; }
+
+// ── sul telefono: 🏆 Trofei (elenco) e Classifica ──
+const trofTx = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function trofCl(v) { return Array.isArray(v) && v.length >= 3 && v.every(n => typeof n === 'number' && Number.isFinite(n)) ? [clamp(v[0] | 0, 0, TROFEI.length), clamp(Math.round(v[1]), 0, 1e12), clamp(v[2] | 0, 0, 1e6)] : null; }
+function trofMio() { const D = trofD(); return [trofN(), Math.round(D.wm || 0), (P.po && P.po.b && P.po.b.cw) | 0]; }
+function trofHtml() {
+  const D = trofD(), W = wealth(true), n = trofN(), back = '<button class="phBack" data-pa="home">‹ Home</button>';
+  let h = back + `<h3>🏆 Trofei</h3><div class="tfTabs"><button class="phBtn${TROF.tab ? '' : ' on'}" data-tft="0">Trofei ${n}/${TROFEI.length}</button><button class="phBtn${TROF.tab ? ' on' : ''}" data-tft="1">Classifica</button></div>`;
+  if (P.creative) return h + '<div class="phCard"><b>Modalità Creativa</b><small>In Creativa i trofei non si sbloccano: gioca una partita normale per vincerli.</small></div>';
+  if (!TROF.tab) {
+    h += `<div class="phCard tfG"><b>Grado: ${trofGrado(n)}</b><small>${n === TROFEI.length ? 'Li hai presi tutti: complimenti!' : 'Ogni trofeo dà un premio in monete, che va in banca.'}</small><s class="tfBar"><u style="width:${Math.round(n / TROFEI.length * 100)}%"></u></s></div>`;
+    const L = TROFEI.map(T => { let v = 0; try { v = +T[5](D, W) || 0; } catch (err) { v = 0; } return { T, ok: !!D.u[T[0]], v: Math.min(v, T[4]) }; }).sort((a, b) => (a.ok ? 1 : 0) - (b.ok ? 1 : 0) || b.v / b.T[4] - a.v / a.T[4]);
+    for (const { T, ok, v } of L) h += `<div class="phCard tfC${ok ? ' ok' : ''}"><i>${ok ? T[1] : '🔒'}</i><div><b>${T[2]}</b><small>${T[3]}</small>${ok ? `<em>✓ Preso · +${fmtN(T[6])} monete</em>` : `<em>Premio: ${fmtN(T[6])} monete${T[4] > 1 ? ' · ' + (T[4] >= 1000 ? fmtN(Math.floor(v)) + ' su ' + fmtN(T[4]) : (Math.floor(v * 10) / 10 + '').replace('.', ',') + ' su ' + T[4]) : ''}</em>${T[4] > 1 ? `<s class="tfBar"><u style="width:${Math.round(v / T[4] * 100)}%"></u></s>` : ''}`}</div></div>`;
+  } else {
+    const g = trofGare(), pt = (P.po && P.po.t) || {}, nomi = typeof CLA_G !== 'undefined' ? CLA_G.map(G => G[0]) : [], tm = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0') + ',' + Math.floor(s * 10 % 10);
+    h += `<div class="phCard"><b>Il tuo grado: ${trofGrado(n)}</b><small>🏆 ${n} ${n === 1 ? 'trofeo' : 'trofei'} su ${TROFEI.length}<br>💎 Patrimonio più alto: ${fmtN(Math.round(D.wm || 0))}<br>🛣️ Chilometri guidati: ${(Math.floor((D.km || 0) * 10) / 10 + '').replace('.', ',')}<br>🏁 Gare vinte: ${(P.po && P.po.b && P.po.b.cw) | 0}<br>🪂 Lanci col paracadute: ${P.paraN | 0}<br>👷 Turni di lavoro: ${trofLav()}</small></div>`;
+    if (nomi.length) h += `<div class="phCard"><b>I tuoi record nelle gare</b><small>${nomi.map((nm, i) => `${trofTx(nm)}: ${g[i] ? ['', '3° posto', '2° posto', '🥇 1° posto'][g[i]] + (pt['c' + i] ? ' · ' + tm(pt['c' + i]) : '') : 'mai sul podio'}`).join('<br>')}</small></div>`;
+    const R = [{ n: (NET.role && NET.name) || 'Tu', c: trofMio(), io: 1 }];
+    if (NET.role && NET.peers) for (const r of NET.peers.values()) { const c = r.st && r.slot != null ? trofCl(r.st.cl) : null; if (c) R.push({ n: cleanName(r.st.n), c }); }
+    R.sort((a, b) => b.c[0] - a.c[0] || b.c[1] - a.c[1]);
+    h += NET.role ? `<div class="phCard"><b>Classifica del server</b><table class="tfT"><tr><th></th><th>Giocatore</th><th>🏆</th><th>💎</th><th>🏁</th></tr>${R.map((r, i) => `<tr${r.io ? ' class="io"' : ''}><td>${i + 1}°</td><td>${trofTx(r.n)}</td><td>${r.c[0]}</td><td>${fmtN(r.c[1])}</td><td>${r.c[2]}</td></tr>`).join('')}</table><small>🏆 trofei · 💎 patrimonio più alto · 🏁 gare vinte</small></div>` : '<div class="phCard"><b>Classifica del server</b><small>Quando giochi <b>online</b> con gli amici, qui vedi chi ha più trofei, più monete e più gare vinte.</small></div>';
+  }
+  return h;
+}
+PH_PIU.push(['trofei', '🏆', 'Trofei']);
+{ const f = renderPhone; renderPhone = function () { if (PHONE.app === 'trofei') { $('phClock').textContent = $('clock').textContent; try { trofCheck(); } catch (err) { /* niente */ } $('phBody').innerHTML = trofHtml(); return; } return f.apply(this, arguments); }; }
+$('phBody').addEventListener('click', ev => { const t = ev.target.closest('button'); if (!t || t.dataset.tft == null || PHONE.app !== 'trofei') return; TROF.tab = +t.dataset.tft ? 1 : 0; sfx('beep'); renderPhone(); $('phBody').scrollTop = 0; });
+// il tempo migliore di ogni gara (per la classifica)
+if (typeof claFinish === 'function') { const f = claFinish; claFinish = function (m) { const tt = +CLA.t || 0, i = CLA.i | 0; const r = f.apply(this, arguments); try { if (CLA.ph === 3 && CLA.pos <= 3 && tt > 5 && P.po) { const T = P.po.t || (P.po.t = {}), k = 'c' + i; if (!T[k] || tt < T[k]) T[k] = Math.round(tt * 10) / 10; } } catch (err) { /* senza tempo */ } return r; }; }
+// online: ognuno dice agli altri i suoi tre numeri (trofei, patrimonio più alto, gare vinte)
+{ const f = netState; netState = function () { const st = f.apply(this, arguments); try { if (st && !P.creative) st.cl = trofMio(); } catch (err) { /* senza classifica */ } return st; }; }
+{ const st = document.createElement('style'); st.textContent = '#trofBan{position:fixed;left:50%;top:calc(104px + env(safe-area-inset-top));transform:translateX(-50%);z-index:8;pointer-events:none;display:none;align-items:center;gap:10px;padding:8px 14px 8px 10px;border-radius:12px;background:linear-gradient(180deg,#3b2c12,#241a0a);border:2px solid #e8c060;box-shadow:0 6px 18px #000a;color:#fff;max-width:86vw}#trofBan.on{display:flex}#trofBan i{font-style:normal;font-size:calc(30px*var(--ts,1));line-height:1}#trofBan small{display:block;color:#e8c060;font-size:calc(11px*var(--ts,1));letter-spacing:.04em;text-transform:uppercase}#trofBan b{display:block;font-size:calc(16px*var(--ts,1))}#trofBan span{display:block;color:#9ae06a;font-size:calc(12px*var(--ts,1))}.tfTabs{display:flex;gap:6px;margin:0 0 8px}.tfTabs .phBtn{flex:1;margin:0;opacity:.7}.tfTabs .phBtn.on{opacity:1;outline:2px solid #e8c060}.tfC{display:flex;gap:10px;align-items:flex-start;opacity:.78}.tfC.ok{opacity:1;border-color:#e8c060}.tfC>i{font-style:normal;font-size:calc(26px*var(--ts,1));line-height:1.1;width:1.3em;text-align:center;flex:none}.tfC>div{flex:1;min-width:0}.tfC em{display:block;font-style:normal;font-size:calc(11px*var(--ts,1));color:#c9b889;margin-top:2px}.tfC.ok em{color:#9ae06a}.tfBar{display:block;height:6px;border-radius:3px;background:#0006;margin-top:5px;overflow:hidden;text-decoration:none}.tfBar u{display:block;height:100%;background:#e8c060;text-decoration:none}.tfT{width:100%;border-collapse:collapse;margin:6px 0;font-size:calc(12px*var(--ts,1))}.tfT th,.tfT td{padding:3px 4px;text-align:right;border-bottom:1px solid #fff2}.tfT th:nth-child(2),.tfT td:nth-child(2){text-align:left;max-width:9em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tfT tr.io td{color:#ffe066;font-weight:700}'; document.head.appendChild(st); }
+WEB.push(['trofei', 'Trofei e classifica', 'trofei trofeo premi premio obiettivi medaglie classifica record grado leggenda', '<p>Giocando si sbloccano i <b>trofei</b> 🏆: ce n\'è per chi lavora, per chi compra case e macchine, per chi corre le gare, per chi vola e si lancia col paracadute… Ogni trofeo dà un <b>premio in monete</b>, che va dritto in banca.</p><ul><li>Apri il <b>telefono</b> 📱 e tocca <b>🏆 Trofei</b>: vedi quelli presi, quelli che mancano e a che punto sei.</li><li>Più trofei hai, più sale il tuo <b>grado</b>: da Novellino fino a Leggenda.</li><li>Nella scheda <b>Classifica</b> ci sono i tuoi record (patrimonio più alto, chilometri, gare vinte, lanci) e, quando giochi <b>online</b>, la classifica degli amici che sono nel server.</li><li>In <b>Creativa</b> i trofei non si sbloccano.</li></ul>']);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  LA STORIA (versione 21)
+//  Dodici capitoli in fila, raccontati dalla gente della città: Nando il meccanico, la signora Rosa,
+//  Gino il pizzaiolo, la comandante Ada e Tuono, il pilota. Ogni capitolo usa cose che nel gioco ci sono già
+//  (lavori, vestiti, bici e scooter, officina, gare, elicottero, paracadute, case) e dà un premio.
+//  Si comincia dal telefono: 📖 Storia. Lo stato sta in P.sto (quindi nel salvataggio).
+// ════════════════════════════════════════════════════════════════════════════
+const STO = { t: 0, race: null, veh: null, app: ['storia', '📖', 'Storia'] };
+function stoD() { if (!P.sto || P.sto.v !== 1) P.sto = { v: 1, on: 0, i: 0, b: null, t0: 0, fin: 0 }; return P.sto; }
+const stoVes = () => typeof VES_OWN !== 'undefined' && VES_OWN ? VES_OWN.size | 0 : 0;
+const stoRaduno = () => { const L = typeof poList === 'function' ? poList() : null, q = L && L.raduno; return q ? [q.x, q.y] : null; };
+function stoRoad(cx, cy, dmin, dmax, R, far) { // un punto di strada a una certa distanza (e lontano dai punti già scelti)
+  for (let k = 0; k < 60; k++) { const a = R() * 6.283, d = dmin + R() * (dmax - dmin), p = poRoadPt(clamp(cx + Math.cos(a) * d, 300, MW * TS - 300), clamp(cy + Math.sin(a) * d, 300, MH * TS - 300)); if (p && Math.hypot(p[0] - cx, p[1] - cy) > dmin * .7 && (!far || far.every(f => Math.hypot(p[0] - f[0], p[1] - f[1]) > dmin * .6))) return p; }
+  return null;
+}
+function stoVia() { if (STO.veh) { const i = ents.indexOf(STO.veh); if (i >= 0) { ents.splice(i, 1); rebuildSolids(); } STO.veh = null; } }
+function stoMezzo(m, c, x, y) { // fa trovare un mezzo vicino a un punto (quello della missione di prima, se è rimasto lì, sparisce)
+  stoVia();
+  const sp = [[0, 24], [0, -24], [-26, 0], [26, 0], [-24, 20], [24, 20], [0, 42], [38, 10], [-38, 10], [0, -42], [0, 60], [56, 0], [-56, 0]].find(([ox, oy]) => isFree(x + ox, y + oy, 8) && !isWater(x + ox, y + oy));
+  if (!sp) return null; const e = { t: 'car', x: Math.round(x + sp[0]), y: Math.round(y + sp[1]), c, m, dir: 2 }; ents.push(e); rebuildSolids(); STO.veh = e; return e;
+}
+const stoLen = (a, pts) => { let n = 0, l = a; for (const p of pts) { n += Math.hypot(p[0] - l[0], p[1] - l[1]); l = p; } return n; };
+function stoFuori() { if (P.inside) { toast('Esci prima all\'aperto, poi fai partire la missione'); return false; } if (AF.m) { toast('Finisci prima la missione che stai facendo'); return false; } return true; }
+function stoParti(S) { if (S.length && amStart('storia', S, { fail: () => stoFail() })) return true; stoVia(); return false; }
+function stoFail() { toast('📖 Niente paura: puoi riprovare il capitolo dal telefono'); hudDirty = true; }
+function stoAria(solo) { // l'elicottero o l'aereo più vicino: dove sta, oppure 'su' se ci sei già sopra
+  if (P.car && isAir(P.car.m) && P.car.m !== 'para' && (!solo || P.car.m === solo)) return 'su';
+  if (typeof airEnsure === 'function') airEnsure();
+  let best = null, bd = 1e9; for (const e of ents) if (e.t === 'car' && (solo ? e.m === solo : e.m === 'heli' || e.m === 'aereo')) { const d = Math.hypot(e.x - P.x, e.y - P.y); if (d < bd) { bd = d; best = e; } }
+  return best ? [best.x, best.y] : null;
+}
+// ── le missioni con i traguardi ──
+function stoBici() {
+  if (!stoFuori()) return false;
+  const R = rngOf(seed + 3301 + day()), e = stoMezzo('bici', 2, P.x, P.y); if (!e) { toast('Qui non c\'è spazio per la bicicletta: spostati in un posto più libero e riprova'); return false; }
+  const s1 = stoRoad(e.x, e.y, 1200, 1900, R); if (!s1) { stoVia(); toast('Non trovo la strada: riprova tra poco'); return false; }
+  const need = () => P.car && isBike(P.car.m) ? '' : 'Sali sulla bicicletta';
+  return stoParti([{ n: 'La bici di Nando', t: 'La bicicletta è qui vicino: avvicinati e sali in sella!', x: e.x, y: e.y, r: 46, h: .2, need }, { n: 'Traguardo', t: 'Pedala fino alla luce gialla (GAS per pedalare)', x: s1[0], y: s1[1], r: 44, h: .3, need, on: () => stoFine() }]);
+}
+function stoPizza() {
+  if (!stoFuori()) return false;
+  const R = rngOf(seed + 4407 + day()), e = stoMezzo('cicala', 4, P.x, P.y); if (!e) { toast('Qui non c\'è spazio per lo scooter: spostati in un posto più libero e riprova'); return false; }
+  const pts = []; let c = [e.x, e.y]; for (let k = 0; k < 3; k++) { const p = stoRoad(c[0], c[1], 800, 1300, R, pts); if (!p) break; pts.push(p); c = p; }
+  if (pts.length < 3) { stoVia(); toast('Non trovo le strade per le consegne: riprova tra poco'); return false; }
+  const need = () => P.car && P.car.m === 'cicala' ? '' : 'Sali sullo scooter delle consegne';
+  const S = [{ n: 'Lo scooter di Gino', t: 'Lo scooter delle consegne è qui vicino: sali in sella!', x: e.x, y: e.y, r: 44, h: .2, need }];
+  pts.forEach((p, k) => S.push({ n: 'Consegna ' + (k + 1), t: k < 2 ? 'Porta la pizza prima che si raffreddi!' : 'Ultima consegna!', x: p[0], y: p[1], r: 42, h: .35, need, on: k === 2 ? () => stoFine() : () => { sfx('chime'); toast('🍕 Consegnata! Avanti con la prossima'); } }));
+  S[1].lim = Math.round(stoLen([e.x, e.y], pts) * 1.5 / 70 + 45);
+  return stoParti(S);
+}
+function stoVolo() {
+  if (!stoFuori()) return false;
+  const q = stoAria('heli'); if (!q) { toast('Non trovo l\'elicottero: riprova domani, torna all\'aeroporto'); return false; }
+  const o = q === 'su' ? [P.x, P.y] : q, R = rngOf(seed + 5511 + day()), tg = stoRoad(o[0], o[1], 1400, 2400, R) || afSpot(1400, 2400, o[0], o[1]); if (!tg) { toast('Non trovo dove farti atterrare: riprova tra poco'); return false; }
+  const need = () => P.car && P.car.m === 'heli' ? '' : 'Sali sull\'elicottero', S = [];
+  if (q !== 'su') S.push({ n: 'Elicottero', t: 'Vai dall\'elicottero (all\'aeroporto) e sali a bordo', x: q[0], y: q[1], r: 1e6, h: .2, need });
+  S.push({ n: 'Punto di atterraggio', t: 'Decolla (▲), vola fino alla luce gialla e scendi piano (▼) fino a terra', x: tg[0], y: tg[1], r: 90, h: .8, need, on: () => stoFine() });
+  return stoParti(S);
+}
+function stoSalto() {
+  if (!stoFuori()) return false;
+  const q = stoAria(); if (!q) { toast('Non trovo né l\'elicottero né l\'aereo: riprova domani'); return false; }
+  const o = q === 'su' ? [P.x, P.y] : q, R = rngOf(seed + 6617 + day()), tg = stoRoad(o[0], o[1], 900, 1700, R) || afSpot(900, 1700, o[0], o[1]); if (!tg) { toast('Non trovo dove mettere il bersaglio: riprova tra poco'); return false; }
+  const n0 = P.paraN | 0, S = [];
+  if (q !== 'su') S.push({ n: 'Aeroporto', t: 'Vai all\'aeroporto e sali sull\'elicottero (o sull\'aereo)', x: q[0], y: q[1], r: 1e6, h: .2, need: () => P.car && isAir(P.car.m) && P.car.m !== 'para' ? '' : 'Sali sull\'elicottero o sull\'aereo' });
+  S.push({ n: 'Bersaglio', t: 'Sali bene in alto, vola sopra la luce gialla e LANCIATI: premi due volte «Scendi»', x: tg[0], y: tg[1], r: 140, h: .3, need: () => (P.paraN | 0) > n0 ? (P.car ? 'Scendi col paracadute fino al bersaglio' : '') : 'Sali bene in alto e lanciati col paracadute (due volte «Scendi»)', on: () => stoFine() });
+  return stoParti(S);
+}
+function stoGiro() {
+  if (!stoFuori()) return false;
+  const R = rngOf(seed + 9911 + day()), cx = MW * TS / 2, cy = MH * TS / 2, a0 = R() * 6.283, pts = [];
+  for (let k = 0; k < 6; k++) { const a = a0 + k * 1.047, d = 900 + R() * 700, p = poRoadPt(clamp(cx + Math.cos(a) * d, 300, MW * TS - 300), clamp(cy + Math.sin(a) * d, 300, MH * TS - 300)); if (p && pts.every(f => Math.hypot(p[0] - f[0], p[1] - f[1]) > 350)) pts.push(p); }
+  if (pts.length < 4) { toast('Non trovo le strade per il giro: riprova tra poco'); return false; }
+  const need = () => P.car && !isAir(P.car.m) && P.car.m !== 'bus' ? '' : 'Serve una macchina o una moto';
+  return stoParti(pts.map((p, k) => ({ n: k === pts.length - 1 ? 'Arrivo' : 'Tappa ' + (k + 1), t: k === 0 ? 'Il giro d\'onore: passa da tutte le luci gialle, la città ti guarda!' : k === pts.length - 1 ? 'Ultima tappa: l\'arrivo!' : 'Avanti con la prossima tappa', x: p[0], y: p[1], r: 46, h: .05, need, on: k === pts.length - 1 ? () => stoFine() : () => { sfx('chime'); emit(P.x, P.y - 6, ['#ffd23b', '#ff5a8a', '#5ad0ff', '#7be06a'], 14, 70); } })));
+}
+// ── i capitoli: chi parla, cosa dice, cosa c'è da fare, il premio ──
+//  chk = si controlla da solo mentre giochi · go = missione coi traguardi, parte dal telefono · gps = dove andare
+const STORIA = [
+  { t: 'Benvenuto in città', w: ['🔧', 'Nando'], msg: 'Ciao! Io sono Nando, il meccanico del Raduno. Qui si parte tutti da zero, ma chi si dà da fare arriva lontano. Per prima cosa trovati un lavoro: vai al Centro per l\'impiego, il palazzo enorme davanti al parco, e fai il tuo primo turno.', goal: 'Fai un turno di lavoro al Centro per l\'impiego (il palazzo enorme davanti al parco)', pr: 800, base: () => trofLav(), chk: b => trofLav() > b },
+  { t: 'L\'abito fa il monaco', w: ['💼', 'Signora Rosa'], msg: 'Bravo, hai lavorato sodo! Adesso sistemati un po\': con le prime monete comprati un capo nuovo al negozio di vestiti. In città conta anche come ti presenti.', goal: 'Compra un capo nuovo al negozio di vestiti 👕', pr: 600, base: () => stoVes(), chk: b => stoVes() > b },
+  { t: 'Due ruote', w: ['🔧', 'Nando'], msg: 'A piedi non si va lontano. Ti faccio portare una bicicletta proprio lì dove sei: prendila e fatti un giro fino al traguardo, così impari le strade. Poi tienila pure, è tua!', goal: 'Prendi la bicicletta di Nando e pedala fino al traguardo', pr: 700, go: stoBici },
+  { t: 'Consegna lampo', w: ['🍕', 'Gino'], msg: 'Mamma mia, che serata! Ho tre pizze da consegnare e il ragazzo delle consegne è a letto con la febbre. Ti presto lo scooter: tre indirizzi, ma fai in fretta che si raffreddano!', goal: 'Fai le tre consegne di Gino con lo scooter, prima che scada il tempo', pr: 1500, go: stoPizza },
+  { t: 'La prima macchina', w: ['🔧', 'Nando'], msg: 'Ora ti serve una macchina vera. Comprala dal concessionario, noleggiala col telefono… insomma, trovane una e portamela al Raduno: voglio darle un\'occhiata.', goal: 'Porta una macchina al Raduno delle auto 🏁', pr: 2000, gps: () => { const q = stoRaduno(); return q && [q[0], q[1], 'Raduno delle auto']; }, chk: () => { const q = stoRaduno(); return !!(P.car && !isAir(P.car.m) && !isBike(P.car.m) && P.car.m !== 'bus' && (!q || Math.hypot(q[0] - P.x, q[1] - P.y) < 120)); } },
+  { t: 'Messa a punto', w: ['🔧', 'Nando'], msg: 'Bella, ma di serie non vince nessuno. Entra nell\'officina delle elaborazioni e monta almeno un pezzo: un alettone, i cerchi, quello che ti piace. Poi fammela sentire!', goal: 'Monta un pezzo sulla tua macchina nell\'officina delle elaborazioni 🔧', pr: 2500, chk: () => !!(P.car && P.car.tn && Object.values(P.car.tn).some(v => v)) },
+  { t: 'Semaforo verde', w: ['🏎️', 'Tuono'], msg: 'Così saresti tu il nuovo arrivato? Io sono Tuono, e sulle strade di questa città comando io. Se vuoi il mio rispetto, vieni al Raduno e arriva tra i primi tre in una gara.', goal: 'Arriva tra i primi tre in una gara clandestina (al Raduno delle auto 🏁)', pr: 3000, gps: () => { const q = stoRaduno(); return q && [q[0], q[1], 'Raduno delle auto']; }, chk: () => !!(STO.race && STO.race.t >= (stoD().t0 || 0) && STO.race.pos <= 3) },
+  { t: 'Il cielo sopra la città', w: ['🚁', 'Comandante Ada'], msg: 'Qui torre di controllo! Sono Ada, e cerco piloti con la testa sulle spalle. Vieni all\'aeroporto, prendi l\'elicottero e portalo fino al punto che ti segno. Atterra piano, mi raccomando.', goal: 'Porta l\'elicottero dall\'aeroporto fino al punto di atterraggio', pr: 3000, go: stoVolo },
+  { t: 'Il grande salto', w: ['🪂', 'Comandante Ada'], msg: 'Sai volare, adesso vediamo se sai anche cadere! Sali bene in alto, arriva sopra il bersaglio e lanciati col paracadute. Chi atterra dentro il cerchio vince.', goal: 'Lanciati col paracadute e atterra sul bersaglio', pr: 4000, go: stoSalto },
+  { t: 'Un tetto sulla testa', w: ['💼', 'Signora Rosa'], msg: 'Ormai sei dei nostri: è ora di avere una casa tutta tua. Guarda i cartelli «in vendita» in città e comprane una: ogni mattina ti porta pure un po\' di monete.', goal: 'Compra una casa 🏠', pr: 6000, chk: () => wealth().nCase >= 1 },
+  { t: 'Il più veloce', w: ['🏎️', 'Tuono'], msg: 'Sul podio ci sei salito, lo ammetto. Ma il gradino più alto è ancora mio! Battimi: vinci una gara clandestina e poi ne riparliamo.', goal: 'Vinci una gara clandestina arrivando primo 🥇', pr: 8000, gps: () => { const q = stoRaduno(); return q && [q[0], q[1], 'Raduno delle auto']; }, chk: () => !!(STO.race && STO.race.t >= (stoD().t0 || 0) && STO.race.pos === 1) },
+  { t: 'Il giro d\'onore', w: ['🎉', 'Tutta la città'], msg: 'Nando, Rosa, Gino, Ada e perfino Tuono: siamo tutti qui per te! Sei arrivato senza una moneta e guarda dove sei adesso. Fatti il giro d\'onore per le strade della città: te lo sei meritato.', goal: 'Fai il giro d\'onore: passa da tutte le tappe in macchina o in moto', pr: 20000, go: stoGiro },
+];
+function stoFine() {
+  const D = stoD(), C = STORIA[D.i]; if (!C || D.fin) return;
+  if (AF.m && AF.m.k === 'storia') amEnd(null, true);
+  afGet(C.pr); D.i++; D.b = null; D.t0 = time; STO.veh = null; hudDirty = true;
+  const last = D.i >= STORIA.length; if (last) { D.fin = 1; if (typeof trofD === 'function') trofD().sto = 1; }
+  if (typeof TROF !== 'undefined') TROF.q.push(['', last ? '🎉' : '📖', last ? 'Hai finito la storia!' : '«' + C.t + '»', '', 0, null, C.pr, last ? 'Storia completata' : 'Capitolo ' + D.i + ' di ' + STORIA.length + ' completato']); else sfx('fanfare');
+  toast(last ? '🎉 Storia finita! Sei una leggenda di Ultimo Rifugio' : `📖 Nuovo capitolo: «${STORIA[D.i].t}» (guarda sul telefono)`);
+  try { save(); } catch (err) { /* si salva al prossimo giro */ }
+}
+function stoTick(dt) {
+  if ((STO.t -= dt) > 0) return; STO.t = .8;
+  if (state !== 'play' || P.creative) return; const D = P.sto;
+  if (!D || !D.on) { // chi non ha mai aperto la storia viene avvisato una volta (per ogni volta che apre il gioco)
+    if (!STO.hint && !P.inside && !P.car && !AF.m && !(P.wanted | 0) && (STO.ht = (STO.ht || 0) + .8) > 40) { STO.hint = 1; toast('📱 Novità sul telefono: 📖 Storia, 🏆 Trofei e 🚌 Trasporti'); }
+    return;
+  }
+  if (D.fin) return;
+  const C = STORIA[D.i]; if (!C) return;
+  if (C.base && D.b == null) D.b = C.base();
+  if (C.chk && !(AF.m && AF.m.k === 'storia') && C.chk(D.b)) stoFine();
+}
+{ const f = poTick; poTick = function (dt) { f.apply(this, arguments); try { stoTick(dt); } catch (err) { if (!STO.err) { STO.err = 1; console.warn('storia', err); } } }; }
+// una gara finita: la storia vuole sapere com'è andata
+if (typeof claFinish === 'function') { const f = claFinish; claFinish = function (m) { const r = f.apply(this, arguments); try { if (CLA.ph === 3) STO.race = { pos: CLA.pos | 0, i: CLA.i | 0, t: time }; } catch (err) { /* niente */ } return r; }; }
+// in alto a sinistra, al posto dei consigli dell'inizio, c'è scritto cosa chiede il capitolo
+{ const f = jailGoal; jailGoal = function () { const r = f.apply(this, arguments); if (r) return r; const D = P && P.sto; if (!D || !D.on || D.fin || P.creative) return r; const C = STORIA[D.i]; return C ? '📖 ' + C.goal : r; }; }
+
+// ── sul telefono: 📖 Storia ──
+function stoHtml() {
+  const D = stoD(), n = STORIA.length, back = '<button class="phBack" data-pa="home">‹ Home</button>'; let h = back + '<h3>📖 Storia</h3>';
+  if (P.creative) return h + '<div class="phCard"><b>Modalità Creativa</b><small>In Creativa la storia non va avanti: gioca una partita normale.</small></div>';
+  if (!D.on) return h + `<div class="phCard stC"><b>Da zero a leggenda</b><small>Una storia in <b>${n} capitoli</b>: conoscerai Nando il meccanico, la signora Rosa, Gino il pizzaiolo, la comandante Ada e Tuono, il pilota più veloce della città. Ogni capitolo ha un <b>premio in monete</b>.</small><button class="phBtn" data-sto="on">▶ Inizia la storia</button></div>`;
+  if (D.fin) h += '<div class="phCard stC ok"><b>🎉 Storia completata!</b><small>Hai finito tutti i capitoli: la città è tua. Adesso puntala in alto: trofei, gare e… il titolo di Re della città!</small></div>';
+  else {
+    const C = STORIA[D.i], mia = AF.m && AF.m.k === 'storia', g = C.gps ? C.gps() : null;
+    h += `<div class="phCard stC"><em>Capitolo ${D.i + 1} di ${n}</em><b>${C.t}</b><small class="stM"><i>${C.w[0]}</i> <b>${C.w[1]}:</b> «${C.msg}»</small><small class="stG">🎯 ${C.goal}</small><small>Premio: <b>${fmtN(C.pr)} monete</b></small>`
+      + (C.go ? (mia ? '<small class="stG">▶ Missione in corso: segui il GPS</small>' : `<button class="phBtn" data-sto="go"${AF.m ? ' disabled' : ''}>▶ Inizia la missione</button>${AF.m ? '<small>Finisci prima la missione che stai facendo.</small>' : ''}`) : (g ? '<button class="phBtn" data-sto="gps">📍 Segna sul GPS</button>' : '') + '<small>Questo capitolo va avanti da solo: appena fai quello che chiede, arriva il premio.</small>') + '</div>';
+  }
+  h += '<h3>I capitoli</h3><div class="phCard stL">' + STORIA.map((C, i) => `<small class="${i < D.i ? 'ok' : i === D.i && !D.fin ? 'ora' : 'no'}">${i < D.i ? '✓' : i === D.i && !D.fin ? '▶' : '🔒'} ${i + 1}. ${i <= D.i ? C.t : '…'}</small>`).join('') + '</div>';
+  return h;
+}
+PH_PIU.push(STO.app);
+{ const f = renderPhone; renderPhone = function () { try { STO.app[2] = P && P.sto && P.sto.on ? 'Storia' : 'Storia 🆕'; } catch (err) { /* niente */ } if (PHONE.app === 'storia') { $('phClock').textContent = $('clock').textContent; $('phBody').innerHTML = stoHtml(); return; } return f.apply(this, arguments); }; }
+$('phBody').addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t || !t.dataset.sto || t.disabled || PHONE.app !== 'storia') return; const a = t.dataset.sto, D = stoD();
+  if (a === 'on') { D.on = 1; D.t0 = time; D.b = null; sfx('fanfare'); hudDirty = true; renderPhone(); $('phBody').scrollTop = 0; try { save(); } catch (err) { /* dopo */ } return; }
+  const C = STORIA[D.i]; if (!C || D.fin) return;
+  if (a === 'gps' && C.gps) { const g = C.gps(); if (g) { closePhone(); gpsSet(g[0], g[1], g[2]); toast('📍 Segnato sul GPS: ' + g[2]); } return; }
+  if (a === 'go' && C.go) { closePhone(); let ok = false; try { ok = C.go(); } catch (err) { console.warn('storia', err); } if (!ok && AF.m && AF.m.k === 'storia') { AF.m.fail = null; amEnd(null, true); } }
+});
+{ const st = document.createElement('style'); st.textContent = '.stC em{display:block;font-style:normal;color:#e8c060;font-size:calc(11px*var(--ts,1));letter-spacing:.04em;text-transform:uppercase}.stC.ok{border-color:#e8c060}.stC .stM{display:block;margin:6px 0;padding:6px 8px;border-radius:8px;background:#0004;line-height:1.35}.stC .stM i{font-style:normal}.stC .stG{display:block;margin:4px 0;color:#ffe066}.stL small{display:block;padding:2px 0}.stL small.ok{color:#9ae06a}.stL small.ora{color:#ffe066;font-weight:700}.stL small.no{opacity:.55}'; document.head.appendChild(st); }
+WEB.push(['storia', 'La storia', 'storia capitoli capitolo missioni missione trama nando rosa gino ada tuono racconto avventura', '<p>Sul <b>telefono</b> 📱 c\'è <b>📖 Storia</b>: dodici capitoli in fila, raccontati dalla gente della città (Nando il meccanico, la signora Rosa, Gino il pizzaiolo, la comandante Ada e Tuono, il pilota).</p><ul><li>Tocca <b>«Inizia la storia»</b>: in alto a sinistra compare cosa chiede il capitolo.</li><li>Alcuni capitoli vanno avanti <b>da soli</b> mentre giochi (fare un turno di lavoro, comprare un vestito, una casa…).</li><li>Altri sono <b>missioni coi traguardi</b>: aprile dal telefono con <b>«Inizia la missione»</b> e segui il GPS. Se va male puoi riprovare quando vuoi.</li><li>Ogni capitolo dà un <b>premio in monete</b>; chi li finisce tutti vince anche un trofeo 🏆.</li></ul>']);
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  AUTOBUS E METRO (versione 21)
+//  · le pensiline che c'erano già diventano fermate vere; vicino ai posti importanti c'è una palina col cartello
+//  · alla fermata scegli dove andare: l'autobus arriva, sali, ti porta lungo le strade vere e poi riparte
+//  · la metro: una stazione per quartiere, biglietto unico, si arriva in pochi secondi
+//  Nomi, colori e insegne sono inventati.
+// ═════════════════════════════════════════════════════════════════════════════
+const BUS = { sig: '', sd: null, nt: 0, L: [], by: {}, M: [], r: null, w: null, g: null, k: '', blk: null, gid: { busGhost: 1 }, mg: null, gps: null, cock: 0, cls: 0, err: 0 };
+const BUS_V = 92, BUS_LEN = 40, BUS_W = 12, BUS_AX = 10, MTR_FARE = 15;
+const BUS_VIE = ['dei Tigli', 'delle Rose', 'del Faro', 'della Luna', 'del Sole', 'dei Pescatori', 'delle Rondini', 'del Mercato', 'dei Girasoli', 'della Fontana', 'del Teatro', 'dei Limoni', 'delle Stelle', 'del Vento', 'dei Pini', 'degli Aranci', 'del Mulino', 'delle Lucciole', 'dei Gabbiani', 'del Ponte'];
+const isBus = C => !!(C && C.m === 'bus');
+
+// ── l'autobus come mezzo: non si compra e non si guida, lo porta l'autista ──
+Object.assign(CAR_MODELS, { bus: { n: 'Autobus', sp: .8, off: .4, price: 0, col: 4, ns: 1, d: 'L\'autobus di linea della città: guida l\'autista.' } });
+CAR_PERF.bus = [BUS_V, 30]; CAR_HAND.bus = { t: .8, b: 1, w: 1, d: 0 }; CAR_BASE.bus = 'suv';
+if (!CAR_MI.includes('bus')) CAR_MI.push('bus'); // anche online gli altri lo vedono passare
+
+// ── il modello: un pezzo solo, colorato sui vertici ──
+const busMat = () => g3Mat('busM', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 60, specular: 0x444444 }));
+function busBuild() {
+  const col = h => new THREE.Color(h), L = [], grp = new THREE.Group(), hl = BUS_LEN / 2, hw = BUS_W / 2;
+  const AR = col('#f08a1c'), BI = col('#f5f2ea'), VE = col('#1a2530'), VE2 = col('#2a3e52'), NE = col('#16171a'), GR = col('#8e959c'), SC = col('#3a3f46'), GI = col('#fff0b0'), RO = col('#d8281e'), AM = col('#ffb020');
+  L.push(g3bBox(BUS_LEN, BUS_W, 4.7, AR, 0, 0, 3.95));             // fascia bassa arancione
+  L.push(g3bBox(BUS_LEN + .1, BUS_W + .1, .9, BI, 0, 0, 6.75));    // riga bianca
+  L.push(g3bBox(BUS_LEN - .5, BUS_W - .4, 5.2, VE, 0, 0, 9.8));    // vetri scuri tutt'intorno
+  L.push(g3bBox(BUS_LEN, BUS_W, 1.5, BI, 0, 0, 13.15));            // fascia alta
+  L.push(g3bBox(BUS_LEN - 1.6, BUS_W - 1.4, .6, BI, 0, 0, 14.2));  // tetto, un po' più stretto
+  for (const x of [-19.4, -13.2, -6.6, 0, 6.6, 13.2, 19.4]) for (const s of [-1, 1]) L.push(g3bBox(1, .3, 5.2, BI, x, s * (hw - .12), 9.8)); // montanti tra i vetri
+  L.push(g3bBox(.5, BUS_W - 1.4, 6.4, VE2, hl - .1, 0, 9.6));      // parabrezza
+  L.push(g3bBox(.5, 6.6, 1.2, AM, hl - .05, 0, 13.15));            // il cartello luminoso della linea
+  L.push(g3bBox(.5, BUS_W - 2.6, 3.4, VE2, -hl + .1, 0, 10.4));    // lunotto
+  L.push(g3bBox(.5, 6, 1.6, SC, -hl + .1, 0, 3.6));                // griglia del motore, dietro
+  L.push(g3bBox(.9, BUS_W + .3, 1.3, SC, hl - .15, 0, 2.25)); L.push(g3bBox(.9, BUS_W + .3, 1.3, SC, -hl + .15, 0, 2.25)); // paraurti
+  for (const s of [-1, 1]) {
+    L.push(g3bBox(.5, 1.9, 1.1, GI, hl + .02, s * 4.3, 4.0)); L.push(g3bBox(.5, 1.3, 1.8, RO, -hl - .02, s * 4.6, 4.6)); // fari e stop
+    L.push(g3bBox(.7, 1.5, 2.2, NE, hl - 1, s * (hw + .9), 10.6)); L.push(g3bBox(.4, 1.3, .4, NE, hl - 1, s * (hw + .3), 11.5)); // specchi
+    for (const x of [9.6, -11.8]) {
+      L.push(g3bBox(6.2, .45, 3.2, NE, x, s * (hw - .02), 3.0)); // passaruota
+      L.push(g3bXf(g3bPaint(new THREE.CylinderGeometry(2.3, 2.3, 2.4, 14), NE), x, s * (hw - 1.3), 2.3));
+      L.push(g3bXf(g3bPaint(new THREE.CylinderGeometry(1.05, 1.05, 2.6, 10), GR), x, s * (hw - 1.3), 2.3));
+    }
+  }
+  for (const x of [16.1, -2]) { // le due porte, sul lato destro (quello del marciapiede)
+    L.push(g3bBox(5.4, .4, 9.8, SC, x, -hw - .05, 6.9));
+    for (const o of [-1.3, 1.3]) L.push(g3bBox(2.3, .45, 7.8, VE2, x + o, -hw - .1, 7.6));
+  }
+  L.push(g3bBox(10, 6.4, 1.2, GR, -7, 0, 15.1)); L.push(g3bBox(3.6, 3.6, .5, GR, 9, 0, 14.75)); // sul tetto: il condizionatore e la botola
+  const body = new THREE.Mesh(g3bMerge(L), busMat()); body.castShadow = true; body.receiveShadow = true; body.userData.nd = 1; grp.add(body);
+  if (typeof stBlobM === 'function') { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), stBlobM()); sh.scale.set(BUS_LEN + 9, BUS_W + 8, 1); sh.position.z = .34; sh.renderOrder = 1; sh.userData.nd = 1; sh.raycast = () => { }; grp.add(sh); }
+  if (typeof stLuxM === 'function') for (const [x, y, red] of [[hl + .7, 4.3, 0], [hl + .7, -4.3, 0], [-hl - .7, 4.6, 1], [-hl - .7, -4.6, 1]]) { const s = new THREE.Sprite(stLuxM(red)); s.position.set(x, y, red ? 4.6 : 4.0); s.scale.set(red ? 4 : 6.5, red ? 4 : 6.5, 1); s.raycast = () => { }; grp.add(s); } // di notte fari e stop si accendono
+  return grp;
+}
+{ const f = g3CarMake; g3CarMake = function (c, m, burnt) { if (m === 'bus') return ['bus0', g3Make('bus0', busBuild)]; return f.apply(this, arguments); }; }
+
+// ── la palina (dove non c'è la pensilina) e il cartello giallo ──
+function busPoleBuild(sh) {
+  const g = new THREE.Group(), tx = poTx('🚌', '#f2c230', '#1a1a1a', 96, 96), ox = sh ? 13.4 : .4;
+  if (!sh) { const fr = g3Pho('#5a646c', 30); g3Box(g, .8, 1, 17, 0, 0, 0, fr); g3Box(g, 2, 5.2, 5, .4, 0, 14, g3Lam('#f2f2ee')); g3Box(g, .5, 3.4, 4.4, .1, 0, 6.6, g3Lam('#e9e6da')); g3Box(g, 4.2, 4.2, .5, 0, 0, 0, g3Lam('#8d9298')); }
+  poPl(g, 4.8, 4.6, ox + 1.12, 0, 16.5, tx, Math.PI / 2); poPl(g, 4.8, 4.6, ox - 1.12, 0, 16.5, tx, -Math.PI / 2);
+  return g;
+}
+
+// ── l'ingresso della metro: parapetto, scala che scende, tettoia e insegne ──
+function mtrBuild(name) {
+  const g = new THREE.Group(), col = h => new THREE.Color(h), L = [];
+  const PI = col('#b9bdc2'), TE = col('#0e8a9c'), TE2 = col('#0a6474'), VT = col('#8fd0da'), BU = col('#15171b');
+  L.push(g3bBox(16, 8, .3, BU, 0, 0, .15));                                  // il buco della scala (scuro)
+  [['#565b63', 5.4], ['#454a52', 2.8], ['#353940', .2], ['#272a30', -2.4], ['#1c1e23', -5]].forEach(([c, x]) => L.push(g3bBox(2.2, 6.4, .12, col(c), x, 0, .36))); // i gradini, sempre più bui
+  for (const s of [-1, 1]) { L.push(g3bBox(16.6, .8, 4.2, PI, 0, s * 4.1, 2.1)); L.push(g3bBox(16.9, 1.1, .35, TE, 0, s * 4.1, 4.37)); }
+  L.push(g3bBox(.8, 9, 4.2, PI, -8.3, 0, 2.1)); L.push(g3bBox(1.1, 9.3, .35, TE, -8.3, 0, 4.37));
+  for (const x of [-7.9, 7.9]) for (const s of [-1, 1]) L.push(g3bBox(.55, .55, 7, TE2, x, s * 4.1, 7.7));  // i pali della tettoia
+  L.push(g3bBox(18.4, 10.4, .35, TE2, 0, 0, 11.2)); L.push(g3bBox(17.6, 9.6, .5, VT, 0, 0, 11.6));           // la tettoia
+  L.push(g3bBox(.9, .9, 15, TE2, 10.6, 3.4, 7.5)); L.push(g3bBox(4.2, 4.2, 4.2, TE, 10.6, 3.4, 17.1));       // il totem
+  const m = new THREE.Mesh(g3bMerge(L), busMat()); m.castShadow = true; m.receiveShadow = true; g.add(m);
+  const t1 = poTx('🚇 METRO', '#0e8a9c', '#ffffff', 256, 72), t2 = poTx(name, '#f4f6f7', '#0a4450', 256, 56), t3 = poTx('🚇', '#0e8a9c', '#ffffff', 96, 96);
+  poPl(g, 9.4, 2.4, 0, -5.22, 12.3, t1, 0); poPl(g, 9.4, 2.4, 0, 5.22, 12.3, t1, Math.PI); poPl(g, 6.4, 2.4, 9.22, 0, 12.3, t1, Math.PI / 2);
+  poPl(g, 9.4, 1.5, 0, -5.22, 10.2, t2, 0); poPl(g, 9.4, 1.5, 0, 5.22, 10.2, t2, Math.PI);
+  poPl(g, 3.9, 3.9, 10.6, 1.28, 17.1, t3, 0); poPl(g, 3.9, 3.9, 10.6, 5.52, 17.1, t3, Math.PI); poPl(g, 3.9, 3.9, 12.72, 3.4, 17.1, t3, Math.PI / 2); poPl(g, 3.9, 3.9, 8.48, 3.4, 17.1, t3, -Math.PI / 2);
+  return g;
+}
+
+// ── dove sono fermate e stazioni: sempre le stesse per la stessa città (anche per gli amici online) ──
+function busSpot(I, J) { // il lato sud dell'isolato I, J: vale solo se lì sotto passa un viale dritto
+  const X0 = (20 + 18 * I) * TS, Y0 = (30 + 12 * J) * TS, bx = X0 + 172, by = Y0 + 136;
+  for (const dx of [-88, -56, -24, 0, 28, 44]) for (const yy of [by, by + 16]) {
+    const tx = Math.floor((bx + dx) / TS), ty = Math.floor(yy / TS); if (tx < 1 || ty < 1 || tx >= MW - 1 || ty >= MH - 1) return null;
+    const i = ty * MW + tx, a = ROADS.av[i]; if (tiles[i] !== PATH || ROADS.dirn[i] !== 1 || (a !== 1 && a !== 2)) return null;
+  }
+  const cy = ROADS.cen[Math.floor(by / TS) * MW + Math.floor(bx / TS)]; if (Math.abs(cy - (Y0 + 160)) > 2) return null;
+  return { I, J, id: I + ',' + J, x: X0 + 150, y: Y0 + 124, bx, by, cy, sh: 0, main: 0, ic: '🚏', n: '' };
+}
+function busStops() {
+  if (!isC1() || !tiles) { if (BUS.L.length || BUS.M.length) { BUS.L = []; BUS.by = {}; BUS.M = []; BUS.sig = ''; } return BUS.L; }
+  const sig = seed + ':' + FILL_VER + ':' + MW; if (BUS.sig === sig) return BUS.L;
+  if (!G3.on) { // in prima persona: le fermate già trovate restano (quelle nuove si cercano dalla visuale da fuori, dove i palazzi si possono misurare)
+    if (BUS.sd !== seed && (BUS.L.length || BUS.M.length)) { BUS.L = []; BUS.by = {}; BUS.M = []; BUS.sig = ''; }
+    return BUS.L;
+  }
+  if (BUS.sd !== seed && (BUS.L.length || BUS.M.length)) { BUS.L = []; BUS.by = {}; BUS.M = []; } // un'altra città: le fermate di prima non valgono più
+  if (!FILL_BK.length || performance.now() < BUS.nt) return BUS.L;
+  BUS.sig = sig; BUS.sd = seed; if (!ROADS) buildRoads();
+  const L = [], by = {}, add = q => by[q.id] || (L.push(q), by[q.id] = q);
+  for (const p of FILL_BK) for (const f of p.sf || []) if (f[0] === 'bus') { const q = busSpot(p.I, p.J); if (q) { q.x = f[1]; q.y = f[2]; q.sh = 1; add(q); } } // le pensiline
+  // i posti importanti: la pensilina più vicina, o una palina nuova sul marciapiede libero
+  const T = []; let pins = []; try { pins = mapPins(); } catch (err) { pins = []; }
+  for (const [id, ic, n] of [['impiego', '💼', 'Centro per l\'impiego'], ['ospedale', '🏥', 'Ospedale'], ['banca', '🏦', 'Banca'], ['polizia', '🚓', 'Questura'], ['auto', '🚗', 'Concessionario'], ['super', '🛒', 'Supermercato'], ['aeroporto', '✈️', 'Aeroporto'], ['navale', '⚓', 'Porto']]) { const p = pins.find(p => p.c && p.c[0] === id); if (p) T.push([ic, n, p.x, p.y]); }
+  let PL = {}; try { PL = poList() || {}; } catch (err) { PL = {}; }
+  for (const [id, ic, n] of [['casino', '🎰', 'Casinò'], ['raduno', '🏁', 'Raduno'], ['officina', '🔧', 'Officina']]) if (PL[id]) T.push([ic, n, PL[id].x, PL[id].y]);
+  const near = (x, y, S, dm) => { let b = null, bd = dm; for (const q of S) { const d = Math.hypot(q.x - x, q.y - y); if (d < bd) { bd = d; b = q; } } return b; };
+  let all = null; const grid = () => { if (all) return all; all = []; for (let J = 0; 30 + 12 * J + 14 < MH; J++) for (let I = 0; 20 + 18 * I + 20 < MW; I++) { if (by[I + ',' + J]) continue; const q = busSpot(I, J); if (q && pedOK(q.x, q.y) && pedOK(q.x - 6, q.y) && poFree(q.x, q.y, 3) && poFree(q.x - 6, q.y, 4)) all.push(q); } return all; };
+  for (const [ic, n, x, y] of T) {
+    const q0 = near(x, y, L, 300) || near(x, y, grid(), 470); if (!q0) continue;
+    const q = add(q0); if (q.main) { if (!q.n2) { q.n2 = 1; q.n += ' · ' + n; } } else { q.main = 1; q.ic = ic; q.n = n; }
+  }
+  const D = {}; for (const q of L) { q.d = placeName(q.x, q.y); if (q.main) D[q.d] = 1; else q.n = 'Via ' + BUS_VIE[Math.floor(hash(q.I, q.J, 4471) * BUS_VIE.length) % BUS_VIE.length]; }
+  CITY_T.forEach(([cx, cy], ci) => { // un quartiere senza posti importanti: la sua pensilina più centrale prende il nome del quartiere
+    const dn = CITIES[ci] && CITIES[ci][0]; if (!dn || D[dn]) return; let b = null, bd = 1e9;
+    for (const q of L) if (!q.main && q.d === dn) { const d = Math.hypot(q.x - cx * TS, q.y - cy * TS); if (d < bd) { bd = d; b = q; } }
+    if (b) { b.main = 2; b.ic = '🏘️'; b.n = dn; }
+  });
+  BUS.L = L; BUS.by = by;
+  if (!L.some(q => q.main)) { BUS.sig = ''; BUS.nt = performance.now() + 3000; } // la città non è ancora pronta: si riprova tra poco
+  // la metro: una stazione per quartiere, sul marciapiede libero più vicino alla piazza
+  const M = [];
+  CITY_T.forEach(([cx, cy], ci) => {
+    const dn = CITIES[ci] && CITIES[ci][0]; if (!dn || !C1_D[ci]) return;
+    const I0 = Math.round((cx - 27) / 18), J0 = Math.round((cy - 34) / 12), C = [];
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) C.push([Math.abs(i) + Math.abs(j) + (j < 0 ? .1 : 0) + (i < 0 ? .05 : 0), i, j]);
+    C.sort((a, b) => a[0] - b[0]);
+    for (const [, i, j] of C) {
+      const X0 = (20 + 18 * (I0 + i)) * TS, Y0 = (30 + 12 * (J0 + j)) * TS; let ok = null;
+      for (const [x, y, ky] of [[X0 + 66, Y0 + 8, -1], [X0 + 56, Y0 + 120, 1]]) {
+        if (x < 40 || y < 40 || x > MW * TS - 40 || y > MH * TS - 40) continue;
+        if ([-8, 0, 8, 14].every(o => pedOK(x + o, y) && poFree(x + o, y, 4)) && !L.some(q => Math.abs(q.x - x) < 34 && Math.abs(q.y - y) < 14)) { ok = [x, y, ky]; break; }
+      }
+      if (ok) { M.push({ ci, n: dn, x: ok[0], y: ok[1], ky: ok[2], ex: ok[0] + 15, ey: ok[1], r: Math.round((cy - 58) / 60), c: Math.round((cx - 63) / 90) }); break; }
+    }
+  });
+  M.sort((a, b) => a.r - b.r || (a.r % 2 ? b.c - a.c : a.c - b.c)); M.forEach((q, k) => q.k = k); // la linea fa la serpentina tra i quartieri
+  BUS.M = M;
+  return L;
+}
+const busFare = d => clamp(Math.round(d / 110) + 4, 6, 45);
+
+// ── la strada dell'autobus: parte verso ovest dalla fermata, arriva da est a quella dopo, sta nella sua corsia ──
+{ const f = gpsCost; gpsCost = function (i, ro) { return BUS.blk && BUS.blk.has(i) ? Infinity : f(i, ro); }; }
+function busOff(C, w) { // la stessa strada, spostata a destra di w
+  const n = C.length, out = [];
+  for (let k = 0; k < n; k++) {
+    const a = C[Math.max(0, k - 1)], b = C[k], c = C[Math.min(n - 1, k + 1)];
+    let ux = b[0] - a[0], uy = b[1] - a[1], vx = c[0] - b[0], vy = c[1] - b[1], lu = Math.hypot(ux, uy), lv = Math.hypot(vx, vy);
+    if (lu < .01) { ux = vx; uy = vy; lu = lv; } if (lv < .01) { vx = ux; vy = uy; lv = lu; }
+    if (lu < .01) { out.push([b[0], b[1]]); continue; }
+    ux /= lu; uy /= lu; vx /= lv; vy /= lv;
+    let mx = -uy - vy, my = ux + vx, ml = Math.hypot(mx, my); if (ml < .2) { mx = -uy; my = ux; ml = 1; }
+    mx /= ml; my /= ml; const cs = Math.max(.5, mx * -uy + my * ux);
+    out.push([b[0] + mx * w / cs, b[1] + my * w / cs]);
+  }
+  return out;
+}
+function busSmooth(V) { // arrotonda gli spigoli
+  const out = [V[0]];
+  for (let j = 1; j < V.length - 1; j++) {
+    const p = V[j], a = V[j - 1], b = V[j + 1], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]), l2 = Math.hypot(b[0] - p[0], b[1] - p[1]);
+    if (l1 < .5 || l2 < .5) continue;
+    const u1x = (p[0] - a[0]) / l1, u1y = (p[1] - a[1]) / l1, u2x = (b[0] - p[0]) / l2, u2y = (b[1] - p[1]) / l2, th = Math.acos(clamp(u1x * u2x + u1y * u2y, -1, 1));
+    if (th < .12) { out.push(p); continue; }
+    const d = Math.min(24, l1 * .46, l2 * .46), n = th > .9 ? 6 : 4;
+    for (let t = 0; t <= n; t++) { const f = t / n, g = 1 - f; out.push([g * g * (p[0] - u1x * d) + 2 * g * f * p[0] + f * f * (p[0] + u2x * d), g * g * (p[1] - u1y * d) + 2 * g * f * p[1] + f * f * (p[1] + u2y * d)]); }
+  }
+  out.push(V[V.length - 1]); return out;
+}
+function busPath(V) { // lunghezze e velocità giusta punto per punto (piano nelle curve)
+  const cum = [0], vl = [BUS_V];
+  for (let j = 1; j < V.length; j++) cum.push(cum[j - 1] + Math.hypot(V[j][0] - V[j - 1][0], V[j][1] - V[j - 1][1]));
+  for (let j = 1; j < V.length - 1; j++) {
+    const a = V[j - 1], p = V[j], b = V[j + 1], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, l2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
+    const th = Math.acos(clamp(((p[0] - a[0]) * (b[0] - p[0]) + (p[1] - a[1]) * (b[1] - p[1])) / (l1 * l2), -1, 1)), k = th / Math.max(3, (l1 + l2) / 2);
+    vl.push(k < .004 ? BUS_V : clamp(Math.sqrt(64 / k), 22, BUS_V));
+  }
+  vl.push(BUS_V);
+  return { V, cum, vl, len: cum[cum.length - 1], s0: BUS_AX, s1: cum[cum.length - 1] - BUS_AX };
+}
+function busRoute(A, B) {
+  if (!ROADS) buildRoads();
+  const ti = (x, y) => Math.floor(y / TS) * MW + Math.floor(x / TS), s = ti(A.bx - 88, A.cy - 8), g = ti(B.bx + 44, B.cy - 8);
+  if (tiles[s] !== PATH || tiles[g] !== PATH) return null;
+  const wall = (x, cy) => { const tx = Math.floor(x / TS), r = Math.floor(cy / TS), o = []; for (let k = -2; k < 2; k++) o.push((r + k) * MW + tx); return o; };
+  let T = null;
+  BUS.blk = new Set([...wall(A.bx - 72, A.cy), ...wall(B.bx + 28, B.cy)]); // non torna indietro appena partito e non arriva contromano
+  try { T = gpsFind(s, g, true); } catch (err) { T = null; } finally { BUS.blk = null; }
+  if (!T) { try { T = gpsFind(s, g, true); } catch (err) { T = null; } }
+  if (!T || T.length < 2) return null;
+  let C = [], pv = null;
+  for (const v of T) {
+    if (ROADS.av[v] === 3) continue; // l'incrocio: l'angolo si mette dove si incontrano le due strade
+    let x = (v % MW + .5) * TS, y = ((v / MW | 0) + .5) * TS; const d = ROADS.dirn[v];
+    if (d === 1) y = ROADS.cen[v]; else if (d === 2) x = ROADS.cen[v];
+    if (pv && pv[2] && d && pv[2] !== d && Math.abs(x - pv[0]) < 140 && Math.abs(y - pv[1]) < 140) C.push(d === 2 ? [x, pv[1]] : [pv[0], y]);
+    C.push(pv = [x, y, d]);
+  }
+  if (C.length < 2) return null;
+  C = busOff(gpsRDP(C.map(q => [q[0], q[1]]), 2.5), 8);
+  // dalla fermata esce subito nella corsia di mezzo (le macchine posteggiate restano a destra) e alla fine accosta
+  const V = busSmooth([[A.bx + BUS_AX, A.by], [A.bx, A.by], [A.bx - 40, A.cy - 8], ...C.filter(q => q[0] < A.bx - 44 || Math.abs(q[1] - (A.cy - 8)) > 2), [B.bx + 40, B.cy - 8], [B.bx, B.by], [B.bx - BUS_AX, B.by]]);
+  return busPath(V);
+}
+function busIdx(R, s) { const C = R.cum; let a = 0, b = C.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (C[m] <= s) a = m; else b = m - 1; } return a; }
+function busAt(R, s) { s = clamp(s, 0, R.len); const a = busIdx(R, s), C = R.cum, V = R.V, f = clamp((s - C[a]) / (C[a + 1] - C[a] || 1), 0, 1); return [V[a][0] + (V[a + 1][0] - V[a][0]) * f, V[a][1] + (V[a + 1][1] - V[a][1]) * f]; }
+function busPose(R, s) { const p = busAt(R, s - BUS_AX), q = busAt(R, s + BUS_AX); return [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, Math.atan2(q[1] - p[1], q[0] - p[0])]; } // le due ruote stanno sulla strada: il corpo segue
+function busLim(R, s) { let v = BUS_V; const C = R.cum; for (let j = busIdx(R, s) + 1; j < C.length && C[j] - s < 190; j++) { const d = Math.max(0, C[j] - s - BUS_AX - 4), q = Math.sqrt(R.vl[j] * R.vl[j] + 2 * 36 * d); if (q < v) v = q; } return v; }
+
+// ── chiamare l'autobus dalla fermata ──
+function busPanel(id) {
+  const S = BUS.by[id]; if (!S || state !== 'play') return;
+  if (BUS.w || BUS.g) { toast('🚌 Un attimo: l\'autobus è qui'); return; }
+  if ((P.wanted | 0) > 0) { toast('🚌 Con la polizia alle calcagna l\'autista non apre le porte: prima fai sparire le stelle'); return; }
+  if (typeof CLA !== 'undefined' && CLA.on) { toast('🏁 Sei in gara: l\'autobus lo prendi dopo'); return; }
+  const D = BUS.L.filter(q => q.main && q !== S).map(q => [q, Math.hypot(q.x - S.x, q.y - S.y)]).sort((a, b) => a[1] - b[1]);
+  let h = `<h3>🚌 Fermata ${S.main ? S.n : '«' + S.n + '»'}</h3><p class="busS">Dove vuoi andare? Il biglietto si paga quando sali.</p>`;
+  if (D.length) { h += '<div class="busL">'; for (const [q, d] of D) h += poB('bus:' + S.id + ':' + q.id, `<b>${q.ic} ${q.n}</b><small>${q.main === 2 ? 'quartiere' : q.d} · ${fmtN(busFare(d))} monete</small>`, 1, 1); h += '</div><small class="busGiu" hidden>⬇ Scorri la lista: ci sono altre fermate</small>'; }
+  else h += '<p class="busS">Oggi da qui non parte nessun autobus.</p>';
+  poShow(h, 'bus'); busPiu();
+}
+function busPiu() { // sotto una lista che non ci sta tutta compare «scorri» (sparisce quando arrivi in fondo)
+  const B = $('buyBody'), L = B && B.querySelector('.busL,.mtrL'), G = B && B.querySelector('.busGiu'); if (!L || !G) return;
+  const f = () => { G.hidden = !(L.scrollHeight - L.scrollTop - L.clientHeight > 8); };
+  L.addEventListener('scroll', f, { passive: true }); f();
+}
+function busCall(a, b) {
+  const A = BUS.by[a], B = BUS.by[b]; if (!A || !B || BUS.w || BUS.g || BUS.r) return;
+  let R = null; try { R = busRoute(A, B); } catch (err) { console.warn('autobus', err); }
+  if (!R || R.len < 60) { toast('🚌 Oggi quella linea non passa di qui: prova un\'altra fermata'); return; }
+  let d0 = 60; while (d0 < 520 && tileAt(Math.floor((A.bx + d0 + 16) / TS), Math.floor((A.cy - 8) / TS)) === PATH) d0 += 16;
+  BUS.w = { A, B, R, fare: busFare(Math.hypot(B.x - A.x, B.y - A.y)) };
+  BUS.g = { ph: 'arr', x: A.bx + d0, y: A.cy - 8, ang: Math.PI, v: Math.min(70, Math.sqrt(2 * 30 * d0)), t: 0 };
+  toast(`🚌 L'autobus per ${B.n} sta arrivando: aspettalo qui alla fermata`); sfx('chime');
+}
+function busGps(on, B) { // durante il viaggio il navigatore mostra la fermata; dopo torna quello che c'era
+  try {
+    if (on) { BUS.gps = GPS.on ? { x: GPS.x, y: GPS.y, n: GPS.n } : 0; gpsSet(B.x, B.y, '🚌 ' + B.n); }
+    else if (BUS.gps !== null) { const o = BUS.gps; BUS.gps = null; if (GPS.on && String(GPS.n || '').startsWith('🚌')) { if (o) gpsSet(o.x, o.y, o.n); else gpsOff(true); } }
+  } catch (err) { BUS.gps = null; }
+}
+function busBoard() {
+  const w = BUS.w, g = BUS.g; if (!w || !g) return;
+  if (!afPay(w.fare)) { BUS.w = null; g.ph = 'dep'; g.t = .8; g.ty = w.A.cy - 8; g.x0 = g.x; return; }
+  BUS.cock = G3.cock ? 1 : 0; G3.cock = false; // in autobus la visuale è da fuori; dopo torna com'era
+  P.car = { c: 0, m: 'bus', ang: Math.PI, v: 0, bus: 1 }; P.x = w.A.bx; P.y = w.A.by; P.fish = null; P.dir = 1; P.moving = false;
+  BUS.r = { R: w.R, s: w.R.s0, v: 0, A: w.A, B: w.B, stop: 0, wt: 0, pat: 0, go: .9, C: P.car }; BUS.w = null; BUS.g = null;
+  busGps(1, w.B); sfx('door'); hudDirty = true;
+  toast(`🚌 Si parte! Prossima fermata: ${w.B.n}. Se vuoi fermarti prima premi «Scendi»`);
+}
+function busSide(x, y, ang) { // il marciapiede libero più vicino, prima a destra (dove si aprono le porte)
+  const hx = Math.cos(ang), hy = Math.sin(ang), ok = (a, b) => pedOK(a, b) && !blocked(a, b, 4, null) && !fillHit(a, b, 4);
+  for (const s of [1, -1]) for (const d of [13, 17, 21, 26, 32, 40]) for (const k of [0, 8, -8, 16, -16]) { const a = x - hy * d * s + hx * k, b = y + hx * d * s + hy * k; if (ok(a, b)) return [a, b]; }
+  return afSpot(0, 160, x, y) || [x, y];
+}
+function busEnd() { // il viaggio è finito (o qualcosa ti ha tolto dall'autobus): tutto torna com'era
+  BUS.r = null; busGps(0);
+  if (BUS.cock) G3.cock = true; BUS.cock = 0;
+}
+function busLeave(x, y, g) { // scendi: tu sul marciapiede, l'autobus riparte da solo
+  const C = P.car; P.car = null; P.x = x; P.y = y; P.cd = .5; P.moving = false; P.dir = 0; P.mvV = 0;
+  BUS.g = g; busEnd(); sfx('door'); hudDirty = true; return C;
+}
+function busEject() { const C = P.car, q = busSide(P.x, P.y, C.ang || 0); busLeave(q[0], q[1], null); }
+function busAskStop() { const r = BUS.r; if (!r || r.stop || r.go > 0) return; if (r.R.s1 - r.s < 60) return; r.stop = 1; sfx('chime'); toast('🚌 Fermata prenotata: l\'autobus accosta e ti fa scendere'); }
+function busSkip() { const r = BUS.r; if (!r || r.stop) return; const t = r.R.s1 - 170; if (r.s < t) { r.s = t; r.v = Math.min(r.v, 56); r.wt = 0; sfx('beep'); } }
+function busDrive(dt) {
+  const C = P.car, r = BUS.r; if (!r) { busEject(); return; }
+  if (G3.cock) { G3.cock = false; BUS.cock = 1; }
+  const R = r.R, rem = R.s1 - r.s;
+  if (!r.gq && rem < 78) { r.gq = 1; busGps(0); } // quasi arrivati: il navigatore torna com'era (l'arrivo lo annuncia l'autobus, una volta sola)
+  let vmax = Math.min(busLim(R, r.s), Math.sqrt(2 * 30 * Math.max(0, rem - .3)) + 2);
+  if (r.go > 0) { r.go -= dt; vmax = 0; } // le porte si chiudono
+  if (r.stop) vmax = 0;
+  const hx = Math.cos(C.ang), hy = Math.sin(C.ang);
+  if (r.pat > 0) r.pat -= dt;
+  else { // una macchina del traffico proprio davanti: rallenta, ma non resta lì per sempre
+    let bl = 0; for (const o of TRAFFIC) { const dx = o.x - P.x, dy = o.y - P.y, a = dx * hx + dy * hy; if (a > 16 && a < 54 && Math.abs(dy * hx - dx * hy) < 9.5) { bl = a < 40 ? 2 : 1; break; } }
+    if (bl) { vmax = Math.min(vmax, bl === 2 ? 0 : 38); r.wt += dt; if (r.wt > 2.8) { r.pat = 4; r.wt = 0; } } else r.wt = Math.max(0, r.wt - dt * .5);
+  }
+  r.v = r.v < vmax ? Math.min(vmax, r.v + 30 * dt) : Math.max(vmax, r.v - (r.stop ? 62 : 50) * dt);
+  r.s = Math.min(R.s1, r.s + r.v * dt);
+  const q = busPose(R, r.s);
+  P.x = q[0]; P.y = q[1]; C.ang = q[2]; C.v = r.v; P.mvV = 0;
+  P.moving = r.v > 4; P.dir = dirOfAngle(isoView() ? scrAng(C.ang) : C.ang); P.fx = Math.cos(C.ang); P.fy = Math.sin(C.ang); if (P.moving) P.anim += dt * 9;
+  if (R.s1 - r.s < .5 && r.v < 3) { // arrivato
+    const B = r.B, ok = (a, b) => !blocked(a, b, 4, null);
+    let x = B.sh ? B.x + 2 : B.x - 6, y = B.y + (B.sh ? 1.5 : 0); if (!ok(x, y)) { const z = busSide(P.x, P.y, C.ang); x = z[0]; y = z[1]; }
+    const gx = P.x, gy = P.y, ga = C.ang;
+    busLeave(x, y, { ph: 'dep', x: gx, y: gy, ang: ga, v: 0, t: 1.6, ty: B.cy - 8, x0: gx });
+    try { if (typeof trofD === 'function') trofD().tp |= 1; } catch (err) { /* senza trofei */ }
+    sfx('chime'); toast(`🚌 ${B.n}: sei arrivato!`);
+  } else if (r.stop && r.v < .5) { // fermata a richiesta: scendi sul marciapiede e lui prosegue
+    const z = busSide(P.x, P.y, C.ang);
+    busLeave(z[0], z[1], { ph: 'run', R, s: r.s, x: P.x, y: P.y, ang: C.ang, v: 0, t: 1.4, B: r.B });
+    toast('🚌 Sei sceso. Buona passeggiata!');
+  }
+}
+{ const f = driveCar; driveCar = function (dt, off) { if (isBus(P.car)) { try { busDrive(dt); } catch (err) { if (!BUS.err) { BUS.err = 1; console.warn('autobus', err); } try { busEject(); } catch (e2) { P.car = null; BUS.r = null; } } return; } return f.apply(this, arguments); }; }
+{ const f = updateTraffic; updateTraffic = function (dt) {
+  for (const c of TRAFFIC) c.bl0 = c.lag;
+  const r = f.apply(this, arguments);
+  try {
+    const g = BUS.g, C = P && isBus(P.car) ? P.car : null;
+    if ((g || C) && TRAFFIC.length) {
+      const x = g ? g.x : P.x, y = g ? g.y : P.y, a = g ? g.ang : C.ang, hx = Math.cos(a), hy = Math.sin(a);
+      for (const c of TRAFFIC) {
+        if (c.fx == null || c.lag == null || c.lag !== c.bl0) continue; // è già ferma per conto suo
+        const dx = c.x - x, dy = c.y - y, al = dx * hx + dy * hy, la = dy * hx - dx * hy;
+        if (al > 0 && al < 64 && Math.abs(la) < 12) continue; // è già davanti all'autobus: libera la strada
+        const ax = dx + c.fx * 20, ay = dy + c.fy * 20;
+        if (Math.abs(ax * hx + ay * hy) < 29 && Math.abs(ay * hx - ax * hy) < 12) c.lag += 44 * dt;
+      }
+    }
+  } catch (err) { /* il traffico va lo stesso */ }
+  return r;
+}; }
+{ const f = action; action = function () { if (P && isBus(P.car)) { if (!(P.cd > 0) && !P.dead && state === 'play') busAskStop(); return; } return f.apply(this, arguments); }; }
+{ const f = exitCar; exitCar = function () { if (P && isBus(P.car)) { busAskStop(); return; } return f.apply(this, arguments); }; }
+{ const f = enterCar; enterCar = function (e) { if (e && e.m === 'bus') { toast('🚌 L\'autobus lo guida l\'autista: tu sali alla fermata'); P.cd = .5; return; } return f.apply(this, arguments); }; }
+{ const f = g3CockToggle; g3CockToggle = function () { if (P && isBus(P.car)) { toast('🚌 In autobus la visuale è da fuori'); return; } return f.apply(this, arguments); }; }
+{ const f = updateLabels; updateLabels = function () { const r = f.apply(this, arguments); if (P && isBus(P.car)) { const b = $('btnA'); if (b && b.textContent !== 'Scendi') b.textContent = 'Scendi'; } return r; }; }
+
+// ── l'autobus senza di te: arriva alla fermata, aspetta, riparte ──
+function busGhost(dt) {
+  const g = BUS.g, w = BUS.w;
+  if (g.ph === 'arr') {
+    if (!w) { BUS.g = null; return; }
+    const A = w.A, d = g.x - A.bx, vmax = Math.min(78, Math.sqrt(2 * 32 * Math.max(0, d)) + 2);
+    g.v = g.v < vmax ? Math.min(vmax, g.v + 40 * dt) : vmax;
+    const nx = Math.max(A.bx, g.x - g.v * dt), f = clamp((nx - A.bx - 2) / 42, 0, 1), ny = A.by + (A.cy - 8 - A.by) * f * f * (3 - 2 * f);
+    if (g.x - nx > .01) g.ang = Math.atan2(ny - g.y, nx - g.x);
+    g.x = nx; g.y = ny;
+    if (d < .6) { g.ph = 'wait'; g.t = 12; g.v = 0; g.ang = Math.PI; sfx('door'); }
+  } else if (g.ph === 'wait') {
+    if (!w) { BUS.g = null; return; }
+    g.t -= dt;
+    if (state === 'play' && !P.car && !P.inside && !P.dead && !P.boat && !P.swim && Math.hypot(P.x - w.A.x, P.y - w.A.y) < 30) {
+      if ((P.wanted | 0) > 0) { if (!g.no) { g.no = 1; toast('🚌 Con le stelle addosso l\'autista non ti fa salire'); } } else { busBoard(); return; }
+    }
+    if (g.t <= 0) { toast('🚌 L\'autobus è ripartito senza di te'); BUS.w = null; g.ph = 'dep'; g.t = 0; g.ty = w.A.cy - 8; g.x0 = g.x; }
+  } else if (g.ph === 'dep') { // riparte verso ovest e torna nella sua corsia
+    g.t -= dt; if (g.t > 0) return;
+    g.v = Math.min(72, g.v + 26 * dt);
+    const nx = g.x - g.v * dt, ny = g.y + (g.ty - g.y) * Math.min(1, dt * 1.3) * (g.v > 14 ? 1 : 0);
+    g.ang = Math.atan2(ny - g.y, nx - g.x); g.x = nx; g.y = ny;
+    if (Math.hypot(g.x - P.x, g.y - P.y) > 620 || tileAt(Math.floor((g.x - 26) / TS), Math.floor(g.y / TS)) !== PATH) BUS.g = null;
+  } else if (g.ph === 'run') { // dopo una fermata a richiesta prosegue il suo giro
+    g.t -= dt; if (g.t > 0) return;
+    const R = g.R, vmax = Math.min(busLim(R, g.s), 70, Math.sqrt(2 * 30 * Math.max(0, R.s1 - g.s)) + 2);
+    g.v = g.v < vmax ? Math.min(vmax, g.v + 26 * dt) : Math.max(vmax, g.v - 50 * dt);
+    g.s = Math.min(R.s1, g.s + g.v * dt); const q = busPose(R, g.s); g.x = q[0]; g.y = q[1]; g.ang = q[2];
+    if (Math.hypot(g.x - P.x, g.y - P.y) > 600) BUS.g = null;
+    else if (R.s1 - g.s < .5) { g.ph = 'dep'; g.t = 3; g.v = 0; g.ty = g.B.cy - 8; g.x0 = g.x; }
+  } else BUS.g = null;
+}
+
+// ── la metro ──
+function mtrPanel(k) {
+  const M = BUS.M, S = M[k]; if (!S || state !== 'play' || BUS.mg) return;
+  if ((P.wanted | 0) > 0) { toast('🚇 Ai tornelli c\'è la vigilanza: con le stelle addosso non si passa'); return; }
+  if (typeof CLA !== 'undefined' && CLA.on) { toast('🏁 Sei in gara: la metro la prendi dopo'); return; }
+  let h = `<h3>🚇 Metro · ${S.n}</h3><p class="busS">Una linea sola, una stazione per quartiere. Biglietto: <b>${MTR_FARE} monete</b> per qualsiasi fermata.</p><div class="mtrL">`;
+  M.forEach((q, j) => { const n = Math.abs(j - k); h += j === k ? `<div class="mtrQ on"><i></i><b>${q.n}</b><small>sei qui</small></div>` : `<button class="mtrQ" data-po="mtr:${k}:${j}"><i></i><b>${q.n}</b><small>${n} ${n === 1 ? 'fermata' : 'fermate'}</small></button>`; });
+  poShow(h + '</div><small class="busGiu" hidden>⬇ Scorri la lista: la linea continua</small>', 'mtr'); busPiu();
+}
+function mtrGo(k, j) {
+  const A = BUS.M[k], B = BUS.M[j]; if (!A || !B || BUS.mg || k === j) return;
+  if (!afPay(MTR_FARE)) return;
+  const n = Math.abs(j - k), dur = clamp(1500 + n * 650, 2100, 5200);
+  BUS.mg = { to: j, t: performance.now() + dur }; sfx('door');
+  $('buyBody').innerHTML = `<div class="pow"><h3>🚇 ${A.n} → ${B.n}</h3><div class="mtrT"><div class="mtrW"></div><div class="mtrV">🚇</div></div><div class="mtrP"><i style="animation-duration:${dur}ms"></i></div><p class="busS">Prossima fermata: <b>${B.n}</b></p><div class="bbtns"><button class="mk alt" data-po="mtrsalta">Arriva subito</button></div></div>`;
+  setTimeout(() => { if (BUS.mg && performance.now() >= BUS.mg.t - 40) mtrArrive(); }, dur + 20);
+}
+function mtrArrive() {
+  const g = BUS.mg; if (!g) return; BUS.mg = null; const B = BUS.M[g.to];
+  if (state === 'buy' && BUY && BUY.po === 'mtr') poClose();
+  if (!B || !P || P.dead || P.inside || P.car) return;
+  P.x = B.ex; P.y = B.ey; P.dir = 2; P.cd = .5; P.moving = false; P.mvV = 0; hudDirty = true; sfx('chime');
+  try { if (typeof trofD === 'function') trofD().tp |= 2; } catch (err) { /* senza trofei */ }
+  toast(`🚇 ${B.n}: sei arrivato!`);
+}
+
+// ── il tasto «dei posti» serve anche per fermate, stazioni e per arrivare subito ──
+function busBtn(n) {
+  const b = PO.btn; if (!b) return;
+  if (n) { const k = n.t + (document.body.classList.contains('touch') ? '' : P.car ? ' (L)' : ' (E)'); if (b.textContent !== k) b.textContent = k; if (b.classList.contains('hidden')) b.classList.remove('hidden'); PO.near = n; BUS.k = k; }
+  else if (BUS.k) { BUS.k = ''; if (PO.near && PO.near.bus) { PO.near = null; b.classList.add('hidden'); } PO.k = '\u0001'; /* così il gioco rimette il suo, se ne ha uno */ }
+}
+function busTick(dt) {
+  if (!P || LAY !== 3 || !isC1()) return;
+  if (BUS.mg && (state !== 'buy' || !BUY || BUY.po !== 'mtr')) mtrArrive();
+  busStops();
+  const inB = isBus(P.car);
+  if (BUS.r && (!inB || P.dead || P.car !== BUS.r.C)) { if (inB && P.dead) P.car = null; busEnd(); } // (una partita caricata a metà viaggio: quel viaggio non c'è più)
+  if (isBus(P.car) && !BUS.r) busEject();
+  const cls = BUS.r ? 1 : 0; if (cls !== BUS.cls) { BUS.cls = cls; document.body.classList.toggle('busride', !!cls); }
+  if (BUS.g) busGhost(dt);
+  if (state === 'play' && !P.car && !P.inside && !P.dead) {
+    const g = BUS.g;
+    if (g) { const hx = Math.cos(g.ang), hy = Math.sin(g.ang), dx = P.x - g.x, dy = P.y - g.y, al = dx * hx + dy * hy, la = dy * hx - dx * hy; if (Math.abs(al) < 22.5 && Math.abs(la) < 8.5) { const k = (la < 0 ? -8.5 : 8.5) - la; P.x -= hy * k; P.y += hx * k; } }
+    for (const s of BUS.M) { const dx = P.x - s.x + .25, dy = P.y - s.y; if (Math.abs(dx) < 11 && Math.abs(dy) < 7.2) { const px = 11 - Math.abs(dx), py = 7.2 - Math.abs(dy); if (px < py) P.x += dx < 0 ? -px : px; else P.y = s.y + s.ky * 7.2; break; } }
+  }
+  let n = null;
+  if (state === 'play' && !P.dead) {
+    if (BUS.r) n = BUS.r.stop ? { t: '🚌 Fermata prenotata', a: 'niente', bus: 1 } : { t: '⏩ Arriva subito', a: 'salta', bus: 1 };
+    else if (!PO.near && !P.inside && !P.car && !P.boat && !P.swim) {
+      for (const s of BUS.L) if (Math.abs(P.x - s.x) < 17 && Math.abs(P.y - s.y - 1) < 9) { if (!BUS.w && !BUS.g) n = { t: '🚌 Autobus', a: 'f:' + s.id, bus: 1 }; break; }
+      if (!n) for (const s of BUS.M) if (Math.abs(P.x - s.x - 4) < 18 && Math.abs(P.y - s.y) < 12) { n = { t: '🚇 Metro', a: 'm:' + s.k, bus: 1 }; break; }
+    }
+  }
+  busBtn(n);
+}
+{ const f = poTick; poTick = function (dt) { f.apply(this, arguments); try { busTick(dt); } catch (err) { if (!BUS.err) { BUS.err = 1; console.warn('autobus', err); } } }; }
+{ const f = poAct; poAct = function () { const n = PO.near; if (n && n.bus) { if (state !== 'play') return; const a = String(n.a); if (a.startsWith('f:')) { sfx('beep'); busPanel(a.slice(2)); } else if (a.startsWith('m:')) { sfx('beep'); mtrPanel(+a.slice(2)); } else if (a === 'salta') busSkip(); return; } return f.apply(this, arguments); }; }
+{ const f = poDo; poDo = function (q, was) { if (typeof q === 'string') { const [a, b, c] = q.split(':'); if (a === 'bus') { poClose(); busCall(b, c); return; } if (a === 'mtr') { mtrGo(+b, +c); return; } if (a === 'mtrsalta') { mtrArrive(); return; } } return f.apply(this, arguments); }; }
+
+// ── si vedono: cartelli, stazioni e l'autobus che arriva o riparte ──
+function busSync() {
+  if (!P || LAY !== 3 || G3.inR || P.inside) return;
+  const R = 640;
+  for (const s of BUS.L) if (Math.abs(s.x - P.x) < R && Math.abs(s.y - P.y) < R) g3Put(s, s.sh ? ['busSg1', g3Make('busSg1', () => busPoleBuild(1))] : ['busSg0', g3Make('busSg0', () => busPoleBuild(0))], s.x, s.y, zAt(s.x, s.y), 0);
+  for (const s of BUS.M) if (Math.abs(s.x - P.x) < R + 80 && Math.abs(s.y - P.y) < R + 80) g3Put(s, ['mtrS' + s.ci, g3Make('mtrS' + s.ci, () => mtrBuild(s.n))], s.x, s.y, zAt(s.x, s.y), 0);
+  const g = BUS.g; if (g) g3Put(BUS.gid, g3CarMake(0, 'bus'), g.x, g.y, zAt(g.x, g.y), g.ang);
+}
+{ const f = g3PoSync; g3PoSync = function () { f.apply(this, arguments); try { busSync(); } catch (err) { if (!BUS.err) { BUS.err = 1; console.warn('autobus', err); } } }; }
+
+// ── sulla mappa ──
+MAP_CAT.push(['bus', '🚌', 'Fermate dell\'autobus', e => false], ['metro', '🚇', 'Stazioni della metro', e => false]);
+{ const f = poPins; poPins = function (out) { f.apply(this, arguments); try { if (LAY === 3 && Array.isArray(out)) { for (const s of BUS.L) if (s.main) out.push({ c: ['bus', '🚌', 'Fermata ' + s.n], x: s.x, y: s.y, e: { t: 'posto', x: s.x, y: s.y } }); for (const s of BUS.M) out.push({ c: ['metro', '🚇', 'Metro ' + s.n], x: s.x, y: s.y, e: { t: 'posto', x: s.x, y: s.y } }); } } catch (err) { /* senza segni */ } }; }
+
+// ── sul telefono: «Trasporti» ──
+function busAppHtml() {
+  busStops();
+  const near = S => { let b = null, bd = 1e9; for (const q of S) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < bd) { bd = d; b = q; } } return b; }, s = near(BUS.L), m = near(BUS.M);
+  let h = '<div class="phCard trC"><b>🚌 Autobus</b>';
+  h += s ? `<small>La fermata più vicina: <b>${s.ic} ${s.n}</b></small><button class="phBtn" data-trg="b">📍 Portami lì col GPS</button>` : '<small>In questa zona non ci sono fermate.</small>';
+  h += '<small>Alla fermata premi <b>Autobus</b> e scegli dove andare: arriva, sali e guida l\'autista. Costa poche monete, e se premi <b>Scendi</b> ti fa scendere prima.</small></div>';
+  h += '<div class="phCard trC"><b>🚇 Metro</b>';
+  h += m ? `<small>La stazione più vicina: <b>${m.n}</b></small><button class="phBtn" data-trg="m">📍 Portami lì col GPS</button>` : '<small>In questa città la metro non c\'è.</small>';
+  if (BUS.M.length) h += '<div class="trLn">' + BUS.M.map(q => `<span${q === m ? ' class="on"' : ''}>${q.n}</span>`).join('<i>›</i>') + '</div>';
+  h += `<small>Una linea sola, una stazione per quartiere: <b>${MTR_FARE} monete</b> e arrivi in pochi secondi.</small></div>`;
+  return h;
+}
+PH_PIU.push(['trasporti', '🚌', 'Trasporti']);
+{ const f = renderPhone; renderPhone = function () { if (PHONE.app === 'trasporti') { $('phClock').textContent = $('clock').textContent; let h = ''; try { h = busAppHtml(); } catch (err) { h = '<div class="phCard"><small>Trasporti non disponibili qui.</small></div>'; } $('phBody').innerHTML = h; return; } return f.apply(this, arguments); }; }
+$('phBody').addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t || !t.dataset.trg || PHONE.app !== 'trasporti') return;
+  const S = t.dataset.trg === 'm' ? BUS.M : BUS.L; let b = null, bd = 1e9; for (const q of S) { const d = Math.hypot(q.x - P.x, q.y - P.y); if (d < bd) { bd = d; b = q; } }
+  if (!b) return; const n = (t.dataset.trg === 'm' ? '🚇 Metro ' : '🚏 Fermata ') + b.n; closePhone(); gpsSet(b.x, b.y, n); toast('📍 Segnato sul GPS: ' + n);
+});
+
+{ const st = document.createElement('style'); st.textContent = '.busS{margin:4px 0 8px;opacity:.86;font-size:calc(13px*var(--ts,1))}.busGiu{display:block;margin:-2px 0 8px;color:#ffd27a;font-size:calc(12px*var(--ts,1));text-align:center}.busGiu[hidden]{display:none}.busL{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:46vh;overflow:auto;margin-bottom:8px}.busL .mk{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;padding:7px 10px;min-height:48px}.busL .mk b{font-size:calc(14px*var(--ts,1))}.busL .mk small{font-size:calc(11px*var(--ts,1));opacity:.8}'
+  + '.mtrL{display:flex;flex-direction:column;margin:6px 0 10px;max-height:48vh;overflow:auto}.mtrQ{position:relative;display:flex;align-items:center;gap:10px;padding:7px 10px 7px 36px;background:none;border:0;color:inherit;font:inherit;text-align:left;border-radius:8px;min-height:40px}button.mtrQ{cursor:pointer}.mtrQ:before{content:"";position:absolute;left:15px;top:0;bottom:0;width:4px;background:#12a3b8}.mtrQ:first-child:before{top:50%}.mtrQ:last-child:before{bottom:50%}.mtrQ i{position:absolute;left:9px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:#fff;border:4px solid #12a3b8;box-sizing:border-box}.mtrQ.on i{background:#ffd23e;border-color:#fff}.mtrQ.on b{color:#ffd23e}.mtrQ b{font-size:calc(14px*var(--ts,1))}.mtrQ small{margin-left:auto;font-size:calc(11px*var(--ts,1));opacity:.75}button.mtrQ:hover,button.mtrQ:active{background:#ffffff1c}'
+  + '.mtrT{position:relative;height:74px;border-radius:12px;overflow:hidden;background:#0b0d12;margin:8px 0}.mtrW{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0b0d12 0 46px,#ffd97a 46px 52px,#0b0d12 52px 110px);animation:mtrW .5s linear infinite;opacity:.8}.mtrV{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:calc(40px*var(--ts,1));animation:mtrV .28s ease-in-out infinite alternate}@keyframes mtrW{to{background-position:-110px 0}}@keyframes mtrV{to{transform:translate(-50%,-44%)}}.mtrP{height:6px;border-radius:3px;background:#ffffff26;overflow:hidden}.mtrP i{display:block;height:100%;width:100%;background:#12a3b8;transform-origin:0 50%;animation:mtrP 3s linear both}@keyframes mtrP{from{transform:scaleX(0)}to{transform:scaleX(1)}}'
+  + '.trC{display:flex;flex-direction:column;gap:6px}.trLn{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin:2px 0}.trLn span{padding:2px 7px;border-radius:9px;background:#12a3b833;border:1px solid #12a3b8;font-size:calc(11px*var(--ts,1))}.trLn span.on{background:#12a3b8;color:#fff}.trLn i{opacity:.6;font-style:normal}'
+  + 'body.busride #dvGas,body.busride #dvBrk,body.busride #dvL,body.busride #dvR{display:none!important}'; document.head.appendChild(st); }
+
+WEB.push(['trasporti', 'Autobus e metro', 'autobus bus pullman fermata pensilina palina biglietto metro metropolitana stazione treno trasporti linea quartiere viaggio', '<p>Per girare la città senza macchina ci sono l\'<b>autobus</b> 🚌 e la <b>metro</b> 🚇.</p><ul><li>🚌 <b>Autobus</b>: vai a una <b>fermata</b> (la pensilina o la palina col cartello giallo), premi <b>Autobus</b> e scegli dove andare. L\'autobus arriva, tu sali e guida l\'autista lungo le strade vere. Il biglietto costa poche monete e si paga quando sali.</li><li>✋ Vuoi scendere prima? Premi <b>Scendi</b>: l\'autobus accosta e ti lascia sul marciapiede. Hai fretta? Premi <b>Arriva subito</b>.</li><li>🚇 <b>Metro</b>: c\'è una <b>stazione in ogni quartiere</b> (l\'ingresso azzurro con la scritta METRO). Scegli la fermata sulla linea: ' + MTR_FARE + ' monete e arrivi in pochi secondi.</li><li>🚓 Con le <b>stelle della polizia</b> addosso non ti fanno salire.</li><li>📱 Sul telefono, l\'app <b>Trasporti</b> ti porta col GPS alla fermata o alla stazione più vicina. Le trovi anche sulla <b>mappa</b>.</li></ul>']);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

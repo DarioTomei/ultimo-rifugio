@@ -1,7 +1,7 @@
 {
   "name": "Ultimo Rifugio",
   "short_name": "Ultimo Rifugio",
-  "description": "Gioco in pixel art nella città di Nuova Fortuna: lavora, compra case e macchine, gioca online con gli amici.",
+  "description": "Gioco in 3D nella città di Nuova Fortuna: lavora, compra case e macchine, gioca online con gli amici.",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
@@ -10,7 +10,23 @@
   "theme_color": "#1a110a",
   "lang": "it",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ],
+  "id": "./"
 }

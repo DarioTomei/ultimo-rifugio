@@ -29,3 +29,13 @@ Se non riuscite a entrare:
 Per scriversi mentre giocate: toccate **💬 Chat** (sul computer premete Invio).
 
 Per fare un regalo a un amico: tocca il suo personaggio (sul computer cliccaci sopra), scegli l'oggetto dello zaino e quanti. Il tuo amico può anche entrare nella casa che hai comprato.
+
+## Installare il gioco
+
+Nel menu c'è il pulsante **📲 Installa il gioco**.
+
+- **PC** (Chrome o Edge): tocca *Installa adesso*. Il gioco finisce tra i programmi, con la sua icona, e si apre in una finestra tutta sua.
+- **iPhone e iPad** (Safari): *Condividi* → *Aggiungi alla schermata Home* → *Aggiungi*.
+- **Android**: *Installa adesso*, oppure menu ⋮ → *Installa app*.
+
+Una volta installato parte anche senza internet (per giocare online internet serve sempre). Su PC si può anche scaricare il file unico del gioco e aprirlo con un doppio clic.

@@ -12225,7 +12225,7 @@ function updateLabels() {
     if (e && e.t === 'animal') return e.k === 'pecora' && e.wool ? 'Tosa' : 'Caccia';
     if (e && e.t === 'egg') return 'Raccogli';
     if (e && e.t === 'dog') return 'Dai cibo';
-    if (e && e.t === 'car') return e.sale ? 'Compra' : e.pol ? 'Polizia' : 'Guida';
+    if (e && e.t === 'car') return e.sale ? 'Compra' : e.pol ? 'Polizia' : e.pk && P.career !== 'pol' && !P.creative ? 'Ruba auto' : 'Guida';
     if (e && (e.t === 'mon' || e.t === 'trainer')) return 'Sfida';
     if (e && e.t === 'clinic') return 'Cura';
     if (e && e.t === 'jobs') return 'Lavori';
@@ -12260,7 +12260,7 @@ function drawMini() {
   m.drawImage(miniBase, 0, 0);
   for (const e of ents) {
     if (big && (Math.abs(e.x / TS - mx - WIN / 2) > WIN / 2 + 4 || Math.abs(e.y / TS - my - WIN / 2) > WIN / 2 + 4)) continue;
-    if (e.t === 'car') { px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS), '#e8343a', 3, 2); continue; }
+    if (e.t === 'car') { if (!e.pk) px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS), '#e8343a', 3, 2); continue; }
     if (e.t === 'house' && e.apt) { if (e.mine) px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS) - 2, '#5ae08a', 3, 2); }
     else if (e.t === 'house') px(m, Math.round(e.x / TS) - 2, Math.round(e.y / TS) - 2, e.ru ? '#5a4a40' : e.c ? '#3f86b5' : '#c85a32', 4, 2);
     else if (e.t === 'shop') px(m, Math.round(e.x / TS) - 1, Math.round(e.y / TS) - 2, e.k === 'armi' ? '#e8343a' : e.k === 'mobili' ? '#2ad0e0' : e.k === 'gioielli' ? '#ff7ae0' : e.k === 'vestiti' ? '#ff9ad0' : '#3ad06a', 3, 3);
@@ -14193,16 +14193,17 @@ function netPlaced() {
 }
 function netState() {
   const t = nowMs(), mode = P.car ? 1 : P.boat ? 2 : P.swim ? 3 : 0, it = ITEMS[P.sel];
-  NET.shots = NET.shots.filter(s => t - s[5] < 1500).slice(-6);
+  NET.shots = NET.shots.filter(s => t - s[5] < 1500 || (s[6] | 0) < 3).slice(-6);
   const st = {
     v: NET_V, q: ++NET.out, ts: Math.round(t), n: NET.name, s: P.skin || 'naufrago', r: NET.role === 'host' ? 'h' : 'c',
     p: [Math.round(P.x), Math.round(P.y), P.dir | 0, P.moving ? 1 : 0, Math.round((P.aim || 0) * 100), P.inside || 0, Math.max(0, Math.round(P.hp)), mode, P.car ? (P.car.c | 0) + 16 * Math.max(0, CAR_MI.indexOf(P.car.m || null)) : 0, P.dead ? 1 : 0, P.swing > 0 ? 1 : 0, P.car && P.car.ang != null ? Math.round(((P.car.ang % 6.2832) + 6.2832) % 6.2832 * 100) : -1].concat(seatNet()),
     w: it && (it.k === 'gun' || it.k === 'tool') ? P.sel : '', a: P.armor || '',
-    sh: [].concat(...NET.shots.map(s => s.slice(0, 5))), bw: netPlaced(),
+    sh: [].concat(...NET.shots.map(s => (s[6] = (s[6] | 0) + 1, s.slice(0, 5)))), bw: netPlaced(),
   };
   if (NET.say.id && t - NET.say.at < 6000) st.m = [NET.say.id, NET.say.i];
   if (P.spr) st.sp = 1;
   if (P.car && isAir(P.car.m)) { st.az = Math.round(P.car.z || 0); st.ab = Math.round((P.car.bank || 0) * 100); }
+  if (P.car && P.car.tn && typeof elNet === 'function') { const q = elNet(P.car.tn); if (q) st.tn = q; }
   if (P.arm > 0) st.ar = Math.round(P.arm);
   st.ow = netOwnStr(); // le case che ho comprato
   { const oa = aptOwnStr(), ak = aptCurKey(); if (oa) st.oa = oa; if (ak) st.ak = ak; } // gli appartamenti
@@ -27230,7 +27231,7 @@ function g3EntModel(e) {
   if (t === 'gate') { const st = Math.round(clamp(e.op || 0, 0, 1) * 5), k = 'igt' + e.w + e.k + st; return [k, g3IsoMake(k, () => mkIsoGate(e.w, e.k, st))]; }
   if (t === 'garage') { const st = Math.round(clamp(e.op || 0, 0, 1) * 5), cc = e.car ? e.car.c : null, k = 'igr' + e.k + st + '_' + cc; return [k, g3IsoMake(k, () => mkIsoGarage(e.k, st, cc))]; }
   if (t === 'dealer') return ['idealer', g3IsoMake('idealer', mkIsoDealer)];
-  if (t === 'car') return e.pol ? g3CarMake(4, 'pol') : g3CarMake(e.c || 0, e.m, e.burn);
+  if (t === 'car') return e.pol ? g3CarMake(4, 'pol') : (e.pk && !e.burn && pkFarOf(e)) || (!e.burn && e.tn && elCar(e.c || 0, e.m, e.tn)) || g3CarMake(e.c || 0, e.m, e.burn);
   if (t === 'dog') { const k = 'dogI' + (e.v | 0); return [k, () => g3Dog(e.v | 0)]; }
   if (t === 'furn') return g3FurnModel(e);
   const p = g3Prop(e); if (p) return [p[0], g3Make(p[0], p[1])];
@@ -27391,10 +27392,11 @@ function g3PutPlayer(id, o) {
   // o: { x, y, look, jn, jr, dead, car, swim, boat, moving, anim, aim, sel, swing, dir, fx, fy, iz }
   if (o.dead) { g3Put(id, ['grave', g3Grave], o.x, o.y, o.iz, 0); return; }
   if (o.car) {
-    const lv = !o.car.pol && C3_SPEC[o.car.m] && o.car === P.car, r = g3Put(id, o.car.pol ? g3CarMake(4, 'pol') : lv ? ((k => [k, g3Make(k, () => c3Live(o.car.c || 0, o.car.m))])('carL' + (o.car.c | 0) + o.car.m + SET.q)) : g3CarMake(o.car.c || 0, o.car.m), o.x, o.y, o.iz, (o.car.ang ?? dirAng(o.dir || 0)) + (o.car.dr ? -o.car.dr * .35 : 0)); if (!r) return; if (lv) c3Anim(r, o.car);
+    const lv = !o.car.pol && C3_SPEC[o.car.m] && o.car === P.car, r = g3Put(id, o.car.pol ? g3CarMake(4, 'pol') : (o.car.tn && elCar(o.car.c || 0, o.car.m, o.car.tn)) || (lv ? ((k => [k, g3Make(k, () => c3Live(o.car.c || 0, o.car.m))])('carL' + (o.car.c | 0) + o.car.m + SET.q)) : g3CarMake(o.car.c || 0, o.car.m)), o.x, o.y, o.iz, (o.car.ang ?? dirAng(o.dir || 0)) + (o.car.dr ? -o.car.dr * .35 : 0)); if (!r) return; if (lv) c3Anim(r, o.car);
     if (isAir(o.car.m)) { g3AirPose(r, o.car, o.iz, o.moving); return; } // in volo
     if (o.car.dn || r.dv) carDents(r, o.car);
     mtnTilt(r, o.x, o.y, o.car.ang ?? dirAng(o.dir || 0));
+    if (o.car.tn && o.car.tn.n && o.car !== P.car) elNeon(id, o.car.tn.n, o.x, o.y, o.iz, o.car.ang ?? dirAng(o.dir || 0)); // le luci sotto degli amici
     const pl = r.o.userData.pl; if (pl && pl.length === 3) { const k = Math.floor(time * 6) % 2; pl.forEach((m, i) => m.visible = i === k); }
     if (o.moving) r.o.position.z += Math.floor((o.anim || 0) * 3) % 2 ? .25 : 0;
     return;
@@ -27479,7 +27481,7 @@ function g3SyncPlayers() {
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
     if (!P.inside && r.x < 0) continue;
     r._iz = G3.inR ? 0 : isoZ(r, r.x, r.y, G3.dt);
-    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? (r.ca ?? p[11] / 100) : undefined, z: r.cz ?? (r.st.az || 0), bank: (r.st.ab || 0) / 100 } : null;
+    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? (r.ca ?? p[11] / 100) : undefined, z: r.cz ?? (r.st.az || 0), bank: (r.st.ab || 0) / 100, tn: typeof r.st.tn === 'string' && r.st.tn ? elParse(r.st.tn.slice(0, 40)) : undefined } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
     const LJ = isLook(look) ? lookOf(look) : null; // i gioielli degli amici: scritti nel loro aspetto
     g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, arm: r.st.ar, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, flashT: r.flashT, aimOn: r.flashT != null && time - r.flashT < 1.5, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
@@ -29466,7 +29468,7 @@ function poTick(dt) {
 addEventListener('keydown', e => { if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '')) return; const k = e.key.toLowerCase(); if (PO.game) { if (PO.game.key(k, 1)) { e.preventDefault(); e.stopImmediatePropagation(); } return; } if (state === 'buy' && BUY && BUY.po && k === 'escape') { e.stopImmediatePropagation(); poClose(); return; } if (state === 'play' && PO.near && !e.repeat && k === (P.car ? 'l' : 'e')) { e.preventDefault(); e.stopImmediatePropagation(); poAct(); } }, true);
 addEventListener('keyup', e => { if (PO.game) PO.game.key(e.key.toLowerCase(), 0); }, true);
 function poAct() {
-  const n = PO.near; if (!n || state !== 'play') return; const a = n.a; sfx('beep'); if (a.startsWith('cs:')) return csAct(a.slice(3)); if (a.startsWith('g:')) return poGame(a.slice(2)); if (a.startsWith('info:')) { toast(a === 'info:officina' ? '🔧 Qui migliori motore, freni e corazza: torna con una macchina' : '♻️ Qui rottamano le macchine rubate: portane una'); return; }
+  const n = PO.near; if (!n || state !== 'play') return; const a = n.a; sfx('beep'); if (a.startsWith('cs:')) return csAct(a.slice(3)); if (a.startsWith('g:')) return poGame(a.slice(2)); if (a.startsWith('info:')) { toast(a === 'info:officina' ? '🔧 Qui elabori la macchina (turbo, alettoni, cerchi…): torna con una macchina' : '♻️ Qui rottamano le macchine rubate: portane una'); return; }
   if (a === 'balla') { PO.dance = PO.dance % 3 + 1; return; } if (a === 'dj') { PO.dj = PO.dj % (STAZ.length - 1) + 1; A2.rad.nx = 0; toast('🎶 ' + STAZ[PO.dj].n); return; } if (a === 'pc') { openPhone(); PHONE.app = 'affari'; renderPhone(); return; } if (a === 'cassa') { openPhone(); PHONE.app = 'banca'; renderPhone(); return; }
   if (a === 'yacht') return poOwn('yacht') ? poEnter('yacht') : poBuy('yacht'); if (a === 'riposo') { P.hp = Math.min(100, P.hp + 30); toast('😌 Ti rilassi guardando il mare. +30 salute'); sfx('heal'); P.cd = 1; return; } if (a === 'bar') { const A = poD(); if (A.g.bar === day()) { toast('La cucina di bordo si riempie domani'); return; } A.g.bar = day(); give('panino', 2); give('acqua', 2); sfx('chest'); toast('🥪 Hai preso panini e acqua'); return; }
   if (a === 'stile') { const A = poD(); A.s.ufficio = ((A.s.ufficio | 0) + 1) % 3; sfx('pickup'); toast('Ufficio in stile ' + ['classico', 'moderno', 'verde'][A.s.ufficio]); return; } if (a === 'timone') { const A = poD(); if (!PO.M || PO.M.length < 2) { toast('Il mare è troppo mosso'); return; } A.m = ((A.m | 0) + 1) % PO.M.length; poMoor(); const h = poEnt('yacht'); h.x = PO.L.yacht.x; h.y = PO.L.yacht.y; sfx('chime'); toast(`🧭 Si parte! Ora lo yacht è al molo ${A.m + 1} di ${PO.M.length}`); save(); return; }
@@ -29493,8 +29495,8 @@ function poPanel(k) {
 const PREMI = [['🥪 Tre panini', 40, () => give('panino', 3)], ['🩹 Tre bende', 60, () => give('benda', 3)], ['💰 1.500 monete', 150, () => afGet(1500)], ['💰 6.000 monete', 500, () => afGet(6000)], ['🎩 Cilindro', 300, () => { VES_OWN.add('ha6'); vesSave(); }, 'ha6'], ['🦊 Maschera da volpe', 450, () => { VES_OWN.add('mk4'); vesSave(); }, 'mk4'], ['👑 Corona', 900, () => { VES_OWN.add('ha8'); vesSave(); }, 'ha8']];
 const BIB = [['🍊 Spremuta d\'arancia', 20, '+40 sete', () => { P.water = Math.min(100, P.water + 40); }], ['🍓 Frullato di fragole', 35, '+30 sete, +20 fame', () => { P.water = Math.min(100, P.water + 30); P.food = Math.min(100, P.food + 20); }], ['🥥 Cocco fresco', 60, '+50 sete, +15 salute', () => { P.water = Math.min(100, P.water + 50); P.hp = Math.min(100, P.hp + 15); }]];
 const GARE = [['Giro del quartiere', 5, 420, 2500], ['Corsa in centro', 8, 560, 5000], ['Gran giro della città', 12, 700, 9000]];
-const tnPrice = (q, l) => Math.max(500, TUN[q][2] * (l + 1) - (P.po ? P.po.pz | 0 : 0) * 2000), tnPerf = C => { const p = CAR_PERF[C.m] || CAR_PERF.base, t = (C.tn && C.tn.m) | 0; return t ? [p[0] * (1 + .05 * t), p[1] * (1 + .12 * t)] : p; };
-const radVoto = C => { const M = CAR_MODELS[C.m], T = C.tn || {}; return Math.round(clamp(28 + (M ? Math.min(34, M.price / 14000) : 0) + ((T.m | 0) + (T.f | 0) + (T.a | 0)) * 3 + (T.n ? 11 : 0) - (C.dm || 0) * .5, 1, 100)); };
+const tnPrice = (q, l) => Math.max(500, TUN[q][2] * (l + 1) - (P.po ? P.po.pz | 0 : 0) * 2000), tnPerf = C => { const p = CAR_PERF[C.m] || CAR_PERF.base, t = (C.tn && C.tn.m) | 0, u = (C.tn && C.tn.t) | 0; return t || u ? [p[0] * (1 + .05 * t + .025 * u), p[1] * (1 + .12 * t + .1 * u)] : p; };
+const radVoto = C => { const M = CAR_MODELS[C.m], T = C.tn || {}; return Math.round(clamp(28 + (M ? Math.min(34, M.price / 14000) : 0) + ((T.m | 0) + (T.f | 0) + (T.a | 0)) * 3 + (T.n ? 11 : 0) + (typeof elVoto === 'function' ? elVoto(T) : 0) - (C.dm || 0) * .5, 1, 100)); };
 $('buyBody').addEventListener('click', ev => { const t = ev.target.closest('[data-po]'); if (!t || t.disabled || !BUY || !BUY.po) return; const y = $('buyBox').scrollTop, was = BUY.po; poDo(t.dataset.po, was); $('buyBox').scrollTop = y; });
 function poDo(q, was) {
   const [a, b, c] = q.split(':'), A = poD(), L = lookOf(chosen), S = PO.sel;
@@ -29622,7 +29624,7 @@ function g3PoSync() {
   if (!P || LAY !== 3) return; const rm = poRoom(); if (G3.inR) { if (rm) poRoomSync(rm); return; } const L = poList(), R = 620;
   for (const id in L) { const q = L[id]; if (id === 'casino') { csFrontSync(q); continue; } if (Math.abs(q.x - P.x) > R || Math.abs(q.y - P.y) > R) continue; const o = PO.ids[id] || (PO.ids[id] = {});
     if (id === 'yacht') { const a = Math.atan2(-q.dy, q.dx), z = zAt(q.x, q.y), b = PO.ids.yb || (PO.ids.yb = {}); const p = g3Put(o, ['popier', poPier()], q.x, q.y, z, 0); if (p) p.o.rotation.z = a + Math.PI / 2; const y = g3Put(b, ['poyacht', poHull()], q.x + q.dx * 55, q.y + q.dy * 55, -1.6 + Math.sin(time * .9) * .35, 0); if (y) { y.o.rotation.z = a + Math.PI / 2; y.o.rotation.x = Math.sin(time * .7) * .012; } }
-    else if (id === 'raduno') { [[0, 'hyper', 5], [1, 'track', 2], [2, 'spider', 0], [3, 'volt', 3]].forEach(([i, m, c]) => { const k = PO.ids['r' + i] || (PO.ids['r' + i] = {}); g3Put(k, g3CarMake(c, CAR_MODELS[m] ? m : 'super'), q.x - 48 + i * 32, q.y - 26, zAt(q.x, q.y - 26), Math.PI / 2 + (i - 1.5) * .12); }); g3Put(o, ['poradu', g3Make('poradu', () => { const m = new THREE.Group(), w = g3Lam('#d8dce0'); for (const s of [-1, 1]) g3Cyl(m, .7, .7, 26, s * 40, 34, 0, w, 10); g3Box(m, 80, .6, 8, 0, 34, 18, g3Lam('#22262c')); poPl(m, 78, 7, 0, 33.6, 22, poTx('🏁 RADUNO DELLE AUTO 🏁', '#22262c', '#ffd23b', 768, 72)); for (let i = 0; i < 20; i++) g3Box(m, 4, .7, 2, -38 + i * 4, 33.9, 26 + (i & 1) * 0, g3Lam(i & 1 ? '#fff' : '#111'), false); for (let i = 0; i < 4; i++) poFlat(m, 26, 34, -48 + i * 32, 26, .2, poDisc(['#30c8ff', '#ff3ab0', '#5aff6a', '#ffd23b'][i], .55)); return m; })], q.x, q.y, zAt(q.x, q.y), 0); }
+    else if (id === 'raduno') { [[0, 'hyper', 5, 'w3k2r1rc3'], [1, 'track', 2, 't2x3r4s1sc1'], [2, 'spider', 0, 'w1k1r2rc2s3'], [3, 'volt', 3, 'h1w2k3r5l1']].forEach(([i, m, c, tq]) => { const k = PO.ids['r' + i] || (PO.ids['r' + i] = {}); g3Put(k, (typeof elCar === 'function' && CAR_MODELS[m] && elCar(c, m, elParse(tq))) || g3CarMake(c, CAR_MODELS[m] ? m : 'super'), q.x - 48 + i * 32, q.y - 26, zAt(q.x, q.y - 26), Math.PI / 2 + (i - 1.5) * .12); }); g3Put(o, ['poradu', g3Make('poradu', () => { const m = new THREE.Group(), w = g3Lam('#d8dce0'); for (const s of [-1, 1]) g3Cyl(m, .7, .7, 26, s * 40, 34, 0, w, 10); g3Box(m, 80, .6, 8, 0, 34, 18, g3Lam('#22262c')); poPl(m, 78, 7, 0, 33.6, 22, poTx('🏁 RADUNO DELLE AUTO 🏁', '#22262c', '#ffd23b', 768, 72)); for (let i = 0; i < 20; i++) g3Box(m, 4, .7, 2, -38 + i * 4, 33.9, 26 + (i & 1) * 0, g3Lam(i & 1 ? '#fff' : '#111'), false); for (let i = 0; i < 4; i++) poFlat(m, 26, 34, -48 + i * 32, 26, .2, poDisc(['#30c8ff', '#ff3ab0', '#5aff6a', '#ffd23b'][i], .55)); return m; })], q.x, q.y, zAt(q.x, q.y), 0); }
     else g3Put(o, ['pofr' + id + Math.round(q.w), poFront(id, Math.round(q.w))], q.x, q.y - 3.2, q.z || 0, 0); }
   // le luci sotto le macchine
   const neon = (e, x, y, z, a) => { const n = e.tn && e.tn.n; if (!n) return; const k = e.nk || Object.defineProperty(e, 'nk', { value: {}, enumerable: false }).nk, r = g3Put(k, ['poneon' + n, g3Make('poneon' + n, () => { const m = new THREE.Group(); poFlat(m, 42, 26, 0, 0, .35, poDisc(NEON[n], .95)); return m; })], x, y, z, a); }; if (P.car && !isAir(P.car.m)) neon(P.car, P.x, P.y, zAt(P.x, P.y), P.car.ang || 0); if (P.nn == null || P.nn) for (const e of ents) if (e.t === 'car' && e.tn && e.tn.n && Math.abs(e.x - P.x) < 400 && Math.abs(e.y - P.y) < 400) neon(e, e.x, e.y, zAt(e.x, e.y), e.ang || 0);
@@ -36974,6 +36976,183 @@ if (typeof roadPixel === 'function') {
 }
 
 // ════════════════════════════════════════════════════════════════════════════
+//  MACCHINE PARCHEGGIATE (versione 19): in una parte dei posti c'è una macchina
+//  ferma. Quali posti e quali macchine dipende solo dal seme della città, quindi
+//  online tutti vedono le stesse. Per restare leggero il gioco tiene vive solo
+//  quelle vicine a te (compaiono e spariscono fuori dallo schermo). Sono macchine
+//  vere: ci giri intorno, le puoi prendere (ma non sono tue: è un furto) e qualcuna
+//  è già elaborata. Non finiscono nel salvataggio.
+// ════════════════════════════════════════════════════════════════════════════
+const PKM = { on: true, occ: .46, rIn: 560, rOut: 700, sd: null, blk: new Map(), act: new Map(), gone: new Map(), out: [], t: 0 };
+// i posti disegnati su questo punto di strada (lo stesso conto che fa la vernice)
+function pkAt(x, y) {
+  const tx = Math.floor(x / TS), ty = Math.floor(y / TS); if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) return null;
+  const i = ty * MW + tx; if (ROADS.av[i] !== 1) return null;
+  const dir = ROADS.dirn[i]; if (!dir) return null;
+  const ac = (dir === 1 ? y : x) - ROADS.cen[i], m = ac >= 0 ? ac : -ac - 1; if (m < PK_IN || m > 29) return null;
+  const q = pkTile(i, dir, ac >= 0 ? 1 : 0); if (!q) return null;
+  const al = (dir === 1 ? x : y) - q.a0; return al < 0 || al > q.len ? null : q;
+}
+// i pezzi di una macchina parcheggiata già elaborata (una su cinque, solo modelli con un nome)
+function pkcTn(R) {
+  const n = (k, m) => Math.floor(R(k) * m);
+  const t = R(10) < .3 ? 1 + n(11, 3) : 0, w = n(1, 4), h = !t && R(12) < .3 ? 1 + n(13, 2) : 0, kt = R(6) < .45 ? 1 + n(7, 3) : 0, rc = n(3, 8), x = n(5, 4), st = R(8) < .4 ? 1 + n(9, 3) : 0, l = n(4, 3);
+  return (t ? 't' + t : '') + (w ? 'w' + w : '') + (h ? 'h' + h : '') + (kt ? 'k' + kt : '') + 'r' + (1 + n(2, 5)) + (rc ? 'rc' + rc : '') + (x ? 'x' + x : '') + (st ? 's' + st + 'sc' + n(14, 6) : '') + (l ? 'l' + l : '') + (R(15) < .35 ? 'n' + (1 + n(16, 6)) : '');
+}
+// le macchine parcheggiate intorno a un isolato (il conto si fa una volta sola)
+function pkcBlock(ci, i, j) {
+  const key = (ci * 64 + i + 16) * 64 + j + 16; let L = PKM.blk.get(key); if (L) return L;
+  L = [];
+  const [cx, cy] = CITY_T[ci], bx = (cx - 7 + i * MB_W) * TS, by = (cy - 4 + j * MB_H) * TS;
+  for (let s = 0; s < 4; s++) {
+    let q = null; try { q = pkSide(ci, i, j, s); } catch (err) { q = null; }
+    if (!q) continue;
+    const hor = !(s & 1), out = s === 0 ? by - 8 : s === 2 ? by + 8 * TS + 8 : s === 1 ? bx + 14 * TS + 8 : bx - 8; // un punto sulla strada, appena fuori dal bordo dell'isolato
+    for (let k = 0; k < q.n; k++) {
+      if (hash(i * 8 + s + ci * 29 + k * 131, j * 8 - s + k * 17, seed + 9140) >= PKM.occ) continue;
+      const al = q.a0 + PK_L * k + PK_L / 2, tx = Math.floor((hor ? al : out) / TS), ty = Math.floor((hor ? out : al) / TS);
+      if (tx < 0 || ty < 0 || tx >= MW || ty >= MH) continue;
+      const ti = ty * MW + tx; if (ROADS.av[ti] !== 1 || ROADS.dirn[ti] !== (hor ? 1 : 2)) continue;
+      const fix = ROADS.cen[ti] + (s === 0 || s === 3 ? 22.5 : -23.5), x = hor ? al : fix, y = hor ? fix : al; // in mezzo alla fila dei posti
+      if (pkAt(x, y) !== q || pkAt(hor ? x - 10 : x, hor ? y : y - 10) !== q || pkAt(hor ? x + 10 : x, hor ? y : y + 10) !== q) continue; // il posto deve essere disegnato davvero
+      const R = n => hash(i * 13 + k * 7 + n * 31 + ci * 3, j * 11 + s * 5 + n, seed + 9150);
+      const h2 = R(20), h3 = R(21), lux = LUX3();
+      const m = h2 > .88 ? lux[Math.floor(h3 * 8400) % lux.length] : h2 > .2 ? C3_CITY[Math.floor(h3 * 97) % C3_CITY.length] : h2 > .08 ? ['sport', 'suv', 'retro'][Math.floor(h3 * 3)] : null;
+      const ang = [0, Math.PI / 2, Math.PI, -Math.PI / 2][s]; // come il traffico: in senso orario intorno all'isolato
+      L.push({ id: key * 32 + s * 8 + k, x: Math.round(x), y: Math.round(y), ang, dir: [2, 0, 1, 3][s], c: Math.floor(R(22) * 10) % CAR_COLS.length, m: m && CAR_MODELS[m] ? m : null, tg: m && CAR_MODELS[m] && R(0) < .2 ? pkcTn(R) : '' });
+    }
+  }
+  PKM.blk.set(key, L); return L;
+}
+function pkcAdd(b) {
+  const e = { t: 'car', x: b.x, y: b.y, c: b.c, dir: b.dir, ang: b.ang, stolen: 1, pk: b.id };
+  if (b.m) e.m = b.m;
+  if (b.tg && typeof elParse === 'function') e.tn = elParse(b.tg);
+  ents.push(e); e.sr = SR.car; solids.push(e);
+  const k = sgKey(Math.floor(e.x / 64), Math.floor(e.y / 64)); let a = SG.get(k); if (!a) SG.set(k, a = []); a.push(e);
+  PKM.act.set(b.id, e);
+}
+function pkcDel(id, e) {
+  PKM.act.delete(id);
+  let i = ents.indexOf(e); if (i < 0) return; ents.splice(i, 1);
+  i = solids.indexOf(e); if (i >= 0) solids.splice(i, 1);
+  const a = SG.get(sgKey(Math.floor(e.x / 64), Math.floor(e.y / 64))); i = a ? a.indexOf(e) : -1;
+  if (i >= 0) a.splice(i, 1); else rebuildSolids();
+}
+function pkcClear() { for (const [id, e] of [...PKM.act]) pkcDel(id, e); PKM.act.clear(); }
+function pkcReset() { pkcClear(); PKM.sd = null; PKM.blk = new Map(); PKM.gone = new Map(); PKM.out = []; }
+// c'è già un'altra macchina in quel posto? (per esempio la tua)
+function pkcBusy(b) { for (const e of ents) if (e.t === 'car' && Math.abs(e.x - b.x) < 22 && Math.abs(e.y - b.y) < 16) return true; return false; }
+function pkcSync() {
+  if (!(PKM.on && PK.on && LAY === 3 && ROADS && isEarth())) { if (PKM.act.size) pkcClear(); return; }
+  if (P.inside || P.x < 0) return;
+  if (PK.sd !== seed) { PK.sd = seed; PK.t = new Map(); PK.s = new Map(); }
+  if (PKM.sd !== seed) { pkcClear(); PKM.sd = seed; PKM.blk = new Map(); PKM.gone = new Map(); }
+  const px = P.x, py = P.y;
+  let miss = 0; for (const e of PKM.act.values()) if (ents.indexOf(e) < 0) miss++;
+  if (miss > 1 && miss === PKM.act.size) PKM.act.clear(); // il mondo è stato ricaricato: si ricomincia
+  else for (const [id, e] of [...PKM.act]) {
+    if (ents.indexOf(e) < 0) { PKM.act.delete(id); PKM.gone.set(id, time); continue; } // l'ha presa o tolta qualcuno
+    const dx = Math.abs(e.x - px), dy = Math.abs(e.y - py);
+    if (dx < 9 && dy < 7) { PKM.gone.set(id, time); pkcDel(id, e); continue; } // ti ci sei ritrovato dentro: via, così non resti incastrato
+    if (dx > PKM.rOut || dy > PKM.rOut * .8) { if (e.burn || e.dm > 0 || e.fire > 0) PKM.gone.set(id, time); pkcDel(id, e); }
+  }
+  for (let ci = 0; ci < CITY_T.length; ci++) {
+    if (!isMetro(ci)) continue;
+    const [cx, cy] = CITY_T[ci], [nx, ny] = METRO_N[ci];
+    const pi = Math.floor((px / TS - cx + 9) / MB_W), pj = Math.floor((py / TS - cy + 6) / MB_H);
+    if (pi < -nx - 3 || pi > nx + 3 || pj < -ny - 4 || pj > ny + 4) continue;
+    for (let j = Math.max(-ny, pj - 3); j <= Math.min(ny, pj + 3); j++) for (let i = Math.max(-nx, pi - 3); i <= Math.min(nx, pi + 3); i++) {
+      for (const b of pkcBlock(ci, i, j)) {
+        const dx = Math.abs(b.x - px), dy = Math.abs(b.y - py);
+        if (dx > PKM.rIn || dy > PKM.rIn * .8 || PKM.act.has(b.id)) continue;
+        const g = PKM.gone.get(b.id); if (g != null) { if (Math.abs(time - g) < 240) continue; PKM.gone.delete(b.id); }
+        if ((dx < 40 && dy < 40) || pkcBusy(b)) continue; // non ti compare addosso e non sopra un'altra macchina
+        pkcAdd(b);
+      }
+    }
+  }
+}
+// l'hai presa: non era tua
+function pkcTaken(id) {
+  PKM.act.delete(id); PKM.gone.set(id, time); PKM.out.push([id, nowMs()]); if (PKM.out.length > 8) PKM.out.shift();
+  const C = P.car; if (!C) return;
+  if (C.tn) { const T = Object.assign({}, C.tn); T.o = {}; for (const k in T) if (k !== 'o' && EL_CAT[k] && T[k] > 0) T.o[k] = 1 << T[k]; C.tn = T; } // i pezzi che ha sono suoi: in officina risultano già comprati
+  if (P.creative || P.career === 'pol') return;
+  addRep(-2); sfx('allarme');
+  toast((C.m ? `Hai preso una ${carName(C.m)} parcheggiata` : 'Hai preso una macchina parcheggiata') + ': non è tua! Se qualcuno ti vede chiama la polizia');
+  if (rnd() < .35) setTimeout(() => { if (P.car && !P.dead && !P.wanted) setWanted(1, 'Qualcuno ti ha visto prendere la macchina! ★ Seminala o vai in carrozzeria'); }, 1800);
+}
+// un amico online ha preso quella macchina: sparisce anche da te
+function pkcNet(L) {
+  for (let n = 0; n < L.length && n < 16; n++) { const id = L[n]; if (typeof id !== 'number' || !Number.isFinite(id)) continue; const e = PKM.act.get(id); if (e) pkcDel(id, e); PKM.gone.set(id, time); }
+}
+if (typeof updateTraffic === 'function') {
+  const f = updateTraffic;
+  updateTraffic = function (dt) {
+    const r = f.apply(this, arguments);
+    PKM.t -= dt; if (PKM.t <= 0) { PKM.t = .4; try { pkcSync(); } catch (err) { PKM.on = false; console.warn('macchine parcheggiate', err); } }
+    return r;
+  };
+}
+if (typeof enterCar === 'function') { const f = enterCar; enterCar = function (e) { const id = e && e.pk, r = f.apply(this, arguments); if (id && P.car && ents.indexOf(e) < 0) { try { pkcTaken(id); } catch (err) { console.warn('macchine parcheggiate', err); } } return r; }; }
+if (typeof serialize === 'function') { const f = serialize; serialize = function () { const d = f.apply(this, arguments); if (d && Array.isArray(d.ents) && d.ents.some(e => e.pk)) d.ents = d.ents.filter(e => !e.pk); return d; }; }
+if (typeof load === 'function') { const f = load; load = function (d) { try { pkcReset(); if (d && Array.isArray(d.ents)) d.ents = d.ents.filter(e => !(e && e.pk)); } catch (err) { } return f.apply(this, arguments); }; }
+if (typeof netState === 'function') { const f = netState; netState = function () { const st = f.apply(this, arguments); if (st && PKM.out.length) { const t = nowMs(); PKM.out = PKM.out.filter(q => t - q[1] < 30000); if (PKM.out.length) st.pk = PKM.out.map(q => q[0]); } return st; }; }
+if (typeof netOnState === 'function') { const f = netOnState; netOnState = function (id, st) { const r0 = f.apply(this, arguments); try { if (st && Array.isArray(st.pk)) { const r = NET.peers.get(id); if (r && r.st === st && r.slot != null) pkcNet(st.pk); } } catch (err) { } return r0; }; }
+if (typeof SOUNDS === 'object' && typeof tone === 'function') { SOUNDS.allarme = () => { for (let i = 0; i < 4; i++) { tone('square', 880, 880, .1, .03, i * .26); tone('square', 660, 660, .1, .03, i * .26 + .13); } }; if (typeof SND_GAP === 'object') SND_GAP.allarme = 2; }
+
+// ── DA LONTANO una macchina parcheggiata è un modello leggerissimo: un solo pezzo e pochi triangoli ──
+// (si ricava dal modello vero: i punti vicini diventano uno solo; da vicino torna la macchina vera)
+PKM.lod = true; PKM.d1 = 135; PKM.d2 = 270; PKM.cell = [0, 1.25, 2.2]; PKM.fm = new Map(); // fino a d1 la macchina vera, fino a d2 quella leggera, oltre quella leggerissima
+function pkLodGeo(src, cell) {
+  const cl = new Map(), sum = [], tri = [], seen = new Set(), v = new THREE.Vector3();
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  src.updateMatrixWorld(true);
+  src.traverse(me => {
+    const g = me.isMesh && me.geometry, pos = g && g.attributes && g.attributes.position, col = g && g.attributes.color; if (!pos || !col) return;
+    const ix = g.index, n = ix ? ix.count : pos.count;
+    const id = i => {
+      v.fromBufferAttribute(pos, i).applyMatrix4(me.matrixWorld);
+      const k = Math.round(v.x / cell) + ',' + Math.round(v.y / cell) + ',' + Math.round(v.z / cell); let q = cl.get(k);
+      if (q == null) { q = sum.length; cl.set(k, q); sum.push([0, 0, 0, 0]); }
+      const s = sum[q]; s[0] += v.x; s[1] += v.y; s[2] += v.z; s[3]++;
+      if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.y < y0) y0 = v.y; if (v.y > y1) y1 = v.y;
+      return q;
+    };
+    for (let t = 0; t + 2 < n; t += 3) {
+      const i0 = ix ? ix.getX(t) : t, a = id(i0), b = id(ix ? ix.getX(t + 1) : t + 1), c = id(ix ? ix.getX(t + 2) : t + 2);
+      if (a === b || b === c || a === c) continue;
+      const lo = Math.min(a, b, c), hi = Math.max(a, b, c), key = lo + '.' + (a + b + c - lo - hi) + '.' + hi; if (seen.has(key)) continue; seen.add(key);
+      tri.push(a, b, c, col.getX(i0), col.getY(i0), col.getZ(i0));
+    }
+  });
+  const nT = tri.length / 6, P_ = new Float32Array((nT + 2) * 9), C_ = new Float32Array((nT + 2) * 9);
+  for (let t = 0; t < nT; t++) for (let k = 0; k < 3; k++) { const s = sum[tri[t * 6 + k]], o = t * 9 + k * 3; P_[o] = s[0] / s[3]; P_[o + 1] = s[1] / s[3]; P_[o + 2] = s[2] / s[3]; C_[o] = tri[t * 6 + 3]; C_[o + 1] = tri[t * 6 + 4]; C_[o + 2] = tri[t * 6 + 5]; }
+  if (nT) { // sotto, una macchia scura al posto dell'ombra
+    const q = [[x0 - .5, y0 - .4], [x1 + .5, y0 - .4], [x1 + .5, y1 + .4], [x0 - .5, y0 - .4], [x1 + .5, y1 + .4], [x0 - .5, y1 + .4]];
+    q.forEach(([x, y], k) => { const o = nT * 9 + k * 3; P_[o] = x; P_[o + 1] = y; P_[o + 2] = .06; C_[o] = .035; C_[o + 1] = .035; C_[o + 2] = .04; });
+  }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(P_, 3)); geo.setAttribute('color', new THREE.BufferAttribute(C_, 3)); geo.computeVertexNormals(); geo.computeBoundingSphere();
+  return geo;
+}
+function pkFarBuild(c, m, L) {
+  const src = g3CarMake(c | 0, m || undefined)[1](), grp = new THREE.Group();
+  const me = new THREE.Mesh(pkLodGeo(src, PKM.cell[L] || 2), g3Mat('carFar', () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+  me.castShadow = false; me.receiveShadow = false; grp.add(me); grp.userData.pl = [];
+  return grp;
+}
+function pkFarMake(c, m, L) { const key = 'carLf' + L + (c | 0) + (m || ''); let q = PKM.fm.get(key); if (!q) { q = [key, g3Make(key, () => pkFarBuild(c, m, L))]; PKM.fm.set(key, q); } return q; }
+// questa macchina parcheggiata va disegnata leggera? (con un po' di margine, così non cambia avanti e indietro)
+function pkFarOf(e) {
+  if (!PKM.lod || e.dm > 0 || e.fire > 0 || !P) return null;
+  const d = Math.max(Math.abs(e.x - P.x), Math.abs(e.y - P.y)), L0 = e.far | 0;
+  const L = d > PKM.d2 - (L0 >= 2 ? 30 : 0) ? 2 : d > PKM.d1 - (L0 >= 1 ? 20 : 0) ? 1 : 0;
+  e.far = L; return L ? pkFarMake(e.c || 0, e.m, L) : null;
+}
+if (typeof WEB !== 'undefined' && Array.isArray(WEB)) WEB.push(['posteggiate', 'Macchine parcheggiate', 'macchine parcheggiate parcheggio posti strisce rubare ruba auto prendere allarme polizia elaborata strada', '<p>Nei posti disegnati lungo le strade ora ci sono <b>macchine parcheggiate</b>. Cambiano da città a città, ma online tutti vedono le stesse.</p><p><b>Si possono prendere</b>: vai vicino e premi <b>Ruba auto</b>. Attento: non sono tue! Suona l\'allarme, perdi un po\' di reputazione e qualcuno può chiamare la polizia (★).</p><p>Qualcuna è già <b>elaborata</b> (alettone, cerchi, turbina…): se la prendi, i pezzi restano a te. Poi la puoi mettere in garage, portare in officina o vendere come le altre macchine rubate.</p><p>Il posto resta vuoto per un po\', poi arriva un\'altra macchina.</p>']);
+
+// ════════════════════════════════════════════════════════════════════════════
 //  LA PIAZZA NUOVA (versione 18): via la fontana e il cartello dei lavori.
 //  Al loro posto c'è un parco naturale (prato, vialetti di ghiaia, laghetto,
 //  sassi, cespugli, alberi, panchine) e il Centro per l'impiego diventa un
@@ -37332,14 +37511,360 @@ if (typeof lav_click === 'function') { const f = lav_click; lav_click = function
 // il primo obiettivo: non c'è più il cartello, si va nel palazzo
 if (typeof GOALS !== 'undefined' && GOALS[0]) GOALS[0] = "Entra nel Centro per l'impiego (il palazzo enorme davanti al parco) e scegli un lavoro";
 
-// avvio del 3D
-G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)
-if (!window.THREE) G3.want = false;
-g3Input(); g3ViewLbl();
-WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite baita valle monte pinolo neve chalet rifugio nordica triangolo lago ponte strada tornanti macchina comprare casa est',
-  `<p>A <b>est</b> di Nuova Fortuna, oltre il <b>ponte sul mare</b>, c'è il <b>Monte Pinolo</b> con la <b>Valle delle Baite</b>.</p><ul><li>Prendi la <b>macchina</b> e segui il viale verso est: la strada passa sul ponte e poi sale a <b>tornanti</b> tra i prati e i boschi di pini.</li><li>Lungo la strada ci sono <b>5 baite in vendita</b>: Chalet Alpino, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo e Casa Nordica.</li><li>In cima la strada finisce al <b>belvedere</b>: da lì vedi tutta la città. Più in alto c'è la <b>neve</b>.</li></ul>`]);
-WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
-  `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
+// ════════════════════════════════════════════════════════════════════════════
+//  OFFICINA ELABORAZIONI (versione 19)
+//  I pezzi si VEDONO sulla macchina: turbina/compressore che esce dal cofano,
+//  alettoni, presa d'aria, kit carrozzeria, cerchi, scarichi, strisce, assetto.
+//  Forme e nomi inventati. Stanno in C.tn insieme a motore, freni, corazza e neon.
+// ════════════════════════════════════════════════════════════════════════════
+const EL = { pics: new Map(), parse: new Map(), probe: new Map(), err: 0 };
+const EL_VIS = ['t', 'w', 'h', 'k', 'r', 'rc', 'x', 's', 'sc', 'l', 'f']; // quelli che cambiano il modello 3D
+const EL_CAT = {
+  t: { n: 'Turbo', ic: '🌀', lv: ['Di serie', 'Turbo', 'Compressore', 'Doppia turbina'], pr: [0, 9000, 22000, 48000], d: 'più scatto e velocità: dal livello 2 esce dal cofano' },
+  g: { n: 'Gomme', ic: '⚫', lv: ['Di serie', 'Sportive', 'Semi-lisce', 'Da gara'], pr: [0, 4000, 9000, 18000], d: 'tiene meglio in curva e sul bagnato' },
+  w: { n: 'Alettone', ic: '🪽', lv: ['Di serie', 'Codino', 'Sportivo', 'Da gara', 'Doppio piano'], pr: [0, 2500, 6000, 12000, 20000] },
+  h: { n: 'Cofano', ic: '🕳️', lv: ['Di serie', 'Presa d\'aria', 'Feritoie'], pr: [0, 3500, 5000] },
+  k: { n: 'Kit carrozzeria', ic: '🧩', lv: ['Di serie', 'Minigonne', 'Sportivo', 'Largo'], pr: [0, 4000, 11000, 24000] },
+  x: { n: 'Scarichi', ic: '💨', lv: ['Di serie', 'Doppio cromato', 'Quattro uscite', 'Laterali'], pr: [0, 2500, 6000, 9000] },
+  l: { n: 'Assetto', ic: '⬇️', lv: ['Di serie', 'Ribassato', 'Rasoterra'], pr: [0, 5000, 12000] },
+  r: { n: 'Cerchi', ic: '🛞', lv: ['Di serie', 'Cinque razze', 'Multirazze', 'Pieni', 'Stella', 'Canale profondo'], pr: [0, 3000, 4500, 4000, 6000, 9000] },
+  s: { n: 'Strisce', ic: '🏁', lv: ['Nessuna', 'Doppia centrale', 'Larga di lato', 'Sui fianchi'], pr: [0, 1500, 1500, 1500] },
+};
+const EL_RC = [['Di serie', ''], ['Argento', '#d8dce2'], ['Nero', '#1c1c20'], ['Oro', '#c8a040'], ['Bianco', '#f4f4f6'], ['Rosso', '#d8242c'], ['Blu', '#2a6ae8'], ['Bronzo', '#8a5a34']];
+const EL_SC = [['Bianco', '#f4f4f6'], ['Nero', '#16161a'], ['Rosso', '#d8242c'], ['Giallo', '#ffd23b'], ['Blu', '#2a6ae8'], ['Arancione', '#ff8a2a']];
+const EL_CAL = ['', '#e8c020', '#d8242c', '#2a6ae8'], EL_RIMT = ['', 'spoke5', 'spoke10', 'el_full', 'el_star', 'el_deep'];
+const EL_DZ = [0, .35, .6];
+
+// la firma dei pezzi visibili: entra nella chiave del modello (macchine uguali = stesso modello)
+const EL_MAX = { t: 3, w: 4, h: 2, k: 3, r: 5, rc: 7, x: 3, s: 3, sc: 5, l: 2, f: 3, n: 6 };
+function elSig(T, c3 = true) {
+  if (!T) return ''; let s = '';
+  for (const k of EL_VIS) { const v = Math.min(EL_MAX[k], T[k] | 0); if (v > 0 && !(k === 'sc' && !(T.s | 0)) && !(k === 'f' && !c3)) s += k + v; }
+  return s;
+}
+EL.net = new WeakMap();
+function elNet(T) { let q = EL.net.get(T); if (q == null) { q = elSig(T) + ((T.n | 0) > 0 ? 'n' + Math.min(6, T.n | 0) : ''); EL.net.set(T, q); } return q; }
+const elVoto = T => (T.t | 0) * 3 + (T.g | 0) + ['w', 'h', 'k', 'x', 'l', 'r', 's'].reduce((a, k) => a + ((T[k] | 0) ? 3 : 0), 0);
+function elParse(g) {
+  let T = EL.parse.get(g); if (T) return T; T = {};
+  String(g).replace(/([a-z]+)(\d+)/g, (_, k, v) => { if (EL_MAX[k] && +v > 0) T[k] = Math.min(EL_MAX[k], +v); return ''; });
+  if (EL.parse.size > 300) EL.parse.clear(); EL.parse.set(g, T); return T;
+}
+const elHex = c => { const ci = (c | 0) % CAR_COLS.length; return ci === 6 ? '#202028' : CAR_COLS[ci][1]; };
+// ── le misure di ogni modello: dove sta il cofano, quanto è largo, dove sono le ruote ──
+function elProbe(m) {
+  let p = EL.probe.get(m); if (p) return p;
+  const S = typeof C3_SPEC !== 'undefined' && C3_SPEC[m];
+  if (S) {
+    const cab = S.cab;
+    p = { c3: 1, L: S.L, wr: S.wr, wx: S.wx, top: (x, y) => c3TopZ(S, x, y || 0), side: (x, z) => c3SideY(S, x, z), bot: x => C3_TAB(S.bot, x), wy: x => S.W * C3_TAB(S.plan, x),
+      cabR: cab[0][0], cabF: cab[cab.length - 1][0], roof: [cab[1][0], cab[cab.length - 2][0]], rear: !!S.louvre, lou: S.louvre, bed: !!S.bed, up: 0, open: 0,
+      endF: (y, z) => c3EndX(S, y, z, true), endR: (y, z) => c3EndX(S, y, z, false) };
+  } else {
+    const G = CAR_GEO[m] || CAR_GEO.base, b = G.body, ch = b.slice(1, -1), W2 = G.W / 2;
+    p = { c3: 0, L: [b[0][0], b[b.length - 1][0]], wr: G.wr, wx: G.wx, top: x => C3_TAB(ch, x), side: () => W2, bot: () => G.zb, wy: () => W2,
+      cabR: G.cab[0][0], cabF: G.cab[3][0], roof: [G.cab[1][0], G.cab[2][0]], rear: false, lou: null, bed: false, up: G.wing === 2 ? 4.5 : G.wing ? 2.3 : G.lip ? .9 : 0, open: G.open ? 1 : 0, endF: () => b[b.length - 1][0], endR: () => b[0][0] };
+  }
+  p.m = m; p.ref = null;
+  p.ray = (x, y) => { // l'altezza vera del modello in un punto (tetto e vetri compresi)
+    try {
+      if (!p.ref) { p.ref = g3CarMake(0, m)[1](); p.ref.updateMatrixWorld(true); p.rc = new THREE.Raycaster(); p.v0 = new THREE.Vector3(); p.v1 = new THREE.Vector3(0, 0, -1); }
+      p.rc.set(p.v0.set(x, y, 60), p.v1); const h = p.rc.intersectObject(p.ref, true); return h.length ? h[0].point.z : null;
+    } catch (err) { return null; }
+  };
+  EL.probe.set(m, p); return p;
+}
+// ── materiali dei pezzi (tinta unita: così si fondono in pochi disegni) ──
+const elPaint = hex => g3Mat('elP' + hex, () => g3EnvMat(new THREE.MeshPhongMaterial({ color: hex, shininess: 70, specular: 0x7a7a7a }), .6));
+const elChrome = () => g3Mat('elCr', () => g3EnvMat(new THREE.MeshPhongMaterial({ color: 0xdfe3ea, shininess: 140, specular: 0xffffff }), .85));
+const elFlat = hex => g3Mat('elF' + hex, () => new THREE.MeshLambertMaterial({ color: hex, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
+function elKit(G) {
+  const add = (geo, mat, x, y, z, rx = 0, ry = 0, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); G.add(m); return m; };
+  return {
+    add,
+    box: (sx, sy, sz, x, y, z, mat, rx, ry, rz) => add(new THREE.BoxGeometry(sx, sy, sz), mat, x, y, z, rx, ry, rz),
+    cylX: (r, len, x, y, z, mat, seg = 10, rz = 0) => { const g = new THREE.CylinderGeometry(r, r, len, seg); g.rotateZ(Math.PI / 2); return add(g, mat, x, y, z, 0, 0, rz); },
+    cylY: (r, len, x, y, z, mat, seg = 12) => add(new THREE.CylinderGeometry(r, r, len, seg), mat, x, y, z),
+    cylZ: (r0, r1, h, x, y, z, mat, seg = 10, rx = 0, ry = 0) => { const g = new THREE.CylinderGeometry(r1, r0, h, seg); g.rotateX(Math.PI / 2); return add(g, mat, x, y, z, rx, ry); },
+  };
+}
+// ── i cerchi: forme nel riferimento della ruota (asse = Y, faccia esterna a y = ty) ──
+function elRimShapes(t, ri, ty) {
+  const L = [], T4 = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z), RY = a => new THREE.Matrix4().makeRotationY(a);
+  const cyl = (r0, r1, h, seg, y, c) => L.push([new THREE.CylinderGeometry(r1, r0, h, seg), c, T4(0, ty + y, 0)]);
+  const spoke = (n, len, wd, th, y, c, a0 = .3, off = .47) => { for (let k = 0; k < n; k++) L.push([new THREE.BoxGeometry(ri * len, th, ri * wd), c, RY(k / n * Math.PI * 2 + a0).multiply(T4(ri * off, ty + y, 0))]); };
+  const torus = (R, tube, y, c, seg = 18) => L.push([new THREE.TorusGeometry(R, tube, 5, seg), c, T4(0, ty + y, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2))]);
+  if (t === 'spoke5' || t === 'spoke10') { const five = t === 'spoke5'; spoke(five ? 5 : 10, .92, five ? .3 : .14, .2, -.05, 'c'); cyl(ri * .27, ri * .24, .3, 10, 0, 'c'); cyl(ri * .1, ri * .1, .34, 8, .02, 'd'); }
+  else if (t === 'el_full') { cyl(ri * .97, ri * .97, .2, 20, -.06, 'c'); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; L.push([new THREE.CylinderGeometry(ri * .1, ri * .1, .24, 8), 'd', T4(Math.cos(a) * ri * .68, ty - .06, Math.sin(a) * ri * .68)]); } torus(ri * .4, .07, .05, 'm'); cyl(ri * .2, ri * .2, .3, 10, 0, 'm'); }
+  else if (t === 'el_star') { spoke(6, .95, .2, .2, -.05, 'c', 0); spoke(6, .55, .36, .22, -.06, 'c', 0, .3); cyl(ri * .3, ri * .26, .32, 6, 0, 'c'); cyl(ri * .11, ri * .11, .36, 8, .02, 'd'); }
+  else if (t === 'el_deep') { torus(ri - .14, .2, .04, 'm', 20); cyl(ri * .82, ri * .82, .12, 18, -.42, 'd'); spoke(8, .78, .1, .14, -.34, 'c', .2, .4); cyl(ri * .24, ri * .22, .3, 10, -.28, 'c'); cyl(ri * .09, ri * .09, .32, 8, -.26, 'm'); }
+  else { cyl(ri * .97, ri * .97, .18, 18, -.06, 'c'); torus(ri * .62, .07, .04, 'm'); cyl(ri * .22, ri * .22, .28, 10, 0, 'm'); } // liscio (di serie, ricolorato)
+  return L;
+}
+// la ruota dei modelli nuovi coi cerchi dell'officina (stessa gomma e stessi freni di c3Wheel)
+function elWheel(B, S, x, s) {
+  const r = S.wr, tw = S.tw, ri = r * .66, ys = S.W * C3_TAB(S.plan, x), yc = s * (ys - tw / 2 - .12);
+  const M0 = new THREE.Matrix4().makeTranslation(x, yc, r).multiply(new THREE.Matrix4().makeRotationZ(s > 0 ? 0 : Math.PI));
+  const put = (geo, col, g, mx) => c3Geo(B, geo, col, g, mx ? M0.clone().multiply(mx) : M0), T4 = (a, b, c) => new THREE.Matrix4().makeTranslation(a, b, c);
+  const h = tw / 2, prof = [[ri, -h], [r - .45, -h], [r - .12, -h + .16], [r, -h + .5], [r, h - .5], [r - .12, h - .16], [r - .45, h], [ri, h]].map(([a, b]) => new THREE.Vector2(a, b));
+  put(new THREE.LatheGeometry(prof, 16), '#141416', 1);
+  put(new THREE.CylinderGeometry(ri, ri, .3, 16), '#1e1e22', 1, T4(0, h - .55, 0));
+  put(new THREE.CylinderGeometry(ri * .74, ri * .74, .16, 12), '#7a7e86', 1, T4(0, h - .42, 0));
+  if (S.cal) put(new THREE.BoxGeometry(.9, .36, 1.15), S.cal, 0, T4(-ri * .52, h - .32, ri * .3));
+  put(new THREE.TorusGeometry(ri - .06, .13, 4, 16), S.rim.c, 0, T4(0, h - .1, 0).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
+  for (const [geo, ck, mx] of elRimShapes(S.rim.t, ri, h - .1)) put(geo, ck === 'c' ? S.rim.c : ck === 'm' ? '#d8dce2' : '#1a1a1e', ck === 'd' ? 1 : 0, mx);
+}
+if (typeof c3Wheel === 'function') { const f = c3Wheel; c3Wheel = function (B, S, x, s) { if (S.rim && String(S.rim.t).startsWith('el_')) return elWheel(B, S, x, s); return f(B, S, x, s); }; }
+
+// ── tutti i pezzi aggiunti, in un gruppo già fuso per materiale ──
+function elParts(m, c, T) {
+  const p = elProbe(m), G = new THREE.Group(), K = elKit(G), pc = elHex(c);
+  const PA = elPaint(pc), DK = g3Lam('#15151a'), CR = elChrome(), GR = g3Lam('#3c3e46'), RD = g3Pho('#d8242c', 80);
+  const [x0, x1] = p.L, mid = x => (p.bot(x) + p.top(x, 0)) / 2;
+  const t = T.t | 0, hd = T.h | 0, w = T.w | 0, k = T.k | 0, ex = T.x | 0, st = T.s | 0;
+  // 1) turbo: dal livello 2 il compressore esce dal cofano (o dal cofano motore dietro)
+  if (t) {
+    const len = p.rear ? p.lou[1] - p.lou[0] : x1 - p.cabF, q = 1, xb = p.rear ? (p.lou[0] + p.lou[1]) / 2 : p.cabF + len * (len < 6 ? .5 : .44);
+    const zb = p.top(xb, 0), sl = (p.top(xb + 1, 0) - p.top(xb - 1, 0)) / 2, B = new THREE.Group(), Q = elKit(B); B.position.set(xb, 0, zb - .08); B.rotation.y = -Math.atan(sl) * .85; B.scale.setScalar(clamp(len / 7.2, .8, 1.3) * (t === 1 ? 1.1 : 1.22)); G.add(B);
+    if (t === 1) {
+      Q.box(3.4 * q, 2.4 * q, .5, 0, 0, .18, PA); Q.box(2.3 * q, 1.6 * q, .1, 0, 0, .44, DK); for (let i = -1; i <= 1; i++) Q.box(.12, 1.5 * q, .06, i * .6 * q, 0, .5, GR);
+      Q.cylZ(.26, .3, .85, -.2 * q, -1.75 * q, .25, CR, 10, .55); Q.cylZ(.18, .2, .2, -.2 * q, -1.98 * q, .62, DK, 8, .55);
+    } else {
+      const big = t === 3, cw = (big ? 2.35 : 2.05) * q, cl = (big ? 3.3 : 2.9) * q, chh = big ? 1.6 : 1.25;
+      Q.box(cl + .7, cw + .7, .16, 0, 0, .08, DK); Q.box(cl, cw, chh, 0, 0, .16 + chh / 2, CR);
+      for (let i = 0; i < (big ? 6 : 5); i++) Q.box(.13, cw + .08, chh - .25, -cl / 2 + .32 + i * (cl - .64) / ((big ? 6 : 5) - 1), 0, .16 + chh / 2, GR);
+      Q.cylY(.52, .34, cl / 2 + .22, 0, .16 + chh * .45, DK, 14); Q.cylY(.3, .4, cl / 2 + .22, 0, .16 + chh * .45, CR, 10); Q.box(.1, .26, chh * .8, cl / 2 + .22, 0, .16 + chh * .8, DK);
+      const z1 = .16 + chh;
+      if (!big) { Q.box(2.3 * q, 2.35 * q, .82, -.1, 0, z1 + .41, DK); Q.box(.1, 1.85 * q, .56, 1.07 * q, 0, z1 + .42, RD); Q.box(2.36 * q, 2.4 * q, .1, -.1, 0, z1 + .86, CR); }
+      else {
+        Q.box(2.7 * q, 2.0 * q, .46, 0, 0, z1 + .23, GR); const z2 = z1 + .46;
+        Q.box(2.5 * q, 2.7 * q, 1.2, -.1, 0, z2 + .6, DK); for (const yy of [-.86, 0, .86]) Q.box(.1, .64 * q, .86, 1.17 * q, yy * q, z2 + .6, RD); Q.box(2.56 * q, 2.76 * q, .1, -.1, 0, z2 + 1.24, CR);
+        for (const s of [-1, 1]) for (let i = 0; i < 4; i++) { Q.cylZ(.25, .25, 1.7, (-1.15 + i * .76) * q, s * (cw / 2 + .5), .75, CR, 10, -s * .62); }
+      }
+    }
+  }
+  // 2) cofano: presa d'aria o feritoie
+  const xh = p.cabF + (x1 - p.cabF) * .46, zh = p.top(xh, 0), hoodFree = p.rear || t < 1;
+  if (hd === 1 && hoodFree) { const sl = (p.top(xh + 1, 0) - p.top(xh - 1, 0)) / 2, a = -Math.atan(sl) * .85; K.box(3.6, 2.8, .66, xh, 0, zh + .22, PA, 0, a); K.box(.14, 2.3, .42, xh + 1.78, 0, zh + .28 + sl * 1.78, DK, 0, a); }
+  if (hd === 2 || hd === 1 && !hoodFree) for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const x = xh - .9 + i * .9, y = s * Math.min(2.9, p.wy(x) - 2.2); K.box(.55, 1.6, .1, x, y, p.top(x, y) + .05, DK, 0, .28); }
+  // 3) alettone
+  if (w) {
+    const xw = x0 + 1.9, zt = p.top(xw, 0) + p.up, yw = Math.max(4.4, p.wy(xw) - .5);
+    if (w === 1) K.box(1.8, 2 * yw - .6, .34, x0 + 1.15, 0, zt + .32, PA, 0, .32);
+    else if (w === 2) { K.box(2.3, 2 * yw - .5, .26, xw, 0, zt + 1.36, DK, 0, .1); for (const s of [-1, 1]) { K.box(.9, .24, 1.3, xw + .1, s * yw * .55, zt + .66, DK); K.box(2.5, .16, .82, xw, s * (yw - .22), zt + 1.3, PA); } }
+    else if (w === 3) {
+      K.box(3, 2 * yw + .5, .28, xw - .5, 0, zt + 3.1, DK, 0, .12); K.box(.95, 2 * yw + .5, .18, xw - 1.75, 0, zt + 3.5, DK, 0, .5);
+      for (const s of [-1, 1]) { K.box(.55, .22, 3.15, xw + .25, s * yw * .5, zt + 1.5, GR, 0, .16); K.box(3.4, .18, 1.55, xw - .6, s * (yw + .3), zt + 3.2, PA); }
+    } else {
+      K.box(2.9, 2 * yw + .3, .26, xw - .4, 0, zt + 2.0, DK, 0, .1); K.box(2.9, 2 * yw + .3, .26, xw - .7, 0, zt + 3.35, DK, 0, .16);
+      for (const s of [-1, 1]) { K.box(.6, .22, 2.1, xw + .2, s * yw * .5, zt + 1, GR, 0, .14); K.box(3.5, .2, 2.5, xw - .55, s * (yw + .22), zt + 2.65, PA); }
+    }
+  }
+  // 4) kit carrozzeria: minigonne, lama davanti, estrattore dietro, parafanghi larghi
+  if (k) {
+    const xa = Math.min(...p.wx) + p.wr + 1, xb = Math.max(...p.wx) - p.wr - 1, xm = (xa + xb) / 2, zb = p.bot(xm), ys = p.side(xm, zb + 1.1) || p.wy(xm);
+    for (const s of [-1, 1]) { K.box(xb - xa, .85, 1.05, xm, s * (ys + .12), zb + .5, PA); K.box(xb - xa - 1, .3, .3, xm, s * (ys + .5), zb + .95, DK); if (k >= 2) K.box(xb - xa + .9, 1.25, .14, xm, s * (ys + .2), zb + .02, DK); }
+    if (k >= 2) {
+      const zf = p.bot(x1 - 1.2), yf = p.wy(x1 - 1.6) * .94, n = 4;
+      for (let i = -n; i <= n; i++) { const y = i / (n + .5) * yf; K.box(2.1, yf / (n + .5) + .08, .18, p.endF(Math.abs(y), zf + .6) - .45, y, zf - .04, DK); } // la lama segue il muso
+      for (const s of [-1, 1]) K.box(1.7, .16, 1, p.endF(yf, zf + .6) - .6, s * yf, zf + .44, DK);
+      const zr = p.bot(x0 + 1.2), yr = p.wy(x0 + 1.6) * .8, xr = p.endR(0, zr + .6);
+      K.box(1.9, 2 * yr, .16, xr + .55, 0, zr - .04, DK); for (let i = -2; i <= 2; i++) K.box(1.9, .16, .95, xr + .5, i * yr / 2.3, zr + .42, GR);
+    }
+    if (k >= 3) {
+      for (const x of p.wx) for (const s of [-1, 1]) { const R = p.wr + .95, g = new THREE.TorusGeometry(R, .55, 6, 10, Math.PI); g.rotateX(Math.PI / 2); const me = K.add(g, PA, x, s * (p.wy(x) + .02), p.wr - .15); me.scale.z = Math.min(1, Math.max(.5, (p.top(x, p.wy(x) * .9) - .2 - (p.wr - .15)) / (R + .55))); }
+      const yf = p.wy(x1 - 2.4); for (const s of [-1, 1]) for (const dz of [1.6, 2.5]) K.box(1.7, 1.05, .12, x1 - 2.3, s * (yf + .15), p.bot(x1 - 2.3) + dz, DK, s * -.25, .2);
+    }
+  }
+  // 5) cerchi dei modelli classici: un piatto nuovo sopra quello di serie (nei modelli nuovi li fa la ruota)
+  if (!p.c3 && ((T.r | 0) || (T.rc | 0))) {
+    const col = (EL_RC[T.rc | 0] || EL_RC[0])[1] || '#d8dce2', RM = elPaint(col), ri = p.wr * .66, typ = EL_RIMT[T.r | 0] || 'liscio';
+    for (const x of p.wx) for (const s of [-1, 1]) {
+      const M0 = new THREE.Matrix4().makeTranslation(x, s * (p.wy(x) + .27), p.wr).multiply(new THREE.Matrix4().makeRotationZ(s > 0 ? 0 : Math.PI));
+      const L = elRimShapes(typ, ri, 0); L.push([new THREE.CylinderGeometry(ri * 1.02, ri * 1.02, .1, 18), 'd', new THREE.Matrix4().makeTranslation(0, -.12, 0)]);
+      for (const [geo, ck, mx] of L) { const me = new THREE.Mesh(geo, ck === 'c' ? RM : ck === 'm' ? CR : DK); me.applyMatrix4(M0.clone().multiply(mx)); G.add(me); }
+    }
+  }
+  // 6) scarichi
+  if (ex) {
+    const zx = p.bot(x0 + 1) + .95;
+    if (!p.c3 && ex < 3) for (const y of ex === 1 ? [-(p.wy(x0 + 1) - 2.6), p.wy(x0 + 1) - 2.6] : [-2.6, -1.5, 1.5, 2.6]) { K.cylX(ex === 1 ? .52 : .42, 1.3, x0 - .15, y, zx, CR); K.cylX(ex === 1 ? .38 : .3, 1.32, x0 - .17, y, zx, DK, 8); }
+    if (ex === 3) {
+      const xa = Math.min(...p.wx) + p.wr + .9, xb = Math.max(...p.wx) - p.wr - 1.2, xm = (xa + xb) / 2, zb = p.bot(xm), ys = (p.side(xm, zb + 1.1) || p.wy(xm)) + (k ? .75 : .2);
+      for (const s of [-1, 1]) { K.cylX(.38, xb - xa, xm, s * (ys + .3), zb + .32, CR); K.cylX(.46, 1.1, xa - .2, s * (ys + .42), zb + .34, CR, 10, s * -.42); K.cylX(.3, 1.12, xa - .24, s * (ys + .44), zb + .34, DK, 8, s * -.42); K.box((xb - xa) * .5, .1, .5, xm + 1, s * (ys + .68), zb + .5, GR); }
+    }
+  }
+  // 7) strisce: nastri che seguono cofano, tetto e coda (non passano sui vetri)
+  if (st) {
+    const SM = elFlat((EL_SC[(T.sc | 0)] || EL_SC[0])[1]);
+    const nastro = (ya, yb, xa, xb, zf, flip) => {
+      if (xb - xa < .8) return; const n = Math.max(2, Math.ceil((xb - xa) / .7)), P3 = [];
+      for (let i = 0; i < n; i++) { const xA = xa + (xb - xa) * i / n, xB = xa + (xb - xa) * (i + 1) / n, a = zf(xA, ya), b = zf(xB, ya), c2 = zf(xB, yb), d = zf(xA, yb); if (flip) P3.push(...a, ...c2, ...b, ...a, ...d, ...c2); else P3.push(...a, ...b, ...c2, ...a, ...c2, ...d); }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P3, 3)); g.computeVertexNormals(); K.add(g, SM, 0, 0, 0).castShadow = false;
+    };
+    const sopra = (x, y) => { const r = p.ray(x, y), z = p.top(x, y); return [x, y, (r != null && r > z - .6 ? r : z) + .05]; };
+    if (st === 3) {
+      const xa = Math.min(...p.wx) + p.wr + .7, xb = Math.max(...p.wx) - p.wr - .7, z0 = p.bot((xa + xb) / 2) + 1.9;
+      for (const s of [-1, 1]) nastro(z0, z0 + .75, xa, xb, (x, z) => [x, s * ((p.side(x, z) || p.wy(x)) + .05), z], s > 0);
+    } else {
+      const reg = [[p.cabF + .35, x1 - .7]]; if (!p.open && p.roof[1] - p.roof[0] > 1.3) reg.push([p.roof[0] + .25, p.roof[1] - .25]); if (!p.bed && p.cabR - x0 > 2.2) reg.push([x0 + .5, p.cabR - .25]);
+      const bands = st === 1 ? [[.35, 1.6], [-1.6, -.35]] : [[1.5, 3.4], [3.8, 4.25]];
+      for (const [xa, xb] of reg) for (const [ya, yb] of bands) nastro(ya, yb, xa, xb, sopra, false);
+    }
+  }
+  return g3MergeByMat(G, []);
+}
+// ── la macchina intera coi pezzi ──
+function elBuild(c, m, T) {
+  const S0 = typeof C3_SPEC !== 'undefined' && C3_SPEC[m];
+  if (!S0) { const base = g3CarMake(c | 0, m)[1](), root = new THREE.Group(), dz = EL_DZ[T.l | 0] || 0; base.traverse(x => { if (x.isMesh) x.userData.elOwn = 0; }); root.userData = base.userData; base.userData = {}; root.add(base); root.add(elParts(m, c, T)); for (const ch of root.children) ch.position.z -= dz; return root; }
+  const S2 = Object.assign({}, S0), rc = (EL_RC[T.rc | 0] || EL_RC[0])[1];
+  if ((T.r | 0) || rc) S2.rim = { t: (T.r | 0) ? EL_RIMT[T.r | 0] : S0.rim.t, c: rc || S0.rim.c };
+  if (T.f | 0) S2.cal = EL_CAL[Math.min(3, T.f | 0)];
+  if (T.w | 0) { S2.spoiler = null; S2.act = 0; }
+  if ((T.x | 0) === 1) S2.ex = { n: 2, t: 'sides', r: Math.max(.52, (S0.ex ? S0.ex.r : .34) * 1.35), z: S0.ex ? S0.ex.z : 3 };
+  else if ((T.x | 0) === 2) S2.ex = { n: 4, t: 'center', r: .44, z: S0.ex ? S0.ex.z : 3 };
+  else if ((T.x | 0) === 3) S2.ex = null; /* solo quelli di lato */
+  if ((T.k | 0) >= 2) { S2.splitter = 1; S2.diffuser = 1; }
+  let grp; C3_SPEC.__el = S2; try { grp = c3Live(c | 0, '__el'); } finally { delete C3_SPEC.__el; }
+  const u = grp.userData, body = new THREE.Group(); body.name = 'elBody';
+  for (const ch of grp.children.slice()) { if (u.wh.includes(ch)) continue; if (ch.isMesh && ch.geometry && ch.geometry.type === 'PlaneGeometry') { grp.remove(ch); ch.geometry.dispose(); continue; } body.add(ch); } /* l'ombra la mette già il gioco a tutte le macchine */
+  body.add(elParts(m, c, T)); body.position.z = -(EL_DZ[T.l | 0] || 0); grp.add(body);
+  return grp;
+}
+function elMake(c, m, T) { const key = 'carT' + (c | 0) + (m || '') + SET.q + elSig(T); return [key, g3Make(key, () => elBuild(c | 0, m, T))]; }
+// la coppia [chiave, costruttore] per g3Put: null se la macchina non ha pezzi che si vedono
+EL.mk = new WeakMap();
+function elCar(c, m, T) {
+  if (!T || typeof T !== 'object' || typeof isAir === 'function' && isAir(m)) return null; /* vale anche per la macchina «di serie», quella senza nome */
+  const id = (c | 0) + (m || '') + SET.q; let e = EL.mk.get(T);
+  if (!e || e.id !== id) { const sig = elSig(T, !!(typeof C3_SPEC !== 'undefined' && C3_SPEC[m])); e = { id, km: sig ? elMake(c, m, elParse(sig)) : null }; EL.mk.set(T, e); }
+  return e.km;
+}
+// le luci sotto la macchina di un amico online (le mie e quelle delle macchine ferme le disegna già il gioco)
+EL.nk = new Map();
+function elNeon(id, n, x, y, z, a) {
+  if (typeof poFlat !== 'function' || !NEON[n]) return; let k = EL.nk.get(id); if (!k) { if (EL.nk.size > 60) EL.nk.clear(); EL.nk.set(id, k = {}); }
+  g3Put(k, ['poneon' + n, g3Make('poneon' + n, () => { const m = new THREE.Group(); poFlat(m, 42, 26, 0, 0, .35, poDisc(NEON[n], .95)); return m; })], x, y, z, a);
+}
+// ── come cambia la guida ──
+{
+  const f = carFeel;
+  carFeel = function (C, st, brk, sp, dt) {
+    const R = f(C, st, brk, sp, dt), T = C.tn; if (!T) return R;
+    const g = T.g | 0, wet = g && P.wx && P.wx.r > .3 && !P.inside ? carHand(C).w : 1;
+    let k = 1 + .05 * g + .02 * (T.l | 0) + (sp > 120 ? .012 * Math.min(4, T.w | 0) + .01 * (T.k | 0) : 0);
+    if (wet < 1) k *= 1 + (1 / wet - 1) * .22 * g; // le gomme buone tengono anche sul bagnato
+    R.t *= k; R.b *= 1 + .05 * g + (wet < 1 ? (1 / wet - 1) * .22 * g : 0);
+    if (T.t && C === P.car) { const d = sp - (EL.psp == null ? sp : EL.psp); EL.psp = sp; if (d > .05) EL.bo = Math.min(2, (EL.bo || 0) + dt); else if (d < -.25) { if ((EL.bo || 0) > .9 && sp > 60) sfx('turbo'); EL.bo = 0; } }
+    return R;
+  };
+}
+if (typeof SOUNDS === 'object' && typeof noiseHit === 'function') { SOUNDS.turbo = () => { noiseHit(.3, .13, 'bandpass', 5200, 0, 1.1, 1700); tone('sine', 2300, 800, .22, .025); }; if (typeof SND_GAP === 'object') SND_GAP.turbo = .7; }
+
+// ── la foto della macchina coi pezzi (per scegliere guardando) ──
+function elDispose(o) { o.traverse(x => { if (x.isMesh && x.userData.elOwn !== 0 && x.geometry) x.geometry.dispose(); }); }
+function elPic(c, m, T, view) {
+  const sig = elSig(T, !!(typeof C3_SPEC !== 'undefined' && C3_SPEC[m])), k = (c | 0) + (m || '') + sig + '/' + (view | 0); if (EL.pics.has(k)) return EL.pics.get(k);
+  if (!window.THREE || !G3.R) return null;
+  let out = null;
+  try {
+    const R = G3.R, Wd = 480, Ht = 270, rt = new THREE.WebGLRenderTarget(Wd, Ht, { samples: 4 }); rt.texture.colorSpace = THREE.SRGBColorSpace;
+    const sc = new THREE.Scene(); sc.background = new THREE.Color(0xd4dae2);
+    const hemi = new THREE.HemisphereLight(0xeef4ff, 0x6a6458, 1); hemi.up.set(0, 0, 1); sc.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff4e4, 1.35); sun.position.set(60, -80, 120); sc.add(sun);
+    const fill = new THREE.DirectionalLight(0xc8d8ff, .45); fill.position.set(-80, 60, 40); sc.add(fill);
+    const fl = new THREE.Mesh(new THREE.CircleGeometry(90, 40), new THREE.MeshBasicMaterial({ color: 0xbac0ca })); sc.add(fl);
+    const shd = new THREE.Mesh(new THREE.CircleGeometry(1, 30), new THREE.MeshBasicMaterial({ color: 0x5a5e66, transparent: true, opacity: .55 })); shd.scale.set(18, 9.5, 1); shd.position.z = .05; sc.add(shd);
+    let car, own = false; if (sig) { car = elBuild(c | 0, m, elParse(sig)); own = true; } else car = g3CarMake(c | 0, m)[1]();
+    car.traverse(x => { if (x.isMesh && x.geometry && x.geometry.type === 'PlaneGeometry') x.visible = false; }); sc.add(car);
+    const cam = new THREE.PerspectiveCamera(30, Wd / Ht, 2, 1000); cam.up.set(0, 0, 1);
+    const V = [[35, -38, 22], [-36, -37, 23], [2, -62, 11], [10, -22, 58]][view | 0] || [35, -38, 22]; cam.position.set(...V); cam.lookAt(0, 0, 5.4);
+    const old = R.getRenderTarget(); R.setRenderTarget(rt); R.clear(); R.render(sc, cam);
+    const buf = new Uint8Array(Wd * Ht * 4); R.readRenderTargetPixels(rt, 0, 0, Wd, Ht, buf); R.setRenderTarget(old); rt.dispose();
+    fl.geometry.dispose(); shd.geometry.dispose(); if (own) elDispose(car);
+    const cv = document.createElement('canvas'); cv.width = Wd; cv.height = Ht; const g = cv.getContext('2d'), im = g.createImageData(Wd, Ht);
+    for (let y = 0; y < Ht; y++) im.data.set(buf.subarray((Ht - 1 - y) * Wd * 4, (Ht - y) * Wd * 4), y * Wd * 4);
+    g.putImageData(im, 0, 0); out = cv;
+  } catch (err) { console.warn('foto officina', err); }
+  if (EL.pics.size > 40) EL.pics.delete(EL.pics.keys().next().value);
+  EL.pics.set(k, out); return out;
+}
+
+// ── la finestra dell'officina ──
+const elHas = (T, k, v) => !v || !!(T && T.o && ((T.o[k] | 0) >> v & 1));
+const elPerfK = k => k === 't' || k === 'g';
+function elPrice(k, v) { const D = EL_CAT[k], full = D ? D.pr[v] | 0 : 0; return full && elPerfK(k) ? Math.max(500, full - (P.po ? P.po.pz | 0 : 0) * 2000) : full; }
+const elOk = C => !!C && !C.pol && !C.lav && !isAir(C.m);
+function elPanel() {
+  const C = P.car, T = C.tn || {}, A = poD(), tab = EL.tab || 'pot', S = EL.sel && EL_CAT[EL.sel.k] ? EL.sel : null, Tv = S ? Object.assign({}, T, { [S.k]: S.v }) : T;
+  const chip = (k, v) => { const D = EL_CAT[k], on = (T[k] | 0) === v, se = S && S.k === k && S.v === v, own = elHas(T, k, v); return `<button data-po="el:s:${k}:${v}" class="elc${on ? ' on' : ''}${se ? ' se' : ''}" aria-pressed="${on}">${D.lv[v]}${on ? '<small>montato</small>' : v && !own ? `<small>${fmtN(elPrice(k, v))}</small>` : v ? '<small>già tuo</small>' : ''}</button>`; };
+  const cat = k => { const D = EL_CAT[k]; return `<div class="elrow"><span class="eln">${D.ic} ${D.n}${D.d ? `<small>${D.d}</small>` : ''}</span><span class="elcs">${D.lv.map((_, v) => chip(k, v)).join('')}</span></div>`; };
+  const sw = (act, list, cur, lab) => `<span class="ponl">${list.map(([n, c], i) => `<button data-po="el:${act}:${i}" aria-label="${lab}: ${n}" class="${cur === i ? 'on' : ''}" style="background:${c || '#222'}">${c ? '' : '✕'}</button>`).join('')}</span>`;
+  let body = '';
+  if (tab === 'pot') {
+    body = Object.keys(TUN).map(q => { const l = T[q] | 0, D = TUN[q], pr = tnPrice(q, l); return `<div class="porow"><span>${D[1]} ${D[0]} ${'●'.repeat(l)}${'○'.repeat(3 - l)}<br><small>${D[3]}</small></span>${l < 3 ? poB('o:' + q, fmtN(pr), afRich(pr)) : '<b>Al massimo</b>'}</div>`; }).join('') + cat('t') + cat('g')
+      + `<div class="porow"><span>🔨 Ripara<br><small>Danni: ${Math.round(C.dm || 0)}%</small></span>${poB('rip', fmtN(Math.ceil((C.dm || 0) * 25)), (C.dm || 0) > 0 && afRich(Math.ceil((C.dm || 0) * 25)))}</div>`;
+  } else if (tab === 'est') {
+    body = ['w', 'h', 'k', 'x', 'l', 'r'].map(cat).join('')
+      + `<div class="porow"><span>🎨 Colore dei cerchi<br><small>1.000 monete</small></span>${sw('rc', EL_RC, T.rc | 0, 'Cerchi')}</div>` + cat('s')
+      + ((T.s | 0) || S && S.k === 's' && S.v ? `<div class="porow"><span>🖌️ Colore delle strisce<br><small>gratis</small></span>${sw('sc', EL_SC, T.sc | 0, 'Strisce')}</div>` : '')
+      + `<div class="porow"><span>💡 Luci sotto<br><small>2.500 monete</small></span><span class="ponl">${NEON.map((c, i) => `<button data-po="n:${i}" aria-label="${i ? 'Neon colore ' + i : 'Senza neon'}" class="${(T.n | 0) === i ? 'on' : ''}" style="background:${c || '#222'}">${i ? '' : '✕'}</button>`).join('')}</span></div>`;
+  } else {
+    body = `<div class="porow"><span>🎨 Vernice<br><small>1.500 monete: scegli tu il colore</small></span>${sw('c', CAR_COLS.map((q, i) => ['colore ' + (i + 1), i === 6 ? '#202028' : q[1]]), C.c | 0, 'Vernice')}</div><p class="elnote">In carrozzeria (🎨 sulla mappa) la vernice costa meno, ma il colore esce a caso.</p>`;
+  }
+  let bar = '<div class="elbar"><span>Tocca un pezzo: lo vedi subito sulla macchina. Tocca la foto per girarla.</span></div>';
+  if (S) { const D = EL_CAT[S.k], own = elHas(T, S.k, S.v), pr = own ? 0 : elPrice(S.k, S.v); bar = `<div class="elbar"><span>${D.ic} <b>${D.n}: ${D.lv[S.v]}</b><br><small>${!S.v ? 'torna com\'era' : own ? 'ce l\'hai già: montarlo è gratis' : fmtN(pr) + ' monete'}</small></span><span class="elbb">${poB('el:ok', pr ? 'Compra' : 'Monta', afRich(pr))}${poB('el:no', 'Annulla', 1, 1)}</span></div>`; }
+  const tb = (id, t) => `<button class="mk${tab === id ? '' : ' alt'}" data-po="el:tab:${id}" aria-pressed="${tab === id}">${t}</button>`;
+  const h = `<h2>🔧 ${POSTI.officina.n}</h2><p class="bplace">${(CAR_MODELS[C.m] || { n: 'La tua macchina' }).n} · voto al raduno: <b>${radVoto(C)}</b> · pezzi di ricambio: <b>${A.pz}</b> (ognuno toglie 2.000 a motore, freni, corazza, turbo e gomme)</p><div class="elw"><div class="elL"><button class="elpic" data-po="el:vista" aria-label="Gira la foto della macchina"></button><button class="elx" data-po="chiudi" aria-label="Chiudi l'officina">✕</button>${bar}</div><div class="elR"><div class="eltabs">${tb('pot', '🚀 Potenza')}${tb('est', '✨ Estetica')}${tb('col', '🎨 Vernice')}</div>${body}</div></div>`;
+  poShow(h, 'officina'); $('buyBox').classList.add('elOn');
+  const box = $('buyBody').querySelector('.elpic'), cv = elPic(C.c | 0, C.m, Tv, EL.view | 0); if (box && cv) box.appendChild(cv);
+}
+function elDo(a) {
+  const C = P.car; if (!elOk(C)) return; const A = poD(), T0 = C.tn || {}, act = a[1];
+  if (act === 'tab') { EL.tab = a[2] === 'est' || a[2] === 'col' ? a[2] : 'pot'; EL.sel = null; return; }
+  if (act === 'vista') { EL.view = ((EL.view | 0) + 1) % 3; return; }
+  if (act === 'no') { EL.sel = null; return; }
+  if (act === 's') { const k = a[2], v = +a[3], D = EL_CAT[k]; if (!D || !(v >= 0 && v < D.lv.length)) return; EL.sel = (T0[k] | 0) === v ? null : { k, v }; if (k === 'w' || k === 'x') EL.view = 1; else if (k === 't' || k === 'h') EL.view = 0; return; }
+  if (act === 'ok') {
+    const S = EL.sel, D = S && EL_CAT[S.k]; if (!D) return; const own = elHas(T0, S.k, S.v), pr = own ? 0 : elPrice(S.k, S.v);
+    if (pr && !afPay(pr)) return;
+    const T = Object.assign({}, T0); T.o = Object.assign({}, T0.o);
+    if (pr && elPerfK(S.k)) A.pz -= Math.min(A.pz, Math.ceil((D.pr[S.v] - pr) / 2000));
+    if (S.v) { T.o[S.k] = (T.o[S.k] | 0) | 1 << S.v; T[S.k] = S.v; } else delete T[S.k];
+    C.tn = T; EL.sel = null; sfx(pr ? 'fanfare' : 'craft'); toast(`${D.ic} ${D.n}: ${D.lv[S.v]}${S.v ? ' montato!' : ''}`); save(); return;
+  }
+  if (act === 'rc' || act === 'sc') { const L = act === 'rc' ? EL_RC : EL_SC, i = +a[2]; if (!(i >= 0 && i < L.length) || (T0[act] | 0) === i) return; if (act === 'rc' && i && !afPay(1000)) return; const T = Object.assign({}, T0); if (i) T[act] = i; else delete T[act]; C.tn = T; sfx('chime'); save(); return; }
+  if (act === 'c') { const i = +a[2]; if (!(i >= 0 && i < CAR_COLS.length) || (C.c | 0) === i) return; if (!afPay(1500)) return; C.c = i; sfx('craft'); toast('🎨 Vernice nuova!'); save(); }
+}
+if (typeof poPanel === 'function') { const f = poPanel; poPanel = function (k) { if (k === 'officina' && elOk(P.car)) { try { return elPanel(); } catch (err) { console.warn('officina', err); } } $('buyBox').classList.remove('elOn'); return f.apply(this, arguments); }; }
+if (typeof poDo === 'function') { const f = poDo; poDo = function (q, was) { if (typeof q === 'string' && q.startsWith('el:')) { elDo(q.split(':')); return BUY && BUY.po ? poPanel(was) : undefined; } return f.apply(this, arguments); }; }
+if (typeof netClean === 'function') { const f = netClean; netClean = function (st) { if (st && st.tn != null && (typeof st.tn !== 'string' || st.tn.length > 40 || !/^[a-z0-9]*$/.test(st.tn))) delete st.tn; return f.apply(this, arguments); }; }
+if (typeof closeBuy === 'function') { const f = closeBuy; closeBuy = function () { $('buyBox').classList.remove('elOn'); EL.sel = null; return f.apply(this, arguments); }; }
+{
+  const st = document.createElement('style');
+  st.textContent = `#buyBox.elOn .card{width:min(980px,96vw)}#buyBox.elOn .pow{max-width:none}
+.elw{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:flex-start;text-align:left}
+.elL{flex:1 1 260px;min-width:0;position:sticky;top:-6px;z-index:3;background:var(--wood,#4a3220);padding:6px 0 4px}
+.elR{flex:1.25 1 300px;min-width:0}
+.elx{position:absolute;top:12px;right:6px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;border:2px solid #000a;background:#c8342e;color:#fff;font:700 calc(20px*var(--ts,1))/1 system-ui,sans-serif;cursor:pointer;z-index:4}
+.elpic{display:block;width:100%;padding:0;margin:0;min-height:0;border:2px solid #000a;border-radius:10px;overflow:hidden;background:#d4dae2;line-height:0;cursor:pointer}
+.elpic canvas{display:block;width:100%;height:auto;max-height:36vh;object-fit:cover}
+.elbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 0;min-height:46px;font-size:calc(13px*var(--ts,1))}
+.elbar small{opacity:.8}.elbb{display:flex;gap:6px;flex:0 0 auto}
+.eltabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 6px}.eltabs .mk{flex:1 1 auto}
+.elrow{display:flex;flex-direction:column;gap:5px;padding:7px 4px;border-bottom:1px solid #ffffff1c}
+.eln{font-weight:700}.eln small{display:block;font-weight:400;opacity:.8}
+.elcs{display:flex;flex-wrap:wrap;gap:6px}
+.elc{min-height:40px;padding:4px 10px;border-radius:9px;border:2px solid #0008;background:#0004;color:inherit;font:inherit;font-size:calc(13px*var(--ts,1));line-height:1.15;cursor:pointer}
+.elc small{display:block;font-size:calc(11px*var(--ts,1));opacity:.8}
+.elc.on{background:#2f7a3a;border-color:#8be08f}.elc.se{outline:3px solid #ffd23b;outline-offset:1px}
+.elnote{font-size:calc(12px*var(--ts,1));opacity:.8;margin:8px 2px}
+@media (max-height:480px){.elpic canvas{max-height:44vh}}`;
+  document.head.appendChild(st);
+}
+WEB.push(['elabora', 'Officina: elabora la tua macchina', 'officina elaborare elaborazione modificare macchina turbo turbina compressore cofano alettone cerchi minigonne kit scarichi strisce assetto ribassata gomme vernice neon pezzi', '<p>Porta la macchina all\'<b>Officina Turbo</b> (🔧 sulla mappa, o dal GPS rapido del telefono).</p><ul><li><b>Potenza</b>: motore, freni, corazza, <b>turbo</b> e gomme. Il compressore e la doppia turbina escono dal cofano!</li><li><b>Estetica</b>: alettone, presa d\'aria, kit carrozzeria, scarichi, assetto ribassato, cerchi (anche colorati), strisce e luci sotto.</li><li><b>Vernice</b>: scegli tu il colore.</li></ul><p>Tocca un pezzo per vederlo sulla foto, poi premi <b>Compra</b>. I pezzi comprati restano tuoi: puoi rimontarli gratis. Anche gli amici online vedono la tua macchina elaborata.</p>']);
+
 // ══════════════════════════════════════════════════════════════════════════════
 //  ONLINE PIÙ SICURO
 //  · le due librerie dell'online stanno dentro il file del gioco (niente più download)
@@ -37349,7 +37874,7 @@ WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3
 //  · il server si rimette in piedi da solo quando si torna sul gioco
 //  · «Prova la connessione»: dice che cosa funziona e che cosa no
 // ══════════════════════════════════════════════════════════════════════════════
-const NET_B = 182, NET_BS = '18.2'; /* numero della versione: cresce a ogni aggiornamento */
+const NET_B = 190, NET_BS = '19'; /* numero della versione: cresce a ogni aggiornamento */
 const NETV = { warned: new Map(), W: null, dx: [], newer: 0, mine: 0, chk: -1e9, vis: false, heal: 0, hidAt: 0, touch: false };
 try { NETV.touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { /* ignora */ }
 
@@ -37777,6 +38302,66 @@ setInterval(() => {
 }, 1000);
 if (typeof WEB !== 'undefined' && Array.isArray(WEB)) WEB.push(['chatonline', 'Online: la chat scritta', 'chat scrivere messaggio messaggi amici online parlare testo invio tastiera parolacce spegnere', '<p>Quando giochi online puoi <b>scrivere agli amici</b>.</p><ul><li>Tocca <b>💬 Chat</b> (sotto l\'elenco dei giocatori), scrivi e tocca <b>Invia</b>. Su PC premi <b>Invio</b>, scrivi e premi ancora <b>Invio</b>.</li><li>Il messaggio lo vedono <b>tutti i giocatori del server</b>: a sinistra sullo schermo e nel fumetto sopra la tua testa.</li><li>Sotto ci sono sempre i <b>messaggi rapidi</b> (Ciao!, Aiuto!, Seguimi…).</li><li>Le parolacce vengono coperte con i cancelletti (###), e non passano link, email e numeri di telefono. Non scrivere mai dove abiti o altre cose private.</li><li>Se non la vuoi, nel pannello Chat tocca <b>Chat scritta: accesa</b> per spegnerla.</li></ul>']);
 
+// ══════════════════════════════════════════════════════════════════════════════
+//  INSTALLARE IL GIOCO: dal sito il gioco si installa come un'app su PC e telefono
+//  (icona, tutto schermo, parte anche senza internet). In più, su PC, si può scaricare il file unico.
+// ══════════════════════════════════════════════════════════════════════════════
+const INST = { ev: null, ui: false, sw: false };
+const instSite = () => !inClaude() && window.top === window && (/github\.io$/.test(location.hostname) || window.__instTest === 1);
+const instIOS = () => /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const instDone = () => { try { return navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || (matchMedia('(display-mode: fullscreen)').matches && !fsEl()); } catch (e) { return false; } };
+function instOpen() {
+  instUi();
+  const site = instSite(), ios = instIOS(), go = $('instGo'), fl = $('instFile');
+  go.classList.add('hidden'); fl.classList.add('hidden');
+  let h;
+  if (instDone()) h = 'Il gioco è <b>già installato</b>: lo stai usando come app ✓';
+  else if (!site) h = 'Per installarlo apri il sito del gioco nel browser:<br><b>dariotomei.github.io/ultimo-rifugio</b><br>e tocca di nuovo <b>Installa il gioco</b>.';
+  else if (INST.ev) { h = 'Il gioco si installa come un\'app: avrai la sua <b>icona</b>, si apre <b>in una finestra tutta sua</b> e parte <b>anche senza internet</b> (per giocare online internet serve).'; go.classList.remove('hidden'); }
+  else if (ios) h = '<b>Su iPhone e iPad</b>, con Safari: <b>1.</b> tocca <b>Condividi</b> (il quadrato con la freccia in su) → <b>2.</b> <b>Aggiungi alla schermata Home</b> → <b>3.</b> <b>Aggiungi</b>.<br>Poi apri il gioco dalla nuova icona: è <b>a tutto schermo</b> e parte <b>anche senza internet</b>.<br>⚠️ L\'app ha i <b>suoi salvataggi</b>: per portarci una partita usa il codice (<b>📤</b>, poi <b>📥</b> nell\'app).';
+  else h = '<b>Su PC</b> con Chrome o Edge: nella barra dell\'indirizzo, a destra, c\'è l\'icona <b>Installa</b> (uno schermo con la freccia). Se non la vedi apri il menu <b>⋮</b> e scegli <b>«Installa Ultimo Rifugio»</b> (in Chrome: «Trasmetti, salva e condividi» → «Installa pagina come app»).<br><b>Su Mac</b> con Safari: menu <b>File → Aggiungi al Dock</b>.<br><b>Su Android</b>: menu <b>⋮ → Installa app</b> (o «Aggiungi a schermata Home»).<br>Dopo si apre come un\'app e parte anche senza internet.';
+  if (site && !ios && !instDone()) fl.classList.remove('hidden');
+  $('instTxt').innerHTML = h;
+  $('instBox').classList.remove('hidden'); sfx('clink');
+}
+function instUi() {
+  if (INST.ui) return; INST.ui = true;
+  const nb = $('newBtn'); if (!nb) return;
+  const card = nb.parentNode;
+  const b = document.createElement('button'); b.id = 'instBtn'; b.className = 'big alt'; b.style.gridColumn = '1 / -1'; b.textContent = '📲 Installa il gioco';
+  const c = $('cldMenu'); card.insertBefore(b, c && c.parentNode === card ? c.nextSibling : null);
+  b.onclick = () => instOpen();
+  if (instDone()) b.classList.add('hidden');
+  const o = document.createElement('div'); o.id = 'instBox'; o.className = 'overlay hidden'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Installa il gioco');
+  o.innerHTML = '<div class="card panel" style="max-width:520px;max-height:calc(100vh - 12px);overflow-y:auto"><h2 style="margin:0 0 6px">📲 Installa il gioco</h2><p id="instTxt" style="text-align:left;line-height:1.4;margin:0 0 8px"></p><button class="big green hidden" id="instGo">Installa adesso</button><button class="big alt hidden" id="instFile">⬇️ Scarica il file del gioco (per PC)</button><button class="big" id="instOk">Chiudi</button></div>';
+  document.body.appendChild(o);
+  $('instOk').onclick = () => o.classList.add('hidden');
+  $('instGo').onclick = async () => {
+    const ev = INST.ev; if (!ev) return;
+    try { ev.prompt(); const r = await ev.userChoice; if (r && r.outcome === 'accepted') INST.ev = null; } catch (e) { /* ignora */ }
+    o.classList.add('hidden');
+  };
+  $('instFile').onclick = () => {
+    const a = document.createElement('a'); a.href = location.pathname.replace(/[^/]*$/, '') + 'index.html'; a.download = 'Ultimo-Rifugio.html';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('File scaricato: fai doppio clic su «Ultimo-Rifugio.html» per giocare');
+  };
+}
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); INST.ev = e; });
+addEventListener('appinstalled', () => { INST.ev = null; toast('Gioco installato ✓ Lo trovi tra le tue app'); const b = $('instBtn'); if (b) b.classList.add('hidden'); const o = $('instBox'); if (o) o.classList.add('hidden'); });
+try { instUi(); } catch (e) { /* ignora */ }
+// sul sito: una copia del gioco resta sul dispositivo, così parte anche senza internet (quando internet c'è si prende sempre la versione del sito)
+if (instSite() && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').then(() => { INST.sw = true; }, () => { /* ignora */ }); } catch (e) { /* ignora */ } }
+if (typeof WEB !== 'undefined' && Array.isArray(WEB)) WEB.push(['installa', 'Installare il gioco su PC e telefono', 'installare installa app scaricare download file pc computer iphone ipad android icona home offline senza internet', '<p>Il gioco si può <b>installare come un\'app</b>: nel menu principale tocca <b>📲 Installa il gioco</b>.</p><ul><li><b>PC</b> (Chrome o Edge): tocca <b>Installa adesso</b>. Trovi il gioco tra i programmi, con la sua icona.</li><li><b>iPhone e iPad</b> (Safari): <b>Condividi</b> → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>.</li><li><b>Android</b>: <b>Installa adesso</b>, oppure menu ⋮ → <b>Installa app</b>.</li><li>Una volta installato parte <b>anche senza internet</b>. Per giocare online internet serve sempre.</li><li>Su PC puoi anche <b>scaricare il file</b> del gioco e aprirlo con un doppio clic.</li><li>Su iPhone l\'app sulla Home ha i suoi salvataggi: per portarci una partita usa il codice (📤 e poi 📥).</li></ul>']);
+
+// avvio del 3D
+G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)
+if (!window.THREE) G3.want = false;
+g3Input(); g3ViewLbl();
+WEB.splice(1, 0, ['baite', 'La Valle delle Baite in montagna', 'montagna baite baita valle monte pinolo neve chalet rifugio nordica triangolo lago ponte strada tornanti macchina comprare casa est',
+  `<p>A <b>est</b> di Nuova Fortuna, oltre il <b>ponte sul mare</b>, c'è il <b>Monte Pinolo</b> con la <b>Valle delle Baite</b>.</p><ul><li>Prendi la <b>macchina</b> e segui il viale verso est: la strada passa sul ponte e poi sale a <b>tornanti</b> tra i prati e i boschi di pini.</li><li>Lungo la strada ci sono <b>5 baite in vendita</b>: Chalet Alpino, Baita sul Lago, Rifugio nella Neve, Casetta a Triangolo e Casa Nordica.</li><li>In cima la strada finisce al <b>belvedere</b>: da lì vedi tutta la città. Più in alto c'è la <b>neve</b>.</li></ul>`]);
+WEB.splice(1, 0, ['visuale3d', 'La visuale in 3D: girarla come vuoi', 'visuale 3d tre d girare ruotare telecamera 360 gradi zoom avvicinare allontanare mouse tasto destro dito levetta gta dietro prima persona',
+  `<p>Tutto il gioco è <b>in 3D vero</b>: case, persone, macchine, alberi e mobili sono modelli 3D con luci e ombre. In città la telecamera sta <b>dietro di te, un po' più in alto</b>, e guarda avanti (come nei giochi di macchine e città). <b>La giri tu a 360°</b>.</p><ul><li><b>Telefono</b>: la <b>levetta a sinistra</b> ti muove, <b>trascina il dito sulla parte destra</b> dello schermo per girarti (anche mentre cammini). Lo zoom resta fermo.</li><li><b>Computer</b>: tieni premuto il <b>tasto destro</b> del mouse e trascina (su e giù per guardare più in alto o più in basso), oppure tieni premuti <b>Z</b> e <b>X</b>. La <b>rotella</b> avvicina e allontana un po'.</li><li>Quando cammini, <b>avanti</b> è sempre dove guarda la telecamera.</li><li>In <b>macchina</b> la telecamera si mette da sola dietro alla macchina.</li><li>Se un palazzo ti copre, diventa trasparente.</li><li>Dentro casa la telecamera sta dietro le tue spalle e il muro che ti copre diventa trasparente. A casa tua c'è anche la <b>prima persona</b> (tasto O).</li><li>Tasto <b>V</b> (o il pulsante Visuale nella pausa): torni alla visuale disegnata di prima.</li></ul>`]);
 window.__ultimo = { mtnGeo, mtnZ, tileAt, get MW() { return MW; }, G3, PH, PH_D, phPic, phBuild, g3Render, g3Rot, g3Zoom, g3Toggle, G3C, G3_CH, fillRay, fillHit, c1FillSync, get FILL() { return FILL; }, get FILL_BK() { return FILL_BK; }, APT, aptPal, aptUnits, aptOpen, aptEnt, aptMake, aptBuy, aptBuyView, aptDesc, aptDoorTick, aptRender, aptOwnStr, aptFriendMap, aptRoomFor, VES, vesOwn: () => VES_OWN, vesEnsure, vesLocked, vesFree, vesRender, vesClick, setLook, get chosenLook() { return chosen; }, GPS, gpsSet, gpsOff, gpsRoute, gpsTick, ENG, sndTick, honk, SET, setApply, setRender, WHEEL, TR, WH_CAT, whOpen, whClose, whChoose, whCycle, whList, whCatOf, whPick, openTrunk, closeTrunk, trunkIn, trunkOut, trunkNear, trunkBack, DRV, AIRC, AIR, airEnsure, flyAir, airSpots, enterCar, exitCar, SPRT, sprintTick, runSpd, GIFT, peerAt, openGift, closeGift, renderGift, giftQty, JW, wearJewel, jwApply, jwSkin, addJewelers, mkShopGio, mkIsoShopGio,  friendOf, frhMap, FRH, netFurnOut, netFurnIn, roomFurnStr, fpPeers, get FP() { return FP; }, fpZone, fpRender, fpGardens, fpTick, fpGardenOf, SHOP_ST, exitHouse, shopCircleTick, shopOf, get SHOPC() { return SHOPC; }, get SHOPCAT() { return SHOPCAT; }, mkShopRoom,  PEOPLE: () => PEOPLE, newPed, damagePed, addRep, repLv, openChat, closeChat, CHAT, jobPersona, policePersona, bossPersona, takeImpJob, IMP_JOBS, siteGeo, genSites, shipStep, planeTakeoff, get PLANE() { return PLANE; }, bossNear, sellCar, careerPay, pedLabel, pedAction, spawnPed, localAnswer, chatPrompt,  NET, netState, netWorld, damageZombie, hurt, get DAY() { return DAY; }, get bullets() { return bullets; }, get acid() { return acid; }, genWorld, genSeed: (sd, pr, w, h, ly) => { seed = sd; PROC = pr; setLay(ly || 2); genWorld(w, h); }, get seed() { return seed; }, EARTH: [EARTH_W, EARTH_H], get ZID() { return ZID; }, step: (n, dt = 1 / 20) => { for (let i = 0; i < n && state === 'play'; i++) update(dt); }, zombieCap, pickZombie, get roads() { if (!ROADS) buildRoads(); return ROADS; }, get gstate() { return state; }, set gstate(v) { state = v; }, openBag, closeBag, syncSlots, showSpecs, bagAction, BAG, itemSpecs, get GROUND() { return GROUND; }, openShop, buyItem, setupWork, workTick, drillAt, petMon, PET, get petShots() { return petShots; }, get WALLS() { return WALLS; }, get elev() { return elev; }, team, useItem, action, makeZombieAt: (k, x, y) => { const z = makeZombie(x, y, k); ents.push(z); rebuildSolids(); return z; }, sfx, SOUNDS, AU, houseDoor, roomOf, makeZombie, castles: () => castleList(), dunGrid,  inv: () => inv,  get time() { return time; }, set time(v) { time = v; }, give: (k, n) => give(k, n, true), get P() { return P; }, get ents() { return ents; }, get tiles() { return tiles; }, get MW() { return MW; }, get MH() { return MH; }, get CITY_T() { return CITY_T; }, CITIES, openWorldMap, get state() { return state; }, get ISLETS() { return ISLETS; }, get waterDist() { return waterDist; }, setZoom, get zoomI() { return zoomI; }, get scale() { return scale; }, charSprite, animalSprite, team: () => team(), get BT() { return BT; }, SPECIES, newMon, healTeam, monSprite, mkLandmark, mkStyledHouse, ruinify, mkHouseAny, get elev() { return elev; }, get ramp() { return ramp; }, elevAt, cliffPt, mkHouse2, genHamlets, get SITES() { return ELEV_SITES; }, blocked, cliffNear, mkHouse3, mkGreenTower, mkPool, openJobs, boardJobs, openBuy, genMarket, setupSales, sleepBed, priceOf, mkPalazzo, jobsTick, get METRO_N() { return METRO_N; }, get PROC() { return PROC; }, get GYMS() { return GYMS; }, get CONT_N() { return CONT_N; }, SX, SY, zAt, setView, get icx() { return icx; }, get icy() { return icy; }, get ISO() { return ISO; }, mkIsoHouse, mkIsoShop, mkIsoClinic, mkIsoCastle, isoSort, get TRAFFIC() { return TRAFFIC; }, get GATES() { return GATES; }, get GARAGES() { return GARAGES; }, get LAY() { return LAY; }, parkCar, takeCar, stealCar, garageNear, trafficNear, openBuyCar, mkLuxCar, CAR_MODELS, updateLabels: () => updateLabels(), get POLICE() { return POLICE; }, WANT, get ROB() { return ROB; }, setWanted, arrest, robVault, openBankAcc, paintCar, bodyNear, atmNear, addBanks, polCar, serialize: () => serialize(), load: d => load(d), JAIL, jailPlayer, jailRoom, openPhone, closePhone, PHONE, webSearch, openOfficina, gunStat, gmods, wealth, payRent, hospitalOut, startReload, gunArt, icon, iconUrl, ITEMS, MODS, SKINS, summonZombies, die, arrest, get JAILG() { return JAIL.g; }, ARR, arrSpot, arrPlace, arrPick, arrStart, arrStop, arrBack, openArreda, homeTarget, homeAction, homeLabel, MOB_CAT, MOB_PRICE, mobValue, emptyHouse, isBareHouse, furnSpr, mobUrl, WALLP, FLOORP, buyMob, renderMobili, MOB_FURN, openShop, closeShop, mobStore, get ROOM_CANVAS() { return ROOM_CANVAS; }, curRoom, inMyHouse, enterHouse, genInteriors, mkShop, mkIsoShop, cash, payCash, giveBills, billsVal, BILLS, openBankAcc, billUrl, has, take, c1Merges, floorsOf, zoomFix: v => { ZOOM_FIX = v; resize(); }, randLook, lookStr, lookOf, openCreator, get chosen() { return chosen; }, car3d, dirAng, angTo, villaType, floorsOf, mkIsoPool };
 Object.assign(window.__ultimo, { mkIsoTower, towerVar, TWR_N, hash, houseHW, isoBld, pkh, PAL_N, palModel, VILLA_N, villaModel, villaFloors, VILLA_NAME, car3d, CAR_MI, CAR_MODELS, c1Land, c1RiverX, c1Bottom, c1K, piers: () => C1_PIERS, CITY_VER, SHOPS, MOB_CAT, people: () => PEOPLE, traffic: () => TRAFFIC, police: () => POLICE, ONE1 });
 const hot = window.claude?.hot;

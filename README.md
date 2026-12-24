@@ -20,4 +20,12 @@ Su iPhone Safari non lo permette ai siti: tocca **Condividi** (il quadrato con l
 
 Potete essere in case diverse, con Wi-Fi diversi o con i dati del telefono: se il collegamento diretto non riesce, il gioco passa da solo da un ponte su internet.
 
+Se non riuscite a entrare:
+
+- dovete avere **tutti la stessa versione**: il numero è scritto nel menu e in *Gioca online*. Se è diverso, ricaricate la pagina oppure toccate **🔄 Aggiorna il gioco**;
+- chi ha creato il server deve **tenere il gioco aperto sullo schermo** mentre gli altri entrano;
+- in *Gioca online* c'è **🔧 Prova la connessione**: dice che cosa non funziona da quel dispositivo.
+
+Per scriversi mentre giocate: toccate **💬 Chat** (sul computer premete Invio).
+
 Per fare un regalo a un amico: tocca il suo personaggio (sul computer cliccaci sopra), scegli l'oggetto dello zaino e quanti. Il tuo amico può anche entrare nella casa che hai comprato.

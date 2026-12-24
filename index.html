@@ -14603,7 +14603,7 @@ function drawRemote(e) {
   const r = e.r, p = r.st.p, sx = Math.round(e.x - camX), sy = Math.round(e.y - camY);
   if (p[9]) { drawGrave(sx, sy); return; }
   const sv = P, w = r.st.w;
-  P = { x: e.x, y: e.y, dir: (p[2] | 0) & 3, moving: !!p[3], anim: r.anim, aim: (+p[4] || 0) / 100, inside: p[5], skin: isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, armor: typeof r.st.a === 'string' && ARMOR[r.st.a] ? r.st.a : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, car: p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined } : null, boat: p[7] === 2, swim: p[7] === 3 };
+  P = { x: e.x, y: e.y, dir: (p[2] | 0) & 3, moving: !!p[3], anim: r.anim, aim: (+p[4] || 0) / 100, inside: p[5], skin: isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, armor: typeof r.st.a === 'string' && ARMOR[r.st.a] ? r.st.a : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, car: p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 127] || undefined, ang: p[11] >= 0 ? p[11] / 100 : undefined } : null, boat: p[7] === 2, swim: p[7] === 3 };
   try { if (P.dir === 3) drawHeld(sx, sy + 1); drawPlayer(sx, sy); if (P.dir !== 3) drawHeld(sx, sy + 1); } finally { P = sv; }
 }
 // nomi e salute sopra la testa di tutti
@@ -18090,7 +18090,7 @@ function grafSkid(dt) {
     const g = new THREE.BufferGeometry(), N = SKD.max; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(N * 12), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(N * 16), 4)); const I = []; for (let i = 0; i < N; i++) I.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4 + 1, i * 4 + 3, i * 4 + 2); g.setIndex(I);
     SKD.m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: THREE.DoubleSide })); SKD.m.frustumCulled = false; SKD.m.renderOrder = 1; G3.scene.add(SKD.m);
   }
-  const C = P.car, on = C && !isAir(C.m) && !P.inside, sp = Math.abs(C && C.v || 0), da = C && SKD.ang != null ? Math.abs(Math.atan2(Math.sin(C.ang - SKD.ang), Math.cos(C.ang - SKD.ang))) / Math.max(dt, .008) : 0; const br = SKD.v != null && (SKD.v - sp) / Math.max(dt, .008); SKD.v = on ? sp : null; SKD.ang = on ? C.ang : null;
+  const C = P.car, on = C && !isAir(C.m) && !isBike(C.m) && !P.inside, sp = Math.abs(C && C.v || 0), da = C && SKD.ang != null ? Math.abs(Math.atan2(Math.sin(C.ang - SKD.ang), Math.cos(C.ang - SKD.ang))) / Math.max(dt, .008) : 0; const br = SKD.v != null && (SKD.v - sp) / Math.max(dt, .008); SKD.v = on ? sp : null; SKD.ang = on ? C.ang : null;
   const go = on && sp > 70 && (br > 170 || da > 1.5 && sp > 110) && Math.abs((C.z || 0)) < 1; if (!go) { SKD.a = {}; return; }
   const c = Math.cos(C.ang), s = Math.sin(C.ang), A = SKD.m.geometry.attributes.position.array, K = SKD.m.geometry.attributes.color.array;
   for (const q of [-1, 1]) { const x = P.x - c * 8 - s * q * 5.4, y = P.y - s * 8 + c * q * 5.4, L = SKD.a[q]; if (!L) { SKD.a[q] = [x, y]; continue; } const d = Math.hypot(x - L[0], y - L[1]); if (d < 3) continue; if (d > 60) { SKD.a[q] = [x, y]; continue; }
@@ -21855,7 +21855,7 @@ function g3cTree(G, x, y, z, s, v) {
   const sd = Math.round(x * 13 + y * 7), kind = ['quercia', 'tiglio', (sd & 3) === 0 ? 'pinod' : 'quercia', 'betulla'][v], vi = ((sd % 12) + 12) % 12, key = kind + vi;
   let T = G3C_TT.get(key);
   if (!T) { const M = new Map(); phTree(M, kind, 0, 0, 0, 1.12, 7001 + vi * 7919 + v * 131); T = []; for (const [k, a] of M) T.push([k + ':d', Float32Array.from(a.P), Float32Array.from(a.N), Float32Array.from(a.U), Float32Array.from(a.C), a.I.slice()]); G3C_TT.set(key, T); }
-  const an = ((sd >> 4) & 31) / 32 * 6.2832, ca = Math.cos(an), sa = Math.sin(an);
+  const an = ((sd >> 4) & 127) / 32 * 6.2832, ca = Math.cos(an), sa = Math.sin(an);
   for (const [k, P, N, U, C, I] of T) {
     const d = gbA(G, k), b = d.P.length / 3, dP = d.P, dN = d.N, dC = d.C, dU = d.U, dI = d.I;
     for (let i = 0; i < P.length; i += 3) {
@@ -26149,7 +26149,7 @@ const AIR = {
   heli: { n: 'Elicottero Libellula', d: 'Sale dritto in alto, sta fermo in aria e atterra dove vuoi.', vmax: 230, acc: 95, climb: 70, top: 620 },
   aereo: { n: 'Aereo Rondine', d: 'Corre sulla pista, decolla veloce e vola sopra tutta la città.', vmax: 400, acc: 70, take: 150, climb: 85, top: 900 },
 };
-const isAir = m => m === 'heli' || m === 'aereo';
+const isAir = m => m === 'heli' || m === 'aereo' || m === 'para';
 const AIR_M = 7.3; // unità del gioco in un metro (per l'altimetro)
 const AIRC = { up: 0, dn: 0 }; // i pulsanti ▲ e ▼ sul telefono
 if (typeof CAR_MI !== 'undefined' && !CAR_MI.includes('heli')) CAR_MI.push('heli', 'aereo'); // anche online gli altri lo vedono
@@ -26641,7 +26641,7 @@ addEventListener('keyup', e => {
 }, true);
 
 // ── il bagagliaio ──
-function trunkOk(e) { return e && e.t === 'car' && !e.sale && !e.burn && !isAir(e.m) && !(e.pol && P.career !== 'pol'); }
+function trunkOk(e) { return e && e.t === 'car' && !e.sale && !e.burn && !isAir(e.m) && !isBike(e.m) && !(e.pol && P.career !== 'pol'); }
 function trunkNear() {
   if (P.car || P.inside || P.dead || P.jail || P.swim || P.boat) return null;
   let best = null, bd = 40;
@@ -27481,7 +27481,7 @@ function g3SyncPlayers() {
     const p = r.st.p; if ((p[5] || 0) !== (P.inside || 0) || r.x < -1e8) continue;
     if (!P.inside && r.x < 0) continue;
     r._iz = G3.inR ? 0 : isoZ(r, r.x, r.y, G3.dt);
-    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 31] || undefined, ang: p[11] >= 0 ? (r.ca ?? p[11] / 100) : undefined, z: r.cz ?? (r.st.az || 0), bank: (r.st.ab || 0) / 100, tn: typeof r.st.tn === 'string' && r.st.tn ? elParse(r.st.tn.slice(0, 40)) : undefined } : null;
+    const car = p[7] === 1 ? { c: ((p[8] | 0) & 15) % CAR_COLS.length, m: CAR_MI[((p[8] | 0) >> 4) & 127] || undefined, ang: p[11] >= 0 ? (r.ca ?? p[11] / 100) : undefined, z: r.cz ?? (r.st.az || 0), bank: (r.st.ab || 0) / 100, tn: typeof r.st.tn === 'string' && r.st.tn ? elParse(r.st.tn.slice(0, 40)) : undefined } : null;
     const look = isLook(r.st.s) || CHARS[r.st.s] ? r.st.s : LOOK_DEF, w = r.st.w;
     const LJ = isLook(look) ? lookOf(look) : null; // i gioielli degli amici: scritti nel loro aspetto
     g3PutPlayer(r, { x: r.x, y: r.y, iz: r._iz, look, jn: (LJ && JW_N[LJ.jn]) || r.st.jn, jr: (LJ && JW_R[LJ.jr]) || r.st.jr, jb: (LJ && JW_B[LJ.jb]) || undefined, arm: r.st.ar, dead: p[9], car, swim: p[7] === 3, boat: p[7] === 2, moving: !!p[3], spr: r.st.sp, anim: r.anim, aim: ITEMS[w]?.k === 'gun' ? (+p[4] || 0) / 100 : null, sel: typeof w === 'string' && ITEMS[w] ? w : null, swing: r.swingT || 0, dir: p[2], flash: r.flashT != null && time - r.flashT < .07, flashT: r.flashT, aimOn: r.flashT != null && time - r.flashT < 1.5, seat: p[12] && G3.inR && !p[9] ? { x: +p[13] || 0, y: +p[14] || 0, a: +p[15] || 0, lie: p[12] === 2, z: p[12] === 2 ? +p[16] || 8.5 : 0, hip: +p[16] || 7.4 } : null });
@@ -27524,7 +27524,7 @@ function g3Render() {
   G3.fr++;
   const fp = !!(FP.on && FP.zone && state !== 'menu');
   G3.fp = fp; G3.inR = !!room;
-  const cock = !fp && !room && !!P.car && !isAir(P.car.m) && !!G3.cock && !P.dead && typeof g3CockCam === 'function'; G3.inCock = cock;
+  const cock = !fp && !room && !!P.car && !isAir(P.car.m) && !isBike(P.car.m) && !!G3.cock && !P.dead && typeof g3CockCam === 'function'; G3.inCock = cock;
   if (!cock && (G3.cockG || G3.cockCar)) g3CockHide();
   if (document.body.classList.contains('cock') !== cock) document.body.classList.toggle('cock', cock); // dentro la macchina il tachimetro è sul cruscotto
   // entri: guardi dentro la stanza (la porta alle spalle); esci: guardi la strada (la casa alle spalle)
@@ -29078,7 +29078,7 @@ function sndTick() {
   const c = AU.ctx;
   if (!c || c.state !== 'running' || !P) { if (ENG.v) { engStop(ENG.v); ENG.v = null; } if (ENG.tr) { engStop(ENG.tr); ENG.tr = null; } return; }
   const live = (state === 'play' || (NET.role && NET_BG.has(state))) && !P.dead, t = c.currentTime, set = (prm, v, k = .06) => prm.setTargetAtTime(v, t, k);
-  const C = live && P.car ? P.car : null, kind = C ? (C.m === 'heli' ? 'heli' : C.m === 'aereo' ? 'plane' : 'car') : '';
+  const C = live && P.car ? P.car : null, kind = C ? (C.m === 'heli' ? 'heli' : C.m === 'aereo' ? 'plane' : C.m === 'bici' || C.m === 'para' ? '' : 'car') : '';
   if (ENG.v && ENG.v.kind !== kind) { engStop(ENG.v); ENG.v = null; }
   if (kind && !ENG.v) ENG.v = engVoice(kind);
   const V = ENG.v;
@@ -36806,10 +36806,10 @@ function pulsCalc(W, H, ins, bs, env) {
   //    e le barre in mezzo: il navigatore a piedi e quella del lavoro
   const mi = T.R.btnMira, topY = Math.max(env.toprB, env.leftB) + 8;
   L.narrow = !small && W - iR - rxf * sF - G < c0 + 160; // schermo alto e stretto (telefono in piedi): al centro in basso non c'è posto
-  L.po = null; L.gpsTop = 0; L.lav = null;
+  L.po = null; L.poD = 0; L.gpsTop = 0; L.lav = null;
   if (small) { // telefono in orizzontale: i due tasti a sinistra della mira, sopra le barre; la barra del lavoro in alto al centro
     const y = Math.round(58 + 44 * ts);
-    L.trunk = [(mi[0] + mi[2] + 8) * sF, y]; L.po = [L.trunk[0] + 112 * ts + 10, y];
+    L.trunk = [(mi[0] + mi[2] + 8) * sF, y]; L.po = [L.trunk[0] + 112 * ts + 10, y]; L.poD = L.gps.b + 48 * ts;
     const l0 = iL + env.radW + 16 + 132 + 16, r0 = (env.toprL || W - iR - 164) - 8, w = Math.max(150, r0 - l0);
     L.lav = { top: 65, c: (l0 + r0) / 2, w };
   } else if (L.narrow) { // telefono in piedi: i due tasti sopra gli altri, le barre in alto sotto i riquadri
@@ -36848,6 +36848,7 @@ function pulsCss(L) {
   else if (L.lav) c += 'body.touch #lavBar{left:' + n(L.lav.c) + 'px;max-width:' + n(L.lav.w) + 'px;top:calc(' + n(L.lav.top) + 'px + ' + st + ');bottom:auto}';
   c += 'body.touch #trunkBtn{right:calc(' + n(L.trunk[0]) + 'px + ' + sr + ');bottom:calc(' + n(L.trunk[1]) + 'px + ' + sb + ')}';
   if (L.po) c += 'body.touch #poBtn{right:calc(' + n(L.po[0]) + 'px + ' + sr + ');bottom:calc(' + n(L.po[1]) + 'px + ' + sb + ');transform:none;max-width:46vw}';
+  if (L.po && L.poD) c += 'body.touch.driving #poBtn{left:' + n(L.gps.c) + 'px;right:auto;transform:translateX(-50%);bottom:calc(' + n(L.poD) + 'px + ' + sb + ')}'; /* alla guida il tasto dei posti («🏁 Raduno», «🔧 Officina») sta sopra la barra del navigatore, non ci finisce sopra */
   if (L.hud) c += 'body.touch.hud2.driving #hud{left:calc(' + n(L.hud) + 'px + ' + sl + ');top:calc(8px + env(safe-area-inset-top))}';
   return c;
 }
@@ -37795,7 +37796,7 @@ function elPic(c, m, T, view) {
 const elHas = (T, k, v) => !v || !!(T && T.o && ((T.o[k] | 0) >> v & 1));
 const elPerfK = k => k === 't' || k === 'g';
 function elPrice(k, v) { const D = EL_CAT[k], full = D ? D.pr[v] | 0 : 0; return full && elPerfK(k) ? Math.max(500, full - (P.po ? P.po.pz | 0 : 0) * 2000) : full; }
-const elOk = C => !!C && !C.pol && !C.lav && !isAir(C.m);
+const elOk = C => !!C && !C.pol && !C.lav && !isAir(C.m) && !isBike(C.m);
 function elPanel() {
   const C = P.car, T = C.tn || {}, A = poD(), tab = EL.tab || 'pot', S = EL.sel && EL_CAT[EL.sel.k] ? EL.sel : null, Tv = S ? Object.assign({}, T, { [S.k]: S.v }) : T;
   const chip = (k, v) => { const D = EL_CAT[k], on = (T[k] | 0) === v, se = S && S.k === k && S.v === v, own = elHas(T, k, v); return `<button data-po="el:s:${k}:${v}" class="elc${on ? ' on' : ''}${se ? ' se' : ''}" aria-pressed="${on}">${D.lv[v]}${on ? '<small>montato</small>' : v && !own ? `<small>${fmtN(elPrice(k, v))}</small>` : v ? '<small>già tuo</small>' : ''}</button>`; };
@@ -37874,7 +37875,7 @@ WEB.push(['elabora', 'Officina: elabora la tua macchina', 'officina elaborare el
 //  · il server si rimette in piedi da solo quando si torna sul gioco
 //  · «Prova la connessione»: dice che cosa funziona e che cosa no
 // ══════════════════════════════════════════════════════════════════════════════
-const NET_B = 190, NET_BS = '19'; /* numero della versione: cresce a ogni aggiornamento */
+const NET_B = 200, NET_BS = '20'; /* numero della versione: cresce a ogni aggiornamento */
 const NETV = { warned: new Map(), W: null, dx: [], newer: 0, mine: 0, chk: -1e9, vis: false, heal: 0, hidAt: 0, touch: false };
 try { NETV.touch = !!(window.matchMedia && matchMedia('(pointer: coarse)').matches); } catch (e) { /* ignora */ }
 
@@ -38353,6 +38354,520 @@ try { instUi(); } catch (e) { /* ignora */ }
 // sul sito: una copia del gioco resta sul dispositivo, così parte anche senza internet (quando internet c'è si prende sempre la versione del sito)
 if (instSite() && 'serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').then(() => { INST.sw = true; }, () => { /* ignora */ }); } catch (e) { /* ignora */ } }
 if (typeof WEB !== 'undefined' && Array.isArray(WEB)) WEB.push(['installa', 'Installare il gioco su PC e telefono', 'installare installa app scaricare download file pc computer iphone ipad android icona home offline senza internet', '<p>Il gioco si può <b>installare come un\'app</b>: nel menu principale tocca <b>📲 Installa il gioco</b>.</p><ul><li><b>PC</b> (Chrome o Edge): tocca <b>Installa adesso</b>. Trovi il gioco tra i programmi, con la sua icona.</li><li><b>iPhone e iPad</b> (Safari): <b>Condividi</b> → <b>Aggiungi alla schermata Home</b> → <b>Aggiungi</b>.</li><li><b>Android</b>: <b>Installa adesso</b>, oppure menu ⋮ → <b>Installa app</b>.</li><li>Una volta installato parte <b>anche senza internet</b>. Per giocare online internet serve sempre.</li><li>Su PC puoi anche <b>scaricare il file</b> del gioco e aprirlo con un doppio clic.</li><li>Su iPhone l\'app sulla Home ha i suoi salvataggi: per portarci una partita usa il codice (📤 e poi 📥).</li></ul>']);
+
+// ════════════════════════════════════════════════════════════════════════════
+//  GARE CLANDESTINE (versione 20)
+//  Corse per le strade della città contro tre piloti. Si parte dal raduno delle
+//  auto: ci si mette in griglia, semaforo 3-2-1 e via tra i traguardi con la luce
+//  gialla. Niente quota d'ingresso e niente scommesse: il premio è fisso e dipende
+//  da come arrivi. Nomi di corse e piloti inventati.
+// ════════════════════════════════════════════════════════════════════════════
+const CLA_G = [ // nome, traguardi a giro, raggio del giro, premio del primo, velocità dei piloti, solo di notte, le loro macchine, giri
+  ['Sprint del quartiere', 5, 420, 4000, 148, 0, ['sport', 'retro', 'suv'], 1],
+  ['Anello dei viali', 7, 560, 8000, 180, 0, ['spider', 'lusso', 'super'], 1],
+  ['Corsa di mezzanotte', 5, 520, 14000, 210, 1, ['gt', 'cuneo', 'super'], 2],
+  ['Sfida dei campioni', 7, 700, 24000, 240, 0, ['hyper', 'volt', 'track'], 2],
+];
+const CLA_N = ['Lampo', 'Cobra', 'Nitro', 'Falco', 'Scheggia', 'Volpe', 'Tuono', 'Stella'];
+const CLA_TN = ['t1w2k1r1rc3x1', 'w3k2r4rc2s1sc3l1', 't2w1r2rc5x2n2', 'w4k3r5rc1x3l2s3sc0', 'h1w2k1r3rc6n4', 't3w3k2r1rc4x1s2sc4'];
+const CLA = { on: 0, A: [], el: null, pe: null, bt: 0, big: 0 };
+
+// ── il percorso: un anello di traguardi intorno al raduno, unito lungo le strade ──
+function claSmooth(V) { // arrotonda le curve; di ogni punto ricorda quanto è stretta la curva
+  const out = [], ang = [], map = [];
+  for (let j = 0; j < V.length; j++) {
+    const p = V[j];
+    if (j === 0 || j === V.length - 1) { map[j] = out.length; out.push(p); ang.push(0); continue; }
+    const a = V[j - 1], b = V[j + 1], l1 = Math.hypot(p[0] - a[0], p[1] - a[1]) || 1, l2 = Math.hypot(b[0] - p[0], b[1] - p[1]) || 1;
+    const u1x = (p[0] - a[0]) / l1, u1y = (p[1] - a[1]) / l1, u2x = (b[0] - p[0]) / l2, u2y = (b[1] - p[1]) / l2, th = Math.acos(clamp(u1x * u2x + u1y * u2y, -1, 1));
+    if (th < .2) { map[j] = out.length; out.push(p); ang.push(th); continue; }
+    const d = Math.min(26, l1 * .45, l2 * .45), n = th > 1 ? 5 : 3;
+    for (let t = 0; t <= n; t++) { const f = t / n, g = 1 - f; if (t === (n >> 1)) map[j] = out.length; out.push([g * g * (p[0] - u1x * d) + 2 * g * f * p[0] + f * f * (p[0] + u2x * d), g * g * (p[1] - u1y * d) + 2 * g * f * p[1] + f * f * (p[1] + u2y * d)]); ang.push(th); }
+  }
+  return { out, ang, map };
+}
+function claRoute(i) {
+  const G = CLA_G[i], q = poList().raduno; if (!q) return null;
+  const R = rngOf(seed + 4000 + i * 131 + day() * 7), a0 = R() * 6.283, dirn = R() < .5 ? 1 : -1;
+  let st = null; for (const [dx, dy] of [[0, 60], [0, -70], [80, 0], [-80, 0]]) { st = poRoadPt(q.x + dx, q.y + dy); if (st) break; } if (!st) return null;
+  const A = [st], cx = q.x - Math.cos(a0) * G[2] * .6, cy = q.y - Math.sin(a0) * G[2] * .6;
+  for (let k = 0; k < G[1] - 1; k++) { const a = a0 + dirn * (k + .6) / (G[1] - .4) * 6.283, rr = G[2] * (.62 + R() * .38), p = poRoadPt(clamp(cx + Math.cos(a) * rr, 300, MW * TS - 300), clamp(cy + Math.sin(a) * rr, 300, MH * TS - 300)), l = A[A.length - 1]; if (p && Math.hypot(p[0] - l[0], p[1] - l[1]) > 150 && Math.hypot(p[0] - st[0], p[1] - st[1]) > 150) A.push(p); }
+  if (A.length < 3) return null; A.push(st);
+  const sn = A.map(p => gpsSnap(p[0] / TS, p[1] / TS, 8)); if (sn.some(v => v < 0)) return null;
+  let T = []; for (let k = 0; k < sn.length - 1; k++) { if (sn[k] === sn[k + 1]) continue; const s = gpsFind(sn[k], sn[k + 1], true) || gpsFind(sn[k], sn[k + 1], false); if (!s || s.length < 2) return null; T.push(s); }
+  if (T.length < 3) return null; if (G[7] > 1) T = T.concat(T.map(t => t.slice()));
+  // niente «vado e torno indietro»: se due pezzi rifanno la stessa strada, il traguardo si sposta dove si dividono
+  const near = (a, b) => Math.abs(a % MW - b % MW) <= 1 && Math.abs(((a / MW) | 0) - ((b / MW) | 0)) <= 1;
+  for (let k = 0; k < T.length - 1; k++) { const a = T[k], b = T[k + 1]; let j = 0; while (a.length - 2 - j > 1 && j + 1 < b.length - 2 && near(a[a.length - 2 - j], b[j + 1])) j++; if (j) { a.length -= j; T[k + 1] = b.slice(j); } }
+  const pt = v => [(v % MW + .5) * TS, (((v / MW) | 0) + .5) * TS], V = [], K = [];
+  for (let k = 0; k < T.length; k++) { for (const p of gpsRDP(T[k].map(pt), TS * .9)) { const l = V[V.length - 1]; if (!l || Math.hypot(p[0] - l[0], p[1] - l[1]) > 3) V.push(p); } if (T[k].length >= 7 || k === T.length - 1) K.push(V.length - 1); }
+  if (K.length < 3 || V.length < 4) return null;
+  // la griglia: un pezzo di strada dritta dietro la linea di partenza
+  const p0 = V[0], tx = Math.floor(p0[0] / TS), ty = Math.floor(p0[1] / TS); let d = 0, j = 1; while (j < V.length - 1 && (d += Math.hypot(V[j][0] - V[j - 1][0], V[j][1] - V[j - 1][1])) < 70) j++;
+  const vx = V[j][0] - p0[0], vy = V[j][1] - p0[1], vl0 = Math.hypot(vx, vy) || 1, ext = (dx, dy) => { let n = 0; while (n < 12 && tileAt(tx + dx * (n + 1), ty + dy * (n + 1)) === PATH) n++; return n; };
+  const gd = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([dx, dy]) => ({ dx, dy, back: ext(-dx, -dy), dot: (dx * vx + dy * vy) / vl0 })).filter(c => c.back >= 3).sort((a, b) => b.dot - a.dot)[0];
+  if (!gd || gd.dot < -.3) return null;
+  const S0 = 44; V.unshift([p0[0] - gd.dx * S0, p0[1] - gd.dy * S0]);
+  const sm = claSmooth(V), Rp = sm.out, cum = [0]; for (let k = 1; k < Rp.length; k++) cum.push(cum[k - 1] + Math.hypot(Rp[k][0] - Rp[k - 1][0], Rp[k][1] - Rp[k - 1][1]));
+  // quanto si può andare forte in ogni punto: nelle curve si rallenta, e si frena per tempo
+  const vm = G[4], c90 = 82 + 7 * i, vl = sm.ang.map(th => th < .2 ? 1e4 : th <= 1.57 ? vm + (c90 - vm) * (th - .2) / 1.37 : c90 + (38 - c90) * Math.min(1, (th - 1.57) / 1.57));
+  for (let k = Rp.length - 2; k >= 0; k--) vl[k] = Math.min(vl[k], Math.sqrt(vl[k + 1] * vl[k + 1] + 480 * (cum[k + 1] - cum[k])));
+  const cp = K.map(k => { const jj = sm.map[k + 1]; return { x: V[k + 1][0], y: V[k + 1][1], j: jj, s: cum[jj] }; }), len = cum[cum.length - 1];
+  return { R: Rp, cum, len, vl, cp, s0: cum[sm.map[1]], a0: Math.atan2(gd.dy, gd.dx), gx: V[0][0] + gd.dx * 13 + gd.dy * 9, gy: V[0][1] + gd.dy * 13 - gd.dx * 9, lim: Math.round((len - S0) / (vm * .5) + 20) };
+}
+function claIdx(s) { const C = CLA.cum; let a = 0, b = C.length - 2; while (a < b) { const m = (a + b + 1) >> 1; if (C[m] <= s) a = m; else b = m - 1; } return a; }
+function claAt(s) { // il punto del percorso dopo s passi (chi ha finito rallenta lungo l'inizio del giro)
+  const L = CLA.len; if (s >= L) s = Math.min(L - .01, CLA.s0 + (s - L)); if (s < 0) s = 0;
+  const j = claIdx(s), a = CLA.R[j], b = CLA.R[j + 1], l = CLA.cum[j + 1] - CLA.cum[j] || 1, t = (s - CLA.cum[j]) / l; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+}
+function claLim(s) { if (s >= CLA.len) return 1e4; const j = claIdx(Math.max(0, s)), v = CLA.vl[j + 1]; return Math.sqrt(v * v + 480 * Math.max(0, CLA.cum[j + 1] - s)); }
+function claProg() { // quanta strada hai fatto tu (per sapere in che posizione sei)
+  const m = CLA.m, k = m.i - 1; if (k < 0) return CLA.s0; const j0 = k > 0 ? CLA.cp[k - 1].j : 0, j1 = CLA.cp[Math.min(k, CLA.cp.length - 1)].j; let bd = 1e18, bs = CLA.cum[j0];
+  for (let j = j0; j < j1; j++) { const a = CLA.R[j], b = CLA.R[j + 1], ex = b[0] - a[0], ey = b[1] - a[1], L2 = ex * ex + ey * ey || 1, t = clamp(((P.x - a[0]) * ex + (P.y - a[1]) * ey) / L2, 0, 1), dx = P.x - a[0] - ex * t, dy = P.y - a[1] - ey * t, dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bs = CLA.cum[j] + Math.sqrt(L2) * t; } }
+  return bs;
+}
+
+// ── le scritte grandi (3, 2, 1, VIA!) e la posizione ──
+function claBig(t, sub, secs) { let e = CLA.el; if (!e) { e = CLA.el = document.createElement('div'); e.id = 'claBig'; document.body.appendChild(e); } e.innerHTML = t ? `<b></b><small></small>` : ''; if (t) { e.firstChild.textContent = t; e.lastChild.textContent = sub || ''; } e.classList.toggle('on', !!t); CLA.big = t ? secs || 1.5 : 0; }
+function claHud() { let e = CLA.pe; const on = CLA.on && CLA.ph === 2; if (!e) { if (!on) return; e = CLA.pe = document.createElement('div'); e.id = 'claPos'; document.body.appendChild(e); } e.classList.toggle('on', !!on); if (!on) return; const k = CLA.pos + '|' + CLA.m.i; if (CLA.pk !== k) { CLA.pk = k; e.innerHTML = `<b>${CLA.pos}°</b><small>su 4</small>`; e.classList.toggle('first', CLA.pos === 1); } }
+{ const st = document.createElement('style'); st.textContent = '#claBig{position:fixed;left:50%;top:32%;transform:translate(-50%,-50%);z-index:7;pointer-events:none;display:none;text-align:center;color:#ffe066;text-shadow:0 3px 0 #000,0 0 18px #000c;font-weight:900}#claBig.on{display:block}#claBig b{display:block;font-size:calc(72px*var(--ts,1));line-height:1}#claBig small{display:block;margin-top:6px;font-size:calc(20px*var(--ts,1));color:#fff}#claPos{position:fixed;top:calc(52px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:6;display:none;align-items:baseline;gap:5px;padding:2px 12px 4px;border-radius:9px;background:#141008e0;border:1px solid #ffdc50;color:#fff;pointer-events:none}#claPos.on{display:flex}#claPos b{font-size:calc(26px*var(--ts,1));line-height:1.1}#claPos.first b{color:#ffe066}#claPos small{font-size:calc(12px*var(--ts,1));opacity:.8}'; document.head.appendChild(st); }
+
+// ── si parte ──
+function claStart(i) {
+  const G = CLA_G[i]; if (!G || !P.car || isAir(P.car.m)) return; if (CLA.on) claStop();
+  let Q = null; try { Q = claRoute(i); } catch (err) { console.warn('gara clandestina', err); }
+  if (!Q) { toast('Gara non disponibile adesso: riprova più tardi'); return; }
+  const R = rngOf(seed + 99 + i * 17 + Math.floor(time)), N = Q.cp.length, night = isNightNow();
+  const need = () => !P.car ? 'Torna in macchina!' : isAir(P.car.m) ? 'Serve una macchina' : '';
+  const S = [{ n: 'Griglia di partenza', t: 'Mettiti in griglia dietro agli altri piloti e fermati', x: Q.gx, y: Q.gy, r: 28, h: .5, need: () => need() || (Math.abs(P.car.v || 0) > 30 ? 'Fermati in griglia' : '') }];
+  Q.cp.forEach((c, k) => { const last = k === N - 1; S.push({ n: last ? 'Arrivo' : 'Traguardo ' + (k + 1), t: last ? 'Ultimo traguardo: l\'arrivo!' : 'Passa nella luce gialla', x: c.x, y: c.y, r: 42, h: .01, need, on: last ? m => claFinish(m) : m => claCp(k, m) }); });
+  S[1].lim = Q.lim;
+  if (!amStart('clan', S, { fail: () => claStop() })) return;
+  const names = CLA_N.slice(); for (let k = names.length - 1; k > 0; k--) { const j = Math.floor(R() * (k + 1)), t = names[k]; names[k] = names[j]; names[j] = t; }
+  const nc = CAR_COLS.length, c0 = P.car.c | 0, fx = Math.cos(Q.a0), fy = Math.sin(Q.a0);
+  Object.assign(CLA, Q, { on: 1, i, m: AF.m, ph: 0, cd: 0, n: 9, t: 0, ps: Q.s0, pos: 4, nf: 0, night, laps: G[7], lap: 1, ui: 0, pk: '', end: 0, pol: (night || i >= 2) && P.career !== 'pol' && R() < .45 ? 1 + Math.floor(R() * Math.max(1, N - 3)) : -1 });
+  CLA.A = [0, 1, 2].map(j => { const m = G[6][j], tq = CLA_TN[Math.floor(R() * CLA_TN.length)]; return { t: 'car', npc: 1, cla: 1, n: names[j], c: (c0 + 2 + j * 3) % nc, m: CAR_MODELS[m] ? m : CAR_MODELS.super ? 'super' : null, tn: typeof elParse === 'function' ? elParse(tq) : null, s: Q.s0 - [3, 9, 31][j], lane: [-9, 9, 9][j], l0: [-8, 8, 0][j], lt: [-9, 9, 9][j], v: 0, k: [1, .965, .93][j], rt: .12 + R() * .45, acc: 95 + 22 * i, fin: 0, x: 0, y: 0, ang: Q.a0, fx, fy }; });
+  for (const a of CLA.A) claPut(a, 0);
+  toast(`🏎️ ${G[0]}: i piloti ti aspettano in griglia`);
+}
+function claStop() { CLA.on = 0; CLA.A = []; CLA.m = null; CLA.R = CLA.cum = CLA.vl = null; claHud(); }
+function claPut(a, dt) { // mette la macchina sul percorso, nella sua corsia
+  const p = claAt(a.s), p1 = claAt(a.s - 5), p2 = claAt(a.s + 9); let hx = p2[0] - p1[0], hy = p2[1] - p1[1]; const hl = Math.hypot(hx, hy); if (hl < .5) { hx = a.fx; hy = a.fy; } else { hx /= hl; hy /= hl; }
+  a.fx = hx; a.fy = hy; a.x = p[0] - hy * a.lane; a.y = p[1] + hx * a.lane; a.ang = dt ? angTo(a.ang, Math.atan2(hy, hx), 7 * dt) : Math.atan2(hy, hx);
+}
+function claCp(k, m) { sfx('chime'); if (k === CLA.pol) setWanted(Math.max(P.wanted | 0, 1), '🚨 La polizia ha scoperto la gara clandestina!'); }
+function claFinish(m) {
+  if (!P.car) { amEnd('Devi restare in macchina!'); return; }
+  const G = CLA_G[CLA.i], place = 1 + CLA.A.filter(a => a.fin).length, A = poD(), k = 'c' + CLA.i, first = A.g[k] !== day();
+  const pr = place > 3 ? 0 : Math.round(G[3] * [1, .5, .25][place - 1] * (CLA.night ? 1.25 : 1) * (first ? 1 : .25));
+  if (pr) { A.g[k] = day(); A.b[k] = Math.max(A.b[k] | 0, 4 - place); if (place === 1) A.b.cw = (A.b.cw | 0) + 1; afGet(pr); sfx('fanfare'); } else sfx('chime');
+  m.lim = 0; CLA.ph = 3; CLA.end = 7; CLA.pos = place; claHud();
+  const slow = place > 2 && tnPerf(P.car)[0] < G[4] * .97;
+  claBig(place === 1 ? '🏆 1° POSTO!' : place + '° posto', pr ? '+' + fmtN(pr) + ' monete' : 'Niente premio stavolta', 4.5);
+  toast(place === 1 ? `🏁 Hai vinto la «${G[0]}»! +${fmtN(pr)} monete` : pr ? `🏁 Sei arrivato ${place}°: +${fmtN(pr)} monete` : slow ? '🏁 Ultimo! La tua macchina è lenta per questa corsa: elaborala in officina o prendine una più veloce' : '🏁 Sei arrivato ultimo: riprova, il premio va ai primi tre');
+  save();
+}
+
+// ── la corsa: i piloti seguono il percorso, frenano in curva, si scansano ──
+function claTick(dt) {
+  if (CLA.big > 0 && (CLA.big -= dt) <= 0) claBig('');
+  if (!CLA.on) return; const m = CLA.m, G = CLA_G[CLA.i];
+  if (CLA.ph < 3 && AF.m !== m) { claStop(); return; }
+  if (CLA.ph === 0 && m.i >= 1) { CLA.ph = 1; CLA.cd = 3; CLA.n = 9; CLA.hx = P.x; CLA.hy = P.y; }
+  if (CLA.ph === 1) {
+    CLA.cd -= dt; m.lim += dt; if (P.car) { P.car.v = 0; P.car.ang = angTo(P.car.ang, CLA.a0, 2.5 * dt); P.x = CLA.hx; P.y = CLA.hy; } /* al semaforo si sta fermi davvero, anche col gas premuto */
+    const n = Math.ceil(CLA.cd); if (n !== CLA.n) { CLA.n = n; if (n > 0) { claBig(String(n), 'Pronti…', 1.2); sfx('beep'); } else { claBig('VIA!', '', 1.1); sfx('horn'); CLA.ph = 2; CLA.t = 0; } }
+  }
+  if (CLA.ph === 2) { CLA.t += dt; CLA.ps = claProg(); if (CLA.laps > 1) { const lap = CLA.ps > CLA.s0 + (CLA.len - CLA.s0) / 2 ? 2 : 1; if (lap !== CLA.lap) { CLA.lap = lap; if (lap === 2) toast('🔁 Ultimo giro!'); } } }
+  let bump = 0; const pv = P.car ? P.car.v || 0 : 0, pfx = P.fx || 0, pfy = P.fy || 0, run = CLA.ph >= 2;
+  for (const a of CLA.A) {
+    if (run) {
+      if (!a.fin && a.s >= CLA.len) { a.fin = CLA.t || .01; CLA.nf++; if (CLA.ph === 2) toast(`🏁 ${a.n} ha tagliato il traguardo (${CLA.nf}°)`); }
+      const band = 1 + clamp((CLA.ps - a.s) / 1800, -.1, .08), vmax = G[4] * a.k * band; let vt = a.fin ? 0 : CLA.t < a.rt ? 0 : Math.min(vmax, claLim(a.s) * a.k);
+      // chi ha davanti: te, gli altri piloti, il traffico
+      let push = 0, slow = 1e9; const chk = (ox, oy, ov, wide) => { const dx = ox - a.x, dy = oy - a.y, f = dx * a.fx + dy * a.fy, l = -dx * a.fy + dy * a.fx; if (f > -6 && f < 24 + a.v * .28 && Math.abs(l) < wide) { push += l >= 0 ? -1 : 1; if (f > 4 && f < 22) slow = Math.min(slow, ov + f * 2); } };
+      if (!P.inside) chk(P.x, P.y, P.car ? Math.abs(pv) : 0, 12); for (const b of CLA.A) if (b !== a) chk(b.x, b.y, b.v, 11); for (const c of TRAFFIC) chk(c.x, c.y, 44, 12);
+      if (push) a.lt = clamp(a.lane + Math.sign(push) * 14, -15, 15); else a.lt += (a.l0 - a.lt) * Math.min(1, dt * .6);
+      if (slow < vt) vt = Math.max(18, slow);
+      a.v = a.v < vt ? Math.min(vt, a.v + a.acc * dt * (1.2 - .7 * a.v / Math.max(60, vmax))) : Math.max(vt, a.v - (a.fin ? 420 : 300) * dt);
+      a.s += a.v * dt; a.lane += clamp(a.lt - a.lane, -26 * dt, 26 * dt);
+    }
+    claPut(a, dt);
+    // la tua macchina contro la loro: ci si spinge soltanto, niente danni
+    if (P.car && !isAir(P.car.m)) { const dx = a.x - P.x, dy = a.y - P.y, d = Math.hypot(dx, dy); if (d < 14.5) { const f = dx * pfx + dy * pfy, l = -(P.x - a.x) * a.fy + (P.y - a.y) * a.fx;
+      if (f > 3 && pv > a.v) { P.car.v = d < 11 ? Math.min(pv, a.v) : Math.max(Math.min(pv, a.v), pv - 900 * dt); if (run && !a.fin) a.v = Math.min(a.v + 70 * dt, G[4] * 1.12); if (pv - a.v > 25) bump = 1; }
+      else if (f < -3 && pv < 0) P.car.v = Math.min(0, pv + 900 * dt);
+      if (run) a.lane = clamp(a.lane - Math.sign(l || 1) * 34 * dt, -17, 17); } }
+  }
+  if (bump && time > CLA.bt) { CLA.bt = time + .7; sfx('stone'); }
+  if (CLA.ph === 2) { let pos = 1; for (const a of CLA.A) if (a.fin || a.s > CLA.ps) pos++; CLA.pos = pos;
+    if ((CLA.ui -= dt) <= 0) { CLA.ui = .25; const s = m.S[m.i]; if (s) s.t = `Sei ${pos}° su 4${CLA.laps > 1 ? ` · giro ${CLA.lap} di ${CLA.laps}` : ''}`; claHud(); if (AF.m === m) amBar(); } }
+  if (CLA.ph === 3 && (CLA.end -= dt) <= 0) claStop();
+}
+function claSync() { if (!CLA.on || G3.inR || P.inside) return; for (const a of CLA.A) if (Math.abs(a.x - P.x) < 760 && Math.abs(a.y - P.y) < 620) g3PutEnt(a); }
+
+// ── si agganciano al raduno, alla mappa e al gioco ──
+function claHtml() {
+  const A = poD(), C = P.car && !isAir(P.car.m) ? P.car : null, night = isNightNow(), vm = C ? tnPerf(C)[0] : 0;
+  let h = `<p class="bplace" style="margin-top:12px"><b>🏎️ Gare clandestine</b> · contro tre piloti per le strade della città. Non si paga per entrare e non si scommette: il premio va a chi arriva tra i primi tre${night ? ' (di notte vale il 25% in più)' : ''}.</p>`;
+  CLA_G.forEach((g, i) => { const best = A.b['c' + i] | 0, lock = i > 0 && !(A.b['c' + (i - 1)] | 0) && !P.creative, nn = g[5] && !night, done = A.g['c' + i] === day(), weak = C && vm < g[4] * .9;
+    h += `<div class="porow"><span>${g[0]}<br><small>${g[1] * g[7]} traguardi${g[7] > 1 ? ' · ' + g[7] + ' giri' : ''} · premio ${fmtN(g[3])} · piloti fino a ${Math.round(g[4] * KMH)} km/h${best ? ' · record: ' + (4 - best) + '° posto' : ''}${lock ? '<br>🔒 Prima arriva sul podio nella corsa qui sopra' : nn ? '<br>🌙 Si corre solo di notte (dalle 21 alle 6)' : weak ? '<br>⚠️ La tua macchina è lenta per questa corsa' : done ? '<br>Oggi hai già preso il premio: adesso vale un quarto' : ''}</small></span>${poB('clan:' + i, lock ? 'Bloccata' : nn ? 'Di notte' : 'Corri', !!C && !lock && !nn)}</div>`; });
+  return h;
+}
+{ const f = poPanel; poPanel = function (k) { const r = f.apply(this, arguments); if (k === 'raduno') { try { const b = $('buyBody') && $('buyBody').querySelector('.bbtns'); if (b && BUY && BUY.po === 'raduno') b.insertAdjacentHTML('beforebegin', claHtml()); } catch (err) { console.warn('gare clandestine', err); } } return r; }; }
+{ const f = poDo; poDo = function (q, was) { if (typeof q === 'string' && q.startsWith('clan:')) { const i = +q.slice(5); poClose(); claStart(i); return; } return f.apply(this, arguments); }; }
+{ const f = poTick; poTick = function (dt) { f.apply(this, arguments); try { claTick(dt); } catch (err) { console.warn('gara clandestina', err); claStop(); } }; }
+{ const f = g3PoSync; g3PoSync = function () { f.apply(this, arguments); claSync(); }; }
+{ const f = polMini; polMini = function (m) { f.apply(this, arguments); if (!CLA.on) return; for (const a of CLA.A) px(m, Math.round(a.x / TS) - 1, Math.round(a.y / TS) - 1, a.fin ? '#9a9a9a' : '#ff8a2a', 2, 2); }; }
+if (typeof WEB !== 'undefined' && Array.isArray(WEB)) WEB.push(['clandestine', 'Gare clandestine', 'gare gara clandestine clandestina corsa corse strada piloti avversari raduno premio griglia traguardi giri notte polizia sprint anello mezzanotte campioni', '<p>Al <b>Raduno delle auto</b> (🏁 sulla mappa) ora ci sono le <b>gare clandestine</b>: corri per le strade della città contro <b>tre piloti</b>.</p><ul><li>Vai al raduno <b>in macchina</b> e scegli la corsa. <b>Non si paga</b> per entrare e <b>non si scommette</b>.</li><li>Mettiti <b>in griglia</b> dietro agli altri e fermati: parte il semaforo <b>3, 2, 1, VIA!</b></li><li>Passa in tutte le <b>luci gialle</b>, nell\'ordine: il GPS ti mostra la strada. In alto vedi in che <b>posizione</b> sei; i piloti sono i puntini arancioni sulla mappa.</li><li><b>Premio</b> ai primi tre: tutto al 1°, metà al 2°, un quarto al 3°. <b>Di notte</b> vale il 25% in più. Dopo la prima vittoria del giorno il premio di quella corsa vale un quarto.</li><li>Le corse sono <b>4</b>, sempre più veloci: per sbloccare la successiva devi arrivare sul podio in quella prima. La «Corsa di mezzanotte» si fa solo di notte.</li><li>Le corse più difficili vogliono una macchina veloce: passa in <b>officina</b> a montare turbo e motore.</li><li>Di notte e nelle corse grandi può arrivare la <b>polizia</b>!</li></ul><p>Le macchine degli altri piloti non si rompono e non ti rompono: ci si spinge soltanto. Online ognuno corre la sua gara: gli amici non vedono i tuoi avversari.</p>']);
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  MOTO E BICICLETTE (versione 20): si comprano dal concessionario come le macchine, si guidano allo stesso modo,
+//  ma il pilota si vede in sella, in curva si piegano e le ruote girano davvero. Nomi e forme inventati.
+// ═════════════════════════════════════════════════════════════════════════════
+const MOTO_M = { // R raggio ruote · wb distanza tra le ruote · hx, hz dove stanno i fianchi di chi guida · px, pz dove poggia i piedi · th quanto sta piegato in avanti · ar, el braccia · sp gambe larghe
+  bici: { k: 'b', R: 2.25, wb: 6.9, hx: -1.4, hz: 7.0, px: -.25, pz: 1.95, th: .3, ar: 1.02, el: .3, sp: .07, hl: 1, g: [-.75, 1.5, 6.95, 2.5] },
+  cicala: { k: 's', R: 1.5, wb: 8.4, hx: -1.45, hz: 6.3, px: 1.0, pz: 2.75, th: .16, ar: .95, el: .55, sp: .08, hl: 2, g: [-1.5, 1.9, 7.5, 3.3] },
+  stambecco: { k: 'x', R: 2.35, wb: 10.2, hx: -.45, hz: 7.5, px: -.7, pz: 3.3, th: .34, ar: 1.05, el: .45, sp: .2, hl: 2, g: [-.7, 2.15, 8.0, 4.15] },
+  ghepardo: { k: 'm', R: 2.25, wb: 10, hx: -1.9, hz: 6.55, px: -1.7, pz: 3.3, th: .66, ar: 1.0, el: .25, sp: .2, hl: 2, g: [-1.2, 2.07, 6.4, 4.15] },
+};
+function isBike(m) { return !!(m && MOTO_M[m]); }
+Object.assign(CAR_MODELS, {
+  bici: { n: 'Bicicletta', sp: .55, off: .5, price: 350, col: 2, d: 'Costa pochissimo e non fa rumore: pedali da solo. Piano, ma più svelta che a piedi.' },
+  cicala: { n: 'Cicala 50', sp: .8, off: .6, price: 2800, col: 4, d: 'Lo scooter per la città: piccolo, agile e facile da parcheggiare.' },
+  stambecco: { n: 'Stambecco 250', sp: 1.15, off: 2.3, price: 9500, col: 3, d: 'Moto da cross con le ruote tassellate: su erba, sabbia e monti va come sulla strada.' },
+  ghepardo: { n: 'Ghepardo 600', sp: 1.6, off: .8, price: 32000, col: 0, d: 'Moto sportiva carenata: scatta come una supercar e in curva si piega tutta.' },
+});
+Object.assign(CAR_PERF, { bici: [96, 70], cicala: [128, 105], stambecco: [188, 185], ghepardo: [272, 245] });
+Object.assign(CAR_HAND, { bici: { t: 1.3, b: .9, w: .7, d: 0 }, cicala: { t: 1.3, b: 1, w: .72, d: 0 }, stambecco: { t: 1.28, b: 1.1, w: .9, d: .06 }, ghepardo: { t: 1.3, b: 1.25, w: .7, d: .03 } });
+Object.assign(CAR_BASE, { bici: 'sport', cicala: 'sport', stambecco: 'sport', ghepardo: 'super' });
+for (const m in MOTO_M) if (!CAR_MI.includes(m)) CAR_MI.push(m); // anche online gli altri le vedono
+const MOTO = { st: new Map(), n: 0 };
+
+// ── i pezzi ──
+const motoMat = () => g3Mat('motoM', () => new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 70, specular: 0x555555 }));
+function motoWheel(R, t, kind, K) { // ruota intera in un pezzo solo, con l'asse lungo y
+  const L = [], tor = new THREE.TorusGeometry(R - t, t, kind === 'b' ? 5 : 7, kind === 'b' ? 18 : 16); tor.rotateX(Math.PI / 2); L.push(g3bPaint(tor, K.gom));
+  if (kind === 'b') { // bicicletta: cerchio sottile e raggi
+    const rim = new THREE.TorusGeometry(R - t * 2.1, t * .5, 4, 18); rim.rotateX(Math.PI / 2); L.push(g3bPaint(rim, K.cro));
+    for (let i = 0; i < 6; i++) L.push(g3bBox((R - t * 2) * 2, .07, .07, K.cro, 0, 0, 0, [0, i * Math.PI / 6, 0]));
+    L.push(g3bBox(.36, .5, .36, K.cro, 0, 0, 0));
+  } else { // moto: cerchio pieno a razze e disco del freno
+    const hub = new THREE.CylinderGeometry(R - t * 2, R - t * 2, t * .5, 12); L.push(g3bPaint(hub, K.cer));
+    const lip = new THREE.TorusGeometry(R - t * 2, t * .3, 4, 14); lip.rotateX(Math.PI / 2); L.push(g3bPaint(lip, K.cro));
+    for (let i = 0; i < 3; i++) L.push(g3bBox((R - t * 2) * 2, t * 1.1, R * .2, K.cro, 0, 0, 0, [0, i * Math.PI / 3, 0]));
+    if (kind !== 's') { const d = new THREE.CylinderGeometry(R * .5, R * .5, .1, 12); d.translate(0, t * .95, 0); L.push(g3bPaint(d, K.dis)); }
+    L.push(g3bBox(.5, t * 2.2, .5, K.scu, 0, 0, 0));
+  }
+  const m = new THREE.Mesh(g3bMerge(L), motoMat()); m.castShadow = true; m.userData.nd = 1; return m;
+}
+function motoBuild(m, c, burnt) {
+  const M = MOTO_M[m], kind = M.k, R = M.R, xr = -M.wb / 2, xf = M.wb / 2, col = h => new THREE.Color(h);
+  const base = burnt ? col('#2a2624') : col((CAR_COLS[(c | 0) % CAR_COLS.length] || CAR_COLS[0])[1]);
+  const K = { p: base, p2: base.clone().multiplyScalar(.72), gom: col(burnt ? '#151312' : '#1b1c1f'), scu: col(burnt ? '#1c1a19' : '#2b2d33'), cer: col(burnt ? '#2a2725' : '#3a3d45'), cro: col(burnt ? '#4a4542' : '#c9ccd2'), dis: col(burnt ? '#3a3633' : '#9a9da4'), sed: col(burnt ? '#181615' : '#17181b'), luc: col(burnt ? '#4a4540' : '#fff2c0'), ros: col(burnt ? '#3a2a28' : '#e02a22'), vet: col(burnt ? '#201e1d' : '#26323c') };
+  const grp = new THREE.Group(), B = [], F = [], t = kind === 'b' ? .2 : kind === 's' ? .6 : kind === 'x' ? .68 : .62;
+  const fork = new THREE.Group(), fx = kind === 'b' ? 2.5 : kind === 's' ? 3.3 : 4.15; fork.position.set(fx, 0, 0); // il davanti che sterza: gira intorno al cannotto
+  const tb = (L, a, b, r0, r1, c2, n) => L.push(g3bTube(a[0], a[1], a[2], b[0], b[1], b[2], r0, r1 == null ? r0 : r1, c2, n || 6));
+  if (kind === 'b') {
+    const bb = [-.25, 0, 1.95], sc = [-1.15, 0, 5.75], hd = [2.35, 0, 5.95], hd2 = [2.5, 0, 5.2];
+    tb(B, bb, sc, .17, .17, K.p); tb(B, sc, hd, .17, .17, K.p); tb(B, hd2, bb, .19, .19, K.p);
+    for (const s of [-1, 1]) { tb(B, [bb[0], s * .22, bb[2]], [xr, s * .32, R], .1, .1, K.p, 5); tb(B, [sc[0], s * .16, sc[2] - .2], [xr, s * .32, R], .09, .09, K.p, 5); }
+    tb(B, sc, [-1.3, 0, 6.1], .12, .12, K.cro, 5); B.push(g3bSph(1.15, .5, .2, K.sed, -1.45, 0, 6.25)); // sella
+    B.push(g3bBox(.12, .5, .12, K.cro, bb[0], 0, bb[2])); { const ch = new THREE.CylinderGeometry(.62, .62, .06, 12); ch.translate(bb[0], -.3, bb[2]); B.push(g3bPaint(ch, K.cro)); } // corona
+    B.push(g3bBox(2.6, .5, .08, K.p2, xr + .2, 0, R * 2 + .2, [0, .1, 0])); // parafango dietro
+    B.push(g3bBox(.16, .5, .3, K.ros, xr - 1.2, 0, R * 2 + .05)); // catarifrangente
+    tb(F, [hd2[0] - fx, 0, hd2[2] - .1], [hd[0] - fx + .1, 0, 6.75], .16, .16, K.p); // tubo dello sterzo
+    for (const s of [-1, 1]) tb(F, [hd2[0] - fx + .05, s * .3, hd2[2]], [xf - fx, s * .3, R], .1, .1, K.p, 5);
+    tb(F, [hd[0] - fx + .1, 0, 6.75], [1.75 - fx, 0, 6.95], .11, .11, K.cro, 5); tb(F, [1.75 - fx, -1.75, 6.95], [1.75 - fx, 1.75, 6.95], .1, .1, K.cro, 5);
+    for (const s of [-1, 1]) tb(F, [1.75 - fx, s * 1.2, 6.95], [1.75 - fx, s * 1.8, 6.95], .15, .15, K.sed, 5);
+    F.push(g3bSph(.2, .22, .2, K.luc, 2.75 - fx, 0, 6.15)); // fanalino
+    // il cestino davanti
+    for (const z of [5.0, 5.9]) F.push(g3bBox(1.3, 1.6, .08, K.scu, 3.75 - fx, 0, z)); for (const s of [-1, 1]) { F.push(g3bBox(1.3, .08, .95, K.scu, 3.75 - fx, s * .78, 5.45)); F.push(g3bBox(.08, 1.6, .95, K.scu, 3.75 - fx + s * .63, 0, 5.45)); }
+  } else if (kind === 's') {
+    B.push(g3bSph(3.2, 1.55, 1.75, K.p, -2.5, 0, 3.3)); B.push(g3bSph(2.5, 1.2, .5, K.sed, -2.3, 0, 5.2)); // carena dietro e sellone
+    B.push(g3bBox(3.9, 2.1, .45, K.scu, .7, 0, 1.8)); B.push(g3bBox(3.6, 1.7, .12, K.p2, .7, 0, 2.08)); // pedana
+    B.push(g3bSph(.75, 1.4, 2.1, K.p, 2.75, 0, 3.95, [0, -.14, 0])); B.push(g3bSph(.3, .8, 1.7, K.p2, 2.35, 0, 3.9, [0, -.14, 0])); // scudo davanti
+    B.push(g3bSph(.32, .62, .5, K.luc, 3.42, 0, 4.9)); B.push(g3bBox(.25, .9, .42, K.ros, -5.55, 0, 3.9)); B.push(g3bBox(.1, 1.0, .65, K.cro, -5.7, 0, 2.9)); // faro, stop, targa
+    tb(B, [-1.2, -1.25, 2.0], [-4.6, -1.5, 2.2], .42, .5, K.cro); // marmitta
+    tb(F, [-.1, 0, 2.2], [-1.45, 0, 7.35], .26, .26, K.scu); F.push(g3bSph(.7, 1.75, .5, K.p, -1.5, 0, 7.5)); F.push(g3bSph(.3, .5, .36, K.luc, -.92, 0, 7.5)); // piantone, manubrio e faretto
+    for (const s of [-1, 1]) { tb(F, [-1.5, s * 1.5, 7.5], [-1.5, s * 2.35, 7.5], .2, .2, K.sed, 5); tb(F, [-1.45, s * 1.5, 7.65], [-1.25, s * 2.0, 8.65], .06, .06, K.cro, 4); F.push(g3bSph(.1, .36, .26, K.cro, -1.25, s * 2.05, 8.75)); }
+    F.push(g3bSph(1.45, .7, .5, K.p, xf - fx, 0, R * 2 + .1)); for (const s of [-1, 1]) tb(F, [0, s * .55, 2.6], [xf - fx, s * .55, R], .16, .16, K.cro, 5); // parafango e forcella
+  } else if (kind === 'x') {
+    B.push(g3bBox(2.9, 1.4, 2.3, K.scu, .1, 0, 3.5)); B.push(g3bSph(1.2, .9, 1.0, K.cer, .3, 0, 4.4)); // motore
+    tb(B, [3.6, 0, 6.7], [1.2, 0, 2.6], .24, .24, K.p2); tb(B, [1.2, 0, 2.5], [-1.6, 0, 2.5], .24, .24, K.p2); tb(B, [-1.6, 0, 2.5], [-2.6, 0, 6.1], .22, .22, K.p2); // telaio
+    B.push(g3bSph(1.9, 1.05, .95, K.p, 1.3, 0, 6.35)); B.push(g3bSph(1.5, .16, 1.0, K.p, .3, .95, 5.3)); B.push(g3bSph(1.5, .16, 1.0, K.p, .3, -.95, 5.3)); // serbatoio e fianchetti
+    B.push(g3bBox(5.0, 1.15, .5, K.sed, -1.9, 0, 6.65)); B.push(g3bBox(3.2, 1.25, .2, K.p, -4.9, 0, 6.85, [0, -.16, 0])); // sella lunga e parafango alto dietro
+    B.push(g3bBox(1.5, .14, 1.1, K.luc, -3.6, .8, 5.9)); B.push(g3bBox(1.5, .14, 1.1, K.luc, -3.6, -.8, 5.9)); // tabelle porta numero
+    for (const s of [-1, 1]) tb(B, [-1.0, s * .8, 2.7], [xr, s * .8, R], .22, .22, K.cro); // forcellone
+    tb(B, [-.2, 0, 4.2], [xr + .9, 0, 2.9], .2, .16, K.cro); // ammortizzatore
+    tb(B, [.6, -.85, 4.0], [-2.2, -1.05, 5.3], .3, .36, K.cro); tb(B, [-2.2, -1.05, 5.3], [-5.0, -1.1, 6.0], .42, .46, K.cro); // scarico alto
+    B.push(g3bBox(.2, .6, .3, K.ros, -6.4, 0, 6.6));
+    for (const s of [-1, 1]) { tb(F, [0, s * .78, 7.5], [xf - fx, s * .78, R], .26, .2, K.cro); tb(F, [.3, s * .78, 5.4], [xf - fx - .1, s * .78, R + .4], .34, .34, K.scu, 5); }
+    F.push(g3bBox(3.3, 1.3, .2, K.p, .95, 0, 5.75, [0, .12, 0])); F.push(g3bBox(.22, 1.35, 1.35, K.luc, .75, 0, 7.0, [0, .2, 0])); // parafango alto e tabella davanti
+    tb(F, [-.7, -2.55, 8.0], [-.7, 2.55, 8.0], .16, .16, K.scu, 5); for (const s of [-1, 1]) { tb(F, [-.7, s * 1.7, 8.0], [-.7, s * 2.6, 8.0], .22, .22, K.sed, 5); tb(F, [-.05, s * .8, 7.5], [-.7, s * .8, 8.0], .14, .14, K.cro, 4); }
+    tb(F, [-.7, -.8, 8.25], [-.7, .8, 8.25], .2, .2, K.p, 5); // paracolpi
+  } else {
+    B.push(g3bBox(3.4, 1.5, 2.2, K.scu, -.2, 0, 3.2)); // motore
+    B.push(g3bSph(4.3, 1.42, 1.85, K.p, 1.0, 0, 3.55)); B.push(g3bSph(2.0, 1.5, .9, K.p2, .6, 0, 2.4)); // carena sotto
+    B.push(g3bSph(2.45, 1.4, 1.2, K.p, .9, 0, 5.65)); // serbatoio
+    B.push(g3bSph(1.75, 1.45, 1.4, K.p, 3.9, 0, 5.75)); B.push(g3bSph(1.0, 1.0, 1.0, K.vet, 3.85, 0, 6.75, [0, -.5, 0])); // cupolino e vetro
+    B.push(g3bSph(.42, .5, .3, K.luc, 5.35, .55, 5.55)); B.push(g3bSph(.42, .5, .3, K.luc, 5.35, -.55, 5.55)); // fari
+    B.push(g3bBox(2.7, 1.5, .5, K.sed, -1.95, 0, 5.6)); B.push(g3bSph(2.3, .95, .65, K.p, -4.4, 0, 6.3, [0, -.22, 0])); B.push(g3bBox(1.3, 1.0, .3, K.sed, -3.7, 0, 6.55, [0, -.2, 0])); // sella e codone
+    B.push(g3bBox(.25, .9, .3, K.ros, -6.5, 0, 6.6)); B.push(g3bBox(.1, 1.0, .65, K.cro, -6.3, 0, 4.9, [0, -.3, 0])); // stop e targa
+    for (const s of [-1, 1]) tb(B, [-.9, s * .85, 2.6], [xr, s * .85, R], .3, .26, K.cer); // forcellone
+    tb(B, [.2, -1.0, 2.0], [-3.2, -1.25, 2.6], .4, .46, K.scu); tb(B, [-3.2, -1.25, 2.6], [-5.6, -1.4, 3.7], .55, .62, K.cro); // scarico
+    for (const s of [-1, 1]) { tb(F, [-.25, s * .8, 6.3], [xf - fx, s * .8, R], .3, .24, K.cro); tb(F, [-.6, s * .9, 6.55], [-1.25, s * 2.35, 6.4], .18, .18, K.scu, 5); tb(F, [-1.13, s * 1.75, 6.42], [-1.27, s * 2.4, 6.4], .22, .22, K.sed, 5); }
+    F.push(g3bSph(1.75, .72, .42, K.p, xf - fx, 0, R * 2 + .12)); // parafango davanti
+  }
+  const body = new THREE.Mesh(g3bMerge(B), motoMat()); body.castShadow = true; body.receiveShadow = true; body.userData.nd = 1; grp.add(body);
+  const fm = new THREE.Mesh(g3bMerge(F), motoMat()); fm.castShadow = true; fm.userData.nd = 1; fork.add(fm); grp.add(fork);
+  const w0 = new THREE.Group(), w1 = new THREE.Group(); w0.position.set(xf - fx, 0, R); w1.position.set(xr, 0, R); w0.add(motoWheel(R, t, kind, K)); w1.add(motoWheel(R, t, kind, K)); fork.add(w0); grp.add(w1);
+  let crank = null;
+  if (kind === 'b') { // pedali che girano
+    crank = new THREE.Group(); crank.position.set(-.25, 0, 1.95); const L = [];
+    for (const s of [-1, 1]) { L.push(g3bBox(1.1, .1, .14, K.cro, s * .55, s * .42, 0)); L.push(g3bBox(.5, .62, .12, K.sed, s * 1.08, s * .78, 0)); }
+    const cm = new THREE.Mesh(g3bMerge(L), motoMat()); cm.userData.nd = 1; crank.add(cm); grp.add(crank);
+  }
+  if (typeof stBlobM === 'function') { const sh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), stBlobM()); sh.scale.set(M.wb + R * 2 + 3, 6.5, 1); sh.position.z = .32; sh.renderOrder = 1; sh.userData.nd = 1; sh.raycast = () => { }; grp.add(sh); grp.userData.sh = sh; }
+  grp.userData.wh = [w0, w1]; grp.userData.fork = fork; grp.userData.crank = crank; grp.userData.moto = m;
+  return grp;
+}
+// il casco di chi guida (e il caschetto di chi pedala)
+function motoHelm(hl, c) { // misure della testa del personaggio: centro a (0,72 · 0 · 2,05), raggio circa 2
+  const col = h => new THREE.Color(h), L = [], P0 = col((CAR_COLS[(c | 0) % CAR_COLS.length] || CAR_COLS[0])[1]), DK = col('#15181d');
+  if (hl === 1) { // caschetto da bici: una calotta sopra la fronte, con le feritoie e il frontino
+    const g = new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI * .43); g.rotateX(Math.PI / 2); g.scale(2.46, 2.26, 2.38); g.rotateY(-.1); g.translate(.62, 0, 2.2); L.push(g3bPaint(g, P0));
+    for (const s of [-1, 0, 1]) L.push(g3bBox(1.5, .22, .14, DK, .6, s * .72, s ? 4.44 : 4.57, [0, -.1, 0]));
+    L.push(g3bBox(.95, 1.9, .13, DK, 2.98, 0, 3.02, [0, .25, 0]));
+  } else { // casco integrale: guscio, visiera scura, mentoniera e una striscia chiara
+    L.push(g3bSph(2.5, 2.36, 2.46, P0, .7, 0, 2.2, null, 14));
+    L.push(g3bSph(1.6, 2.3, .95, DK, 1.9, 0, 2.38, null, 12));
+    L.push(g3bSph(2.56, .3, 2.52, col('#f4f1e6'), .7, 0, 2.2, null, 14));
+    L.push(g3bBox(.9, 1.9, .34, P0.clone().multiplyScalar(.62), 2.55, 0, .95));
+  }
+  const m = new THREE.Mesh(g3bMerge(L), motoMat()); m.castShadow = true; return m;
+}
+
+// ── il modello: al posto di quello delle macchine ──
+{ const f = g3CarMake; g3CarMake = function (c, m, burnt) {
+  if (isBike(m)) {
+    if (MOTO.pic) return ['motoPic', () => { const g = motoBuild(m, c | 0, burnt); g.scale.setScalar(2.1); if (g.userData.sh) g.userData.sh.visible = false; return g; }]; // nella foto del catalogo è ingrandita, così si vede bene come le macchine
+    const key = 'moto' + m + (c | 0) + (burnt ? 'b' : ''); return [key, g3Make(key, () => motoBuild(m, c | 0, burnt))];
+  }
+  return f.apply(this, arguments);
+}; }
+{ const f = g3CarPic; g3CarPic = function (c, m, view) { if (!isBike(m)) return f.apply(this, arguments); MOTO.pic = 1; try { return f.apply(this, arguments); } finally { MOTO.pic = 0; } }; }
+{ const f = pkFarOf; pkFarOf = function (e) { return isBike(e.m) ? null : f.apply(this, arguments); }; } // da lontano non diventa una scatola da macchina
+
+// ── ogni fotogramma: ruote, sterzo, piega e chi guida ──
+function motoLeg(u, i, fx, fz, sp) { // la gamba arriva col piede nel punto voluto (misure del personaggio, rispetto al fianco)
+  const LT = u.rig ? u.rig.LT : 5.4, LS = u.rig ? u.rig.LS : 5.5, d = clamp(Math.hypot(fx, fz), 1.5, LT + LS - .05), be = Math.atan2(fx, -fz);
+  const al = Math.acos(clamp((LT * LT + d * d - LS * LS) / (2 * LT * d), -1, 1)), kn = Math.PI - Math.acos(clamp((LT * LT + LS * LS - d * d) / (2 * LT * LS), -1, 1));
+  u.legs[i].rotation.y = -(be + al); u.legs[i].rotation.x = i ? -sp : sp; if (u.knees && u.knees[i]) u.knees[i].rotation.y = kn;
+}
+function motoAnim(id, o, put) {
+  const C = o.car, M = MOTO_M[C.m], a = C.ang ?? dirAng(o.dir || 0), rb = G3.objs.get(id); if (!rb || !M) return;
+  let S = MOTO.st.get(id); if (!S) { MOTO.st.set(id, S = { k: { moto: 1 }, x: o.x, y: o.y, a, t: time, v: 0, w: 0, lean: 0, spin: 0, ped: 0, f: 0 }); if (MOTO.st.size > 40) for (const [k, s] of MOTO.st) if (time - s.t > 30) MOTO.st.delete(k); }
+  const dt = clamp(time - S.t, 0, .2);
+  if (dt > 0) {
+    const mine = C === P.car, sp = mine ? Math.abs(C.v || 0) : Math.hypot(o.x - S.x, o.y - S.y) / dt, w = (((a - S.a) % 6.2832) + 9.4248) % 6.2832 - 3.1416, k = Math.min(1, dt * 9);
+    S.v += ((sp < 400 ? sp : S.v) - S.v) * k; S.w += (clamp(w / dt, -4, 4) - S.w) * k; S.dir = mine && (C.v || 0) < 0 ? -1 : 1;
+    S.lean += (clamp(S.w * S.v / 300, -.6, .6) - S.lean) * Math.min(1, dt * 7);
+    S.spin = (S.spin + S.dir * S.v * dt / M.R) % 6.2832; if (S.v > 4) S.ped = (S.ped + dt * clamp(S.v / 9, 2.5, 9)) % 6.2832;
+    S.x = o.x; S.y = o.y; S.a = a; S.t = time;
+  }
+  if (MOTO.dbg) { if (MOTO.dbg.lean != null) S.lean = MOTO.dbg.lean; if (MOTO.dbg.w != null) S.w = MOTO.dbg.w; } /* solo per le foto di prova */
+  const u = rb.o.userData, lean = S.lean; if (!u.wh) return;
+  rb.o.rotation.order = 'ZYX'; rb.o.rotation.x += lean;
+  u.wh[0].children[0].rotation.y = S.spin; u.wh[1].children[0].rotation.y = S.spin; u.fork.rotation.z = -clamp(S.w * .22, -.42, .42) * (S.v < 60 ? 1 : 60 / S.v);
+  if (u.crank) u.crank.rotation.y = S.ped;
+  if (u.sh) u.sh.rotation.x = -lean;
+  // chi guida: seduto in sella, mani al manubrio, piedi sulle pedane (o sui pedali che girano)
+  const ps = G3.inR ? 1 : G3_PS, th = M.th + (M.k === 'm' ? clamp(S.v / 900, 0, .16) : 0), ca = Math.cos(a), sa = Math.sin(a), bx = M.hx - M.hz * Math.sin(th), bz = M.hz * (1 - Math.cos(th));
+  put(S.k, Object.assign({}, o, { car: null, swim: 0, moving: false, seat: { x: o.x + ca * bx, y: o.y + sa * bx, z: rb.o.position.z + bz, a, hip: M.hz / ps } }));
+  const rr = G3.objs.get(S.k); if (!rr) return; const v = rr.o.userData; if (!v.legs) return;
+  // segue la moto in tutto (piega, salita, impennata): prima si china in avanti, poi si piega insieme a lei
+  const Q = MOTO.q || (MOTO.q = new THREE.Quaternion()), AY = MOTO.ay || (MOTO.ay = new THREE.Vector3(0, 1, 0));
+  rr.o.quaternion.copy(rb.o.quaternion).multiply(Q.setFromAxisAngle(AY, th)); rr.o.position.set(bx, 0, bz).multiply(rb.o.scale).applyQuaternion(rb.o.quaternion).add(rb.o.position);
+  const HIP = v.rig ? v.rig.HIP : G3_HIP; v.body.position.z = -(HIP - M.hz / ps); v.body.rotation.y = 0; v.head.rotation.y = -th * .8; v.head.rotation.z = clamp(-S.w * .12, -.3, .3);
+  const c = Math.cos(th), s = Math.sin(th);
+  for (let i = 0; i < 2; i++) {
+    let px = M.px - M.hx, pz = M.pz + .55 - M.hz; if (M.k === 'b') { const q = S.ped + (i ? Math.PI : 0); px += Math.cos(q) * 1.08; pz -= Math.sin(q) * 1.08; }
+    motoLeg(v, i, (px * c - pz * s) / ps, (px * s + pz * c) / ps, M.sp);
+  }
+  // le mani arrivano alle manopole, che girano col manubrio: le misure del braccio si leggono dal personaggio
+  if (v.elbows && v.elbows[1] && v.arms[1]) {
+    const e1 = v.elbows[1].position, hp = v.hand && v.hand.parent === v.elbows[1] ? v.hand.position : null;
+    const A = rr.armM || (rr.armM = { a1: Math.hypot(e1.x, e1.z), a2: hp ? Math.hypot(hp.x, hp.z) : 4.97, r1: Math.atan2(e1.x, -e1.z), r2: hp ? Math.atan2(hp.x, -hp.z) : .17, ly: Math.abs(e1.y + (hp ? hp.y : .22)) });
+    const G = M.g, lim = A.a1 + A.a2 - .05, T = MOTO.t3 || (MOTO.t3 = [[0, 0, 0, 0], [0, 0, 0, 0]]); let sr = u.fork.rotation.z;
+    for (let n = 0; n < 5; n++) { // se una manopola finisce troppo lontana, il manubrio gira un po' meno
+      const cr = Math.cos(sr), sn = Math.sin(sr); let far = 0;
+      for (let i = 0; i < 2; i++) {
+        const sd = i ? -1 : 1, ap = v.arms[i].position, gx = G[3] + G[0] * cr - sd * G[1] * sn, gy = G[0] * sn + sd * G[1] * cr, dx = (gx - bx) / ps, dz = (G[2] + .12 - bz) / ps, t = T[i];
+        t[0] = dx * c - dz * s - ap.x; t[1] = gy / ps - ap.y; t[2] = dx * s + dz * c - ap.z - v.body.position.z; t[3] = Math.hypot(t[0], t[1], t[2]); if (t[3] > lim) far = 1;
+      }
+      if (!far || Math.abs(sr) < .02) break; sr *= .8;
+    }
+    u.fork.rotation.z = sr;
+    for (let i = 0; i < 2; i++) {
+      const sd = i ? -1 : 1, t = T[i], D = Math.sqrt(Math.max(4, Math.min(t[3], lim) ** 2 - A.ly * A.ly));
+      const al = Math.acos(clamp((A.a1 * A.a1 + D * D - A.a2 * A.a2) / (2 * A.a1 * D), -1, 1)), be = Math.acos(clamp((A.a2 * A.a2 + D * D - A.a1 * A.a1) / (2 * A.a2 * D), -1, 1));
+      const ps1 = A.r1 + al, Bq = D * Math.cos(ps1), ph = Math.asin(clamp(t[1] / Math.hypot(sd * A.ly, Bq), -1, 1)) - Math.atan2(sd * A.ly, Bq); /* quanto il braccio si apre di lato */
+      const x1 = D * Math.sin(ps1), z1 = sd * A.ly * Math.sin(ph) - Bq * Math.cos(ph);
+      v.arms[i].rotation.order = 'YXZ'; v.arms[i].rotation.set(ph, Math.atan2(x1, -z1) - Math.atan2(t[0], -t[2]), 0);
+      if (v.elbows[i]) v.elbows[i].rotation.set(0, -(al + be - (A.r2 - A.r1)), 0);
+    }
+  }
+  if (M.hl && v.head && (rr.helm !== M.hl || rr.helmC !== (C.c | 0))) { if (rr.helmM) v.head.remove(rr.helmM); const h = motoHelm(M.hl, C.c | 0); h.scale.setScalar(1 / (v.head.scale.x || 1)); v.head.add(h); rr.helmM = h; rr.helm = M.hl; rr.helmC = C.c | 0; } /* il casco ha il colore della moto */
+}
+{ const f = g3PutPlayer; g3PutPlayer = function (id, o) {
+  const r = f.apply(this, arguments);
+  if (o && o.car && !o.dead && isBike(o.car.m)) { try { motoAnim(id, o, f); } catch (err) { if (!MOTO.err) { MOTO.err = 1; console.warn('moto', err); } } }
+  return r;
+}; }
+// ferma sul cavalletto: un po' piegata da una parte
+{ const f = g3PutEnt; g3PutEnt = function (e) {
+  const r = f.apply(this, arguments);
+  if (e && e.t === 'car' && MOTO_M[e.m]) { const q = G3.objs.get(e); if (q && q.o.userData.wh) { q.o.rotation.order = 'ZYX'; q.o.rotation.x += e.burn ? 1.2 : .2; q.o.userData.fork.rotation.z = e.burn ? 0 : .45; if (q.o.userData.sh) q.o.userData.sh.rotation.x = e.burn ? -1.2 : -.2; } }
+  return r;
+}; }
+
+// ── come si usano: niente visuale da dentro, niente bagagliaio, campanello, si cade se si sbatte forte ──
+{ const f = g3CockToggle; g3CockToggle = function () { if (P && P.car && isBike(P.car.m)) { toast(P.car.m === 'bici' ? 'In bici la visuale è da fuori' : 'In moto la visuale è da fuori'); return; } return f.apply(this, arguments); }; }
+{ const f = honk; honk = function () { if (P && P.car && P.car.m === 'bici') { audioInit(); sfx('chime'); return; } return f.apply(this, arguments); }; }
+{ const f = SOUNDS.carstart; SOUNDS.carstart = function () { if (P && P.car && P.car.m === 'bici') return; return f.apply(this, arguments); }; }
+{ const f = enterCar; enterCar = function (e) {
+  const was = P.car, bike = e && isBike(e.m), r = f.apply(this, arguments);
+  if (bike && !was && P.car && !P.motoTip) { P.motoTip = 1; setTimeout(() => toast(P.car && P.car.m === 'bici' ? '🚲 Sei in bici: GAS per pedalare, ◀ ▶ per girare. Non fa rumore e non consuma niente' : '🏍️ Sei in moto: in curva si piega da sola. Vai piano vicino ai muri: se sbatti forte cadi!'), 1400); }
+  return r;
+}; }
+{ const f = carCrash; carCrash = function (C, sp, dirx, diry) {
+  const r = f.apply(this, arguments);
+  if (C && C === P.car && isBike(C.m) && sp > (C.m === 'bici' ? 80 : 135) && !P.creative && !P.dead && (MOTO.fallT || 0) < time) { // botta forte: si vola giù di sella
+    MOTO.fallT = time + 2; const v = C.v || 0; C.v = 0; exitCar();
+    if (!P.car) { hurt(Math.round(clamp((sp - 60) / 9, 3, 26))); if (typeof knock === 'function' && !P.dead) knock(-dirx, -diry, clamp(sp * .5, 40, 120), 0); toast('💥 Sei caduto dalla ' + (C.m === 'bici' ? 'bici' : 'moto') + '!'); } else C.v = -v * .2;
+  }
+  return r;
+}; }
+
+{ const f = carHurt; carHurt = function (C) { const r = f.apply(this, arguments); if (C && C.m === 'bici' && (C.dm || 0) > 60) { C.dm = 60; C.fire = 0; } return r; }; } // la bici non ha motore: si ammacca ma non si rompe del tutto e non prende fuoco
+// ── qualcuna è parcheggiata per strada, al posto di una macchina qualunque ──
+{ const f = pkcBlock; pkcBlock = function (ci, i, j) {
+  const L = f.apply(this, arguments);
+  if (L && !L.moto) { L.moto = 1; for (const c of L) { if (c.tg) continue; const h = hash(c.id | 0, (c.x | 0) + (c.y | 0) * 3, seed + 9177); if (h < .09) c.m = h < .032 ? 'bici' : h < .06 ? 'cicala' : h < .077 ? 'stambecco' : 'ghepardo'; } }
+  return L;
+}; }
+
+WEB.push(['moto', 'Moto e biciclette', 'moto motocicletta scooter bici bicicletta cross casco pedalare due ruote piega ghepardo cicala stambecco', '<p>Dal <b>concessionario</b> trovi anche le due ruote, e costano molto meno delle macchine:</p><ul><li>🚲 <b>Bicicletta</b>: pochissime monete, silenziosa, pedali da solo.</li><li>🛵 <b>Cicala 50</b>: lo scooter agile per la città.</li><li>🏍️ <b>Stambecco 250</b>: da cross, va forte anche su erba, sabbia e monti.</li><li>🏍️ <b>Ghepardo 600</b>: sportiva, scatta come una supercar.</li></ul><p>Si guidano come le macchine (GAS, FRENO, ◀ ▶). In curva si piegano. Ti metti il <b>casco</b> da solo quando sali. Attento: se sbatti forte contro un muro <b>cadi</b> e ti fai male. Qualcuna la trovi anche parcheggiata per strada. Si tengono in garage come le macchine e gli amici online ti vedono in sella.</p>']);
+
+// ═════════════════════════════════════════════════════════════════════════════
+//  PARACADUTE (versione 20): in volo con l'elicottero o con l'aereo premi due volte «Scendi» e ti lanci.
+//  Per il gioco è un piccolo «mezzo che vola» (così telecamera, altimetro e amici online funzionano da soli):
+//  scende piano, lo giri con ◀ ▶, e a terra sparisce.
+// ═════════════════════════════════════════════════════════════════════════════
+AIR.para = { n: 'Paracadute', d: 'Scende piano e lo giri dove vuoi.', vmax: 80, acc: 60, climb: 0, top: 900 };
+if (!CAR_MI.includes('para')) CAR_MI.push('para');
+const PARA = { min: 75, askT: 0, st: new Map() };
+function paraJump() {
+  const C = P.car; if (!C || !isAir(C.m) || C.m === 'para' || (C.z || 0) < PARA.min) return false;
+  P.car = { m: 'para', c: C.c | 0, ang: C.ang ?? dirAng(P.dir), z: Math.max(8, (C.z || 0) - 6), v: clamp(Math.abs(C.v || 0) * .45, 0, 110), vz: Math.min(0, C.vz || 0) - 20, t: 0, op: 0, bank: 0, rpm: 0 };
+  PARA.askT = 0; sfx('door'); hudDirty = true; P.paraN = (P.paraN | 0) + 1;
+  toast((C.m === 'heli' ? '🪂 Ti sei lanciato! L\'elicottero' : '🪂 Ti sei lanciato! L\'aereo') + ' torna da solo all\'aeroporto. ◀ ▶ per girare, ▼ scendi più in fretta, ▲ rallenta');
+  return true;
+}
+function paraLand() {
+  const C = P.car; if (!C || C.m !== 'para') return;
+  P.car = null; P.cd = .4; hudDirty = true;
+  if (blocked(P.x, P.y, 4, null)) { let ok = false; for (let r = 8; r <= 160 && !ok; r += 8) for (let k = 0; k < 12 && !ok; k++) { const x = P.x + Math.cos(k * .5236) * r, y = P.y + Math.sin(k * .5236) * r; if (!blocked(x, y, 4, null)) { P.x = x; P.y = y; ok = true; } } }
+  sfx('stone'); emit(P.x, P.y, ['#d8d2c0', '#b8b2a0'], 8, 30); toast('🪂 Atterrato!');
+}
+function paraFly(dt, off) {
+  const C = P.car; let fw = 0, st = 0, up = 0;
+  if (!off) {
+    if (keys.has('w') || keys.has('arrowup') || DRV.gas) fw += 1;
+    if (keys.has('s') || keys.has('arrowdown') || DRV.brk) fw -= 1;
+    if (keys.has('a') || keys.has('arrowleft') || DRV.l) st -= 1;
+    if (keys.has('d') || keys.has('arrowright') || DRV.r) st += 1;
+    if (stick.id !== null) { st += clamp(stick.dx * 1.5, -1, 1); if (stick.dy < -.35) fw = 1; else if (stick.dy > .35) fw = -1; }
+    if (keys.has('shift') || keys.has('r') || AIRC.up) up += 1;
+    if (keys.has('control') || keys.has('c') || keys.has('x') || AIRC.dn) up -= 1;
+  }
+  st = clamp(st, -1, 1); C.t = (C.t || 0) + dt;
+  let v = C.v || 0, z = C.z || 0, vz = C.vz || 0;
+  const open = C.t > .7; if (open && !C.op) { C.op = 1; sfx('armor'); shakeT = Math.max(shakeT, .12); }
+  vz += ((open ? (up < 0 ? -66 : up > 0 ? -17 : -34) : -170) - vz) * Math.min(1, dt * (open ? 2.6 : 1.1));
+  v += clamp((open ? (fw > 0 ? 72 : fw < 0 ? 14 : 40) : v) - v, -90 * dt, 60 * dt);
+  C.ang = (C.ang ?? dirAng(P.dir)) + st * 1.5 * dt; C.bank = (C.bank || 0) + (st * .3 - (C.bank || 0)) * Math.min(1, dt * 3); C.pitch = 0;
+  z = Math.max(0, z + vz * dt);
+  // sopra un tetto ci si appoggia e si scivola avanti fino al bordo
+  let roof = false; const rf = z > 0 ? airRoof(P.x, P.y, 5) : null;
+  if (rf !== null) { const zf = rf - zAt(P.x, P.y) + 1; if (z <= zf) { z = zf; vz = 0; roof = true; v = Math.max(v, 46); if (!(C.rfT > time)) { C.rfT = time + 8; toast('Sei sopra un tetto: vai avanti per scendere in strada'); } } }
+  const ca = Math.cos(C.ang), sa = Math.sin(C.ang), s = v * dt;
+  if (s) {
+    const nx = P.x + ca * s, ny = P.y + sa * s, gz = zAt(P.x, P.y) + z + 6;
+    const inMap = nx > TS * 3 && ny > TS * 3 && nx < MW * TS - TS * 3 && ny < MH * TS - TS * 3;
+    const free = roof || (z < 30 ? !blocked(nx, ny, 5, null) : typeof fillRay !== 'function' || fillRay(P.x, P.y, gz, nx + ca * 8, ny + sa * 8, gz) >= 1);
+    if (inMap && free) { P.x = nx; P.y = ny; } else { v *= Math.max(0, 1 - dt * 3); C.ang += (C.tr = C.tr || (rnd() < .5 ? -1 : 1)) * 1.6 * dt; } // un muro davanti: gira da solo
+  }
+  C.v = v; C.z = z; C.vz = vz;
+  P.moving = true; P.dir = dirOfAngle(isoView() ? scrAng(C.ang) : C.ang); P.fx = ca; P.fy = sa; P.anim += dt * 4;
+  if (!document.body.classList.contains('flying')) document.body.classList.add('flying');
+  if (z <= 0) paraLand();
+  return true;
+}
+{ const f = flyAir; flyAir = function (dt, off) {
+  const C = P.car;
+  if (C && C.m === 'para') return paraFly(dt, off);
+  if (C && (C.z || 0) > PARA.min + 40 && !PARA.tip) { PARA.tip = 1; toast('🪂 Sei in alto: se vuoi lanciarti col paracadute premi due volte «Scendi»'); }
+  return f.apply(this, arguments);
+}; }
+{ const f = airCanExit; airCanExit = function () {
+  const C = P.car;
+  if (C && C.m === 'para') return false; // si atterra da soli
+  if (C && isAir(C.m) && (C.z || 0) >= PARA.min) {
+    if (PARA.askT > time && time > PARA.askT - 3.2) { paraJump(); return false; }
+    if (!(PARA.askT > time)) { PARA.askT = time + 3.5; toast('🪂 Sei in volo! Premi ancora «Scendi» per LANCIARTI col paracadute'); }
+    return false;
+  }
+  return f.apply(this, arguments);
+}; }
+
+// ── il modello: la vela a spicchi colorati, le funi e l'imbragatura ──
+function paraModel(c) {
+  const grp = new THREE.Group(), cc = CAR_COLS[(c | 0) % CAR_COLS.length] || CAR_COLS[0], A = new THREE.Color(cc[1]), B = new THREE.Color('#f4f1e6'), D = new THREE.Color('#2a2c30');
+  const can = new THREE.Group(); can.position.set(-.6, 0, 27);
+  let g = new THREE.SphereGeometry(1, 16, 5, 0, Math.PI * 2, 0, Math.PI * .46); g.rotateX(Math.PI / 2); g.scale(8.4, 13.4, 5.8); g = g.toNonIndexed(); g.computeVertexNormals();
+  { const p = g.attributes.position, n = p.count, K = new Float32Array(n * 3); for (let i = 0; i < n; i += 3) { const mx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2)) / 3, my = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3, k = Math.floor((Math.atan2(my / 13.4, mx / 8.4) + Math.PI) / (Math.PI * 2) * 8 + 8) % 2 ? A : B; for (let j = 0; j < 3; j++) { K[(i + j) * 3] = k.r; K[(i + j) * 3 + 1] = k.g; K[(i + j) * 3 + 2] = k.b; } } g.setAttribute('color', new THREE.BufferAttribute(K, 3)); }
+  const cm = new THREE.Mesh(g, g3Mat('paraVela', () => new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }))); cm.castShadow = true; can.add(cm); grp.add(can);
+  const L = [];
+  for (let k = 0; k < 8; k++) { const a = (k + .5) * Math.PI / 4, s = Math.sin(a) >= 0 ? 1 : -1; L.push(g3bTube(-.6 + Math.cos(a) * 8.15, Math.sin(a) * 13.0, 27.3, .1, s * 1.7, 12.9, .07, .07, B, 4)); }
+  for (const s of [-1, 1]) L.push(g3bTube(.1, s * 1.7, 12.9, .05, s * 1.35, 9.9, .16, .2, D, 5)); // le bretelle
+  L.push(g3bBox(1.0, 2.1, 2.5, D, -.82, 0, 8.95)); L.push(g3bBox(.5, 1.5, 1.5, new THREE.Color('#3a3d44'), -1.4, 0, 8.8)); // lo zaino, attaccato alla schiena
+  const lm = new THREE.Mesh(g3bMerge(L), g3Mat('paraFuni', () => new THREE.MeshLambertMaterial({ vertexColors: true }))); grp.add(lm);
+  grp.userData.can = can; grp.userData.funi = lm; grp.userData.para = 1;
+  return grp;
+}
+{ const f = g3AirModel; g3AirModel = function (m, c) { return m === 'para' ? paraModel(c) : f.apply(this, arguments); }; }
+{ const f = g3PutPlayer; g3PutPlayer = function (id, o) {
+  const r = f.apply(this, arguments);
+  if (o && o.car && !o.dead && o.car.m === 'para') { try {
+    const C = o.car, rb = G3.objs.get(id); if (rb && rb.o.userData.para) {
+      let S = PARA.st.get(id); if (!S) { PARA.st.set(id, S = { k: { para: 1 }, t: time }); if (PARA.st.size > 30) for (const [k, s] of PARA.st) if (time - s.t > 30) PARA.st.delete(k); } S.t = time;
+      const z = C.z || 0, a = C.ang ?? dirAng(o.dir || 0), open = C.t == null ? 1 : clamp((C.t - .7) / .35, 0, 1), sw = Math.sin(time * 1.7) * .05, u = rb.o.userData;
+      rb.o.position.z = o.iz + z; rb.o.rotation.order = 'ZYX'; rb.o.rotation.set(-(C.bank || 0), sw, rb.o.rotation.z);
+      u.can.visible = open > 0; u.can.scale.set(.3 + .7 * open, .15 + .85 * open, .4 + .6 * open); u.funi.visible = open > .6;
+      f.call(this, S.k, Object.assign({}, o, { car: null, swim: 0, moving: false, seat: { x: o.x, y: o.y, z: o.iz + z, a, hip: 30 } }));
+      const rr = G3.objs.get(S.k); if (rr) { const v = rr.o.userData; if (v.legs) {
+        rr.o.rotation.order = 'ZYX'; rr.o.rotation.set(-(C.bank || 0), sw + (open ? 0 : .9), -a);
+        v.body.position.z = 0; v.body.rotation.y = 0; v.head.rotation.y = open ? .1 : -.5;
+        for (let i = 0; i < 2; i++) { const q = Math.sin(time * 1.7 + i * 2.4) * .07; v.legs[i].rotation.y = (open ? -.12 : .35) + q; v.legs[i].rotation.x = (i ? -1 : 1) * (open ? .06 : .3); if (v.knees && v.knees[i]) v.knees[i].rotation.y = open ? .22 : .5; v.arms[i].rotation.y = open ? -2.75 : -.4; v.arms[i].rotation.x = (i ? -1 : 1) * (open ? .16 : 1.25); v.arms[i].rotation.z = 0; if (v.elbows && v.elbows[i]) v.elbows[i].rotation.y = open ? -.35 : -.2; }
+      } }
+    }
+  } catch (err) { if (!PARA.err) { PARA.err = 1; console.warn('paracadute', err); } } }
+  return r;
+}; }
+
+WEB.push(['paracadute', 'Il paracadute', 'paracadute lanciarsi lancio buttarsi saltare elicottero aereo volo vela atterrare cielo', '<p>Quando sei <b>in volo</b> con l\'elicottero o con l\'aereo (almeno a una decina di metri) puoi <b>lanciarti</b>:</p><ul><li>premi <b>«Scendi»</b>: il gioco ti chiede conferma;</li><li>premi <b>ancora «Scendi»</b> entro 3 secondi: salti giù e la <b>vela si apre da sola</b> 🪂.</li></ul><p>Mentre scendi: <b>◀ ▶</b> giri, <b>GAS</b> vai più avanti, <b>▼</b> scendi più in fretta, <b>▲</b> rallenti. Se finisci sopra un tetto vai avanti e scivoli giù dal bordo. A terra il paracadute sparisce. L\'elicottero o l\'aereo <b>tornano da soli all\'aeroporto</b>. Gli amici online ti vedono scendere.</p>']);
 
 // avvio del 3D
 G3.want = true; // all'avvio sempre la visuale 3D dietro al personaggio (se la cambi dal menu, vale solo per questa partita)

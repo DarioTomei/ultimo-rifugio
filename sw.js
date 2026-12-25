@@ -1,6 +1,9 @@
 // Ultimo Rifugio: tiene una copia del gioco sul dispositivo, per aprirlo anche senza internet.
 // Regola: quando internet c'è si prende SEMPRE la versione del sito; la copia serve solo se la rete non risponde.
+// Se la rete c'è ma è lentissima (non risponde entro qualche secondo) si apre subito la copia: intanto la versione
+// nuova continua a scaricarsi e finisce nella copia, pronta per la prossima apertura.
 const NOME = 'ultimo-rifugio-copia-1';
+const ATTESA = 5000; // millesimi di secondo
 const pulita = r => r.redirected ? new Response(r.body, { headers: r.headers, status: r.status, statusText: r.statusText }) : r;
 const chiave = u => u.origin + u.pathname.replace(/index\.html$/, ''); // senza ?v=… e senza index.html: una sola copia della pagina
 // alla prima visita la pagina è già stata scaricata dal browser: qui se ne mette via una copia (e le icone)
@@ -33,16 +36,21 @@ self.addEventListener('fetch', e => {
   }
   if (u.origin !== self.location.origin || /version\.json$/.test(u.pathname)) return; // il numero di versione si chiede sempre al sito
   const key = chiave(u);
+  let finito; const fine = new Promise(res => { finito = res; }); // «fine» si chiude quando la copia è stata aggiornata: fino ad allora questo aiutante resta sveglio
   e.respondWith((async () => {
-    const cache = await caches.open(NOME);
     try {
-      const fresh = await fetch(key, { cache: 'no-cache' });
-      if (fresh && fresh.ok) { const copy = fresh.clone(); cache.put(key, pulita(copy)).catch(() => {}); return pulita(fresh); }
-      return (await cache.match(key)) || fresh;
-    } catch (err) {
-      const old = await cache.match(key);
-      if (old) return old;
-      throw err;
-    }
+      const cache = await caches.open(NOME), old = await cache.match(key);
+      let tardi = false;
+      const rete = fetch(key, { cache: 'no-cache' }).then(fresh => {
+        if (!fresh || !fresh.ok) return old || fresh;
+        if (tardi) return cache.put(key, pulita(fresh)).then(() => old, () => old); // la copia è già stata aperta: questa risposta serve solo ad aggiornarla
+        cache.put(key, pulita(fresh.clone())).catch(() => {});
+        return pulita(fresh);
+      });
+      rete.then(finito, finito);
+      if (!old) return rete; // prima visita: c'è solo la rete
+      return Promise.race([rete.catch(() => old), new Promise(res => setTimeout(() => { tardi = true; res(old); }, ATTESA))]);
+    } catch (err) { finito(); throw err; }
   })());
+  e.waitUntil(fine);
 });
